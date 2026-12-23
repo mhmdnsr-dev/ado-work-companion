@@ -37,14 +37,16 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-| Script             | Description                            |
-| ------------------ | -------------------------------------- |
-| `npm run dev`      | Dev server (Turbopack)                 |
-| `npm run build`    | Production build (webpack/PWA)         |
-| `npm run start`    | Serve production build                 |
-| `npm run test`     | Vitest unit tests (core helpers)       |
-| `npm run test:e2e` | Playwright smoke (Chromium)            |
-| `npm run verify`   | typecheck + lint + format + unit tests |
+| Script               | Description                                     |
+| -------------------- | ----------------------------------------------- |
+| `npm run dev`        | Dev server (Turbopack)                          |
+| `npm run build`      | Production build (webpack/PWA)                  |
+| `npm run start`      | Serve production build                          |
+| `npm run test`       | Vitest unit tests (core helpers)                |
+| `npm run test:e2e`   | Playwright smoke (Chromium)                     |
+| `npm run verify`     | typecheck + lint + format + unit tests          |
+| `npm run cf:build`   | Build the Cloudflare Worker into `.open-next/`  |
+| `npm run cf:preview` | Serve that build locally in the Workers runtime |
 
 ---
 
@@ -107,12 +109,31 @@ Preference is stored in `localStorage` so Settings restores your last choice. Sa
 | `NEXT_PUBLIC_SITE_URL`          | Optional. Canonical origin for SEO (`metadataBase`, sitemap, robots). Defaults to `http://localhost:3000`         |
 | `CORS_ALLOWED_ORIGIN`           | Optional. One origin or comma-separated list for credentialed CORS                                                |
 | `RESEND_API_KEY` / contact vars | Optional. Help & About contact form (Resend)                                                                      |
+| `TRUSTED_IP_HEADER`             | Optional. Header with the real client IP. Set only on hosts that overwrite it (Cloudflare, via `wrangler.jsonc`)  |
 
 Copy `.env.example` → `.env.local` and set a real secret before running. There is **no development fallback** — a missing or short secret fails the same way locally and in production.
 
 Same-origin Next.js does not need CORS. Client fetches use `credentials: 'include'`.
 
 > We do **not** write the PAT into a `.env` file or a server session database. The browser holds the encrypted cookie; the API encrypts/decrypts it with `ADO_SESSION_SECRET`.
+
+---
+
+## Hosting
+
+`main` deploys to Vercel (primary, <https://ado-work-companion.vercel.app>). The repo can also deploy to **Cloudflare Workers** through [OpenNext](https://opennext.js.org/cloudflare), configured in `wrangler.jsonc` and `open-next.config.ts`.
+
+Cloudflare Workers Builds settings:
+
+| Setting           | Value                                                                                                       |
+| ----------------- | ----------------------------------------------------------------------------------------------------------- |
+| Production branch | `main`                                                                                                      |
+| Build command     | `npx opennextjs-cloudflare build`                                                                           |
+| Deploy command    | `npx opennextjs-cloudflare deploy -- --keep-vars`                                                           |
+| Build variable    | `NEXT_PUBLIC_SITE_URL=https://ado-work-companion.vercel.app` while Vercel is primary                        |
+| Runtime secrets   | `ADO_SESSION_SECRET` (a different value from Vercel), and the contact variables if the contact form is used |
+
+**Deploy only from Git.** A local build copies values from `.env.local` into the Worker bundle.
 
 ---
 
