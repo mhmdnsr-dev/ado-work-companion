@@ -70,3 +70,8 @@ Azure DevOps REST API v7.2-Preview.postman_collection.json
 
 # personal agent notes (never committed)
 CLAUDE.local.md
+
+# Cloudflare build output and local state
+/.open-next/
+/.wrangler/
+.dev.vars*

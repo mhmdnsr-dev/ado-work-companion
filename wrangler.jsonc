@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ado-work-companion",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-22",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // next-themes inlines a function as a <script>; esbuild's name helper breaks it
+  // in the browser ("__name is not defined").
+  "keep_names": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      // Must match "name" above.
+      "service": "ado-work-companion",
+    },
+  ],
+  "vars": {
+    // Cloudflare sets this header itself, so callers cannot spoof it here.
+    // Never set this on a host that does not overwrite the header (e.g. Vercel).
+    "TRUSTED_IP_HEADER": "cf-connecting-ip",
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      // Requests carry the encrypted PAT cookie, so do not log request metadata.
+      "invocation_logs": false,
+    },
+  },
+}

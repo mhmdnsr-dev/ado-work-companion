@@ -8,6 +8,9 @@ import withPWAInit from '@ducanh2912/next-pwa';
  * CSP notes: Next.js App Router + next-themes + PWA need 'unsafe-inline' for
  * styles (and scripts in practice without a nonce pipeline). Tighten further
  * when adopting nonces.
+ *
+ * Cloudflare serves static files without running Next.js, so `public/_headers`
+ * repeats these headers. Keep the two in sync.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -51,6 +54,9 @@ const withPWA = withPWAInit({
   dest: 'public',
   disable: process.env.NODE_ENV === 'development',
   register: true,
+  // Cloudflare consumes `_headers` and returns 404 for it. One failed precache
+  // request aborts the service worker install, so keep it out of the manifest.
+  publicExcludes: ['!noprecache/**/*', '!_headers'],
   cacheOnFrontEndNav: true,
   aggressiveFrontEndNavCaching: false,
   fallbacks: {

@@ -85,6 +85,8 @@ const eslintConfig = defineConfig([
   corePurityRules,
   globalIgnores([
     '.next/**',
+    '.open-next/**',
+    '.wrangler/**',
     'out/**',
     'build/**',
     'next-env.d.ts',

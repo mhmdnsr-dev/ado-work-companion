@@ -7,7 +7,18 @@ import type { NextRequest } from 'next/server';
 
 type RateBucket = { count: number; resetAt: number };
 
+/**
+ * Prefers the header named by `TRUSTED_IP_HEADER`, for hosts that overwrite it on
+ * every request (Cloudflare: `cf-connecting-ip`). Leave it unset elsewhere, because
+ * callers could then send the header themselves and dodge the limiter.
+ */
 export function clientIpFromRequest(request: NextRequest): string {
+  const trustedHeader = process.env.TRUSTED_IP_HEADER?.trim();
+  if (trustedHeader) {
+    const trusted = request.headers.get(trustedHeader)?.trim();
+    if (trusted) return trusted;
+  }
+
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
     const first = forwarded.split(',')[0]?.trim();
