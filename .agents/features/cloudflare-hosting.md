@@ -1,6 +1,6 @@
 # cloudflare-hosting
 
-Branch: feat/cloudflare-hosting · Started: 2026-12-23 · Status: in progress
+Branch: feat/cloudflare-hosting (#36), chore/cloudflare-config · Started: 2026-12-23 · Status: live alongside Vercel, under observation
 
 ## Goal
 
@@ -15,16 +15,18 @@ Run the app on Cloudflare Workers next to Vercel, from the same `main` branch. V
 - `keep_names: false` in `wrangler.jsonc`: without it the inline next-themes script throws `__name is not defined`.
 - `_headers` is excluded from the PWA precache: Cloudflare returns 404 for it, which aborted the service worker install.
 - No `deploy` script: a local build copies `.env.local` values into the Worker bundle.
+- `workers_dev: true` and `preview_urls: false` live in `wrangler.jsonc`, so the dashboard is not the source of truth. Previews would share the production secret.
 - No R2 cache or Images binding: every page is static, and brand images are small.
 
 ## Open questions
 
-- Does real traffic stay within the free plan's 10 ms CPU per request? Only measurable once deployed.
+- Does real traffic stay within the free plan's 10 ms CPU per request? Not measured yet; check the Worker's Metrics tab after a day or so of use.
 - A new address means users must reinstall the PWA and re-enter their PAT, so decide the final address before moving anyone.
 
 ## Progress log
 
-- 2026-12-23: Upgraded Next.js, added the adapter, and fixed the two runtime bugs above. Not deployed yet.
+- 2026-12-23: Upgraded Next.js, added the adapter, and fixed the two runtime bugs above.
+- 2026-12-23: Deployed to https://ado-work-companion.mhmdnsr.workers.dev. The address was disabled at first and was enabled in the dashboard. Saving a token returned 500 because the Worker had no runtime secrets; fixed with `wrangler secret put` (see README).
 
 ## Verification evidence
 
@@ -34,3 +36,5 @@ Run the app on Cloudflare Workers next to Vercel, from the same `main` branch. V
 - 360px, light and dark: Help, Settings and Offline have no console errors or horizontal overflow.
 - Lighthouse mobile on the preview: Accessibility 1.0 and Best Practices 1.0 for Help and Settings.
 - Worker upload size: about 2 MiB gzipped.
+- Live site: pages, service worker and offline page work; security headers match Vercel; token save, read and reset work with a dummy value; both proxies reach Microsoft (401 for the dummy PAT).
+- Not verified yet: real Azure DevOps data and PWA installation on a phone.
