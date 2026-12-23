@@ -4,6 +4,10 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-22",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Public address: https://ado-work-companion.mhmdnsr.workers.dev
+  "workers_dev": true,
+  // Preview versions would share the production secret, so keep them off.
+  "preview_urls": false,
   // next-themes inlines a function as a <script>; esbuild's name helper breaks it
   // in the browser ("__name is not defined").
   "keep_names": false,
@@ -19,6 +23,7 @@
     },
   ],
   "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://ado-work-companion.vercel.app",
     // Cloudflare sets this header itself, so callers cannot spoof it here.
     // Never set this on a host that does not overwrite the header (e.g. Vercel).
     "TRUSTED_IP_HEADER": "cf-connecting-ip",
