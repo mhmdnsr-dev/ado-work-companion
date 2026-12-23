@@ -121,23 +121,25 @@ Same-origin Next.js does not need CORS. Client fetches use `credentials: 'includ
 
 ## Hosting
 
-`main` deploys to Vercel (primary, <https://ado-work-companion.vercel.app>). It also deploys to **Cloudflare Workers** (<https://ado-work-companion.mhmdnsr.workers.dev>) through [OpenNext](https://opennext.js.org/cloudflare), configured in `wrangler.jsonc` and `open-next.config.ts`.
+`main` deploys to **Cloudflare Workers** (<https://ado-work-companion.mhmdnsr.workers.dev>) through [OpenNext](https://opennext.js.org/cloudflare), configured in `wrangler.jsonc` and `open-next.config.ts`.
 
 Cloudflare Workers Builds settings:
 
-| Setting           | Value                                                                                                       |
-| ----------------- | ----------------------------------------------------------------------------------------------------------- |
-| Production branch | `main`                                                                                                      |
-| Build command     | `npx opennextjs-cloudflare build`                                                                           |
-| Deploy command    | `npx opennextjs-cloudflare deploy -- --keep-vars`                                                           |
-| Build variable    | `NEXT_PUBLIC_SITE_URL=https://ado-work-companion.vercel.app` while Vercel is primary                        |
-| Runtime secrets   | `ADO_SESSION_SECRET` (a different value from Vercel), and the contact variables if the contact form is used |
+| Setting           | Value                                                                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Production branch | `main`                                                                                                                                       |
+| Build command     | `npx opennextjs-cloudflare build`                                                                                                            |
+| Deploy command    | `npx opennextjs-cloudflare deploy -- --keep-vars`                                                                                            |
+| Build variable    | `NEXT_PUBLIC_SITE_URL=https://ado-work-companion.mhmdnsr.workers.dev` (inlined at build time, so the copy in `wrangler.jsonc` is not enough) |
+| Runtime secrets   | `ADO_SESSION_SECRET`, and `RESEND_API_KEY` plus the contact variables for the contact form                                                   |
 
 Add runtime secrets under the Worker's **Settings → Variables and Secrets**, not under **Build**: build variables never reach the running site. If `ADO_SESSION_SECRET` is missing at runtime, pages load but saving a token returns a 500. To set it without displaying the value (this replaces any existing secret, which signs everyone out):
 
 ```bash
 openssl rand -base64 32 | npx wrangler secret put ADO_SESSION_SECRET --name ado-work-companion
 ```
+
+The old Vercel address (<https://ado-work-companion.vercel.app>) only redirects here, through `vercel.json`. `/api/` is left out so sessions already open there can finish. It also serves `hosting/vercel/retired-sw.js` as `/sw.js`, which clears old installs so they reach the redirect. Once the Vercel project is deleted, delete `vercel.json`, `hosting/vercel/`, and the `VERCEL` check in `next.config.ts`.
 
 **Deploy only from Git.** A local build copies values from `.env.local` into the Worker bundle.
 

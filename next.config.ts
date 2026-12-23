@@ -52,7 +52,8 @@ const securityHeaders =
 
 const withPWA = withPWAInit({
   dest: 'public',
-  disable: process.env.NODE_ENV === 'development',
+  // The retired Vercel site ships hosting/vercel/retired-sw.js as /sw.js instead.
+  disable: process.env.NODE_ENV === 'development' || process.env.VERCEL === '1',
   register: true,
   // Cloudflare consumes `_headers` and returns 404 for it. One failed precache
   // request aborts the service worker install, so keep it out of the manifest.

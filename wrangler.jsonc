@@ -23,9 +23,9 @@
     },
   ],
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://ado-work-companion.vercel.app",
+    "NEXT_PUBLIC_SITE_URL": "https://ado-work-companion.mhmdnsr.workers.dev",
     // Cloudflare sets this header itself, so callers cannot spoof it here.
-    // Never set this on a host that does not overwrite the header (e.g. Vercel).
+    // Never set this on a host that does not overwrite the header.
     "TRUSTED_IP_HEADER": "cf-connecting-ip",
   },
   "observability": {
