@@ -121,7 +121,7 @@ Same-origin Next.js does not need CORS. Client fetches use `credentials: 'includ
 
 ## Hosting
 
-`main` deploys to Vercel (primary, <https://ado-work-companion.vercel.app>). The repo can also deploy to **Cloudflare Workers** through [OpenNext](https://opennext.js.org/cloudflare), configured in `wrangler.jsonc` and `open-next.config.ts`.
+`main` deploys to Vercel (primary, <https://ado-work-companion.vercel.app>). It also deploys to **Cloudflare Workers** (<https://ado-work-companion.mhmdnsr.workers.dev>) through [OpenNext](https://opennext.js.org/cloudflare), configured in `wrangler.jsonc` and `open-next.config.ts`.
 
 Cloudflare Workers Builds settings:
 
@@ -132,6 +132,12 @@ Cloudflare Workers Builds settings:
 | Deploy command    | `npx opennextjs-cloudflare deploy -- --keep-vars`                                                           |
 | Build variable    | `NEXT_PUBLIC_SITE_URL=https://ado-work-companion.vercel.app` while Vercel is primary                        |
 | Runtime secrets   | `ADO_SESSION_SECRET` (a different value from Vercel), and the contact variables if the contact form is used |
+
+Add runtime secrets under the Worker's **Settings → Variables and Secrets**, not under **Build**: build variables never reach the running site. If `ADO_SESSION_SECRET` is missing at runtime, pages load but saving a token returns a 500. To set it without displaying the value (this replaces any existing secret, which signs everyone out):
+
+```bash
+openssl rand -base64 32 | npx wrangler secret put ADO_SESSION_SECRET --name ado-work-companion
+```
 
 **Deploy only from Git.** A local build copies values from `.env.local` into the Worker bundle.
 
