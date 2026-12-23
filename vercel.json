@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cp hosting/vercel/retired-sw.js public/sw.js && npm run build",
+  "redirects": [
+    {
+      "source": "/:path((?!api/|sw\\.js$).*)",
+      "destination": "https://ado-work-companion.mhmdnsr.workers.dev/:path",
+      "permanent": false
+    }
+  ]
+}

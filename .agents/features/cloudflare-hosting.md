@@ -1,10 +1,10 @@
 # cloudflare-hosting
 
-Branch: feat/cloudflare-hosting (#36), chore/cloudflare-config · Started: 2026-12-23 · Status: live alongside Vercel, under observation
+Branch: feat/cloudflare-hosting (#36), chore/cloudflare-config (#39), chore/retire-vercel · Started: 2026-12-23 · Status: primary host; Vercel being retired
 
 ## Goal
 
-Run the app on Cloudflare Workers next to Vercel, from the same `main` branch. Vercel stays primary; retiring it is a separate decision.
+Run the app on Cloudflare Workers next to Vercel, from the same `main` branch. Originally in parallel with Vercel; since 2026-12-23 Cloudflare is the primary host and Vercel is being retired.
 
 ## Decisions (with why)
 
@@ -16,17 +16,20 @@ Run the app on Cloudflare Workers next to Vercel, from the same `main` branch. V
 - `_headers` is excluded from the PWA precache: Cloudflare returns 404 for it, which aborted the service worker install.
 - No `deploy` script: a local build copies `.env.local` values into the Worker bundle.
 - `workers_dev: true` and `preview_urls: false` live in `wrangler.jsonc`, so the dashboard is not the source of truth. Previews would share the production secret.
+- Retire Vercel by redirecting for a few weeks, then deleting the project (user, 2026-12-23). The redirect is temporary (307) because browsers cache permanent ones, which would make a rollback hard.
+- Vercel serves a self-removing service worker: in a simulated move, installed apps kept opening cached pages and never reached the redirect. It does not reload open tabs, so unsaved input is safe.
 - No R2 cache or Images binding: every page is static, and brand images are small.
 
 ## Open questions
 
 - Does real traffic stay within the free plan's 10 ms CPU per request? Not measured yet; check the Worker's Metrics tab after a day or so of use.
-- A new address means users must reinstall the PWA and re-enter their PAT, so decide the final address before moving anyone.
+- When to delete the Vercel project (then also `vercel.json`, `hosting/vercel/`, and the `VERCEL` check in `next.config.ts`).
 
 ## Progress log
 
 - 2026-12-23: Upgraded Next.js, added the adapter, and fixed the two runtime bugs above.
 - 2026-12-23: Deployed to https://ado-work-companion.mhmdnsr.workers.dev. The address was disabled at first and was enabled in the dashboard. Saving a token returned 500 because the Worker had no runtime secrets; fixed with `wrangler secret put` (see README).
+- 2026-12-23: The user tested the Cloudflare site with real data and chose to drop Vercel. Canonical URL switched to the Cloudflare address.
 
 ## Verification evidence
 
@@ -37,4 +40,4 @@ Run the app on Cloudflare Workers next to Vercel, from the same `main` branch. V
 - Lighthouse mobile on the preview: Accessibility 1.0 and Best Practices 1.0 for Help and Settings.
 - Worker upload size: about 2 MiB gzipped.
 - Live site: pages, service worker and offline page work; security headers match Vercel; token save, read and reset work with a dummy value; both proxies reach Microsoft (401 for the dummy PAT).
-- Not verified yet: real Azure DevOps data and PWA installation on a phone.
+- Real Azure DevOps data: tested by the user on the Cloudflare site (2026-12-23).
