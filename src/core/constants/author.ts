@@ -6,6 +6,5 @@ export const AUTHOR = {
   email: 'mhmdnsr.dev@gmail.com',
   linkedin: 'https://www.linkedin.com/in/mdnsr/',
   github: 'https://github.com/mhmdnsr-dev',
-  url: 'https://github.com/mhmdnsr-dev',
   portfolio: 'https://me.mhmdnsr.workers.dev/en/',
 } as const;
