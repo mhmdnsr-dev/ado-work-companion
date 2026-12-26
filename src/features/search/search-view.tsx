@@ -247,6 +247,7 @@ function SearchContent({
                   <WorkItemRow
                     item={item}
                     typeLookup={typeLookup}
+                    stateLookup={stateLookup}
                     meta={[
                       String(item.id),
                       fieldString(item, 'System.State'),

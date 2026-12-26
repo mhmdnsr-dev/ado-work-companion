@@ -4,6 +4,7 @@ import {
   fieldNumber,
   fieldString,
   type MyWorkGroup,
+  type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
 import { CommentIcon, StoryIcon } from '@/components/icons';
@@ -13,11 +14,13 @@ import { TaskRow, type TaskRowActions } from '@/features/my-work/task-row';
 export function StoryGroup({
   group,
   typeLookup,
+  stateLookup,
   showSprint = false,
   ...actions
 }: {
   group: MyWorkGroup;
   typeLookup: WorkItemTypeLookup;
+  stateLookup?: WorkItemStateLookup;
   /** Names each item's sprint, for lists that mix several. */
   showSprint?: boolean;
 } & TaskRowActions) {
@@ -37,7 +40,9 @@ export function StoryGroup({
           aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
           className="flex min-h-12 w-full items-center gap-2.5 px-4 text-left text-sm font-bold focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
         >
-          <StoryIcon className="size-[18px] shrink-0" />
+          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary">
+            <StoryIcon className="size-4" />
+          </span>
           <span dir="auto" className="min-w-0 flex-1 truncate">
             {title}
           </span>
@@ -59,6 +64,7 @@ export function StoryGroup({
             <TaskRow
               item={item}
               typeLookup={typeLookup}
+              stateLookup={stateLookup}
               showSprint={showSprint}
               {...actions}
             />

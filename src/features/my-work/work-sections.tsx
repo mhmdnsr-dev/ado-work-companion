@@ -3,7 +3,12 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 
-import { getWorkItemParentId, type MyWork, type WorkItemTypeLookup } from '@core/domain';
+import {
+  getWorkItemParentId,
+  type MyWork,
+  type WorkItemStateLookup,
+  type WorkItemTypeLookup,
+} from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { FocusCard } from '@/features/my-work/focus-card';
 import { StoryGroup } from '@/features/my-work/story-group';
@@ -24,6 +29,7 @@ export function WorkSections({
   work: MyWork;
   parents: ReadonlyMap<number, WorkItem>;
   typeLookup: WorkItemTypeLookup;
+  stateLookup?: WorkItemStateLookup;
   /** Opens the task with the comment box on its User Story. */
   onCommentStory: (id: number) => void;
 } & TaskRowActions) {

@@ -153,6 +153,7 @@ export function SprintPanel() {
             <SprintOpenWork
               openWork={openWork}
               typeLookup={data.typeLookup}
+              stateLookup={data.stateLookup}
               isMe={isMe}
               isMemberView={isMemberView}
               onOpen={openItem.open}

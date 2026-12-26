@@ -1,9 +1,16 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 
-import { fieldNumber, fieldString, type WorkItemTypeLookup } from '@core/domain';
+import {
+  fieldNumber,
+  fieldString,
+  workItemStateCategory,
+  type WorkItemStateLookup,
+  type WorkItemTypeLookup,
+} from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { StateDot } from '@/features/work-items/state-dot';
 import { formatHours, workItemTypeVisual } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
@@ -11,13 +18,15 @@ import { cn } from '@/lib/utils';
 export function WorkItemRow({
   item,
   typeLookup,
+  stateLookup,
   meta,
   onOpen,
   className,
 }: {
   item: WorkItem;
   typeLookup?: WorkItemTypeLookup;
-  /** Short facts under the title. Empty ones are skipped. */
+  stateLookup?: WorkItemStateLookup;
+  /** Short facts under the title. Empty ones are skipped; the state gets its dot. */
   meta: string[];
   onOpen: (id: number) => void;
   className?: string;
@@ -28,6 +37,7 @@ export function WorkItemRow({
   const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
   const visual = workItemTypeVisual(type, typeLookup?.get(type.trim().toLowerCase()));
   const TypeIcon = visual.icon;
+  const state = fieldString(item, 'System.State');
   const facts = meta.filter(Boolean);
 
   return (
@@ -46,7 +56,12 @@ export function WorkItemRow({
         className,
       )}
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-action [--icon-cut:var(--accent)]">
+      <span
+        className={cn(
+          'grid size-10 shrink-0 place-items-center rounded-full',
+          visual.chipClassName ?? 'bg-accent text-action [--icon-cut:var(--accent)]',
+        )}
+      >
         <TypeIcon
           className={cn('size-5', visual.customColor && 'wit-custom-glyph')}
           style={
@@ -65,7 +80,18 @@ export function WorkItemRow({
           {title}
         </span>
         <span className="mt-0.5 block text-[0.8125rem] leading-4.5 break-words text-muted-foreground">
-          {facts.join(' · ')}
+          {facts.map((fact, index) => (
+            <Fragment key={index}>
+              {index > 0 ? ' · ' : null}
+              {fact === state ? (
+                <StateDot
+                  category={workItemStateCategory(item, stateLookup)}
+                  className="me-1.5"
+                />
+              ) : null}
+              {fact}
+            </Fragment>
+          ))}
         </span>
       </span>
       {remaining == null ? null : (

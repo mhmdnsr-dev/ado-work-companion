@@ -21,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { HoursMeter } from '@/features/work-items/hours-meter';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
@@ -162,6 +163,7 @@ export function TaskSummary({
           </p>
         ) : null}
       </div>
+      {logsHours ? <HoursMeter item={item} onPrimary /> : null}
     </div>
   );
 }

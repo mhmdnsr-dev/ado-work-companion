@@ -46,7 +46,7 @@ export function EntryRow({
       >
         {nameInitials(person) || '@'}
         {fresh ? (
-          <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-card bg-primary" />
+          <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-card bg-alert" />
         ) : null}
       </span>
       <span className="min-w-0 flex-1">

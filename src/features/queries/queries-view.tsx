@@ -50,7 +50,11 @@ function QueriesViewContent({
   organization: string;
   project: string;
 }) {
-  const { typeLookup } = useProjectOptions({ organization, project, loadPeople: false });
+  const { typeLookup, stateLookup } = useProjectOptions({
+    organization,
+    project,
+    loadPeople: false,
+  });
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -104,6 +108,7 @@ function QueriesViewContent({
               project={project}
               queryId={selectedId}
               typeLookup={typeLookup}
+              stateLookup={stateLookup}
               onOpen={openItem.open}
             />
           ) : (

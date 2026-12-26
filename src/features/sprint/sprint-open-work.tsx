@@ -1,7 +1,12 @@
 import Link from 'next/link';
 import { CircleCheck } from 'lucide-react';
 
-import { fieldString, identityDisplayName, type WorkItemTypeLookup } from '@core/domain';
+import {
+  fieldString,
+  identityDisplayName,
+  type WorkItemStateLookup,
+  type WorkItemTypeLookup,
+} from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { EmptyState } from '@/components/shared/states';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
@@ -12,12 +17,14 @@ const OPEN_WORK_LIMIT = 20;
 export function SprintOpenWork({
   openWork,
   typeLookup,
+  stateLookup,
   isMe,
   isMemberView,
   onOpen,
 }: {
   openWork: WorkItem[];
   typeLookup: WorkItemTypeLookup;
+  stateLookup: WorkItemStateLookup;
   isMe: boolean;
   isMemberView: boolean;
   onOpen: (id: number) => void;
@@ -52,6 +59,7 @@ export function SprintOpenWork({
                 <WorkItemRow
                   item={item}
                   typeLookup={typeLookup}
+                  stateLookup={stateLookup}
                   meta={[
                     fieldString(item, 'System.State'),
                     // Whose it is only matters when several people are listed.

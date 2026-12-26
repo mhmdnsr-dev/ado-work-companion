@@ -3,7 +3,12 @@
 import { useState } from 'react';
 import { FileSearch, RefreshCw } from 'lucide-react';
 
-import { fieldString, identityDisplayName, type WorkItemTypeLookup } from '@core/domain';
+import {
+  fieldString,
+  identityDisplayName,
+  type WorkItemStateLookup,
+  type WorkItemTypeLookup,
+} from '@core/domain';
 import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,12 +26,14 @@ export function QueryResults({
   project,
   queryId,
   typeLookup,
+  stateLookup,
   onOpen,
 }: {
   organization: string;
   project: string;
   queryId: string;
   typeLookup: WorkItemTypeLookup;
+  stateLookup: WorkItemStateLookup;
   onOpen: (id: number) => void;
 }) {
   const { detailQuery, runQuery, canRun, rerun } = useQueryRun(
@@ -142,6 +149,7 @@ export function QueryResults({
                     <WorkItemRow
                       item={item}
                       typeLookup={typeLookup}
+                      stateLookup={stateLookup}
                       meta={[
                         String(item.id),
                         fieldString(item, 'System.State'),

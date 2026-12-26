@@ -217,6 +217,7 @@ export function useSprintData(scope: SprintScope) {
     chartsQuery,
     currentSprint,
     typeLookup,
+    stateLookup,
     model: isMemberView ? memberModel : teamModel,
     snapshot: isMemberView ? memberStats : teamSnapshot,
     memberStats,
