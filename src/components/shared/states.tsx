@@ -31,8 +31,8 @@ export function EmptyState({
       )}
     >
       {Icon ? (
-        <span className="mb-1 grid size-10 place-items-center rounded-full bg-muted">
-          <Icon className="size-5 text-muted-foreground" aria-hidden />
+        <span className="mb-1 grid size-10 place-items-center rounded-full bg-accent">
+          <Icon className="size-5 text-action" aria-hidden />
         </span>
       ) : null}
       <p className="text-sm font-semibold">{title}</p>

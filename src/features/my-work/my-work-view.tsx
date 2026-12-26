@@ -171,6 +171,7 @@ function MyWorkContent({
           work={work}
           parents={data?.parents ?? new Map()}
           typeLookup={options.typeLookup}
+          stateLookup={stateLookup}
           onCommentStory={(id) => open(id, 'story')}
           {...rowActions}
         />

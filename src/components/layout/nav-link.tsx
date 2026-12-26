@@ -39,7 +39,7 @@ export function NavLink({ item, onNavigate, className, count = 0 }: NavLinkProps
       })}
       <span className="truncate">{item.label}</span>
       {count > 0 ? (
-        <span className="ms-auto text-sm font-bold text-white tabular-nums">
+        <span className="ms-auto grid h-5.5 min-w-5.5 place-items-center rounded-full bg-alert px-1.5 text-[0.8125rem] font-bold text-alert-foreground tabular-nums">
           {count}
           <span className="sr-only"> new</span>
         </span>

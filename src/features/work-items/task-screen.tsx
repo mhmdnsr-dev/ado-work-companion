@@ -14,7 +14,7 @@ import {
   CommentComposer,
   type CommentTarget,
 } from '@/features/work-items/comment-composer';
-import { CommentThread } from '@/features/work-items/comment-thread';
+import { CommentThread, WaitingForMe } from '@/features/work-items/comment-thread';
 import { DetailsForm } from '@/features/work-items/details-form';
 import { Disclosure } from '@/features/work-items/disclosure';
 import { HistoryList } from '@/features/work-items/history-list';
@@ -143,13 +143,16 @@ export function TaskScreen({
             aria-label="Comments"
             className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] space-y-2.5"
           >
-            <h3 className="px-1 text-lg font-bold">
-              {toStory
-                ? `Comments on the ${storyType}`
-                : story
-                  ? `Comments on this ${typeNoun(type)}`
-                  : 'Comments'}
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
+              <h3 className="text-lg font-bold">
+                {toStory
+                  ? `Comments on the ${storyType}`
+                  : story
+                    ? `Comments on this ${typeNoun(type)}`
+                    : 'Comments'}
+              </h3>
+              <WaitingForMe item={toStory ? story : item} project={project} />
+            </div>
             <CommentThread
               key={threadId}
               id={threadId}

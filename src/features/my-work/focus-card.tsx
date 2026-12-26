@@ -6,6 +6,7 @@ import { fieldNumber, fieldString } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon, StoryIcon } from '@/components/icons';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
+import { HoursMeter } from '@/features/work-items/hours-meter';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
 function commentLabel(item: WorkItem): string {
@@ -96,6 +97,8 @@ export function FocusCard({
             {title}
           </span>
         </button>
+
+        {logsHours ? <HoursMeter item={item} onPrimary /> : null}
 
         <div className="flex gap-2">
           {logsHours ? (

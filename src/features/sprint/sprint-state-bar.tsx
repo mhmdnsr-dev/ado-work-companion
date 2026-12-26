@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import type { SprintProgressCategory, SprintStateSlice } from '@core/domain';
+import { STATE_DOT_CLASS } from '@/features/work-items/state-dot';
 import { cn } from '@/lib/utils';
 
 const LABELS: Record<SprintProgressCategory, string> = {
@@ -10,14 +11,6 @@ const LABELS: Record<SprintProgressCategory, string> = {
   inProgress: 'In progress',
   resolved: 'Resolved',
   completed: 'Done',
-};
-
-/** Ordinal ramp (early → done), validated light and dark with dataviz --ordinal. */
-const FILL: Record<SprintProgressCategory, string> = {
-  proposed: 'bg-progress-proposed',
-  inProgress: 'bg-progress-in-progress',
-  resolved: 'bg-progress-resolved',
-  completed: 'bg-progress-completed',
 };
 
 /**
@@ -55,7 +48,7 @@ export function SprintStateBar({ slices }: { slices: SprintStateSlice[] }) {
             onPointerLeave={() => setActive(null)}
             className={cn(
               'h-full min-w-1 transition-opacity first:rounded-s-[4px] last:rounded-e-[4px]',
-              FILL[slice.category],
+              STATE_DOT_CLASS[slice.category],
               active && active !== slice.category && 'opacity-50',
             )}
             style={{ flexGrow: slice.count, flexBasis: 0 }}
@@ -67,7 +60,10 @@ export function SprintStateBar({ slices }: { slices: SprintStateSlice[] }) {
           <li key={slice.category} className="flex items-center gap-2">
             <span
               aria-hidden
-              className={cn('size-2.5 shrink-0 rounded-[2px]', FILL[slice.category])}
+              className={cn(
+                'size-2.5 shrink-0 rounded-[2px]',
+                STATE_DOT_CLASS[slice.category],
+              )}
             />
             <span className="min-w-0 flex-1 truncate text-muted-foreground">
               {LABELS[slice.category]}

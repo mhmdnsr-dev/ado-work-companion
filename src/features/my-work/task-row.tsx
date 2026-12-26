@@ -2,7 +2,12 @@
 
 import { Ellipsis } from 'lucide-react';
 
-import { fieldString, iterationLabel, type WorkItemTypeLookup } from '@core/domain';
+import {
+  fieldString,
+  iterationLabel,
+  type WorkItemStateLookup,
+  type WorkItemTypeLookup,
+} from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon, MoveIcon } from '@/components/icons';
 import {
@@ -29,6 +34,7 @@ export interface TaskRowActions {
 export function TaskRow({
   item,
   typeLookup,
+  stateLookup,
   showSprint,
   onOpen,
   onComment,
@@ -37,6 +43,7 @@ export function TaskRow({
 }: {
   item: WorkItem;
   typeLookup: WorkItemTypeLookup;
+  stateLookup?: WorkItemStateLookup;
   /** Names the item's sprint, for lists that mix several. */
   showSprint: boolean;
 } & TaskRowActions) {
@@ -67,6 +74,7 @@ export function TaskRow({
         <WorkItemRow
           item={item}
           typeLookup={typeLookup}
+          stateLookup={stateLookup}
           meta={[state, showSprint ? iterationLabel(item) : '']}
           onOpen={onOpen}
         />
