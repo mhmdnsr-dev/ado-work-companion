@@ -1,12 +1,35 @@
-import { List, ListTree, RefreshCw, SquareMinus, SquarePlus } from 'lucide-react';
+import {
+  Ellipsis,
+  List,
+  ListTree,
+  RefreshCw,
+  SquareMinus,
+  SquarePlus,
+} from 'lucide-react';
 
 import type { WorkItemFiltersState } from '@core/domain';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 
 type DisplayMode = WorkItemFiltersState['displayMode'];
 
-/** The result count, list or tree, and refresh. */
+const MODES = [
+  { mode: 'list', label: 'List', Icon: List },
+  { mode: 'hierarchy', label: 'Tree', Icon: ListTree },
+] as const;
+
+const menuItem = 'min-h-12 gap-3 text-base font-semibold';
+
+/** The result count, list or tree, and refresh: in one menu on phones. */
 export function ResultsToolbar({
   recent,
   status,
@@ -31,7 +54,15 @@ export function ResultsToolbar({
   return (
     <div className="flex min-h-11 items-center justify-between gap-2 px-1.5">
       <div className="min-w-0">
-        {recent ? <h2 className="text-lg font-bold">Recent activity</h2> : null}
+        {recent ? (
+          <h2
+            id="results-heading"
+            tabIndex={-1}
+            className="text-lg font-bold outline-none"
+          >
+            Recent activity
+          </h2>
+        ) : null}
         <p
           role="status"
           className={cn('text-sm text-muted-foreground', recent && 'sr-only')}
@@ -39,7 +70,49 @@ export function ResultsToolbar({
           {status}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <DropdownMenu modal={false}>
+        <DropdownMenuTrigger asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 md:hidden"
+            aria-label="List options"
+          >
+            <Ellipsis className="size-5.5" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-52">
+          <DropdownMenuRadioGroup
+            value={displayMode}
+            onValueChange={(mode) => onDisplayMode(mode as DisplayMode)}
+          >
+            {MODES.map(({ mode, label, Icon }) => (
+              <DropdownMenuRadioItem key={mode} value={mode} className={menuItem}>
+                <Icon aria-hidden />
+                {label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          {allCollapsed !== null ? (
+            <DropdownMenuItem className={menuItem} onSelect={onToggleAll}>
+              {allCollapsed ? <SquarePlus aria-hidden /> : <SquareMinus aria-hidden />}
+              {allCollapsed ? 'Expand all' : 'Collapse all'}
+            </DropdownMenuItem>
+          ) : null}
+          <DropdownMenuItem
+            className={menuItem}
+            disabled={refreshing}
+            onSelect={onRefresh}
+          >
+            <RefreshCw aria-hidden />
+            Refresh
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <div className="hidden shrink-0 items-center gap-1 md:flex">
         {allCollapsed !== null ? (
           <Button
             type="button"
@@ -61,12 +134,7 @@ export function ResultsToolbar({
           aria-label="Display"
           className="flex rounded-full bg-secondary p-0.5"
         >
-          {(
-            [
-              { mode: 'list', label: 'List', Icon: List },
-              { mode: 'hierarchy', label: 'Tree', Icon: ListTree },
-            ] as const
-          ).map(({ mode, label, Icon }) => (
+          {MODES.map(({ mode, label, Icon }) => (
             <button
               key={mode}
               type="button"

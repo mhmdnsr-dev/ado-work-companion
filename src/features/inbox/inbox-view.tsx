@@ -61,7 +61,7 @@ export function InboxView() {
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 md:gap-5">
       <h1 className="hidden text-3xl font-extrabold md:block">Inbox</h1>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="group" aria-label="Show" className="flex gap-1.5">
           {TABS.map((tab) => (
             <button

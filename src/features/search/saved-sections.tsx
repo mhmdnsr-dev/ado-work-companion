@@ -62,10 +62,16 @@ export function SavedSections({
       ? pinned.filter((id) => !byId.has(id))
       : [];
 
+  function focusAfterUnpin(removed: number) {
+    // With nothing left the section goes too, so move on to the list below.
+    if (pinned.length > removed) pinnedHeading.current?.focus();
+    else document.getElementById('results-heading')?.focus();
+  }
+
   function removePin(item: WorkItem) {
     if (!unpin(item.id!)) return;
     // The button is gone now, so keep keyboard users in the section.
-    pinnedHeading.current?.focus();
+    focusAfterUnpin(1);
     toast.success('Unpinned', {
       action: { label: 'Undo', onClick: () => void pin(item.id!) },
     });
@@ -84,71 +90,68 @@ export function SavedSections({
 
   return (
     <>
-      <section aria-labelledby="pinned-items" className="space-y-2">
-        <h2
-          id="pinned-items"
-          ref={pinnedHeading}
-          tabIndex={-1}
-          className="px-1.5 text-lg font-bold outline-none"
-        >
-          Pinned
-        </h2>
-        {pinned.length === 0 ? (
-          <p className="rounded-xl bg-card px-4 py-3.5 text-sm text-muted-foreground">
-            Nothing pinned yet. Open an item and choose Pin to Search from its menu to
-            keep it here.
-          </p>
-        ) : query.isError ? (
-          <ErrorState
-            title="Could not load your pinned items"
-            error={query.error}
-            onRetry={() => void query.refetch()}
-            retrying={query.isFetching}
-          />
-        ) : query.isLoading ? (
-          <div role="status">
-            <span className="sr-only">Loading your pinned items…</span>
-            <Skeleton className="h-16 rounded-xl" />
-          </div>
-        ) : (
-          <>
-            {pinnedItems.length > 0 ? (
-              <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">
-                {pinnedItems.map((item) => (
-                  <li key={item.id} className="flex items-center">
-                    {row(item)}
-                    <button
-                      type="button"
-                      aria-label={`Unpin ${fieldString(item, 'System.Title')}`}
-                      onClick={() => removePin(item)}
-                      className="mx-1 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full focus-visible:ring-inset"
-                    >
-                      <PinOff className="size-4.5" aria-hidden />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {missing.length > 0 ? (
-              <p className="px-1.5 text-sm text-muted-foreground">
-                {missing.length === 1
-                  ? `Pinned item ${missing[0]} was deleted, or you can’t see it any more.`
-                  : `${missing.length} pinned items were deleted, or you can’t see them any more.`}{' '}
-                <button
-                  type="button"
-                  onClick={() => {
-                    unpin(...missing);
-                    pinnedHeading.current?.focus();
-                  }}
-                  className="min-h-11 px-1 font-bold text-action"
-                >
-                  Unpin
-                </button>
-              </p>
-            ) : null}
-          </>
-        )}
-      </section>
+      {pinned.length > 0 ? (
+        <section aria-labelledby="pinned-items" className="space-y-2">
+          <h2
+            id="pinned-items"
+            ref={pinnedHeading}
+            tabIndex={-1}
+            className="px-1.5 text-lg font-bold outline-none"
+          >
+            Pinned
+          </h2>
+          {query.isError ? (
+            <ErrorState
+              title="Could not load your pinned items"
+              error={query.error}
+              onRetry={() => void query.refetch()}
+              retrying={query.isFetching}
+            />
+          ) : query.isLoading ? (
+            <div role="status">
+              <span className="sr-only">Loading your pinned items…</span>
+              <Skeleton className="h-16 rounded-xl" />
+            </div>
+          ) : (
+            <>
+              {pinnedItems.length > 0 ? (
+                <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+                  {pinnedItems.map((item) => (
+                    <li key={item.id} className="flex items-center">
+                      {row(item)}
+                      <button
+                        type="button"
+                        aria-label={`Unpin ${fieldString(item, 'System.Title')}`}
+                        onClick={() => removePin(item)}
+                        className="mx-1 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full focus-visible:ring-inset"
+                      >
+                        <PinOff className="size-4.5" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {missing.length > 0 ? (
+                <p className="px-1.5 text-sm text-muted-foreground">
+                  {missing.length === 1
+                    ? `Pinned item ${missing[0]} was deleted, or you can’t see it any more.`
+                    : `${missing.length} pinned items were deleted, or you can’t see them any more.`}{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      unpin(...missing);
+                      focusAfterUnpin(missing.length);
+                    }}
+                    className="min-h-11 px-1 font-bold text-action"
+                  >
+                    Unpin
+                  </button>
+                </p>
+              ) : null}
+            </>
+          )}
+        </section>
+      ) : null}
 
       {openedItems.length > 0 ? (
         <section aria-labelledby="opened-items" className="space-y-2">

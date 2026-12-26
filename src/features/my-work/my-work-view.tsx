@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, FolderKanban, Megaphone, Plus, RefreshCw } from 'lucide-react';
 
@@ -26,7 +26,7 @@ import { StandupSheet } from '@/features/standup';
 import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/timesheet';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
-import { NewWorkItem } from '@/features/work-items/new-work-item';
+import { useCreateItem } from '@/features/work-items/create-item-provider';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
 import { useLaunchAction, useOpenItem } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -62,7 +62,7 @@ export function MyWorkView() {
   );
 }
 
-/** Phones show the title in the app bar and create from the floating button. */
+/** Phones show the title in the app bar and create from the tab bar. */
 function PageHeader({
   onCreate,
   onStandup,
@@ -105,7 +105,10 @@ function MyWorkContent({
     null,
   );
   const launch = useLaunchAction();
-  const [createOpen, setCreateOpen] = useState(launch === 'new-task');
+  const { create } = useCreateItem();
+  useEffect(() => {
+    if (launch === 'new-task') create();
+  }, [launch, create]);
   const [timesheetOpen, setTimesheetOpen] = useState(launch === 'log-time');
   const [standupOpen, setStandupOpen] = useState(false);
   const timesheet = useTimesheet(project);
@@ -113,7 +116,7 @@ function MyWorkContent({
   const options = useProjectOptions({
     organization,
     project,
-    loadPeople: createOpen,
+    loadPeople: false,
   });
 
   const workQuery = useMyWork(organization, project);
@@ -226,7 +229,7 @@ function MyWorkContent({
     <>
       <AppBarActions>{hoursButton}</AppBarActions>
       <PageHeader
-        onCreate={() => setCreateOpen(true)}
+        onCreate={create}
         onStandup={() => setStandupOpen(true)}
         hours={hoursButton}
       />
@@ -283,16 +286,6 @@ function MyWorkContent({
         />
       ) : null}
 
-      <NewWorkItem
-        project={project}
-        options={options}
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onCreated={(id) => {
-          void refresh();
-          if (id) open(id);
-        }}
-      />
       <OpenItemSheet project={project} onChanged={() => void refresh()} />
     </>
   );

@@ -149,23 +149,18 @@ export function TaskSummary({
   const estimate = fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate');
   const logsHours = hasHourFields(item);
   return (
-    <div
-      className={`space-y-3 bg-primary px-4 pt-3.5 text-primary-foreground [&_:focus-visible]:ring-primary-foreground [&_:focus-visible]:ring-offset-primary ${logsHours ? 'pb-11' : 'pb-4'}`}
-    >
+    <div className="space-y-3 bg-primary px-4 pt-3.5 pb-4 text-primary-foreground [&_:focus-visible]:ring-primary-foreground [&_:focus-visible]:ring-offset-primary">
       <SheetTitle
         dir="auto"
         className="text-xl leading-6.5 font-bold break-words text-primary-foreground"
       >
         {title}
       </SheetTitle>
-      <div className="flex items-center justify-between gap-3">
-        <SheetDescription className="min-w-0 text-sm break-words text-primary-foreground">
-          {type} {item.id}
-          {owner ? `, ${owner}` : ', unassigned'}
-        </SheetDescription>
-        <FollowButton id={item.id!} />
-      </div>
-      <div className="flex items-center justify-between gap-3">
+      <SheetDescription className="-mt-1.5 text-sm break-words text-primary-foreground">
+        {type} {item.id}
+        {owner ? `, ${owner}` : ', unassigned'}
+      </SheetDescription>
+      <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={onChangeState}
@@ -175,8 +170,9 @@ export function TaskSummary({
           <span className="truncate">{state}</span>
           <ChevronDown className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
         </button>
+        <FollowButton id={item.id!} />
         {logsHours ? (
-          <p className="shrink-0 text-sm font-semibold">
+          <p className="ms-auto shrink-0 text-sm font-semibold">
             {remaining == null ? (
               'No estimate'
             ) : (

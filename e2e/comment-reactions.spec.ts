@@ -53,6 +53,7 @@ test('shows reactions, who gave them, and adds or removes mine', async ({ page }
 
 test('works on the User Story’s comments too', async ({ page }) => {
   const store = await open(page);
+  await page.getByLabel('Comment on this task').click();
   await page.getByRole('button', { name: 'User Story', exact: true }).click();
   await expect(page.getByText('Design is final')).toBeVisible();
   await page.getByRole('button', { name: 'React to Blair Smith’s comment' }).click();

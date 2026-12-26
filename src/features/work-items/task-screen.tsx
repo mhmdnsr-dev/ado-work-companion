@@ -31,6 +31,7 @@ import { StateSheet } from '@/features/work-items/state-sheet';
 import { TaskHeader, TaskSummary } from '@/features/work-items/task-header';
 import { useTaskEdits } from '@/features/work-items/use-task-edits';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
+import { cn } from '@/lib/utils';
 
 /** "this task", but "this User Story": only one-word types read as plain nouns. */
 function typeNoun(type: string): string {
@@ -94,6 +95,7 @@ export function TaskScreen({
   const storyType = story ? fieldString(story, 'System.WorkItemType') : '';
   const toStory = target === 'story' && story?.id != null;
   const threadId = toStory ? story.id! : id;
+  const longTexts = workItemLongTexts(item);
   const links = linkedItems(item);
   const attachmentCount = listWorkItemAttachments(item.relations).length;
   const adoUrl = `https://dev.azure.com/${encodeURIComponent(organization)}/${encodeURIComponent(project)}/_workitems/edit/${id}`;
@@ -110,23 +112,32 @@ export function TaskScreen({
           onDelete={() => setConfirmDelete(true)}
         />
         <TaskSummary item={item} onChangeState={() => setStateOpen(true)} />
+        {logsHours ? (
+          <div className="bg-primary px-4 pb-4">
+            <LogTimeForm compact item={item} project={project} onUpdated={refresh} />
+          </div>
+        ) : null}
 
-        <div className="space-y-4 px-3.5 pb-5">
-          {logsHours ? (
-            <div className="relative -mt-8 rounded-[1.625rem] bg-card p-4">
-              <LogTimeForm item={item} project={project} onUpdated={refresh} />
-            </div>
-          ) : (
-            <div className="h-0" />
-          )}
-
-          {workItemLongTexts(item).map(({ label, html }) => (
-            <section key={label} aria-label={label} className="rounded-xl bg-card p-4">
-              <h3 className="mb-1.5 font-bold">{label}</h3>
+        <div className="space-y-4 px-3.5 pt-3.5 pb-5">
+          {longTexts.map(({ label, html }) => (
+            <section
+              key={label}
+              aria-label={label}
+              className="rounded-xl bg-card p-4 has-[button[aria-expanded]]:pb-1.5"
+            >
+              <h3
+                className={cn(
+                  'mb-1 font-bold',
+                  // On its own it's clear what the text is.
+                  longTexts.length === 1 && label === 'Description' && 'sr-only',
+                )}
+              >
+                {label}
+              </h3>
               <RichText
                 html={html}
                 organization={organization}
-                clampClassName="max-h-44"
+                clampClassName="max-h-17"
                 className="text-[0.9375rem] leading-5.5"
               />
             </section>
@@ -157,11 +168,7 @@ export function TaskScreen({
           >
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
               <h3 className="text-lg font-bold">
-                {toStory
-                  ? `Comments on the ${storyType}`
-                  : story
-                    ? `Comments on this ${typeNoun(type)}`
-                    : 'Comments'}
+                {toStory ? `Comments on the ${storyType}` : 'Comments'}
               </h3>
               <WaitingForMe item={toStory ? story : item} project={project} />
             </div>
