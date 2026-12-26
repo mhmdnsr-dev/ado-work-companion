@@ -89,7 +89,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - Opens from the Today sheet, and from the My Work header on desktop. Plain text in an editable box, with Copy, and Share where the device has it.
 - **Last active day**, not "yesterday": the last day before today with hours, a move, a comment or a new item of mine. That skips weekends and holidays without a setting. It looks back 7 days.
 - **Today** is what's in progress, or the first three up next when nothing is. Resolved work waits for someone else, so it's left out. **Blocked** goes by the tag.
-- **What's on today?** Ticks above the text add or remove a line under Today: tasks in progress start ticked, Up next is there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
+- **What's on today?** Closed at first, with the number chosen, so the text stays in view. Its ticks add or remove a line under Today: tasks in progress start ticked, Up next is there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
 - The text is made once per opening, so a background refresh never undoes an edit. Nothing is sent or stored.
 
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
