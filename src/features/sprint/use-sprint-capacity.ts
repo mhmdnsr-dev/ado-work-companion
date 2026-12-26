@@ -3,17 +3,18 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
-import { sprintTimeLeft, type SprintTimeLeft } from '@core/domain';
+import { sprintTimeLeft, type HoursSource, type SprintTimeLeft } from '@core/domain';
 import { useConnection } from '@/components/providers';
 import type { SprintData } from '@/features/sprint/use-sprint-data';
 import type { SprintScope } from '@/features/sprint/use-sprint-scope';
-import { useTimesheet } from '@/features/timesheet';
-import { useCurrentUser, useDailyTarget } from '@/hooks';
+import { useHoursPerDay, useTimesheet } from '@/features/timesheet';
+import { useCurrentUser } from '@/hooks';
 
 export interface SprintCapacity {
   /** Null while loading. */
   time: SprintTimeLeft | null;
   hoursPerDay: number;
+  hoursSource: HoursSource;
   /** Days off or today's hours could not be read, so the time may be too high. */
   incomplete: boolean;
 }
@@ -22,7 +23,11 @@ export interface SprintCapacity {
 export function useSprintCapacity(data: SprintData, scope: SprintScope): SprintCapacity {
   const { api } = useConnection();
   const { currentUserId } = useCurrentUser();
-  const [hoursPerDay] = useDailyTarget();
+  const {
+    hours: hoursPerDay,
+    source: hoursSource,
+    loading: hoursLoading,
+  } = useHoursPerDay();
   const { organization, project, team, isMe } = scope;
   const sprint = data.currentSprint;
   const timesheet = useTimesheet(isMe ? project : '');
@@ -50,7 +55,7 @@ export function useSprintCapacity(data: SprintData, scope: SprintScope): SprintC
     },
   });
 
-  const loading = daysOffQuery.isPending || timesheet.isPending;
+  const loading = hoursLoading || daysOffQuery.isPending || timesheet.isPending;
   return {
     time:
       !isMe || loading
@@ -67,6 +72,7 @@ export function useSprintCapacity(data: SprintData, scope: SprintScope): SprintC
             ),
           }),
     hoursPerDay,
+    hoursSource,
     incomplete: daysOffQuery.isError || timesheet.isError,
   };
 }

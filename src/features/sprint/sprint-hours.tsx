@@ -4,6 +4,7 @@ import { CircleCheck, Flag, TriangleAlert } from 'lucide-react';
 import type { SprintTimeLeft, SprintWorkSummary } from '@core/domain';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { SprintCapacity } from '@/features/sprint/use-sprint-capacity';
+import { hoursSourceText } from '@/features/timesheet';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
@@ -34,7 +35,7 @@ export function SprintHours({
   isMe: boolean;
 }) {
   const { estimatedHours, completedHours, remainingHours, unplannedCount } = summary;
-  const { time, hoursPerDay, incomplete } = capacity;
+  const { time, hoursPerDay, hoursSource, incomplete } = capacity;
   const showTime = time !== null && !time.ended;
   const over = showTime ? Math.max(0, remainingHours - time.hours) : 0;
   const total = completedHours + remainingHours;
@@ -133,6 +134,7 @@ export function SprintHours({
         {showTime ? (
           <p>
             Your time left: {timeSum(time, hoursPerDay)}.
+            {` ${hoursText(hoursPerDay)} a day is ${hoursSourceText(hoursSource)}.`}
             {time.daysOff > 0 ? ` ${days(time.daysOff)} off not counted.` : ''}{' '}
             <Link href="/settings" className="font-bold text-action underline">
               Change hours per day

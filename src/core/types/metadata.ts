@@ -58,6 +58,7 @@ export interface DateRange {
 
 export interface TeamMemberCapacity {
   teamMember?: IdentityRef;
+  activities?: Array<{ name?: string; capacityPerDay?: number }>;
   daysOff?: DateRange[];
 }
 

@@ -1,3 +1,8 @@
+export {
+  plannedHoursPerDay,
+  sprintsToAskForHours,
+  type HoursSource,
+} from './hours-per-day';
 export { sprintTimeLeft, type SprintTimeLeft } from './sprint-capacity';
 export { COMMENT_REACTIONS, givenReactions, setMyReaction } from './comment-reactions';
 export {
