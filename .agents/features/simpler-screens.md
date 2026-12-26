@@ -1,6 +1,6 @@
 # simpler-screens
 
-Branch: feat/simpler-screens · Started: 2026-12-27 · Status: in progress
+Branch: feat/simpler-screens · Started: 2026-12-27 · Status: shipped (2026-12-27)
 
 ## Goal
 

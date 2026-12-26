@@ -36,7 +36,7 @@
   <tr>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/timesheet-dark.png"><img src="docs/screenshots/timesheet-light.png" alt="Today: 4.5 of 8 hours logged, with buttons to add hours to several tasks" width="250"></picture><br><b>Today</b><br>Log the rest of the day on several tasks at once. Every save can be undone.</td>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/quick-add-dark.png"><img src="docs/screenshots/quick-add-light.png" alt="A small sheet that adds tasks to a User Story one after another" width="250"></picture><br><b>Quick add</b><br>Add tasks to a User Story: title, hours, Enter, next.</td>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Inbox with three comments that mention you" width="250"></picture><br><b>Inbox</b><br>Comments that mention you, newest first, with what is new marked.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Inbox with three comments that mention you" width="250"></picture><br><b>Inbox</b><br>Comments that mention you, newest first. Reply without opening the task.</td>
   </tr>
 </table>
 
@@ -60,6 +60,8 @@
 
 - **Works like an app.** Install it on your phone. On Android, press and hold the icon for Log time, New task, Sprint board or My Work.
 - **Standup summary:** your last active day, today and what's blocked, ready to paste into a chat.
+- **Follow** any task or User Story, as on the Azure DevOps site, and see its news in the Inbox.
+- **Your hours and days** come from Azure DevOps: daily target, working days and days off. Change any of them on your device.
 - **Pinned items** at the top of Search, with the ones you opened last.
 - **Nudges** on tasks that look stuck: blocked, out of hours, or quiet for days.
 - **Swipe** a task to move it or log time.

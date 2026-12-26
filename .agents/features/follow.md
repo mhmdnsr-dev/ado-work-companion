@@ -1,6 +1,6 @@
 # follow
 
-Branch: feat/follow · Started: 2026-12-26 · Status: in progress
+Branch: feat/follow · Started: 2026-12-26 · Status: shipped (2026-12-27)
 
 ## Goal
 
