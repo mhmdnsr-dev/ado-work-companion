@@ -5,14 +5,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AtSign, Bell, RefreshCw } from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
-import type { InboxEntry } from '@core/domain';
+import { identityDisplayName, type InboxEntry } from '@core/domain';
 import { useConnection } from '@/components/providers';
 import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { EntryRow } from '@/features/inbox/entry-row';
+import { ReplySheet } from '@/features/inbox/reply-sheet';
 import { useInbox, useInboxSeen, type InboxKind } from '@/features/inbox/use-inbox';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
-import { useOpenItem } from '@/hooks';
+import { startReply } from '@/features/work-items/use-comment-draft';
+import { useCurrentUser, useOpenItem } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 const TABS: { kind: InboxKind; label: string }[] = [
@@ -29,6 +31,8 @@ export function InboxView() {
   const [kind, setKind] = useState<InboxKind>('mentioned');
   const inbox = useInbox(kind);
   const { isNew, markRead } = useInboxSeen();
+  const { currentUserId } = useCurrentUser();
+  const [replyTo, setReplyTo] = useState<InboxEntry | null>(null);
   const entries = inbox.data ?? [];
   const fresh = entries.filter(isNew);
 
@@ -37,6 +41,22 @@ export function InboxView() {
     // Straight to the conversation: answering is why people open these.
     if (entry.item.id) openItem.open(entry.item.id, 'comments');
   }
+
+  /** Someone else's comment I haven't answered: who to answer, or null. */
+  function waitingFor({ comment, replied }: InboxEntry) {
+    const author = comment?.createdBy;
+    if (replied || !author?.id || author.id === currentUserId) return null;
+    return { id: author.id, name: identityDisplayName(author) };
+  }
+
+  function reply(entry: InboxEntry) {
+    const person = waitingFor(entry);
+    // Only an answer to a mention names the person: that notifies them.
+    if (person && kind === 'mentioned') startReply(entry.item.id!, person);
+    setReplyTo(entry);
+  }
+
+  const replyPerson = replyTo ? waitingFor(replyTo) : null;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 md:gap-5">
@@ -92,7 +112,7 @@ export function InboxView() {
           <EmptyState
             icon={Bell}
             title="You don’t follow anything yet"
-            description="Open a work item in Azure DevOps and choose Follow. Its news then shows up here."
+            description="Open a task or User Story and tap Follow. Its news then shows up here, and Azure DevOps emails you too."
           />
         )
       ) : (
@@ -104,6 +124,7 @@ export function InboxView() {
                 kind={kind}
                 fresh={isNew(entry)}
                 onOpen={() => open(entry)}
+                onReply={waitingFor(entry) ? () => reply(entry) : undefined}
               />
             </li>
           ))}
@@ -124,6 +145,20 @@ export function InboxView() {
           />
           Refresh
         </Button>
+      ) : null}
+
+      {replyTo?.comment && replyPerson ? (
+        <ReplySheet
+          entry={replyTo}
+          comment={replyTo.comment}
+          person={replyPerson}
+          project={project}
+          onSent={() => markRead([replyTo])}
+          onChanged={() =>
+            void queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all })
+          }
+          onClose={() => setReplyTo(null)}
+        />
       ) : null}
 
       <OpenItemSheet

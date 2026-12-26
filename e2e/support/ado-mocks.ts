@@ -32,6 +32,9 @@ export async function installAdoMocks(page: Page) {
   // Per-page copy so PATCHes made by one test never leak into another.
   const store: Record<number, MockWorkItem> = structuredClone(WORK_ITEMS);
 
+  /** What I follow. */
+  let subscriptions: { id: string; filter: Record<string, string> }[] = [];
+
   /** Items the test made through the app. */
   const created = () =>
     Object.keys(store)
@@ -106,6 +109,21 @@ export async function installAdoMocks(page: Page) {
       return query
         ? json(route, query)
         : json(route, { message: 'Query not found' }, 404);
+    }
+
+    const subscription = /\/_apis\/notification\/subscriptions(?:\/(.+))?$/.exec(path);
+    if (subscription) {
+      const method = route.request().method();
+      if (method === 'GET') return json(route, { value: subscriptions });
+      if (method === 'DELETE') {
+        subscriptions = subscriptions.filter(({ id }) => id !== subscription[1]);
+        return route.fulfill({ status: 204 });
+      }
+      const { filter } = route.request().postDataJSON() as (typeof subscriptions)[number];
+      const added = { id: `follow-${filter.artifactId}`, filter };
+      subscriptions = [...subscriptions, added];
+      // On a real project the answer didn't lead back to the item.
+      return json(route, { id: added.id, filter: { type: 'Artifact' } });
     }
 
     if (path.includes('/_apis/wit/wiql')) {

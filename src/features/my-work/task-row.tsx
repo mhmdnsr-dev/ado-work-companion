@@ -8,7 +8,7 @@ import {
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
-import { ClockIcon, CommentIcon, MoveIcon } from '@/components/icons';
+import { ClockIcon, CommentIcon, FollowIcon, MoveIcon } from '@/components/icons';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SwipeRow, type SwipeAction } from '@/features/work-items/swipe-row';
+import { useFollow } from '@/features/work-items/use-follow';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
 
@@ -65,6 +66,14 @@ export function TaskRow({
     icon: CommentIcon,
     run: () => onComment(id),
   };
+  const { following, saving, setFollowing } = useFollow(id);
+  const follow: SwipeAction = {
+    label: following ? 'Stop following' : 'Follow',
+    icon: FollowIcon,
+    run: () => {
+      if (!saving) setFollowing(!following);
+    },
+  };
   const logsHours = hasHourFields(item);
 
   return (
@@ -89,7 +98,7 @@ export function TaskRow({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-48">
-            {(logsHours ? [log, move, comment] : [move, comment]).map(
+            {(logsHours ? [log, move, comment, follow] : [move, comment, follow]).map(
               ({ label, icon: Icon, run }) => (
                 <DropdownMenuItem
                   key={label}

@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { FollowButton } from '@/features/work-items/follow-button';
 import { HoursMeter } from '@/features/work-items/hours-meter';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
@@ -157,10 +158,13 @@ export function TaskSummary({
       >
         {title}
       </SheetTitle>
-      <SheetDescription className="text-sm text-primary-foreground">
-        {type} {item.id}
-        {owner ? `, ${owner}` : ', unassigned'}
-      </SheetDescription>
+      <div className="flex items-center justify-between gap-3">
+        <SheetDescription className="min-w-0 text-sm break-words text-primary-foreground">
+          {type} {item.id}
+          {owner ? `, ${owner}` : ', unassigned'}
+        </SheetDescription>
+        <FollowButton id={item.id!} />
+      </div>
       <div className="flex items-center justify-between gap-3">
         <button
           type="button"

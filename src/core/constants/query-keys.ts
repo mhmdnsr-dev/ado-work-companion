@@ -2,6 +2,8 @@
  * TanStack Query keys — shared by web and a future Expo client.
  */
 export const adoQueryKeys = {
+  /** Everything I follow in the organization. */
+  follows: (organization: string) => ['ado', 'follows', organization] as const,
   projects: {
     all: ['ado', 'projects'] as const,
     list: (organization: string, stateFilter: string) =>

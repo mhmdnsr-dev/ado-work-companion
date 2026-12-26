@@ -63,7 +63,21 @@ export const ClockIcon = icon(
   <path d="M12 7.5V12l3 2" />,
 );
 
+/** A bell: news about an item. */
+export const FollowIcon = icon(
+  <>
+    <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" />
+    <path d="M10.5 21.2h3" />
+  </>,
+);
+
 export const SendIcon = icon(<path d="M4 11.5L20 4l-6 16-3-6.5z" />);
+
+export const ReplyIcon = icon(
+  <g fill="none">
+    <path d="M9 5.5L4 10.5l5 5M4 10.5h9a7 7 0 0 1 7 7v1.5" />
+  </g>,
+);
 
 export const MoveIcon = icon(
   <g fill="none">

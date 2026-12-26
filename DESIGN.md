@@ -74,6 +74,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
   - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
   - **Log time**: half-hour steps or typing, with the effect shown before saving. Over-runs are explained, not blocked.
+- **Follow** (`useFollow`, `FollowButton`) is Azure DevOps' own follow, so the website shows it too and emails come with it; the toast says so. It's a labelled button on every task screen and an entry in the row menu. **Pin** is different: it keeps an item on this phone and tells nobody.
 - **Undo** is on every quick save (`useWorkItemUpdate`).
 
 ### Today timesheet (`src/features/timesheet`)
@@ -112,7 +113,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Mentions** shows, for each item, the newest comment that names me, even if others wrote after it: that's the one waiting for an answer. **Following** shows the latest comment or change.
 - **You replied** marks an item I already answered.
 - **New** is a coral dot, a count on the Inbox tab, and "New" for screen readers. ADO keeps no read state, so it's remembered per device. Opening an item marks it read. My own changes, and items I answered, are never new. On first use only the last 3 days count.
-- Tapping an entry opens the task screen at its comment box.
+- Tapping an entry opens the task screen at its comment box. **Reply** (`ReplySheet`) answers without leaving the list: the comment, then a box that already names its author. Following's replies don't name anyone. It shares its draft and its box (`useCommentDraft`, `CommentBox`) with the task screen, so text started in one is in the other. Nothing to answer, no button.
 
 ### Search (`src/features/search`)
 

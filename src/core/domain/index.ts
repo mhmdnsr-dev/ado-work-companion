@@ -1,3 +1,4 @@
+export { findFollow, followFilter } from './follows';
 export {
   plannedHoursPerDay,
   sprintsToAskForHours,
