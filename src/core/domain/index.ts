@@ -83,6 +83,7 @@ export {
   buildMyWork,
   currentIterationPaths,
   iterationLabel,
+  recentlyEndedIterations,
   type MyWork,
   type MyWorkGroup,
 } from './my-work';

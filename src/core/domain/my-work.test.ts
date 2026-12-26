@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WorkItem } from '../types/work-items';
-import { buildMyWork, currentIterationPaths, iterationLabel } from './my-work';
+import {
+  buildMyWork,
+  currentIterationPaths,
+  iterationLabel,
+  recentlyEndedIterations,
+} from './my-work';
 import { buildWorkItemStateLookup } from './work-item-hierarchy';
 
 const NOW = 'Shop\\Sprint 5';
@@ -36,11 +41,16 @@ const story = (id: number): WorkItem => ({
   fields: { 'System.WorkItemType': 'User Story', 'System.State': 'Active' },
 });
 
-function build(items: WorkItem[], currentIterations = new Set([NOW])) {
+function build(
+  items: WorkItem[],
+  currentIterations = new Set([NOW]),
+  endedIterations = new Map<string, number>(),
+) {
   return buildMyWork({
     items,
     parents: new Map([10, 20].map((id) => [id, story(id)])),
     currentIterations,
+    endedIterations,
     stateLookup: buildWorkItemStateLookup([
       {
         name: 'Task',
@@ -90,6 +100,35 @@ describe('buildMyWork', () => {
     expect(build([task(1, 'New')], new Set()).next).toHaveLength(1);
   });
 
+  it('keeps unstarted tasks next when their sprint has just ended', () => {
+    const ended = new Map([
+      ['Shop\\Sprint 3', 90],
+      ['Shop\\Sprint 4', 100],
+      // Another team's sprint, without anything of mine.
+      ['Shop\\Other 9', 103],
+    ]);
+    const items = [
+      task(1, 'New'),
+      task(2, 'New', { sprint: 'Shop\\Sprint 4', hours: 2 }),
+      task(3, 'New', { sprint: 'Shop\\Sprint 3' }),
+      task(4, 'New', { sprint: 'Shop\\Sprint 6' }),
+      task(5, 'Active', { sprint: 'Shop\\Sprint 4' }),
+    ];
+    const { focus, next, later, leftover, nextHours } = build(
+      items,
+      new Set([NOW]),
+      ended,
+    );
+    const ids = (groups: typeof next) =>
+      groups.flatMap((group) => group.items.map((item) => item.id)).sort();
+    expect(ids(next)).toEqual([1, 2]);
+    expect([...leftover]).toEqual([2]);
+    expect(nextHours).toBe(2);
+    expect(ids(later)).toEqual([3, 4]);
+    expect(focus.map((item) => item.id)).toEqual([5]);
+    expect(build(items).leftover.size).toBe(0);
+  });
+
   it('hides custom finished states', () => {
     const { focus, next, later } = build([task(1, 'Signed off')]);
     expect([focus, next, later]).toEqual([[], [], []]);
@@ -129,6 +168,27 @@ describe('currentIterationPaths', () => {
       { name: 'A', path: 'A', attributes: { ...attributes, timeFrame: 'current' } },
     ]);
     expect([...paths]).toEqual(['A']);
+  });
+});
+
+describe('recentlyEndedIterations', () => {
+  it('finds sprints that ended in the last two weeks', () => {
+    const ending = (path: string, finishDate?: string) => ({
+      name: path,
+      path,
+      attributes: { finishDate },
+    });
+    const ended = recentlyEndedIterations(
+      [
+        ending('Today', '2026-12-26T00:00:00Z'),
+        ending('Yesterday', '2026-12-25T00:00:00Z'),
+        ending('Two weeks', '2026-12-12T00:00:00Z'),
+        ending('Older', '2026-12-11T00:00:00Z'),
+        ending('Undated'),
+      ],
+      new Date(2026, 11, 26, 18),
+    );
+    expect([...ended.keys()]).toEqual(['Yesterday', 'Two weeks']);
   });
 });
 

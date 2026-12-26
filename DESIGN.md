@@ -64,7 +64,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### My Work (`src/features/my-work`)
 
-- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint; **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next. An empty section keeps its heading and says why it's empty; it never just disappears.
+- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint, plus what's left from the sprint that just ended (within 14 days, marked "From Sprint 3"); **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next. An empty section keeps its heading and says why it's empty; it never just disappears.
 - **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the state, hours left, title (3 lines), Log time, and Comment. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid. A mint bar shows hours done against hours left once something is logged (`HoursMeter`, also on the task screen).
 - **Nudge** (`Nudge`, rules in `workItemNudge`): one coral line on a started card when it's tagged Blocked, has no hours left, or hasn't changed for 4 days, in that order. Tapping it opens the matching sheet, so nothing changes by itself. Dismissing hides it on this device until the item changes. On the board, only my own cards get one.
 - **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.

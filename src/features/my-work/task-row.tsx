@@ -4,7 +4,6 @@ import { Ellipsis } from 'lucide-react';
 
 import {
   fieldString,
-  iterationLabel,
   type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
@@ -35,7 +34,7 @@ export function TaskRow({
   item,
   typeLookup,
   stateLookup,
-  showSprint,
+  sprint,
   onOpen,
   onComment,
   onChangeState,
@@ -44,8 +43,8 @@ export function TaskRow({
   item: WorkItem;
   typeLookup: WorkItemTypeLookup;
   stateLookup?: WorkItemStateLookup;
-  /** Names the item's sprint, for lists that mix several. */
-  showSprint: boolean;
+  /** The item's sprint, where it isn't obvious. Empty to leave it out. */
+  sprint: string;
 } & TaskRowActions) {
   const id = item.id!;
   const title = fieldString(item, 'System.Title') || 'Untitled';
@@ -75,7 +74,7 @@ export function TaskRow({
           item={item}
           typeLookup={typeLookup}
           stateLookup={stateLookup}
-          meta={[state, showSprint ? iterationLabel(item) : '']}
+          meta={[state, sprint]}
           onOpen={onOpen}
         />
         {/* Not modal: its items open sheets, which a closing modal menu would hide. */}

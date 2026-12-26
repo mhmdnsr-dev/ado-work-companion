@@ -60,13 +60,17 @@ export const WORK_ITEM_TYPES = [
   },
 ];
 
+/** Sprint dates move with today, so the tests don't age. */
+const fromToday = (days: number) =>
+  `${new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)}T00:00:00Z`;
+
 export const CURRENT_SPRINT = {
   id: 'sprint-current',
   name: 'Sprint Current',
   path: `${MOCK_PROJECT}\\Sprint Current`,
   attributes: {
-    startDate: '2026-10-01T00:00:00Z',
-    finishDate: '2026-11-11T00:00:00Z',
+    startDate: fromToday(-21),
+    finishDate: fromToday(20),
     timeFrame: 'current',
   },
 };
@@ -76,8 +80,8 @@ export const FUTURE_SPRINT = {
   name: 'Sprint Future',
   path: `${MOCK_PROJECT}\\Sprint Future`,
   attributes: {
-    startDate: '2026-11-12T00:00:00Z',
-    finishDate: '2026-12-23T00:00:00Z',
+    startDate: fromToday(21),
+    finishDate: fromToday(62),
     timeFrame: 'future',
   },
 };

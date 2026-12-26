@@ -2,6 +2,7 @@
 
 import {
   fieldString,
+  iterationLabel,
   type MyWorkGroup,
   type WorkItemStateLookup,
   type WorkItemTypeLookup,
@@ -16,6 +17,7 @@ export function StoryGroup({
   typeLookup,
   stateLookup,
   showSprint = false,
+  leftover,
   ...actions
 }: {
   group: MyWorkGroup;
@@ -24,6 +26,8 @@ export function StoryGroup({
   stateLookup?: WorkItemStateLookup;
   /** Names each item's sprint, for lists that mix several. */
   showSprint?: boolean;
+  /** Items to mark as left over from the sprint that just ended. */
+  leftover?: ReadonlySet<number>;
 } & TaskRowActions) {
   const { story, items } = group;
   const title = story ? fieldString(story, 'System.Title') || 'Untitled' : '';
@@ -49,7 +53,13 @@ export function StoryGroup({
               item={item}
               typeLookup={typeLookup}
               stateLookup={stateLookup}
-              showSprint={showSprint}
+              sprint={
+                showSprint
+                  ? iterationLabel(item)
+                  : leftover?.has(item.id!)
+                    ? `From ${iterationLabel(item)}`
+                    : ''
+              }
               {...actions}
             />
           </li>

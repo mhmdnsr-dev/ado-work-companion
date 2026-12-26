@@ -99,7 +99,12 @@ export function WorkSections({
         {work.next.length > 0 ? (
           <div className="grid items-start gap-2 md:grid-cols-2 md:gap-4">
             {work.next.map((group) => (
-              <StoryGroup key={group.story?.id ?? 0} group={group} {...groupProps} />
+              <StoryGroup
+                key={group.story?.id ?? 0}
+                group={group}
+                leftover={work.leftover}
+                {...groupProps}
+              />
             ))}
           </div>
         ) : (
