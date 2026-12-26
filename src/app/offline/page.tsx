@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { WifiOff } from 'lucide-react';
 
 import { APP_INFO } from '@core/constants';
 
@@ -19,19 +20,22 @@ export default function OfflinePage() {
       id="main-content"
       className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center gap-6 px-6 py-16 text-center"
     >
+      <span
+        aria-hidden
+        className="grid size-20 place-items-center rounded-full bg-primary text-primary-foreground"
+      >
+        <WifiOff className="size-9" strokeWidth={2.25} />
+      </span>
       <div className="space-y-2">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-          Offline
-        </p>
-        <h1 className="text-2xl font-semibold tracking-tight">You’re offline</h1>
-        <p className="text-sm text-muted-foreground md:text-base">
-          {APP_INFO.shortName} needs a network connection to reach Azure DevOps. Some
-          cached pages may still open; reconnect to load projects and work items.
+        <h1 className="text-3xl font-extrabold">You’re offline</h1>
+        <p className="text-muted-foreground">
+          {APP_INFO.shortName} needs a connection to reach Azure DevOps. Nothing you saved
+          is lost.
         </p>
       </div>
       <Link
         href="/"
-        className="inline-flex h-11 items-center justify-center rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+        className="inline-flex h-13 items-center justify-center rounded-full bg-primary px-8 text-base font-bold text-primary-foreground focus-visible:rounded-full"
       >
         Try again
       </Link>

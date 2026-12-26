@@ -18,6 +18,8 @@ import {
   buildSprintStateBreakdown,
   buildWorkItemStateLookup,
   buildWorkItemTypeLookup,
+  fieldString,
+  identityDisplayName,
   filterWorkItemsByAssignee,
   isCountedSprintWork,
   isSprintWorkDone,
@@ -51,7 +53,8 @@ import { SprintBurndownChart } from '@/features/dashboard/sprint-burndown-chart'
 import { SprintNativeBurndownImage } from '@/features/dashboard/sprint-native-burndown-image';
 import { SprintStateBar } from '@/features/dashboard/sprint-state-bar';
 import { SprintSummary } from '@/features/dashboard/sprint-summary';
-import { WorkItemTree, toFlatNodes } from '@/features/work-items/work-item-tree';
+import { Disclosure } from '@/features/work-items/disclosure';
+import { WorkItemRow } from '@/features/work-items/work-item-row';
 import { cn } from '@/lib/utils';
 
 const WorkItemDetailSheet = dynamic(
@@ -435,10 +438,6 @@ export function SprintBurndownPanel() {
     () => selectOpenSprintWork(scopedItems, stateLookup),
     [scopedItems, stateLookup],
   );
-  const openNodes = useMemo(
-    () => toFlatNodes(openWork.slice(0, OPEN_WORK_LIMIT)),
-    [openWork],
-  );
   const breakdown = useMemo(
     () => buildSprintStateBreakdown(scopedItems, stateLookup),
     [scopedItems, stateLookup],
@@ -494,6 +493,9 @@ export function SprintBurndownPanel() {
   const model = isMemberView ? memberModel : teamModel;
   const snapshot = isMemberView ? memberStats : teamSnapshot;
   const ready = Boolean(model && snapshot && !chartsQuery.isError);
+  const burndownChart = model ? (
+    <SprintBurndownChart series={model.series} refreshing={chartsQuery.isFetching} />
+  ) : null;
 
   if (!hydrated) {
     return <Skeleton className="h-72 w-full rounded-xl" />;
@@ -505,9 +507,7 @@ export function SprintBurndownPanel() {
         <FolderKanban className="size-4" />
         <AlertTitle>Choose a project for your sprint</AlertTitle>
         <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <span>
-            The dashboard needs an active project and a team with a current sprint.
-          </span>
+          <span>The sprint view needs a project and a team with a current sprint.</span>
           <Button asChild className="touch-target h-11 shrink-0">
             <Link href="/settings">Open Settings</Link>
           </Button>
@@ -556,8 +556,8 @@ export function SprintBurndownPanel() {
       </div>
 
       {currentSprint && resolvedTeam ? (
-        <p className="-mt-1 text-xs text-muted-foreground">
-          <span className="font-medium text-foreground">{currentSprint.name}</span> ·{' '}
+        <p className="-mt-1 px-1.5 text-sm text-muted-foreground">
+          <span className="font-bold text-foreground">{currentSprint.name}</span> ·{' '}
           {formatDate(currentSprint.attributes?.startDate)} –{' '}
           {formatDate(currentSprint.attributes?.finishDate)}
         </p>
@@ -610,7 +610,7 @@ export function SprintBurndownPanel() {
         // Phones read top to bottom: numbers, then the work to update, then charts.
         // From lg the open work becomes the left column beside them.
         <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-          <section className="rounded-xl border border-border bg-card p-4 lg:col-start-2 lg:row-start-1">
+          <div className="lg:col-start-2 lg:row-start-1">
             <SprintSummary
               scopeLabel={
                 isMe
@@ -627,21 +627,21 @@ export function SprintBurndownPanel() {
               daysElapsed={model.metrics.daysElapsed}
               daysRemaining={model.metrics.daysRemaining}
             />
-          </section>
+          </div>
           <section
             aria-labelledby="open-work-heading"
             className="space-y-2 lg:col-start-1 lg:row-span-4 lg:row-start-1"
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 id="open-work-heading" className="text-sm font-semibold">
+            <div className="flex items-center justify-between gap-2 px-1.5">
+              <h2 id="open-work-heading" className="text-lg font-bold">
                 {isMe ? 'Your open work' : 'Open work'}{' '}
-                <span className="font-normal text-muted-foreground tabular-nums">
+                <span className="text-sm font-normal text-muted-foreground tabular-nums">
                   {openWork.length}
                 </span>
               </h2>
               <Link
                 href="/search"
-                className="touch-target flex items-center text-xs font-semibold text-action hover:underline"
+                className="touch-target flex items-center text-sm font-bold text-action hover:underline"
               >
                 All work items
               </Link>
@@ -654,16 +654,28 @@ export function SprintBurndownPanel() {
               />
             ) : (
               <>
-                <WorkItemTree
-                  label={isMe ? 'Your open work' : 'Open work'}
-                  roots={openNodes}
-                  onOpen={openItem}
-                  selectedId={selectedId}
-                  stateLookup={stateLookup}
-                  typeLookup={typeLookup}
-                />
+                <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+                  {openWork.slice(0, OPEN_WORK_LIMIT).map((item) => (
+                    <li key={item.id} className="flex">
+                      <WorkItemRow
+                        item={item}
+                        typeLookup={typeLookup}
+                        meta={[
+                          fieldString(item, 'System.State'),
+                          // Whose it is only matters when several people are listed.
+                          isMemberView
+                            ? ''
+                            : identityDisplayName(item.fields?.['System.AssignedTo']) ||
+                              'Unassigned',
+                        ]}
+                        onOpen={openItem}
+                        className="pe-4"
+                      />
+                    </li>
+                  ))}
+                </ul>
                 {openWork.length > OPEN_WORK_LIMIT ? (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="px-1.5 text-sm text-muted-foreground">
                     Showing {OPEN_WORK_LIMIT} of {openWork.length}.{' '}
                     <Link
                       href="/search"
@@ -678,53 +690,62 @@ export function SprintBurndownPanel() {
           </section>
           <section
             aria-labelledby="burndown-heading"
-            className="space-y-3 rounded-xl border border-border bg-card p-4 lg:col-start-2"
+            className="space-y-3 rounded-xl bg-card p-5 lg:col-start-2"
           >
-            <h2 id="burndown-heading" className="text-sm font-semibold">
+            <h2 id="burndown-heading" className="text-lg font-bold">
               Burndown
             </h2>
             {!isMemberView && usesRestTeamCharts && nativeChartPath ? (
-              <SprintNativeBurndownImage chartPath={nativeChartPath} className="w-full" />
-            ) : (
-              <SprintBurndownChart
-                series={model.series}
-                refreshing={chartsQuery.isFetching}
+              <SprintNativeBurndownImage
+                key={nativeChartPath}
+                chartPath={nativeChartPath}
+                className="w-full"
+                fallback={
+                  <>
+                    {burndownChart}
+                    <p className="text-sm text-muted-foreground">
+                      Estimated from the sprint’s current items. For the exact daily
+                      history, give your token the Analytics (Read) permission.
+                    </p>
+                  </>
+                }
               />
+            ) : (
+              burndownChart
             )}
           </section>
           <section
             aria-labelledby="state-heading"
-            className="space-y-2 rounded-xl border border-border bg-card p-4 lg:col-start-2"
+            className="space-y-2 rounded-xl bg-card p-5 lg:col-start-2"
           >
-            <h2 id="state-heading" className="text-sm font-semibold">
+            <h2 id="state-heading" className="text-lg font-bold">
               By state
             </h2>
             <SprintStateBar slices={breakdown} />
           </section>
           {isMemberView && memberStats && memberModel ? (
-            <details className="rounded-xl border border-border bg-card px-4 lg:col-start-2">
-              <summary className="touch-target flex cursor-pointer items-center text-sm font-semibold">
-                Sprint details
-              </summary>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 pb-4 text-sm">
-                <dt className="text-muted-foreground">Original estimate</dt>
-                <dd className="text-right tabular-nums">
-                  {memberStats.originalEstimateHours}h
-                </dd>
-                <dt className="text-muted-foreground">Avg burndown</dt>
-                <dd className="text-right tabular-nums">
-                  {memberModel.metrics.averageBurndownPerDay}h/day
-                </dd>
-                <dt className="text-muted-foreground">Assigned items</dt>
-                <dd className="text-right tabular-nums">{memberStats.totalTasks}</dd>
-                {memberStats.tasksByType.map((row) => (
-                  <Fragment key={row.type}>
-                    <dt className="ps-3 text-muted-foreground">{row.type}</dt>
-                    <dd className="text-right tabular-nums">{row.count}</dd>
-                  </Fragment>
-                ))}
-              </dl>
-            </details>
+            <div className="lg:col-start-2">
+              <Disclosure title="Sprint details">
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                  <dt className="text-muted-foreground">Original estimate</dt>
+                  <dd className="text-right tabular-nums">
+                    {memberStats.originalEstimateHours}h
+                  </dd>
+                  <dt className="text-muted-foreground">Avg burndown</dt>
+                  <dd className="text-right tabular-nums">
+                    {memberModel.metrics.averageBurndownPerDay}h/day
+                  </dd>
+                  <dt className="text-muted-foreground">Assigned items</dt>
+                  <dd className="text-right tabular-nums">{memberStats.totalTasks}</dd>
+                  {memberStats.tasksByType.map((row) => (
+                    <Fragment key={row.type}>
+                      <dt className="ps-3 text-muted-foreground">{row.type}</dt>
+                      <dd className="text-right tabular-nums">{row.count}</dd>
+                    </Fragment>
+                  ))}
+                </dl>
+              </Disclosure>
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -745,24 +766,16 @@ export function SprintBurndownPanel() {
           showCloseButton={false}
           className={cn(
             'gap-0 p-0',
-            desktop
-              ? 'w-full sm:max-w-md'
-              : 'mobile-safe-bottom max-h-[88dvh] rounded-t-2xl',
+            desktop ? 'w-full sm:max-w-md' : 'mobile-safe-bottom max-h-[88dvh]',
           )}
         >
-          {!desktop ? (
-            <span
-              aria-hidden
-              className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border"
-            />
-          ) : null}
-          <SheetHeader className="border-b border-border px-4 py-3">
-            <SheetTitle className="text-base">Sprint scope</SheetTitle>
-            <SheetDescription className="text-xs">
+          <SheetHeader className="px-5 pt-5 pb-2">
+            <SheetTitle className="text-xl font-bold">Sprint scope</SheetTitle>
+            <SheetDescription>
               Pick the team whose current sprint to show, and whose work.
             </SheetDescription>
           </SheetHeader>
-          <div className="grid gap-4 px-4 py-4">
+          <div className="grid gap-4 px-5 py-3">
             <div className="space-y-2">
               <Label htmlFor="dashboard-team">Team</Label>
               <SearchableSelect
@@ -802,9 +815,9 @@ export function SprintBurndownPanel() {
               />
             </div>
           </div>
-          <SheetFooter className="border-t border-border px-4 py-3">
+          <SheetFooter className="px-5 pt-3 pb-5">
             <SheetClose asChild>
-              <Button type="button" className="touch-target h-11 w-full">
+              <Button type="button" className="h-13 w-full text-base font-bold">
                 Done
               </Button>
             </SheetClose>

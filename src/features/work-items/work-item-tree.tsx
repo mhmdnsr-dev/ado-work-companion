@@ -16,7 +16,6 @@ import {
   type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
-import type { WorkItem } from '@core/types';
 import {
   STATE_DOT_CLASS,
   formatHours,
@@ -37,11 +36,6 @@ const GUTTER_CENTER = 16;
 /** Vertical centre of the title line; rails elbow in here. */
 const TITLE_CENTER = 20;
 const NO_COLLAPSED: ReadonlySet<number> = new Set();
-
-/** Wraps plain items as childless nodes so flat lists reuse the tree rows. */
-export function toFlatNodes(items: WorkItem[]): WorkItemHierarchyNode[] {
-  return items.map((item) => ({ item, children: [] }));
-}
 
 function railStyles(row: VisibleHierarchyRow): CSSProperties[] {
   const rails: CSSProperties[] = [];

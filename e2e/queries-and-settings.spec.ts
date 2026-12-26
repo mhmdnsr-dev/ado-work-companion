@@ -26,10 +26,12 @@ test.describe('queries', () => {
     const details = page.getByRole('region', { name: 'Query details' });
     await expect(details.getByRole('heading', { name: 'Active bugs' })).toBeVisible();
     // No Run button to press: results are already there.
-    await expect(details.getByRole('treeitem')).toHaveCount(2, { timeout: 20_000 });
+    await expect(
+      details.getByRole('list', { name: 'Query results' }).getByRole('button'),
+    ).toHaveCount(2, { timeout: 20_000 });
     await expect(details.getByText('2 work items')).toBeVisible();
 
-    await details.getByText('Show WIQL').click();
+    await details.getByRole('button', { name: 'Show WIQL' }).click();
     await expect(details.getByText(/\[System\.WorkItemType\] = 'Bug'/)).toBeVisible();
   });
 

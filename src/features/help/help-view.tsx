@@ -140,7 +140,7 @@ export function HelpView() {
           <BrandLockup width={320} priority />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+          <h1 className="text-[1.75rem] leading-9 font-extrabold md:text-4xl">
             Help & About
           </h1>
           <Badge variant="secondary">v{APP_INFO.version}</Badge>
@@ -167,7 +167,7 @@ export function HelpView() {
 
       <nav
         aria-label="Help sections"
-        className="sticky top-0 z-20 -mx-4 flex scrollbar-none gap-2 overflow-x-auto border-y border-border bg-background/85 [mask-image:linear-gradient(to_right,black_88%,transparent)] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-md md:mx-0 md:flex-wrap md:border-x-0 md:[mask-image:none] md:px-0"
+        className="sticky top-0 z-20 -mx-4 flex scrollbar-none gap-2 overflow-x-auto bg-background/90 [mask-image:linear-gradient(to_right,black_88%,transparent)] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-md md:mx-0 md:flex-wrap md:[mask-image:none] md:px-0"
       >
         {[
           ['connect-heading', 'Connect'],
@@ -179,16 +179,19 @@ export function HelpView() {
           <a
             key={id}
             href={`#${id}`}
-            className="relative inline-flex h-9 shrink-0 items-center rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:bg-accent active:bg-muted"
+            className="relative inline-flex h-9 shrink-0 items-center rounded-full bg-card px-4 text-sm font-semibold transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:bg-accent active:bg-muted"
           >
             {label}
           </a>
         ))}
       </nav>
 
-      <div className="divide-y divide-border">
-        <section className="space-y-4 py-8" aria-labelledby="connect-heading">
-          <h2 id="connect-heading" className="scroll-mt-20 text-xl font-semibold">
+      <div className="space-y-3 pt-2 md:space-y-5">
+        <section
+          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
+          aria-labelledby="connect-heading"
+        >
+          <h2 id="connect-heading" className="scroll-mt-24 text-xl font-bold">
             Connect Azure DevOps
           </h2>
           <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
@@ -197,7 +200,7 @@ export function HelpView() {
             <li>Choose a project, save, and test the connection.</li>
           </ol>
           <div className="space-y-2 text-sm">
-            <p className="font-medium">Recommended token permissions</p>
+            <p className="font-bold">Recommended token permissions</p>
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
               {PAT_PERMISSIONS.map((permission) => (
                 <li key={permission}>{permission}</li>
@@ -222,37 +225,40 @@ export function HelpView() {
           </a>
         </section>
 
-        <section className="space-y-4 py-8" aria-labelledby="workflow-heading">
-          <h2 id="workflow-heading" className="scroll-mt-20 text-xl font-semibold">
+        <section
+          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
+          aria-labelledby="workflow-heading"
+        >
+          <h2 id="workflow-heading" className="scroll-mt-24 text-xl font-bold">
             Daily workflow
           </h2>
           <dl className="space-y-4 text-sm">
             <div>
-              <dt className="font-medium">My Work</dt>
+              <dt className="font-bold">My Work</dt>
               <dd className="mt-1 text-muted-foreground">
                 Your open tasks. Open one to change its state, log hours, or comment.
               </dd>
             </div>
             <div>
-              <dt className="font-medium">Inbox</dt>
+              <dt className="font-bold">Inbox</dt>
               <dd className="mt-1 text-muted-foreground">
                 Work items that mention you, and the ones you follow.
               </dd>
             </div>
             <div>
-              <dt className="font-medium">Search</dt>
+              <dt className="font-bold">Search</dt>
               <dd className="mt-1 text-muted-foreground">
                 Find any work item in the project, by title, ID, or filter.
               </dd>
             </div>
             <div>
-              <dt className="font-medium">Sprint</dt>
+              <dt className="font-bold">Sprint</dt>
               <dd className="mt-1 text-muted-foreground">
                 Remaining work and burndown, for you or the whole team.
               </dd>
             </div>
             <div>
-              <dt className="font-medium">Queries</dt>
+              <dt className="font-bold">Queries</dt>
               <dd className="mt-1 text-muted-foreground">
                 Browse and run saved Azure DevOps queries for the selected project.
               </dd>
@@ -260,8 +266,11 @@ export function HelpView() {
           </dl>
         </section>
 
-        <section className="space-y-4 py-8" aria-labelledby="install-heading">
-          <h2 id="install-heading" className="scroll-mt-20 text-xl font-semibold">
+        <section
+          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
+          aria-labelledby="install-heading"
+        >
+          <h2 id="install-heading" className="scroll-mt-24 text-xl font-bold">
             Install the app
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -270,8 +279,11 @@ export function HelpView() {
           </p>
         </section>
 
-        <section className="space-y-4 py-8" aria-labelledby="about-heading">
-          <h2 id="about-heading" className="scroll-mt-20 text-xl font-semibold">
+        <section
+          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
+          aria-labelledby="about-heading"
+        >
+          <h2 id="about-heading" className="scroll-mt-24 text-xl font-bold">
             About
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -310,9 +322,12 @@ export function HelpView() {
           </nav>
         </section>
 
-        <section className="space-y-4 py-8" aria-labelledby="contact-heading">
+        <section
+          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
+          aria-labelledby="contact-heading"
+        >
           <div className="space-y-1">
-            <h2 id="contact-heading" className="scroll-mt-20 text-xl font-semibold">
+            <h2 id="contact-heading" className="scroll-mt-24 text-xl font-bold">
               Contact
             </h2>
             <p className="text-sm text-muted-foreground">

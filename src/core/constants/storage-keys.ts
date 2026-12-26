@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   PAT_COOKIE_LIFETIME: 'ado.patCookieLifetime',
   REMEMBER_PAT: 'ado.rememberPat',
   PAT: 'ado.pat',
+  /** Retired 2026-12 (the page shortcuts repeated the navigation); only cleared. */
   FAVORITES: 'ado.favorites',
   CONNECTION_STATUS: 'ado.connectionStatus',
   WORK_ITEM_FILTERS: 'ado.workItemFilters',

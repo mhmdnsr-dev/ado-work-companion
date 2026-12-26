@@ -128,22 +128,8 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 md:gap-8">
-      <header className="hidden space-y-1 md:block">
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Settings</h1>
-        <p className="text-sm text-muted-foreground md:text-base">
-          Manage your Azure DevOps connection and this device’s preferences
-          {settings.organization ? (
-            <>
-              {' ('}
-              <span className="font-medium text-foreground">{settings.organization}</span>
-              {').'}
-            </>
-          ) : (
-            '.'
-          )}
-        </p>
-      </header>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 md:gap-5">
+      <h1 className="hidden text-3xl font-extrabold md:block">Settings</h1>
 
       <ConfigurationForm mode="settings" onResetComplete={onConnectionReset} />
 
@@ -156,7 +142,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         <div
           role="radiogroup"
           aria-labelledby="settings-appearance"
-          className="grid grid-cols-3 gap-1 rounded-lg border border-border bg-muted/40 p-1"
+          className="grid grid-cols-3 gap-1 rounded-full bg-secondary p-[3px]"
         >
           {THEME_OPTIONS.map(({ value, label, description, Icon }) => {
             const selected = currentTheme === value;
@@ -168,8 +154,9 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
                 aria-checked={selected}
                 title={description}
                 className={cn(
-                  'flex min-h-11 items-center justify-center gap-2 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                  selected && 'bg-background text-foreground shadow-xs',
+                  'flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full',
+                  selected &&
+                    'bg-primary text-primary-foreground hover:text-primary-foreground',
                 )}
                 onClick={() => void onThemeChange(value)}
               >
@@ -229,7 +216,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 
       <SettingsSection
         title="Local data"
-        description="Clears saved work item filters, collapsed tree groups, dashboard picks, favorites, and the daily target on this device. Your connection and theme stay."
+        description="Clears saved work item filters, collapsed tree groups, sprint picks, and the daily target on this device. Your connection and theme stay."
         labelledBy="settings-local-data"
       >
         <Button
@@ -291,7 +278,7 @@ function DailyTargetSection() {
   );
 }
 
-/** A settings group: a quiet heading above one card, like platform settings lists. */
+/** One settings card: what it's about, a line on what it does, then the control. */
 function SettingsSection({
   title,
   description,
@@ -304,19 +291,14 @@ function SettingsSection({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={labelledBy} className="space-y-2">
-      <div className="space-y-0.5 px-1">
-        <h2
-          id={labelledBy}
-          className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-        >
-          {title}
-        </h2>
-        {description ? (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        ) : null}
-      </div>
-      <div className="rounded-xl border border-border bg-card p-4">{children}</div>
+    <section aria-labelledby={labelledBy} className="rounded-xl bg-card p-5">
+      <h2 id={labelledBy} className="text-lg font-bold">
+        {title}
+      </h2>
+      {description ? (
+        <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+      ) : null}
+      <div className="mt-4">{children}</div>
     </section>
   );
 }

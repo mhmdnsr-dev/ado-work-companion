@@ -5,7 +5,7 @@ import { buildPatAuthorizationHeader } from '@core/utils';
 
 import { applyCorsHeaders, corsPreflightResponse, jsonWithCors } from '@/lib/server/cors';
 import { readPatFromRequest } from '@/lib/server/pat-cookie';
-import { adoProxyRateLimit, clientIpFromRequest } from '@/lib/server/rate-limit';
+import { clientIpFromRequest, isAdoProxyLimited } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -20,8 +20,8 @@ const ADO_HOST = 'dev.azure.com';
  * Proxied to:   `https://dev.azure.com/{organization}/_apis/...`
  */
 async function proxy(request: NextRequest, pathSegments: string[]): Promise<Response> {
-  const ip = clientIpFromRequest(request);
-  if (adoProxyRateLimit.isLimited(ip)) {
+  const pat = readPatFromRequest(request);
+  if (isAdoProxyLimited(clientIpFromRequest(request), pat)) {
     return jsonWithCors(
       request,
       { message: 'Too many requests. Please try again shortly.' },
@@ -37,7 +37,6 @@ async function proxy(request: NextRequest, pathSegments: string[]): Promise<Resp
     );
   }
 
-  const pat = readPatFromRequest(request);
   if (!pat) {
     return jsonWithCors(
       request,
