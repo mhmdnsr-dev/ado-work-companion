@@ -89,6 +89,8 @@ describe('sprint dashboard helpers', () => {
     ];
     const summary = summarizeSprintWork(items);
     expect(summary).toEqual({
+      estimatedHours: 0,
+      unplannedCount: 0,
       remainingHours: 6,
       completedHours: 4,
       openCount: 2,
@@ -104,5 +106,24 @@ describe('sprint dashboard helpers', () => {
       isCompleted: (entry) => isSprintWorkDone(entry),
     });
     expect(model.metrics.remainingWork).toBe(summary.remainingHours);
+  });
+
+  it('adds up estimates, and counts open work without hours', () => {
+    const estimate = (entry: WorkItem, hours: number): WorkItem => ({
+      ...entry,
+      fields: { ...entry.fields, 'Microsoft.VSTS.Scheduling.OriginalEstimate': hours },
+    });
+    const noHours: WorkItem = {
+      id: 3,
+      fields: { 'System.WorkItemType': 'Task', 'System.State': 'New' },
+    };
+    const summary = summarizeSprintWork([
+      estimate(item(1, 'Task', 'Closed'), 5),
+      estimate(item(2, 'Task', 'Active'), 2.5),
+      estimate(item(4, 'User Story', 'Active', { children: [1, 2] }), 50),
+      estimate(item(5, 'Task', 'Removed'), 9),
+      noHours,
+    ]);
+    expect([summary.estimatedHours, summary.unplannedCount]).toEqual([7.5, 1]);
   });
 });

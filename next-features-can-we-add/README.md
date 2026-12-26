@@ -20,7 +20,7 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | [Native mobile app](native-mobile-app.md)               | XL   | high   | Expo app reusing `src/core`, with widgets, share extension and biometrics |
 | [Microsoft sign-in](microsoft-sign-in.md)               | L    | high   | Sign in with a work account instead of a token                            |
 | [Offline update queue](offline-update-queue.md)         | L    | high   | Read saved items offline and queue edits until back online                |
-| [Sprint capacity](sprint-capacity.md)                   | M    | medium | My remaining hours against the time left in the sprint                    |
+| [Sprint capacity for a team](sprint-capacity.md)        | M    | medium | Everyone's remaining hours against their time left                        |
 | [Sprint task templates](sprint-task-templates.md)       | M    | medium | Create my recurring sprint tasks from a saved template                    |
 | [Change several items at once](change-several-items.md) | M    | medium | Move, reassign or change the sprint of a selection                        |
 | [Share target](share-target.md)                         | S    | medium | Share phone screenshots straight to an item (Android)                     |
@@ -38,6 +38,7 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 
 ## Shipped
 
+- My sprint capacity (2026-12), as "Your hours" in Sprint > Progress.
 - Pinned items and opened items (2026-12), at the top of Search. Kept on the device; following in ADO was left out because it sends notifications.
 - Standup summary (2026-12): last active day, today and blocked, as text to copy or share.
 - Nudges for stuck work (2026-12): blocked, no hours left, or quiet for 4 days. Due dates and a blocked setting per team were left out.

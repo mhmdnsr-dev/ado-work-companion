@@ -22,6 +22,7 @@ import { usePwaInstall } from '@/components/pwa/pwa-install-provider';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfigurationForm } from '@/features/config';
+import { hoursSourceText, useHoursPerDay } from '@/features/timesheet';
 import { useDailyTarget } from '@/hooks';
 import { createLocalStorageAdapter } from '@/lib/adapters';
 import { cn } from '@/lib/utils';
@@ -237,12 +238,13 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 }
 
 function DailyTargetSection() {
-  const [target, setTarget] = useDailyTarget();
+  const [own, setTarget] = useDailyTarget();
+  const { hours: target, source, loading } = useHoursPerDay();
   const step = (delta: number) => setTarget(Math.min(24, Math.max(0.5, target + delta)));
   return (
     <SettingsSection
       title="Timesheet"
-      description="Hours to log per day, shown in My Work. Saved on this device."
+      description="Hours to log per day. It follows your sprint capacity in Azure DevOps, unless you set your own number on this device."
       labelledBy="settings-timesheet"
     >
       <div className="flex items-center justify-between gap-3">
@@ -254,13 +256,13 @@ function DailyTargetSection() {
             size="icon"
             className="size-11"
             aria-label="Half an hour less"
-            disabled={target <= 0.5}
+            disabled={loading || target <= 0.5}
             onClick={() => step(-0.5)}
           >
             <Minus className="size-4" />
           </Button>
           <output aria-live="polite" className="w-16 text-center font-bold tabular-nums">
-            {target} h
+            {loading ? '–' : target} h
           </output>
           <Button
             type="button"
@@ -268,13 +270,28 @@ function DailyTargetSection() {
             size="icon"
             className="size-11"
             aria-label="Half an hour more"
-            disabled={target >= 24}
+            disabled={loading || target >= 24}
             onClick={() => step(0.5)}
           >
             <Plus className="size-4" />
           </Button>
         </div>
       </div>
+      <p className="mt-2 text-sm text-muted-foreground">
+        {loading
+          ? 'Looking up your sprint capacity…'
+          : `${target} hours a day is ${hoursSourceText(source)}.`}
+      </p>
+      {own !== null ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3 h-11 w-full sm:w-auto"
+          onClick={() => setTarget(null)}
+        >
+          Use my sprint capacity
+        </Button>
+      ) : null}
     </SettingsSection>
   );
 }

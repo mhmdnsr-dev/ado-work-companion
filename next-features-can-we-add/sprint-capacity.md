@@ -1,4 +1,6 @@
-# Sprint capacity
+# Sprint capacity for a team
+
+My own capacity shipped in 2026-12 ("Your hours" in Sprint > Progress). What's left is the team view.
 
 Size: M · Impact: medium
 
@@ -13,13 +15,12 @@ Developers planning their own sprint, and leads checking the team.
 ## Rough scope
 
 - Read the team's capacity per person (hours per day, days off) for the current iteration.
-- Show "My capacity": remaining hours on my tasks against my available hours left in the sprint, with a simple over/under meter.
 - A team view at `md` and up (a table of people, capacity, assigned remaining); on phones, a list of people with one meter each.
 - Follow the `dataviz` skill for the meter, consistent with the Sprint charts.
 
 ## ADO APIs
 
-New: Work `capacities` and `teamdaysoff` for the iteration (`/{project}/{team}/_apis/work/teamsettings/iterations/{iterationId}/capacities`). Existing: `listTeamIterations`, `getIterationWorkItems`.
+Existing: `listIterationCapacities`, `listTeamDaysOff`, `listTeamIterations`, `getIterationWorkItems`.
 
 ## Open questions
 

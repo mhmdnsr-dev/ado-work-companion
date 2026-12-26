@@ -14,8 +14,6 @@ export function SprintMemberDetails({
   return (
     <Disclosure title="Sprint details">
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">Original estimate</dt>
-        <dd className="text-right tabular-nums">{stats.originalEstimateHours}h</dd>
         <dt className="text-muted-foreground">Avg burndown</dt>
         <dd className="text-right tabular-nums">
           {model.metrics.averageBurndownPerDay}h/day

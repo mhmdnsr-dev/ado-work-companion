@@ -16,6 +16,8 @@ import {
 import {
   getClassificationNode as getClassificationNodeRequest,
   getIterationWorkItems as getIterationWorkItemsRequest,
+  listIterationCapacities as listIterationCapacitiesRequest,
+  listTeamDaysOff as listTeamDaysOffRequest,
   getTeamSettings as getTeamSettingsRequest,
   listTeamIterations as listTeamIterationsRequest,
   listTeamMembers as listTeamMembersRequest,
@@ -319,6 +321,14 @@ export class AzureDevOpsApi {
 
   listWorkItemRelationTypes(options?: { signal?: AbortSignal }) {
     return listWorkItemRelationTypesRequest(this.transport, options);
+  }
+
+  listIterationCapacities(options: Parameters<typeof listIterationCapacitiesRequest>[1]) {
+    return listIterationCapacitiesRequest(this.transport, options);
+  }
+
+  listTeamDaysOff(options: Parameters<typeof listTeamDaysOffRequest>[1]) {
+    return listTeamDaysOffRequest(this.transport, options);
   }
 
   // --- Comments ---
