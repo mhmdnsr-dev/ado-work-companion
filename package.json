@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:local": "ADO_DEV_SIGN_IN=1 next dev --turbopack --hostname 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
@@ -19,8 +20,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test",
-    "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "opennextjs-cloudflare preview"
+    "cf:build": "node scripts/check-no-local-pat.mjs && opennextjs-cloudflare build",
+    "cf:preview": "node scripts/check-no-local-pat.mjs && opennextjs-cloudflare preview"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "10.2.9",

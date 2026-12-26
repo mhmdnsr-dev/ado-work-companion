@@ -49,6 +49,32 @@ export async function savePatCookie(
   return parsePatStatus(response);
 }
 
+/**
+ * Asks the dev server to sign in from `.env.local`. Resolves to null unless the
+ * app runs under `npm run dev:local`.
+ */
+export async function signInFromLocalEnv(): Promise<{
+  organization: string;
+  project?: string;
+} | null> {
+  const response = await fetch('/api/dev/sign-in', {
+    method: 'POST',
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (response.status === 404) return null;
+  const json = (await response.json()) as {
+    organization?: string;
+    project?: string;
+    message?: string;
+  };
+  if (!response.ok || !json.organization) {
+    console.warn(json.message ?? 'Local sign-in failed.');
+    return null;
+  }
+  return { organization: json.organization, project: json.project };
+}
+
 /** Clears the HttpOnly PAT cookie (Reset). */
 export async function clearPatCookie(): Promise<AdoPatStatus> {
   const response = await fetch('/api/config', {
