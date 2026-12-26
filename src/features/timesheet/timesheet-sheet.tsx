@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Minus, Plus } from 'lucide-react';
+import { Loader2, Megaphone, Minus, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -32,6 +32,7 @@ export function TimesheetSheet({
   moreTasks,
   project,
   onOpenItem,
+  onStandup,
   onUpdated,
   onClose,
 }: {
@@ -42,6 +43,7 @@ export function TimesheetSheet({
   moreTasks: WorkItem[];
   project: string;
   onOpenItem: (id: number) => void;
+  onStandup: () => void;
   onUpdated: () => Promise<void>;
   onClose: () => void;
 }) {
@@ -227,6 +229,16 @@ export function TimesheetSheet({
             )}
           </section>
         )}
+
+        <Button
+          type="button"
+          variant="outline"
+          className="mt-3 h-11 w-full font-bold"
+          onClick={onStandup}
+        >
+          <Megaphone className="size-4" aria-hidden />
+          Standup summary
+        </Button>
 
         <h3 className="mt-5 mb-1 text-lg font-bold">Log time</h3>
         {listed.length === 0 && moreTasks.length === 0 ? (
