@@ -1,0 +1,90 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { configureMockConnection, installAdoMocks } from './support/ado-mocks';
+
+const COMPLETED = 'Microsoft.VSTS.Scheduling.CompletedWork';
+
+const daysAgo = (days: number) => {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  date.setHours(12, 0, 0, 0);
+  return date.toISOString();
+};
+
+/** Task 101 got 2.5 hours from me and moved to Active, `days` ago. */
+async function open(page: Page, days: number) {
+  const store = await installAdoMocks(page);
+  const item = store[101]!;
+  const me = item.fields['System.AssignedTo'];
+  item.rev = 2;
+  item.history = {
+    1: { ...item.fields, 'System.State': 'New', 'System.ChangedDate': daysAgo(20) },
+  };
+  Object.assign(item.fields, {
+    [COMPLETED]: 2.5,
+    'System.ChangedBy': me,
+    'System.ChangedDate': daysAgo(days),
+  });
+  store[102]!.fields['System.Tags'] = 'Blocked';
+  await configureMockConnection(page);
+  await page.goto('/my-work');
+  return store;
+}
+
+test('makes the standup from my last day, and copies my edits', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, 1);
+  await page.getByRole('button', { name: 'Standup' }).click({ timeout: 20_000 });
+  const text = page.getByRole('dialog', { name: 'Standup' }).getByLabel('Standup text');
+  await expect(text).toHaveValue(
+    [
+      'Yesterday (2.5 h)',
+      '- #101 Implement search: 2.5 h, moved to Active',
+      '',
+      'Today',
+      '- #101 Implement search: 4 h left',
+      '',
+      'Blocked',
+      '- #102 Fix login',
+    ].join('\n'),
+  );
+  await text.fill('My own words');
+  await page.getByRole('button', { name: 'Copy', exact: true }).click();
+  await expect(page.getByText('Standup copied')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('My own words');
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  test('opens from the Today sheet and looks past a weekend', async ({ page }) => {
+    await open(page, 3);
+    await page
+      .getByRole('button', { name: /hours logged today/ })
+      .click({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Standup summary' }).click();
+    const weekday = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(
+      new Date(daysAgo(3)),
+    );
+    await expect(page.getByLabel('Standup text')).toHaveValue(
+      new RegExp(`^${weekday} \\(2\\.5 h\\)`),
+    );
+    await expect(page.getByRole('dialog', { name: 'Today' })).toHaveCount(0);
+  });
+
+  test('says when the history could not be read', async ({ page }) => {
+    await open(page, 1);
+    await page.route('**/workitems/101/revisions**', (route) =>
+      route.fulfill({ status: 400, json: { message: 'History is not available.' } }),
+    );
+    await page
+      .getByRole('button', { name: /hours logged today|Hours today/ })
+      .click({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Standup summary' }).click();
+    await expect(page.getByText('Could not load your last day')).toBeVisible();
+  });
+});

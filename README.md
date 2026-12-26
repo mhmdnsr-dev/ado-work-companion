@@ -59,6 +59,8 @@
 ### Also included
 
 - **Works like an app.** Install it on your phone. On Android, press and hold the icon for Log time, New task, Sprint board or My Work.
+- **Standup summary:** your last active day, today and what's blocked, ready to paste into a chat.
+- **Nudges** on tasks that look stuck: blocked, out of hours, or quiet for days.
 - **Swipe** a task to move it or log time.
 - **Attachments, history and linked items** on every task, and your saved **queries**.
 - **Safe saves.** If someone else changed the task first, nothing is overwritten.

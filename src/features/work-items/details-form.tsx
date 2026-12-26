@@ -112,6 +112,7 @@ export function DetailsForm({
     return (
       <Field label={label}>
         <SearchableSelect
+          label={label}
           value={values[key]}
           onChange={(value) => setValue(key, value)}
           options={withCurrent(options, values[key])}

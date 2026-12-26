@@ -10,6 +10,14 @@ const MAX_REMEMBERED = 200;
 export type WorkItemNudge =
   { kind: 'blocked' } | { kind: 'no-hours-left' } | { kind: 'quiet'; days: number };
 
+/** Tagged "Blocked", as a whole tag in any case. */
+export function isTaggedBlocked(item: WorkItem): boolean {
+  return fieldString(item, 'System.Tags')
+    .toLowerCase()
+    .split(';')
+    .some((tag) => tag.trim() === 'blocked');
+}
+
 /** The one thing worth pointing out about an unfinished item, or null. */
 export function workItemNudge(
   item: WorkItem,
@@ -19,8 +27,7 @@ export function workItemNudge(
   const category = workItemStateCategory(item, stateLookup);
   if (category === 'completed' || category === 'removed') return null;
 
-  const tags = fieldString(item, 'System.Tags').toLowerCase().split(';');
-  if (tags.some((tag) => tag.trim() === 'blocked')) return { kind: 'blocked' };
+  if (isTaggedBlocked(item)) return { kind: 'blocked' };
 
   // Not started is simply waiting its turn, and resolved waits for someone else.
   if (category !== 'inProgress') return null;

@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleCheck, FolderKanban, Plus, RefreshCw } from 'lucide-react';
+import { CircleCheck, FolderKanban, Megaphone, Plus, RefreshCw } from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
-import { buildMyWork, currentIterationPaths } from '@core/domain';
+import { buildMyWork, currentIterationPaths, workItemStateCategory } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { AppBarActions } from '@/components/layout/app-bar-actions';
 import { useConnection } from '@/components/providers';
@@ -17,6 +17,7 @@ import { LogTimeSheet } from '@/features/work-items/log-time-sheet';
 import { StateSheet } from '@/features/work-items/state-sheet';
 import { useMyWork } from '@/features/my-work/use-my-work';
 import { WorkSections } from '@/features/my-work/work-sections';
+import { StandupSheet } from '@/features/standup';
 import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/timesheet';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
@@ -57,11 +58,25 @@ export function MyWorkView() {
 }
 
 /** Phones show the title in the app bar and create from the floating button. */
-function PageHeader({ onCreate, hours }: { onCreate?: () => void; hours?: ReactNode }) {
+function PageHeader({
+  onCreate,
+  onStandup,
+  hours,
+}: {
+  onCreate?: () => void;
+  onStandup?: () => void;
+  hours?: ReactNode;
+}) {
   return (
     <header className="hidden items-center justify-between gap-4 md:flex">
       <h1 className="me-auto text-3xl font-extrabold">My Work</h1>
       {hours}
+      {onStandup ? (
+        <Button type="button" variant="outline" className="h-11 px-5" onClick={onStandup}>
+          <Megaphone className="size-4" aria-hidden />
+          Standup
+        </Button>
+      ) : null}
       {onCreate ? (
         <Button type="button" className="h-11 px-5" onClick={onCreate}>
           <Plus className="size-4" aria-hidden />
@@ -87,6 +102,7 @@ function MyWorkContent({
   const launch = useLaunchAction();
   const [createOpen, setCreateOpen] = useState(launch === 'new-task');
   const [timesheetOpen, setTimesheetOpen] = useState(launch === 'log-time');
+  const [standupOpen, setStandupOpen] = useState(false);
   const timesheet = useTimesheet(project);
 
   const options = useProjectOptions({
@@ -115,6 +131,14 @@ function MyWorkContent({
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
   }
+
+  // Resolved work waits for someone else, so it isn't today's plan.
+  const started = work?.focus.filter(
+    (item) => workItemStateCategory(item, stateLookup) === 'inProgress',
+  );
+  const standupToday = started?.length
+    ? started
+    : (work?.next.flatMap((group) => group.items).slice(0, 3) ?? []);
 
   const loggable = (items: WorkItem[]) => items.filter(hasHourFields);
   const hoursButton = (
@@ -198,7 +222,11 @@ function MyWorkContent({
   return (
     <>
       <AppBarActions>{hoursButton}</AppBarActions>
-      <PageHeader onCreate={() => setCreateOpen(true)} hours={hoursButton} />
+      <PageHeader
+        onCreate={() => setCreateOpen(true)}
+        onStandup={() => setStandupOpen(true)}
+        hours={hoursButton}
+      />
       {content}
 
       {action && actionItem ? (
@@ -233,8 +261,21 @@ function MyWorkContent({
             setTimesheetOpen(false);
             open(id);
           }}
+          onStandup={() => {
+            setTimesheetOpen(false);
+            setStandupOpen(true);
+          }}
           onUpdated={refresh}
           onClose={() => setTimesheetOpen(false)}
+        />
+      ) : null}
+
+      {standupOpen && !loading && work ? (
+        <StandupSheet
+          project={project}
+          today={standupToday}
+          open={data?.items ?? []}
+          onClose={() => setStandupOpen(false)}
         />
       ) : null}
 

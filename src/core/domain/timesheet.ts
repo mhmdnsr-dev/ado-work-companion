@@ -19,13 +19,13 @@ export function startOfDay(now: Date): Date {
 /**
  * Items I changed recently, even if someone else changed them after me. ADO
  * works out @Today in its own time zone, so this starts a day early and
- * `hoursLoggedSince` applies the exact local day.
+ * the caller applies the exact local day.
  */
-export function buildTimesheetWiql(project: string): string {
+export function buildTimesheetWiql(project: string, daysBack = 0): string {
   return (
     'SELECT [System.Id] FROM WorkItems ' +
     `WHERE [System.TeamProject] = '${escapeWiqlString(project.trim())}' ` +
-    'AND EVER [System.ChangedBy] = @Me AND [System.ChangedDate] >= @Today - 1 ' +
+    `AND EVER [System.ChangedBy] = @Me AND [System.ChangedDate] >= @Today - ${daysBack + 1} ` +
     'ORDER BY [System.ChangedDate] DESC'
   );
 }

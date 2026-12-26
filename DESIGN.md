@@ -84,6 +84,13 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Where the number comes from** (`hoursLoggedSince`): my changes to Completed Work since midnight on this device, read from item history. Nothing extra is stored, hours logged on the ADO site count too, and an undone log counts as nothing.
 - **Daily target**: 8h by default, set in Settings, saved on the device.
 
+### Standup (`src/features/standup`)
+
+- Opens from the Today sheet, and from the My Work header on desktop. Plain text in an editable box, with Copy, and Share where the device has it.
+- **Last active day**, not "yesterday": the last day before today with hours, a move, a comment or a new item of mine. That skips weekends and holidays without a setting. It looks back 7 days.
+- **Today** is what's in progress, or the first three up next when nothing is. Resolved work waits for someone else, so it's left out. **Blocked** goes by the tag.
+- The text is made once per opening, so a background refresh never undoes an edit. Nothing is sent or stored.
+
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
 
 - ARIA tree: `ul[role=tree]` > `li[role=treeitem]` with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` (parents only), and `aria-selected` (the open item). Roving tabindex: one row is tabbable. ↑/↓ move, → expands or enters, ← collapses or goes to the parent, Home/End jump, Enter/Space opens.
@@ -165,6 +172,7 @@ Two views in one tab, **Board** (first) and **Progress**, kept in the address (`
 
 ### States (`src/components/shared/states.tsx`)
 
+- **Searchable pickers** (`SearchableSelect`, `SearchableMultiSelect`): both use `SearchableList`, a search box over a listbox. Focus stays in the box; arrows move, Enter picks. Always pass `label`: it's read out with the value ("Team: Shop Team").
 - **EmptyState**: an icon in a muted circle, a title that says what's missing, one line on why, and **one** action that helps (for example "Clear filters" or "New work item"). Dashed border.
 - **ErrorState**: a destructive alert with the message, ADO's suggestions when it returns any, and **Retry** (44px, shows progress).
 - **RowsSkeleton**: placeholder rows shaped like tree rows, so a list doesn't jump when it loads. Use it for every list load; refetches keep the old render dimmed instead.

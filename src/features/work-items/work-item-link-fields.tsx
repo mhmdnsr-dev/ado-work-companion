@@ -193,6 +193,7 @@ export function WorkItemLinkFields({
       <div className="space-y-2">
         <Label>Link type</Label>
         <SearchableSelect
+          label="Link type"
           value={linkType}
           onChange={onLinkTypeChange}
           options={linkTypeOptions}
@@ -210,6 +211,7 @@ export function WorkItemLinkFields({
       <div className="space-y-2">
         <Label>Work items to link</Label>
         <SearchableMultiSelect
+          label="Work items to link"
           values={linkedIds}
           onChange={handleLinkedIdsChange}
           options={workItemOptions}
