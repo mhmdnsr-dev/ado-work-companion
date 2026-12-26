@@ -6,7 +6,7 @@ export type {
   ConnectionStatus,
   ThemePreference,
 } from './config';
-export { AdoClientError } from './errors';
+export { AdoClientError, WorkItemConflictError } from './errors';
 export type { AdoErrorKind, AdoErrorPayload } from './errors';
 export type {
   HttpClient,

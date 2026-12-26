@@ -39,11 +39,12 @@ import {
   listWorkItemRevisions as listWorkItemRevisionsRequest,
   queryByWiql as queryByWiqlRequest,
   updateWorkItem as updateWorkItemRequest,
+  updateWorkItemFrom as updateWorkItemFromRequest,
 } from './resources/work-items';
 import { AdoTransport } from './transport';
 import type { AdoRequestOptions, AdoRequestResult, AzureDevOpsApiOptions } from './types';
 import type { QueryExpand } from '../types/queries';
-import type { JsonPatchOperation, WorkItemExpand } from '../types/work-items';
+import type { JsonPatchOperation, WorkItem, WorkItemExpand } from '../types/work-items';
 
 export type { AdoRequestOptions, AdoRequestResult, AzureDevOpsApiOptions } from './types';
 
@@ -155,6 +156,16 @@ export class AzureDevOpsApi {
     signal?: AbortSignal;
   }) {
     return updateWorkItemRequest(this.transport, options);
+  }
+
+  /** Like `updateWorkItem`, but never overwrites a newer change to the same fields. */
+  updateWorkItemFrom(options: {
+    base: WorkItem;
+    operations: JsonPatchOperation[];
+    project?: string | null;
+    signal?: AbortSignal;
+  }) {
+    return updateWorkItemFromRequest(this.transport, options);
   }
 
   deleteWorkItem(options: {

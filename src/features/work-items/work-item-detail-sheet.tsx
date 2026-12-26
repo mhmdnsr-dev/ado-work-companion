@@ -7,19 +7,21 @@ import { toast } from 'sonner';
 
 import { adoQueryKeys } from '@core/constants';
 import {
+  buildWorkItemEditPatches,
   buildWorkItemLinkUpdatePatches,
   extractExistingWorkItemLinkGroup,
-  fieldNumber,
   fieldString,
   flattenClassificationPaths,
   identityDisplayName,
+  hasRichDescription,
   identityUniqueName,
+  workItemFormValues,
 } from '@core/domain';
-import type {
-  IdentityRef,
-  JsonPatchOperation,
-  WorkItem,
-  WorkItemRelation,
+import {
+  WorkItemConflictError,
+  type IdentityRef,
+  type WorkItem,
+  type WorkItemRelation,
 } from '@core/types';
 import { useConnection } from '@/components/providers';
 import {
@@ -73,26 +75,12 @@ function formatDate(iso: string): string {
   }
 }
 
-function stripHtml(value: string): string {
-  return value
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/p>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .trim();
-}
+const REVISIONS_SHOWN = 8;
 
 function relationLabel(rel?: string): string {
   if (!rel) return 'Linked item';
   const short = rel.split('.').pop() ?? rel;
   return short.replace(/([a-z])([A-Z])/g, '$1 $2');
-}
-
-function hourInputValue(value: number | null): string {
-  return value == null ? '' : String(value);
 }
 
 function WorkItemEditor({
@@ -120,35 +108,19 @@ function WorkItemEditor({
   const queryClient = useQueryClient();
   const workItemType = fieldString(item, 'System.WorkItemType');
 
-  const [title, setTitle] = useState(() => fieldString(item, 'System.Title'));
-  const [description, setDescription] = useState(() =>
-    stripHtml(fieldString(item, 'System.Description')),
-  );
-  const [state, setState] = useState(() => fieldString(item, 'System.State'));
-  const [assignee, setAssignee] = useState(() =>
-    identityUniqueName(
-      typeof item.fields?.['System.AssignedTo'] === 'object'
-        ? (item.fields['System.AssignedTo'] as IdentityRef)
-        : { uniqueName: fieldString(item, 'System.AssignedTo') },
-    ),
-  );
-  const [priority, setPriority] = useState(() =>
-    String(fieldNumber(item, 'Microsoft.VSTS.Common.Priority') ?? 2),
-  );
-  const [area, setArea] = useState(() => fieldString(item, 'System.AreaPath'));
-  const [iteration, setIteration] = useState(() =>
-    fieldString(item, 'System.IterationPath'),
-  );
-  const [tags, setTags] = useState(() => fieldString(item, 'System.Tags'));
-  const [originalEstimate, setOriginalEstimate] = useState(() =>
-    hourInputValue(fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate')),
-  );
-  const [remainingWork, setRemainingWork] = useState(() =>
-    hourInputValue(fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork')),
-  );
-  const [completedWork, setCompletedWork] = useState(() =>
-    hourInputValue(fieldNumber(item, 'Microsoft.VSTS.Scheduling.CompletedWork')),
-  );
+  const initial = useMemo(() => workItemFormValues(item), [item]);
+  const [title, setTitle] = useState(initial.title);
+  const [description, setDescription] = useState(initial.description);
+  const [state, setState] = useState(initial.state);
+  const [assignee, setAssignee] = useState(initial.assignee);
+  const [priority, setPriority] = useState(initial.priority);
+  const [area, setArea] = useState(initial.area);
+  const [iteration, setIteration] = useState(initial.iteration);
+  const [tags, setTags] = useState(initial.tags);
+  const [originalEstimate, setOriginalEstimate] = useState(initial.originalEstimate);
+  const [remainingWork, setRemainingWork] = useState(initial.remainingWork);
+  const [completedWork, setCompletedWork] = useState(initial.completedWork);
+  const richDescription = useMemo(() => hasRichDescription(item), [item]);
   const existingLinks = useMemo(
     () => extractExistingWorkItemLinkGroup(item.relations),
     [item.relations],
@@ -207,21 +179,6 @@ function WorkItemEditor({
     (relation) => relation.rel !== 'AttachedFile',
   );
 
-  function hourPatch(field: string, value: string, operations: JsonPatchOperation[]) {
-    const trimmed = value.trim();
-    if (!trimmed) {
-      operations.push({ op: 'remove', path: `/fields/${field}` });
-      return;
-    }
-    const numeric = Number(trimmed);
-    if (!Number.isFinite(numeric)) return;
-    operations.push({
-      op: 'add',
-      path: `/fields/${field}`,
-      value: numeric,
-    });
-  }
-
   async function onSave() {
     if (!api || !item.id) return;
     const trimmedTitle = title.trim();
@@ -230,42 +187,19 @@ function WorkItemEditor({
       return;
     }
 
-    const operations: JsonPatchOperation[] = [
-      { op: 'add', path: '/fields/System.Title', value: trimmedTitle },
-      { op: 'add', path: '/fields/System.Description', value: description.trim() },
-      { op: 'add', path: '/fields/System.State', value: state.trim() },
-      {
-        op: 'add',
-        path: '/fields/Microsoft.VSTS.Common.Priority',
-        value: Number(priority),
-      },
-      { op: 'add', path: '/fields/System.Tags', value: tags.trim() },
-    ];
-
-    if (assignee.trim()) {
-      operations.push({
-        op: 'add',
-        path: '/fields/System.AssignedTo',
-        value: assignee.trim(),
-      });
-    } else {
-      operations.push({ op: 'remove', path: '/fields/System.AssignedTo' });
-    }
-
-    if (area.trim()) {
-      operations.push({ op: 'add', path: '/fields/System.AreaPath', value: area.trim() });
-    }
-    if (iteration.trim()) {
-      operations.push({
-        op: 'add',
-        path: '/fields/System.IterationPath',
-        value: iteration.trim(),
-      });
-    }
-
-    hourPatch('Microsoft.VSTS.Scheduling.OriginalEstimate', originalEstimate, operations);
-    hourPatch('Microsoft.VSTS.Scheduling.RemainingWork', remainingWork, operations);
-    hourPatch('Microsoft.VSTS.Scheduling.CompletedWork', completedWork, operations);
+    const operations = buildWorkItemEditPatches(item, {
+      title,
+      description,
+      state,
+      assignee,
+      priority,
+      area,
+      iteration,
+      tags,
+      originalEstimate,
+      remainingWork,
+      completedWork,
+    });
 
     if (linkedIds.length > 0 && !linkType.trim()) {
       toast.error('Select a link type before linking work items.');
@@ -280,9 +214,15 @@ function WorkItemEditor({
       }),
     );
 
+    if (operations.length === 0) {
+      toast.info('Nothing to save');
+      onClose();
+      return;
+    }
+
     setSaving(true);
     try {
-      await api.updateWorkItem({ id: item.id, project, operations });
+      await api.updateWorkItemFrom({ base: item, project, operations });
       toast.success(`Updated #${item.id}`);
       await queryClient.invalidateQueries({
         queryKey: adoQueryKeys.workItems.detail(organization, item.id),
@@ -293,6 +233,14 @@ function WorkItemEditor({
       onChanged();
       onClose();
     } catch (error) {
+      if (error instanceof WorkItemConflictError) {
+        // Keep the form as it is: reloading would throw away what was typed.
+        toast.error(error.message, {
+          description: 'Your edits are still here. Reload to see the latest version.',
+          action: { label: 'Reload', onClick: () => void refreshAfterQuickUpdate() },
+        });
+        return;
+      }
       toast.error(error instanceof Error ? error.message : 'Could not save changes');
     } finally {
       setSaving(false);
@@ -356,7 +304,13 @@ function WorkItemEditor({
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={5}
+              aria-describedby={richDescription ? 'wi-description-hint' : undefined}
             />
+            {richDescription ? (
+              <p id="wi-description-hint" className="text-xs text-muted-foreground">
+                This description has formatting. Editing it here saves it as plain text.
+              </p>
+            ) : null}
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -550,7 +504,7 @@ function WorkItemEditor({
               <p className="text-sm text-muted-foreground">No history yet.</p>
             ) : (
               <ul className="space-y-2">
-                {revisions.slice(0, 8).map((revision) => (
+                {revisions.map((revision) => (
                   <li
                     key={revision.rev}
                     className="rounded-md border border-border px-3 py-2 text-sm"
@@ -675,12 +629,20 @@ export function WorkItemDetailSheet({
     },
   });
 
+  const latestRev = detailQuery.data?.data.rev;
   const revisionsQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.revisions(organization, id),
-    enabled: open && Boolean(api && id && organization),
+    queryKey: [...adoQueryKeys.workItems.revisions(organization, id), latestRev ?? 0],
+    enabled: open && detailQuery.isSuccess && Boolean(api && id && organization),
     queryFn: async ({ signal }) => {
       if (!api) throw new Error('Connection is not ready.');
-      return api.listWorkItemRevisions({ id, project, top: 20, signal });
+      // ADO lists revisions oldest first, so skip to the newest ones.
+      return api.listWorkItemRevisions({
+        id,
+        project,
+        top: REVISIONS_SHOWN,
+        skip: Math.max(0, (latestRev ?? 0) - REVISIONS_SHOWN),
+        signal,
+      });
     },
   });
 
