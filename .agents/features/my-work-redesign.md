@@ -1,6 +1,6 @@
 # my-work-redesign
 
-Branch: one per slice (now feat/sprint-and-rest) · Started: 2026-12-26 · Status: in progress
+Branch: one per slice (#43 to #52) · Started: 2026-12-26 · Status: shipped (2026-12-26, → main via #48 and #53)
 
 ## Goal
 
@@ -42,6 +42,7 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - 2026-12-26: Slices 1 to 4 released to `main` (#48); the live site answers and redirects correctly. Slice 5 merged to `development` (#49). Slice 6 built: hours ring, Today sheet, daily target.
 - 2026-12-26: Slice 6 merged (#50). Slice 7 built: Inbox, Search, shared `WorkItemRow`. The old `work-items-view.tsx` (1,200 lines) is gone.
 - 2026-12-26: Slice 7 merged (#51). Slice 8 built: Sprint, Queries, Settings, setup, Help, offline, and the per-person proxy limit.
+- 2026-12-26: Slice 8 merged (#52). Slices 5 to 8 released to `main` (#53). The redesign is complete.
 
 ## Verification evidence
 
@@ -98,3 +99,10 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - `npm run verify` (140 unit tests); `npm run test:e2e`: 70/70.
 - axe on 10 views, light and dark: 0 violations. Lighthouse mobile, Accessibility/Best Practices: help 100/100, settings 100/100, offline 100/100.
 - Real data, read-only: Sprint, four saved queries, and the connection test work. Sprint's Burndown card used to be empty for a token without Analytics access when ADO had no picture either; it now draws its own chart.
+
+### Second release (2026-12-26)
+
+- `npm run verify` (140 unit tests) and `npm run test:e2e` (70/70) on the released code.
+- `cf:build` from a clean copy, served with `wrangler dev`: pages 200, redirects keep the query, dev sign-in 404, proxies 401 without a token, the address cap answers 429 after 1,200 requests.
+- Live site, signed out: same results, no page errors or overflow at 360px in light and dark, and the new Sprint code is served.
+- Still untested: a real comment, a real batch save, swipes on a physical phone, updating an installed PWA.

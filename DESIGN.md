@@ -161,7 +161,7 @@ One PR per slice. Tick each when it merges to `main`. The first redesign (Boards
 - [x] 2. New look and shell: tokens, typeface, tab bar, menu, routes
 - [x] 3. My Work: current-task cards, Up next grouped by User Story
 - [x] 4. Task screen: story band, log time, comments on the task or its story
-- [ ] 5. Row quick actions (merged to `development`)
-- [ ] 6. Today timesheet (merged to `development`)
-- [ ] 7. Inbox and Search (merged to `development`)
-- [ ] 8. Sprint and remaining screens
+- [x] 5. Row quick actions
+- [x] 6. Today timesheet
+- [x] 7. Inbox and Search
+- [x] 8. Sprint and remaining screens
