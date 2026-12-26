@@ -110,6 +110,22 @@ export const adoQueryKeys = {
       ] as const,
     burndown: (organization: string, project: string, team: string) =>
       [...adoQueryKeys.dashboard.all, 'burndown', organization, project, team] as const,
+    daysOff: (
+      organization: string,
+      project: string,
+      team: string,
+      sprint: string,
+      user: string,
+    ) =>
+      [
+        ...adoQueryKeys.dashboard.all,
+        'days-off',
+        organization,
+        project,
+        team,
+        sprint,
+        user,
+      ] as const,
     members: (organization: string, project: string, team: string) =>
       [...adoQueryKeys.dashboard.all, 'members', organization, project, team] as const,
     currentUser: (organization: string) =>

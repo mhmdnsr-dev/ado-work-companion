@@ -46,6 +46,19 @@ export interface TeamSetting {
   backlogIteration?: TeamSettingsIteration;
   defaultIteration?: TeamSettingsIteration;
   teamFieldValues?: TeamFieldValue[];
+  /** Lowercase English day names. */
+  workingDays?: string[];
+}
+
+/** Whole days, both ends included. */
+export interface DateRange {
+  start?: string;
+  end?: string;
+}
+
+export interface TeamMemberCapacity {
+  teamMember?: IdentityRef;
+  daysOff?: DateRange[];
 }
 
 export interface IterationWorkItemRelation {

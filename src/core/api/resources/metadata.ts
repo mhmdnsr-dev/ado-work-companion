@@ -2,6 +2,8 @@ import type { AdoListResponse } from '../../types/projects';
 import type {
   IterationWorkItems,
   TeamMember,
+  DateRange,
+  TeamMemberCapacity,
   TeamSetting,
   TeamSettingsIteration,
   WebApiTeam,
@@ -223,4 +225,56 @@ export async function listWorkItemRelationTypes(
     retry: true,
   });
   return { data: result.data.value ?? [], inspection: result.inspection };
+}
+
+interface IterationTarget {
+  project: string;
+  team: string;
+  iterationId: string;
+  signal?: AbortSignal;
+}
+
+/**
+ * Each member's days off in a sprint. Teams often leave the hours empty.
+ * @see https://learn.microsoft.com/en-us/rest/api/azure/devops/work/capacities/list?view=azure-devops-rest-7.1
+ */
+export async function listIterationCapacities(
+  transport: AdoTransport,
+  options: IterationTarget,
+): Promise<AdoRequestResult<TeamMemberCapacity[]>> {
+  const result = await transport.request<{
+    teamMembers?: TeamMemberCapacity[];
+    /** Older API versions. */
+    value?: TeamMemberCapacity[];
+  }>({
+    method: 'GET',
+    path: `_apis/work/teamsettings/iterations/${options.iterationId}/capacities`,
+    project: options.project,
+    team: options.team,
+    signal: options.signal,
+    retry: true,
+  });
+  return {
+    data: result.data.teamMembers ?? result.data.value ?? [],
+    inspection: result.inspection,
+  };
+}
+
+/**
+ * Days off for the whole team, such as holidays.
+ * @see https://learn.microsoft.com/en-us/rest/api/azure/devops/work/teamdaysoff/get?view=azure-devops-rest-7.1
+ */
+export async function listTeamDaysOff(
+  transport: AdoTransport,
+  options: IterationTarget,
+): Promise<AdoRequestResult<DateRange[]>> {
+  const result = await transport.request<{ daysOff?: DateRange[] }>({
+    method: 'GET',
+    path: `_apis/work/teamsettings/iterations/${options.iterationId}/teamdaysoff`,
+    project: options.project,
+    team: options.team,
+    signal: options.signal,
+    retry: true,
+  });
+  return { data: result.data.daysOff ?? [], inspection: result.inspection };
 }

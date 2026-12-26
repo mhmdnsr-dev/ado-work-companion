@@ -167,10 +167,12 @@ Two views in one tab, **Board** (first) and **Progress**, kept in the address (`
 - **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, the sprint name and dates.
 - **Summary**: a blue card like the current task. A **hero figure** (hours left), a **days-left meter** ("Day 11 of 14", counting both ends), and four figures: Done, Logged, Open, Closed.
 - **One counted set**: every number (hero, tiles, burndown end, state bar, open-work list) is computed over **leaf** sprint work (no child links, not Removed), with "done" from the process state categories (`summarizeSprintWork`, `isCountedSprintWork`). Never mix sources on one screen.
+- **Your hours** (`SprintHours`): does the work left fit the time left? A verdict (icon and words, never colour alone), four figures, and three bars on one hour scale: estimated, completed + remaining, completed + time left. The last two start with the same completed part, so their ends compare. Remaining work that doesn't fit turns `--alert`. The figures' swatches are the legend, and every value is written out.
+- **Time left** (`sprintTimeLeft`) is the team's working days through the last day, less my and the team's days off in ADO, times the daily hours from Settings, less what I logged today. It's only known for me, so a teammate gets the hours without a verdict. Everyone doesn't get the card: the team's numbers come from Analytics and can differ from the items.
 - **Open work**: leaf items not done, in progress first, as standard rows (max 20, then a link to Search). On phones it sits right after the summary; from `lg` it's the left column.
 - **Burndown**: emphasis form. Remaining is the `--action` 2px line with a 10% wash, the end dot (r4, 2px surface ring) and the one direct label; ideal is a grey 2px context line. Two series, so there's a line-key legend. Hairline solid gridlines on round ticks. A crosshair tooltip works with pointer and ←/→/Home/End, and **Show data** opens a table, so no value is hover-only. Rendered at measured pixel width (`useElementWidth`), not a scaled viewBox.
 - **By state**: part-to-whole as one stacked bar (12px, 2px surface gaps, 4px outer radius) with a counted legend. It uses the same state colours as the dots. Checked for colour-blind viewers (OKLab ΔE ×100): with red or green blindness every pair is at least 10 apart, and the legend always names each state. Check again before changing one.
-- **Sprint details**: a disclosure with the estimate, average burndown, and item counts.
+- **Sprint details**: a disclosure with the average burndown and item counts.
 
 ### States (`src/components/shared/states.tsx`)
 
