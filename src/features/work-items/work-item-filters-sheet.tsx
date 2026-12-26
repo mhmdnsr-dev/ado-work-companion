@@ -87,9 +87,7 @@ export function WorkItemFiltersSheet({
         showCloseButton={false}
         className={cn(
           'gap-0 p-0',
-          side === 'bottom'
-            ? 'mobile-safe-bottom max-h-[88dvh]'
-            : 'w-full sm:max-w-md',
+          side === 'bottom' ? 'mobile-safe-bottom max-h-[88dvh]' : 'w-full sm:max-w-md',
         )}
       >
         {side === 'bottom' ? (
