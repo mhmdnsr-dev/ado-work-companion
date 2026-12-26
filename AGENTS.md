@@ -19,12 +19,13 @@ Most people use the app on their phone, usually as the installed PWA. Every chan
 
 ## Commands
 
-| Command            | Use                                                                                                                   |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`      | Dev server (Turbopack)                                                                                                |
-| `npm run verify`   | typecheck + lint + prettier check + Vitest. Must pass before every commit                                             |
-| `npm run test:e2e` | Playwright (builds and serves prod on port 3456; ADO is mocked in `e2e/support/ado-mocks.ts`, data in `mock-data.ts`) |
-| `npm run format`   | Prettier write (Tailwind class sorting included)                                                                      |
+| Command                    | Use                                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Dev server (Turbopack)                                                                                                           |
+| `npm run verify`           | typecheck + lint + prettier check + Vitest. Must pass before every commit                                                        |
+| `npm run test:e2e`         | Playwright (builds and serves prod on port 3456; ADO is mocked in `e2e/support/ado-mocks.ts`, data in `mock-data.ts`)            |
+| `npm run docs:screenshots` | Remakes the README pictures from `e2e/docs/demo-data.ts` (made-up data only). Run it after a visible change and look at each one |
+| `npm run format`           | Prettier write (Tailwind class sorting included)                                                                                 |
 
 ## Architecture
 
