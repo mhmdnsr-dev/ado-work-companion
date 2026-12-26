@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { adoQueryKeys } from '@core/constants';
-import { findFollow } from '@core/domain';
+import { findFollow, followFilter } from '@core/domain';
 import { AdoClientError, type NotificationSubscription } from '@core/types';
 import { useConnection } from '@/components/providers';
 
@@ -34,7 +34,11 @@ export function useFollow(id: number) {
       const before = (await api.listSubscriptions()).data;
       const current = findFollow(before, id);
       let after: NotificationSubscription[] = before;
-      if (on && !current) after = [...before, (await api.followWorkItem({ id })).data];
+      if (on && !current) {
+        const created = (await api.followWorkItem({ id })).data;
+        // The answer's own filter can't be relied on to name the item.
+        after = [...before, { id: created.id, filter: followFilter(id) }];
+      }
       if (!on && current) {
         await api.deleteSubscription({ id: current.id });
         after = before.filter((other) => other.id !== current.id);

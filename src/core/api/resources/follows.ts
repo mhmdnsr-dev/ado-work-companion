@@ -1,3 +1,4 @@
+import { followFilter } from '../../domain/follows';
 import type { NotificationSubscription } from '../../types/metadata';
 import type { AdoTransport } from '../transport';
 import type { AdoRequestResult } from '../types';
@@ -34,13 +35,7 @@ export async function followWorkItem(
     path: PATH,
     project: null,
     query: QUERY,
-    body: {
-      filter: {
-        type: 'Artifact',
-        artifactType: 'WorkItem',
-        artifactId: String(options.id),
-      },
-    },
+    body: { filter: followFilter(options.id) },
     retry: false,
   });
 }

@@ -16,7 +16,11 @@ Follow and unfollow any work item from the app, so its news reaches the Inbox.
 
 ## Open questions
 
-- Following and unfollowing for real hasn't been tried. Reading worked with today's token; writing may need Notifications (read and write).
+- None.
+
+## Tried for real (2026-12-27)
+
+With the user's permission, one task was followed and unfollowed. The token in use was allowed to do both, `@Follows` listed the item straight away, and the earlier follows were left as they were. It showed one bug: the button kept saying Follow after following, until the page was opened again. The app now relies on the filter it sent, not the one in the answer. The fix is tested with mocks only.
 
 ## Verification evidence (2026-12-26)
 

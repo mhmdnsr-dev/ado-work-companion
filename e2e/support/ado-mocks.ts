@@ -122,7 +122,8 @@ export async function installAdoMocks(page: Page) {
       const { filter } = route.request().postDataJSON() as (typeof subscriptions)[number];
       const added = { id: `follow-${filter.artifactId}`, filter };
       subscriptions = [...subscriptions, added];
-      return json(route, added);
+      // On a real project the answer didn't lead back to the item.
+      return json(route, { id: added.id, filter: { type: 'Artifact' } });
     }
 
     if (path.includes('/_apis/wit/wiql')) {
