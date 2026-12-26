@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, CircleCheck, FolderKanban, Plus, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,6 +17,7 @@ import {
   getWorkItemParentId,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { AppBarActions } from '@/components/layout/app-bar-actions';
 import { useConnection } from '@/components/providers';
 import { EmptyState, ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,9 @@ import { FocusCard } from '@/features/my-work/focus-card';
 import { LogTimeSheet } from '@/features/work-items/log-time-sheet';
 import { StateSheet } from '@/features/work-items/state-sheet';
 import { StoryGroup } from '@/features/my-work/story-group';
+import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/timesheet';
 import { fetchWorkItemsByIds } from '@/features/work-items/fetch-work-items';
+import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { WorkItemCreateDialog } from '@/features/work-items/work-item-create-dialog';
 import { formatHours } from '@/features/work-items/work-item-visuals';
@@ -78,10 +81,11 @@ export function MyWorkView() {
 }
 
 /** Phones show the title in the app bar and create from the floating button. */
-function PageHeader({ onCreate }: { onCreate?: () => void }) {
+function PageHeader({ onCreate, hours }: { onCreate?: () => void; hours?: ReactNode }) {
   return (
     <header className="hidden items-center justify-between gap-4 md:flex">
-      <h1 className="text-3xl font-extrabold">My Work</h1>
+      <h1 className="me-auto text-3xl font-extrabold">My Work</h1>
+      {hours}
       {onCreate ? (
         <Button type="button" className="h-11 px-5" onClick={onCreate}>
           <Plus className="size-4" aria-hidden />
@@ -108,6 +112,8 @@ function MyWorkContent({
     null,
   );
   const [createOpen, setCreateOpen] = useState(false);
+  const [timesheetOpen, setTimesheetOpen] = useState(false);
+  const timesheet = useTimesheet(project);
   /** Null until the person decides; until then it opens when nothing is next. */
   const [laterOpen, setLaterOpen] = useState<boolean | null>(null);
 
@@ -182,6 +188,10 @@ function MyWorkContent({
     await queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
   }
 
+  const loggable = (items: WorkItem[]) => items.filter(hasHourFields);
+  const hoursButton = (
+    <HoursTodayButton timesheet={timesheet} onOpen={() => setTimesheetOpen(true)} />
+  );
   const story = (item: WorkItem) => data?.parents.get(getWorkItemParentId(item) ?? 0);
   const count = (groups: { items: WorkItem[] }[]) =>
     groups.reduce((sum, group) => sum + group.items.length, 0);
@@ -189,6 +199,8 @@ function MyWorkContent({
     typeLookup: options.typeLookup,
     onOpen: (id: number) => open(id),
     onComment: (id: number) => open(id, 'comments'),
+    onChangeState: (id: number) => setAction({ kind: 'state', id }),
+    onLogTime: (id: number) => setAction({ kind: 'log', id }),
   };
   const sprintOptions = iterations.map((iteration) => ({
     value: iteration.path || iteration.name,
@@ -356,7 +368,8 @@ function MyWorkContent({
 
   return (
     <>
-      <PageHeader onCreate={() => setCreateOpen(true)} />
+      <AppBarActions>{hoursButton}</AppBarActions>
+      <PageHeader onCreate={() => setCreateOpen(true)} hours={hoursButton} />
       {content}
 
       {action && actionItem ? (
@@ -375,6 +388,24 @@ function MyWorkContent({
             onClose={() => setAction(null)}
           />
         )
+      ) : null}
+
+      {timesheetOpen ? (
+        <TimesheetSheet
+          timesheet={timesheet}
+          tasks={loggable([
+            ...(work?.focus ?? []),
+            ...(work?.next.flatMap((group) => group.items) ?? []),
+          ])}
+          moreTasks={loggable(work?.later.flatMap((group) => group.items) ?? [])}
+          project={project}
+          onOpenItem={(id) => {
+            setTimesheetOpen(false);
+            open(id);
+          }}
+          onUpdated={refresh}
+          onClose={() => setTimesheetOpen(false)}
+        />
       ) : null}
 
       <WorkItemCreateDialog

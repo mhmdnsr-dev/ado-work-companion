@@ -2,7 +2,6 @@
 
 import dynamic from 'next/dynamic';
 
-import { DashboardFavorites } from '@/features/dashboard/favorites-panel';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const SprintBurndownPanel = dynamic(
@@ -19,19 +18,9 @@ const SprintBurndownPanel = dynamic(
 export function DashboardView() {
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <header className="hidden space-y-1 md:block">
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Sprint</h1>
-        <p className="text-sm text-muted-foreground md:text-base">
-          How the sprint is going, for you or the whole team.
-        </p>
-      </header>
+      <h1 className="hidden text-3xl font-extrabold md:block">Sprint</h1>
 
       <SprintBurndownPanel />
-
-      {/* Page shortcuts repeat the bottom nav on phones, so they're desktop only. */}
-      <div className="hidden md:block">
-        <DashboardFavorites />
-      </div>
     </div>
   );
 }

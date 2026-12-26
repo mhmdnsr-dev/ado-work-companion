@@ -7,6 +7,7 @@ test.describe('work item hierarchy', () => {
     await installAdoMocks(page);
     await configureMockConnection(page);
     await page.goto('/search');
+    await page.getByRole('button', { name: 'Tree' }).click({ timeout: 20_000 });
     await expect(page.getByText('8 work items in 2 groups', { exact: true })).toBeVisible(
       { timeout: 20_000 },
     );

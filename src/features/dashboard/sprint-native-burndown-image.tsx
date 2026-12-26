@@ -1,20 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
+/** Azure DevOps's own chart picture. Not every team has one, hence the fallback. */
 export function SprintNativeBurndownImage({
   chartPath,
+  fallback,
   className,
 }: {
   chartPath: string;
+  fallback: ReactNode;
   className?: string;
 }) {
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
 
   if (status === 'error') {
-    return null;
+    return fallback;
   }
 
   return (

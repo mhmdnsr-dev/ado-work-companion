@@ -4,7 +4,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   ChevronRight,
   ExternalLink,
-  FolderSync,
   Loader2,
   PlugZap,
   RotateCcw,
@@ -31,20 +30,13 @@ import {
 import { AdoClientError } from '@core/types';
 import { cn } from '@/lib/utils';
 import { useConnection } from '@/components/providers';
-import { BrandLockup } from '@/components/brand';
+import { BrandMark } from '@/components/brand';
 import { PatInput } from '@/components/shared/pat-input';
 import { ProjectCombobox } from '@/components/shared/project-combobox';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import {
   Field,
   FieldDescription,
@@ -496,89 +488,53 @@ function ConfigurationFormLoaded({
             </Field>
           )}
         />
-
-        {isSettings ? (
-          // Name what's inside and show its value: a bare "Advanced" said nothing.
-          <details className="group rounded-lg border border-border">
-            <summary className="touch-target flex cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
-              <ChevronRight
-                className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
-                aria-hidden
-              />
-              <span className="flex-1">API version</span>
-              <span className="font-mono text-xs font-normal text-muted-foreground">
-                {apiVersion || ADO_API.DEFAULT_VERSION}
-              </span>
-            </summary>
-            <div className="border-t border-border px-3 py-3">
-              <Controller
-                name="apiVersion"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="apiVersion">API Version</FieldLabel>
-                    <Input
-                      {...field}
-                      id="apiVersion"
-                      placeholder={ADO_API.DEFAULT_VERSION}
-                      aria-invalid={fieldState.invalid}
-                      className="touch-target h-11 font-mono"
-                    />
-                    <FieldDescription>
-                      Keep {ADO_API.DEFAULT_VERSION} unless an API requires another
-                      version.
-                    </FieldDescription>
-                    {fieldState.invalid ? (
-                      <FieldError errors={[fieldState.error]} />
-                    ) : null}
-                  </Field>
-                )}
-              />
-            </div>
-          </details>
-        ) : (
-          <Controller
-            name="apiVersion"
-            control={form.control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="apiVersion">API Version</FieldLabel>
-                <Input
-                  {...field}
-                  id="apiVersion"
-                  placeholder={ADO_API.DEFAULT_VERSION}
-                  aria-invalid={fieldState.invalid}
-                  className="touch-target h-11 font-mono"
-                />
-                <FieldDescription>
-                  Defaults to {ADO_API.DEFAULT_VERSION}. Change this only if a specific
-                  API needs a different version.
-                </FieldDescription>
-                {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
-              </Field>
-            )}
-          />
-        )}
+        {/* Named for what's inside, with its value: a bare "Advanced" said nothing. */}
+        <details className="group rounded-lg bg-muted">
+          <summary className="touch-target flex cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+            <ChevronRight
+              className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+              aria-hidden
+            />
+            <span className="flex-1">API version</span>
+            <span className="font-mono text-xs font-normal text-muted-foreground">
+              {apiVersion || ADO_API.DEFAULT_VERSION}
+            </span>
+          </summary>
+          <div className="px-3 pt-1 pb-3">
+            <Controller
+              name="apiVersion"
+              control={form.control}
+              render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="apiVersion">API Version</FieldLabel>
+                  <Input
+                    {...field}
+                    id="apiVersion"
+                    placeholder={ADO_API.DEFAULT_VERSION}
+                    aria-invalid={fieldState.invalid}
+                    className="touch-target h-11 font-mono"
+                  />
+                  <FieldDescription>
+                    Keep {ADO_API.DEFAULT_VERSION} unless an API requires another version.
+                  </FieldDescription>
+                  {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+                </Field>
+              )}
+            />
+          </div>
+        </details>
       </FieldGroup>
     </form>
   );
 
   const actions = (
-    <CardFooter
-      className={cn(
-        'flex w-full flex-col items-stretch gap-2',
-        // In Settings the card section provides the padding.
-        isSettings && 'px-0',
-        // Setup has no bottom nav, so its actions can stay in thumb reach.
-        !isSettings &&
-          'mobile-safe-bottom sticky bottom-0 z-10 border-t border-border bg-card py-4 sm:static sm:border-t-0 sm:py-0',
-      )}
-    >
+    <div className="mt-5 flex flex-col gap-2">
       <div className="grid w-full grid-cols-2 gap-2">
         <Button
           type="button"
           variant="outline"
           className="touch-target h-11"
+          aria-label="Test connection"
           onClick={() => void onTestConnection()}
           disabled={testing || !canCallApi}
         >
@@ -587,7 +543,7 @@ function ConfigurationFormLoaded({
           ) : (
             <PlugZap className="size-4" />
           )}
-          Test Connection
+          Test
         </Button>
         <Button
           type="submit"
@@ -602,22 +558,6 @@ function ConfigurationFormLoaded({
           )}
           Save
         </Button>
-        {!isSettings ? (
-          <Button
-            type="button"
-            variant="outline"
-            className="touch-target col-span-2 h-11"
-            onClick={() => void onLoadProjects()}
-            disabled={loadingProjects || !canCallApi}
-          >
-            {loadingProjects ? (
-              <Loader2 className="size-4 animate-spin" />
-            ) : (
-              <FolderSync className="size-4" />
-            )}
-            Load Projects
-          </Button>
-        ) : null}
       </div>
 
       {!isSettings ? (
@@ -632,121 +572,92 @@ function ConfigurationFormLoaded({
         </Button>
       ) : null}
 
-      {/* Destructive and rare: kept visible but quiet, away from Save. */}
-      <Button
-        type="button"
-        variant="ghost"
-        className="touch-target h-11 w-full gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
-        onClick={() => void onReset()}
-      >
-        <RotateCcw className="size-4" />
-        Reset
-      </Button>
-    </CardFooter>
+      {/* Rare and destructive, so it's quiet, and only there when there's something to clear. */}
+      {hasServerPat || isConfigured ? (
+        <Button
+          type="button"
+          variant="ghost"
+          className="touch-target h-11 w-full gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+          onClick={() => void onReset()}
+        >
+          <RotateCcw className="size-4" />
+          Reset
+        </Button>
+      ) : null}
+    </div>
   );
 
   if (isSettings) {
-    // Same pattern as the other Settings groups: a quiet heading above one card,
-    // with connection health as the card's first row.
+    // Same card as the other Settings groups, with connection health beside its title.
     return (
-      <section aria-labelledby="settings-connection" className="space-y-2">
-        <div className="space-y-0.5 px-1">
-          <h2
-            id="settings-connection"
-            className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-          >
+      <section aria-labelledby="settings-connection" className="rounded-xl bg-card p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="settings-connection" className="text-lg font-bold">
             Connection
           </h2>
-          <p className="text-sm text-muted-foreground">
-            Organization, project, and access token for this device.{' '}
-            <Link
-              href="/help"
-              className="font-medium text-foreground underline-offset-4 hover:underline"
-            >
-              Help guide
-            </Link>
-          </p>
+          {statusBadge(health.status)}
         </div>
-        <Card className="gap-0 rounded-xl py-0 shadow-none">
-          <div className="flex flex-col gap-1 border-b border-border px-4 py-3">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-sm font-medium">Status</span>
-              {statusBadge(health.status)}
-            </div>
-            {health.message ? (
-              <p
-                className={cn(
-                  'text-xs',
-                  health.status === 'failed'
-                    ? 'text-destructive'
-                    : 'text-muted-foreground',
-                )}
-              >
-                {health.message}
-              </p>
-            ) : null}
-          </div>
-          <CardContent className="px-4 py-4">{formFields}</CardContent>
-          <div className="border-t border-border px-4 py-4">{actions}</div>
-        </Card>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          Organization, project, and access token for this device.{' '}
+          <Link
+            href="/help"
+            className="font-semibold text-foreground underline underline-offset-4"
+          >
+            Help guide
+          </Link>
+        </p>
+        {health.message ? (
+          <p
+            className={cn(
+              'mt-2 text-sm',
+              health.status === 'failed' ? 'text-destructive' : 'text-muted-foreground',
+            )}
+          >
+            {health.message}
+          </p>
+        ) : null}
+        <div className="mt-5 space-y-5">
+          {formFields}
+          {actions}
+        </div>
       </section>
     );
   }
 
   return (
-    <Card className="w-full max-w-2xl">
-      <CardHeader className="gap-3">
-        <div className="rounded-lg bg-white px-3 py-2 ring-1 ring-border/60 dark:bg-white">
-          <BrandLockup width={260} priority />
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle className="text-2xl">
-              {isConfigured
-                ? 'Update your connection'
-                : 'Connect so you can work on your tasks'}
-            </CardTitle>
-          </div>
-          {statusBadge(health.status)}
-        </div>
-        <CardDescription>
-          Enter your Azure DevOps organization and access token to get started. Project is
-          optional. Your token stays on this device and is never placed in the address
-          bar.{' '}
+    <div className="mx-auto w-full max-w-lg space-y-5">
+      <header className="space-y-3 text-center">
+        <BrandMark size={64} className="mx-auto" />
+        <h1 className="text-[1.75rem] leading-9 font-extrabold text-balance">
+          {isConfigured
+            ? 'Update your connection'
+            : 'Connect so you can work on your tasks'}
+        </h1>
+        <p className="text-muted-foreground">
+          Enter your Azure DevOps organization and an access token. The token is kept
+          encrypted on this device.{' '}
           <Link
             href="/help"
-            className="font-medium text-foreground underline-offset-4 hover:underline"
+            className="font-semibold text-foreground underline underline-offset-4"
           >
             Help guide
           </Link>
-        </CardDescription>
-        {hasServerPat ? (
-          <Alert>
-            <AlertTitle>Token already saved</AlertTitle>
-            <AlertDescription>
-              You can leave the token field empty to keep your current token, or enter a
-              new one to replace it.
-            </AlertDescription>
-          </Alert>
-        ) : null}
-        <Alert>
-          <AlertTitle>Need a fresh start?</AlertTitle>
-          <AlertDescription>
-            Reset clears your saved connection settings and access token from this device.
-            You can set them up again anytime on this page.
-          </AlertDescription>
+        </p>
+      </header>
+
+      {health.message ? (
+        <Alert variant={health.status === 'failed' ? 'destructive' : 'default'}>
+          <AlertTitle>
+            {health.status === 'failed' ? 'Could not connect' : 'Connection'}
+          </AlertTitle>
+          <AlertDescription>{health.message}</AlertDescription>
         </Alert>
-        {health.message ? (
-          <Alert variant={health.status === 'failed' ? 'destructive' : 'default'}>
-            <AlertTitle>Connection status</AlertTitle>
-            <AlertDescription>{health.message}</AlertDescription>
-          </Alert>
-        ) : null}
-      </CardHeader>
+      ) : null}
 
-      <CardContent>{formFields}</CardContent>
-
-      {actions}
-    </Card>
+      <div className="rounded-xl bg-card p-5">
+        {formFields}
+        {actions}
+      </div>
+    </div>
   );
 }

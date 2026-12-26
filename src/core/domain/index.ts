@@ -6,7 +6,6 @@ export {
   saveConnectionHealth,
   savePersistedSettings,
 } from './settings';
-export { loadFavorites, saveFavorites, toggleFavorite } from './favorites';
 export {
   buildIdentityMentionHtml,
   buildLogWorkPatches,
@@ -43,6 +42,26 @@ export {
   type WorkItemScope,
   type WorkItemAttachment,
 } from './work-items';
+export {
+  commentPreview,
+  followedEntry,
+  isNewEntry,
+  markSeen,
+  mentionEntry,
+  parseInboxSeen,
+  type InboxEntry,
+  type InboxSeen,
+} from './inbox';
+export {
+  DEFAULT_DAILY_TARGET,
+  buildTimesheetWiql,
+  changedSince,
+  hoursLoggedSince,
+  parseDailyTarget,
+  startOfDay,
+  timesheetTotal,
+  type TimesheetEntry,
+} from './timesheet';
 export {
   buildCommentHtml,
   markdownToHtml,

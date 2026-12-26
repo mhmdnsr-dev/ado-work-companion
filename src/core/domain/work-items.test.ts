@@ -287,3 +287,25 @@ describe('buildUndoLogPatches', () => {
     ]);
   });
 });
+
+describe('title search', () => {
+  const title = (search: string) =>
+    buildWorkItemsListWiql({ project: 'P', stateScope: 'all', titleContains: search })
+      .split(' AND ')
+      .slice(1)
+      .join(' AND ')
+      .replace(/ ORDER BY.*/, '');
+
+  it('matches every word in any order, and quoted text exactly', () => {
+    expect(title("api  Bob's")).toBe(
+      "[System.Title] CONTAINS 'api' AND [System.Title] CONTAINS 'Bob''s'",
+    );
+    expect(title('"split deliveries" test')).toBe(
+      "[System.Title] CONTAINS 'split deliveries' AND [System.Title] CONTAINS 'test'",
+    );
+  });
+
+  it('ignores a lone quote instead of breaking the query', () => {
+    expect(title('"')).toBe('');
+  });
+});

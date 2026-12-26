@@ -216,7 +216,7 @@ export function TaskScreen({
                 {type} {id}
               </p>
             )}
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <HeaderButton label="More actions">
                   <Ellipsis className="size-5.5" aria-hidden />

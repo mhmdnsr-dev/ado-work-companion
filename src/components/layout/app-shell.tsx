@@ -7,14 +7,19 @@ import { AppTopbar } from '@/components/layout/app-topbar';
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { MobileAppBar } from '@/components/layout/mobile-app-bar';
 import { MobileMenuSheet } from '@/components/layout/mobile-menu-sheet';
+import { useNewMentions } from '@/features/inbox/use-inbox';
 import { AppFooter } from '@/components/shared/app-footer';
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const newMentions = useNewMentions();
 
   return (
     <div className="flex min-h-dvh w-full overflow-x-clip bg-background">
-      <AppSidebar className="fixed inset-y-0 left-0 z-40 hidden md:flex" />
+      <AppSidebar
+        className="fixed inset-y-0 left-0 z-40 hidden md:flex"
+        newMentions={newMentions}
+      />
 
       <div className="flex min-h-dvh min-w-0 flex-1 flex-col md:pl-64">
         <MobileAppBar onOpenMenu={() => setMenuOpen(true)} />
@@ -30,7 +35,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <MobileBottomNav />
+      <MobileBottomNav newMentions={newMentions} />
       <MobileMenuSheet open={menuOpen} onOpenChange={setMenuOpen} />
     </div>
   );

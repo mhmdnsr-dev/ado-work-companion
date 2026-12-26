@@ -1,0 +1,102 @@
+'use client';
+
+import { Ellipsis } from 'lucide-react';
+
+import { fieldString, iterationLabel, type WorkItemTypeLookup } from '@core/domain';
+import type { WorkItem } from '@core/types';
+import { ClockIcon, CommentIcon, MoveIcon } from '@/components/icons';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { SwipeRow, type SwipeAction } from '@/features/my-work/swipe-row';
+import { hasHourFields } from '@/features/work-items/use-work-item-update';
+import { WorkItemRow } from '@/features/work-items/work-item-row';
+
+export interface TaskRowActions {
+  onOpen: (id: number) => void;
+  onComment: (id: number) => void;
+  onChangeState: (id: number) => void;
+  onLogTime: (id: number) => void;
+}
+
+/**
+ * One of my tasks. Tap to open it; its menu, or a swipe on touch screens,
+ * changes state, logs time, or comments without leaving the list.
+ */
+export function TaskRow({
+  item,
+  typeLookup,
+  showSprint,
+  onOpen,
+  onComment,
+  onChangeState,
+  onLogTime,
+}: {
+  item: WorkItem;
+  typeLookup: WorkItemTypeLookup;
+  /** Names the item's sprint, for lists that mix several. */
+  showSprint: boolean;
+} & TaskRowActions) {
+  const id = item.id!;
+  const title = fieldString(item, 'System.Title') || 'Untitled';
+  const state = fieldString(item, 'System.State');
+
+  const move: SwipeAction = {
+    label: 'Move to',
+    icon: MoveIcon,
+    run: () => onChangeState(id),
+  };
+  const log: SwipeAction = {
+    label: 'Log time',
+    icon: ClockIcon,
+    run: () => onLogTime(id),
+  };
+  const comment: SwipeAction = {
+    label: 'Comment',
+    icon: CommentIcon,
+    run: () => onComment(id),
+  };
+  const logsHours = hasHourFields(item);
+
+  return (
+    <SwipeRow toRight={move} toLeft={logsHours ? log : comment}>
+      <div className="flex items-center">
+        <WorkItemRow
+          item={item}
+          typeLookup={typeLookup}
+          meta={[state, showSprint ? iterationLabel(item) : '']}
+          onOpen={onOpen}
+        />
+        {/* Not modal: its items open sheets, which a closing modal menu would hide. */}
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <button
+              type="button"
+              aria-label={`Actions for ${title}`}
+              className="grid h-14 w-11 shrink-0 place-items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
+            >
+              <Ellipsis className="size-5" aria-hidden />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-48">
+            {(logsHours ? [log, move, comment] : [move, comment]).map(
+              ({ label, icon: Icon, run }) => (
+                <DropdownMenuItem
+                  key={label}
+                  className="min-h-12 gap-3 px-3 text-base font-semibold [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
+                  onSelect={run}
+                >
+                  <Icon className="size-5 text-action" />
+                  {label}
+                </DropdownMenuItem>
+              ),
+            )}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </SwipeRow>
+  );
+}

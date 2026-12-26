@@ -12,9 +12,11 @@ interface NavLinkProps {
   item: NavItem;
   onNavigate?: () => void;
   className?: string;
+  /** New things waiting there. */
+  count?: number;
 }
 
-export function NavLink({ item, onNavigate, className }: NavLinkProps) {
+export function NavLink({ item, onNavigate, className, count = 0 }: NavLinkProps) {
   const pathname = usePathname();
   const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
@@ -36,6 +38,12 @@ export function NavLink({ item, onNavigate, className }: NavLinkProps) {
         'aria-hidden': true,
       })}
       <span className="truncate">{item.label}</span>
+      {count > 0 ? (
+        <span className="ms-auto text-sm font-bold text-white tabular-nums">
+          {count}
+          <span className="sr-only"> new</span>
+        </span>
+      ) : null}
     </Link>
   );
 }

@@ -2,18 +2,18 @@
 
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
-function StatTile({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-border bg-background/40 px-3 py-2.5">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="mt-0.5 text-lg font-semibold tracking-tight">{value}</p>
+    <div className="flex min-w-0 flex-col-reverse">
+      <dt className="truncate text-[0.8125rem] leading-4.5">{label}</dt>
+      <dd className="text-xl leading-7 font-bold tabular-nums">{value}</dd>
     </div>
   );
 }
 
 /**
- * The one number the dashboard leads with (remaining hours), the sprint's time
- * as a meter, and a 2×2 row of supporting figures.
+ * The number the sprint turns on (hours left), how much time remains for it,
+ * and four supporting figures, on the same blue as the current-task card.
  */
 export function SprintSummary({
   scopeLabel,
@@ -40,27 +40,29 @@ export function SprintSummary({
   const elapsed = Math.min(1, today / totalDays);
 
   return (
-    <section aria-labelledby="sprint-summary-heading" className="space-y-4">
+    <section
+      aria-labelledby="sprint-summary-heading"
+      className="space-y-5 rounded-[1.75rem] bg-primary p-5 text-primary-foreground"
+    >
       <div>
-        <h2 id="sprint-summary-heading" className="text-xs text-muted-foreground">
+        <h2 id="sprint-summary-heading" className="text-sm font-semibold break-words">
           {scopeLabel}
         </h2>
-        <p className="mt-1 text-5xl leading-none font-semibold tracking-tight">
+        <p className="mt-1 text-[4rem] leading-15 font-extrabold tracking-tight tabular-nums">
           {formatHours(remainingHours)}
-          <span className="ms-1 text-2xl font-medium text-muted-foreground">h</span>
+          <span className="ms-1.5 text-2xl font-bold tracking-normal">h</span>
         </p>
       </div>
 
-      <div className="space-y-1.5">
-        <div className="flex items-baseline justify-between text-xs">
-          <span className="text-muted-foreground">
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between text-sm">
+          <span>
             Day {today} of {totalDays}
           </span>
-          <span className="font-medium text-foreground">
+          <span className="font-bold">
             {daysRemaining} day{daysRemaining === 1 ? '' : 's'} left
           </span>
         </div>
-        {/* Meter: track is a lighter step of the fill's own hue. */}
         <div
           role="meter"
           aria-label="Sprint time elapsed"
@@ -68,21 +70,21 @@ export function SprintSummary({
           aria-valuemax={totalDays}
           aria-valuenow={today}
           aria-valuetext={`Day ${today} of ${totalDays}, ${daysRemaining} days left`}
-          className="h-2 overflow-hidden rounded-full bg-primary/15"
+          className="h-2.5 overflow-hidden rounded-full bg-primary-foreground/25"
         >
           <div
-            className="h-full rounded-full bg-primary"
+            className="h-full rounded-full bg-primary-foreground"
             style={{ width: `${elapsed * 100}%` }}
           />
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2">
-        <StatTile label="Done" value={`${completedPercent}%`} />
-        <StatTile label="Completed" value={`${formatHours(completedHours)}h`} />
-        <StatTile label="Open items" value={String(openCount)} />
-        <StatTile label="Closed items" value={String(closedCount)} />
-      </div>
+      <dl className="grid grid-cols-4 gap-2">
+        <Stat label="Done" value={`${Math.round(completedPercent)}%`} />
+        <Stat label="Logged" value={`${formatHours(completedHours)} h`} />
+        <Stat label="Open" value={String(openCount)} />
+        <Stat label="Closed" value={String(closedCount)} />
+      </dl>
     </section>
   );
 }

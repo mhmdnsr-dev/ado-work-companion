@@ -42,7 +42,7 @@ export function PatInput({
 
   // Actions sit inside the field so the token gets the full width on phones;
   // copy and clear only appear once there is something to copy or clear.
-  const actionButton = 'size-9 shrink-0 text-muted-foreground hover:text-foreground';
+  const actionButton = 'size-11 shrink-0 text-muted-foreground hover:text-foreground';
   return (
     <div className={cn('relative', className)}>
       <Input
@@ -58,7 +58,7 @@ export function PatInput({
         placeholder="Personal Access Token"
         className={cn(
           'touch-target h-11 font-mono text-sm',
-          value ? 'pe-[7.5rem]' : 'pe-12',
+          value ? 'pe-[8.75rem]' : 'pe-13',
         )}
       />
       <div className="absolute inset-y-0 right-1 flex items-center">

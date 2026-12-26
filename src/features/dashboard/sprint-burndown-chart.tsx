@@ -127,7 +127,7 @@ export function SprintBurndownChart({
       {/* Two series: a legend with line keys that mirror the marks. */}
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="h-0.5 w-4 rounded-full bg-primary" />
+          <span aria-hidden className="h-0.5 w-4 rounded-full bg-action" />
           Remaining
         </li>
         <li className="flex items-center gap-1.5">
@@ -181,7 +181,7 @@ export function SprintBurndownChart({
               </g>
             ))}
 
-            <path d={areaPath} className="fill-primary/10" />
+            <path d={areaPath} className="fill-action/10" />
             <path
               d={idealPath}
               fill="none"
@@ -193,7 +193,7 @@ export function SprintBurndownChart({
             <path
               d={linePath}
               fill="none"
-              className="stroke-primary"
+              className="stroke-action"
               strokeWidth={2}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -206,7 +206,7 @@ export function SprintBurndownChart({
                   cx={xAt(lastActual)}
                   cy={yAt(endValue)}
                   r={4}
-                  className="fill-primary stroke-card"
+                  className="fill-action stroke-card"
                   strokeWidth={2}
                 />
                 <text
@@ -255,7 +255,7 @@ export function SprintBurndownChart({
                     cx={xAt(focusIndex)}
                     cy={yAt(activeRemaining)}
                     r={4}
-                    className="fill-primary stroke-card"
+                    className="fill-action stroke-card"
                     strokeWidth={2}
                   />
                 ) : null}
@@ -276,7 +276,7 @@ export function SprintBurndownChart({
           >
             <p className="mb-1 text-muted-foreground">{formatShortDate(active.date)}</p>
             <p className="flex items-center gap-1.5">
-              <span aria-hidden className="h-0.5 w-3 rounded-full bg-primary" />
+              <span aria-hidden className="h-0.5 w-3 rounded-full bg-action" />
               <span className="font-semibold text-foreground tabular-nums">
                 {activeRemaining != null ? `${formatHours(activeRemaining)}h` : '—'}
               </span>

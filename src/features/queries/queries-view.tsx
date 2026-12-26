@@ -6,7 +6,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ChevronLeft,
   ChevronRight,
   FileSearch,
   Folder,
@@ -22,17 +21,20 @@ import {
 import { adoQueryKeys } from '@core/constants';
 import {
   collectWorkItemIdsFromQueryResult,
+  identityDisplayName,
   fieldString,
   filterRunnableQueries,
 } from '@core/domain';
 import type { QueryHierarchyItem, WorkItem } from '@core/types';
+import { SearchIcon } from '@/components/icons';
 import { useConnection } from '@/components/providers';
 import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { WorkItemTree, toFlatNodes } from '@/features/work-items/work-item-tree';
+import { Disclosure } from '@/features/work-items/disclosure';
+import { useProjectOptions } from '@/features/work-items/use-project-options';
+import { WorkItemRow } from '@/features/work-items/work-item-row';
 import { cn } from '@/lib/utils';
 
 const WorkItemDetailSheet = dynamic(
@@ -43,7 +45,7 @@ const WorkItemDetailSheet = dynamic(
   { ssr: false },
 );
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 20;
 const RUN_TOP = 100;
 
 function sortByChangedDate(items: WorkItem[]): WorkItem[] {
@@ -100,6 +102,7 @@ function QueriesViewContent({
   project: string;
 }) {
   const { api } = useConnection();
+  const { typeLookup } = useProjectOptions({ organization, project, loadPeople: false });
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -112,7 +115,7 @@ function QueriesViewContent({
     Record<string, QueryHierarchyItem[]>
   >({});
   const [runToken, setRunToken] = useState(0);
-  const [page, setPage] = useState(0);
+  const [shown, setShown] = useState(PAGE_SIZE);
   const itemParam = searchParams.get('item');
   const detailId = itemParam && /^\d+$/.test(itemParam) ? Number(itemParam) : null;
   const [loadingFolderId, setLoadingFolderId] = useState<string | null>(null);
@@ -208,9 +211,6 @@ function QueriesViewContent({
   const showSearchResults = search.trim().length > 0;
 
   const results = runQuery.data?.items ?? [];
-  const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
-  const safePage = Math.min(page, pageCount - 1);
-  const pageItems = results.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
 
   const toggleExpanded = useCallback(
     (id: string) => {
@@ -268,12 +268,12 @@ function QueriesViewContent({
     next.delete('item');
     router.push(`${pathname}?${next.toString()}`, { scroll: false });
     setRunToken(0);
-    setPage(0);
+    setShown(PAGE_SIZE);
   }
 
   function onRerun() {
     if (!canRun || !selectedId) return;
-    setPage(0);
+    setShown(PAGE_SIZE);
     setRunToken((token) => token + 1);
   }
 
@@ -298,41 +298,22 @@ function QueriesViewContent({
 
   if (!project) {
     return (
-      <div className="flex flex-col gap-6">
-        <header className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Queries</h1>
-          <p className="text-sm text-muted-foreground md:text-base">
-            Browse and run saved work item queries.
-          </p>
-        </header>
-        <Alert>
-          <FolderKanban className="size-4" />
-          <AlertTitle>Choose a project first</AlertTitle>
-          <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>
-              Saved queries live inside a project. Pick one to browse My Queries and
-              Shared Queries.
-            </span>
-            <Button asChild className="touch-target h-11 shrink-0">
-              <Link href="/settings">Open Settings</Link>
-            </Button>
-          </AlertDescription>
-        </Alert>
-      </div>
+      <EmptyState
+        icon={FolderKanban}
+        title="Choose a project first"
+        description="Saved queries live inside a project. Pick one in Settings."
+        action={
+          <Button asChild className="touch-target h-11">
+            <Link href="/settings">Open Settings</Link>
+          </Button>
+        }
+      />
     );
   }
 
   return (
     <div className="flex flex-col gap-4 md:gap-6">
-      <header className="hidden flex-col gap-3 md:flex md:flex-row md:items-end md:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Queries</h1>
-          <p className="text-sm text-muted-foreground md:text-base">
-            Run saved queries in{' '}
-            <span className="font-medium text-foreground">{project}</span>.
-          </p>
-        </div>
-      </header>
+      <h1 className="hidden text-3xl font-extrabold md:block">Queries</h1>
 
       {/* Phones show the library or the open query; lg shows both side by side. */}
       <div className="grid gap-4 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
@@ -346,10 +327,7 @@ function QueriesViewContent({
             onSubmit={(event) => event.preventDefault()}
           >
             <div className="relative min-w-0 flex-1">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                aria-hidden
-              />
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 id="queries-search"
                 type="search"
@@ -358,14 +336,14 @@ function QueriesViewContent({
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search saved queries"
-                className="touch-target h-11 ps-9"
+                className="h-12.5 ps-11.5 text-base md:text-base"
               />
             </div>
             <Button
               type="button"
               variant="ghost"
               size="icon"
-              className="touch-target size-11 shrink-0 text-muted-foreground"
+              className="size-12.5 shrink-0 text-muted-foreground"
               aria-label="Refresh queries"
               title="Refresh queries"
               disabled={listQuery.isFetching}
@@ -467,17 +445,17 @@ function QueriesViewContent({
           ) : selectedQuery ? (
             <>
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg bg-muted">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent">
                   <QueryTypeGlyph
                     type={selectedQuery.queryType}
-                    className="size-4 text-muted-foreground"
+                    className="size-5 text-action"
                   />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-lg leading-snug font-semibold tracking-tight break-words">
+                  <h2 className="text-xl leading-7 font-bold break-words">
                     {selectedQuery.name}
                   </h2>
-                  <p className="truncate text-xs text-muted-foreground">
+                  <p className="text-sm break-words text-muted-foreground">
                     {[
                       selectedQuery.isPublic == null
                         ? null
@@ -518,35 +496,6 @@ function QueriesViewContent({
                               runQuery.data?.truncated ? ` (first ${RUN_TOP})` : ''
                             }`}
                     </p>
-                    {pageCount > 1 ? (
-                      <div className="flex items-center gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="touch-target size-10"
-                          aria-label="Previous page"
-                          disabled={safePage <= 0}
-                          onClick={() => setPage((p) => Math.max(0, p - 1))}
-                        >
-                          <ChevronLeft className="size-4" />
-                        </Button>
-                        <span className="text-xs text-muted-foreground tabular-nums">
-                          {safePage + 1}/{pageCount}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="touch-target size-10"
-                          aria-label="Next page"
-                          disabled={safePage >= pageCount - 1}
-                          onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-                        >
-                          <ChevronRight className="size-4" />
-                        </Button>
-                      </div>
-                    ) : null}
                   </div>
 
                   {runQuery.isError ? (
@@ -565,29 +514,48 @@ function QueriesViewContent({
                       description="This query returns nothing in the project right now."
                     />
                   ) : (
-                    <WorkItemTree
-                      label="Query results"
-                      roots={toFlatNodes(pageItems)}
-                      onOpen={openWorkItem}
-                      selectedId={detailId}
-                      className={cn(runQuery.isFetching && 'opacity-60')}
-                    />
+                    <div className={cn('space-y-3', runQuery.isFetching && 'opacity-60')}>
+                      <ul
+                        aria-label="Query results"
+                        className="divide-y divide-border overflow-hidden rounded-xl bg-card"
+                      >
+                        {results.slice(0, shown).map((item) => (
+                          <li key={item.id} className="flex">
+                            <WorkItemRow
+                              item={item}
+                              typeLookup={typeLookup}
+                              meta={[
+                                String(item.id),
+                                fieldString(item, 'System.State'),
+                                identityDisplayName(item.fields?.['System.AssignedTo']) ||
+                                  'Unassigned',
+                              ]}
+                              onOpen={openWorkItem}
+                              className="pe-4"
+                            />
+                          </li>
+                        ))}
+                      </ul>
+                      {results.length > shown ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="h-11 w-full"
+                          onClick={() => setShown(shown + PAGE_SIZE)}
+                        >
+                          Show more ({results.length - shown})
+                        </Button>
+                      ) : null}
+                    </div>
                   )}
                 </div>
               ) : null}
 
-              <details className="group rounded-lg border border-border">
-                <summary className="touch-target flex cursor-pointer items-center gap-2 px-3 text-sm text-muted-foreground hover:text-foreground">
-                  <ChevronRight
-                    className="size-4 transition-transform group-open:rotate-90"
-                    aria-hidden
-                  />
-                  Show WIQL
-                </summary>
-                <pre className="overflow-x-auto border-t border-border bg-muted/20 p-3 font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
+              <Disclosure key={selectedQuery.id} title="Show WIQL">
+                <pre className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
                   {selectedQuery.wiql?.trim() || 'No WIQL available for this item.'}
                 </pre>
-              </details>
+              </Disclosure>
             </>
           ) : null}
         </section>
@@ -706,9 +674,9 @@ function QueryRow({
         isFolder ? `${expanded ? 'Collapse' : 'Expand'} ${item.name}` : undefined
       }
       className={cn(
-        'flex min-h-11 w-full items-center gap-2 border-b border-border/70 pe-4 text-left text-sm transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
-        isFolder && 'font-medium',
-        selected && 'bg-primary/10 shadow-[inset_3px_0_0_var(--color-primary)]',
+        'flex min-h-13 w-full items-center gap-2.5 pe-4 text-left text-[0.9375rem] transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
+        isFolder && 'font-bold',
+        selected && 'bg-accent font-semibold',
       )}
       style={{ paddingInlineStart: 8 + depth * 16 }}
     >
@@ -727,11 +695,11 @@ function QueryRow({
         ) : null}
       </span>
       {isFolder ? (
-        <Folder className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+        <Folder className="size-5 shrink-0 text-action" aria-hidden />
       ) : (
         <QueryTypeGlyph
           type={item.queryType}
-          className="size-4 shrink-0 text-muted-foreground"
+          className="size-5 shrink-0 text-muted-foreground"
         />
       )}
       <span className="flex min-w-0 flex-1 flex-col py-2">

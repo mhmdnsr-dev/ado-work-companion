@@ -26,17 +26,20 @@ test.describe('My Work navigation', () => {
       'page',
       { timeout: 20_000 },
     );
-    await expect.poll(latest).toContain('[System.AssignedTo] = @Me');
+    // My Work also asks for today's hours, in either order.
+    await expect
+      .poll(() => queries.some((query) => query.includes('[System.AssignedTo] = @Me')))
+      .toBe(true);
 
     await tabs.getByRole('link', { name: 'Inbox' }).click();
-    await expect.poll(latest).toContain('@RecentMentions');
-    expect(latest()).not.toContain('@Me');
+    await expect(page.getByRole('button', { name: 'Mentions' })).toBeVisible();
+    expect(queries.some((query) => query.includes('@RecentMentions'))).toBe(true);
     await page.getByRole('button', { name: 'Following' }).click();
     await expect.poll(latest).toContain('@Follows');
 
     await tabs.getByRole('link', { name: 'Search' }).click();
     await expect(page.getByRole('searchbox')).toBeVisible();
-    await expect.poll(latest).not.toMatch(/@Me|@Follows|@RecentMentions/);
+    await expect.poll(latest).toContain('@MyRecentActivity');
   });
 
   test('saved search filters never narrow My Work', async ({ page }) => {
@@ -48,7 +51,9 @@ test.describe('My Work navigation', () => {
     await sheet.getByRole('button', { name: 'Save filters' }).click();
     await expect(page.getByText('Filters saved for this project')).toBeVisible();
 
-    const wiql = page.waitForRequest((request) => request.url().includes('/wit/wiql'));
+    const wiql = page.waitForRequest((request) =>
+      Boolean(request.postData()?.includes('[System.AssignedTo] = @Me')),
+    );
     await page.goto('/my-work');
     expect((await wiql).postData()).toContain("[System.State] <> 'Closed'");
   });

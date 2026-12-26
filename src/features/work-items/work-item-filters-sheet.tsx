@@ -159,7 +159,7 @@ export function WorkItemFiltersSheet({
                   teamId: value,
                   sprintPath: '',
                   // People are listed per team, so a specific person may not apply.
-                  ...(isSpecificPerson(filters.assignedTo) ? { assignedTo: '@Me' } : {}),
+                  ...(isSpecificPerson(filters.assignedTo) ? { assignedTo: '' } : {}),
                 })
               }
               options={teamOptions}
