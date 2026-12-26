@@ -1,0 +1,172 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
+import { FolderKanban, Users } from 'lucide-react';
+
+import { adoQueryKeys } from '@core/constants';
+import { useConnection } from '@/components/providers';
+import { EmptyState, ErrorState } from '@/components/shared/states';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SprintBoardView } from '@/features/sprint/sprint-board';
+import { SprintProgress } from '@/features/sprint/sprint-progress';
+import { SprintScopeBar } from '@/features/sprint/sprint-scope-bar';
+import {
+  SprintViewSwitch,
+  type SprintViewName,
+} from '@/features/sprint/sprint-view-switch';
+import { useSprintData } from '@/features/sprint/use-sprint-data';
+import { useSprintScope } from '@/features/sprint/use-sprint-scope';
+import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
+import { useOpenItem } from '@/hooks';
+
+function formatDate(iso?: string | null): string {
+  if (!iso) return '—';
+  try {
+    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
+      new Date(iso),
+    );
+  } catch {
+    return iso;
+  }
+}
+
+export function SprintPanel() {
+  const { hydrated } = useConnection();
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const openItem = useOpenItem();
+  const scope = useSprintScope();
+  const { organization, project, team, teams, teamsQuery } = scope;
+  const view: SprintViewName =
+    searchParams.get('view') === 'progress' ? 'progress' : 'board';
+  const data = useSprintData(scope, view === 'progress');
+  const { sprintQuery, itemsQuery, burndownQuery, currentSprint } = data;
+
+  /** Waits for the board only. The charts and other screens catch up on their own. */
+  async function refresh() {
+    void queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
+    void queryClient.invalidateQueries({
+      queryKey: adoQueryKeys.dashboard.burndown(organization, project, team),
+    });
+    await queryClient.invalidateQueries({
+      queryKey: adoQueryKeys.dashboard.sprintItems(organization, project, team),
+    });
+  }
+
+  function changeView(next: SprintViewName) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === 'board') params.delete('view');
+    else params.set('view', next);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
+
+  if (!hydrated) {
+    return <Skeleton className="h-72 w-full rounded-xl" />;
+  }
+
+  if (!project) {
+    return (
+      <Alert>
+        <FolderKanban className="size-4" />
+        <AlertTitle>Choose a project for your sprint</AlertTitle>
+        <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <span>The sprint view needs a project and a team with a current sprint.</span>
+          <Button asChild className="touch-target h-11 shrink-0">
+            <Link href="/settings">Open Settings</Link>
+          </Button>
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Scope first, in one row above everything it filters. */}
+      <SprintScopeBar
+        scope={scope}
+        refreshing={itemsQuery.isFetching || burndownQuery.isFetching}
+        onRefresh={() => {
+          void sprintQuery.refetch();
+          void refresh();
+          void scope.membersQuery.refetch();
+        }}
+      />
+
+      <SprintViewSwitch view={view} onChange={changeView} scope={scope} />
+
+      {currentSprint && team ? (
+        <p className="-mt-1 px-1.5 text-sm text-muted-foreground">
+          <span className="font-bold text-foreground">{currentSprint.name}</span> ·{' '}
+          {formatDate(currentSprint.attributes?.startDate)} –{' '}
+          {formatDate(currentSprint.attributes?.finishDate)}
+        </p>
+      ) : null}
+
+      {teamsQuery.isError ? (
+        <ErrorState
+          title="Could not load teams"
+          error={teamsQuery.error}
+          onRetry={() => void teamsQuery.refetch()}
+          retrying={teamsQuery.isFetching}
+        />
+      ) : null}
+
+      {!teamsQuery.isLoading && teams.length === 0 ? (
+        <EmptyState
+          icon={Users}
+          title="No teams in this project"
+          description="Sprints belong to teams. Add a team in Azure DevOps project settings."
+        />
+      ) : null}
+
+      {team && !sprintQuery.isLoading && !currentSprint ? (
+        <Alert>
+          <AlertTitle>No current sprint</AlertTitle>
+          <AlertDescription>
+            This team has no iteration marked as current. Set a current sprint in Azure
+            DevOps, then refresh.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {itemsQuery.isError ? (
+        <ErrorState
+          title="Could not load the sprint"
+          error={itemsQuery.error}
+          onRetry={() => void itemsQuery.refetch()}
+          retrying={itemsQuery.isFetching}
+        />
+      ) : null}
+
+      {team && (sprintQuery.isLoading || itemsQuery.isLoading) ? (
+        <div className="space-y-3">
+          <Skeleton className="h-40 w-full rounded-xl" />
+          <Skeleton className="h-56 w-full rounded-xl" />
+        </div>
+      ) : null}
+
+      {itemsQuery.isSuccess ? (
+        view === 'board' ? (
+          <SprintBoardView
+            // A new scope starts again from its own busiest column.
+            key={`${team}::${scope.memberKey}`}
+            data={data}
+            scope={scope}
+            onUpdated={refresh}
+          />
+        ) : (
+          <SprintProgress data={data} scope={scope} onOpen={openItem.open} />
+        )
+      ) : null}
+
+      <OpenItemSheet project={project} onChanged={() => void refresh()} />
+    </div>
+  );
+}

@@ -3,7 +3,7 @@
  * @see https://learn.microsoft.com/en-us/azure/devops/report/powerbi/sample-boards-sprintburndown
  */
 
-import { fieldNumber, fieldString } from './work-items';
+import { fieldNumber, fieldString } from './work-item-fields';
 import type { WorkItem } from '../types/work-items';
 import type { IdentityRef } from '../types/work-items';
 export interface AnalyticsODataResponse<T> {
@@ -62,13 +62,6 @@ export interface MemberSprintStatsModel extends SprintSnapshotModel {
   totalTasks: number;
   originalEstimateHours: number;
   tasks: MemberSprintTaskRow[];
-}
-
-export interface SprintChartsResult {
-  model: SprintBurndownModel;
-  items: WorkItem[];
-  snapshot?: SprintSnapshotModel;
-  nativeChartPath?: string;
 }
 
 function escapeODataString(value: string): string {

@@ -6,7 +6,11 @@ import { toast } from 'sonner';
 
 import type { IdentityRef, JsonPatchOperation, WorkItem } from '@core/types';
 import { WORK_ITEM_CREATE_TYPES } from '@core/types';
-import { buildWorkItemLinkPatches, identityUniqueName } from '@core/domain';
+import {
+  HIERARCHY_PARENT_REL,
+  buildWorkItemLinkPatches,
+  identityUniqueName,
+} from '@core/domain';
 import { useConnection } from '@/components/providers';
 import { useCurrentUser } from '@/hooks';
 import {
@@ -34,6 +38,14 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { WorkItemLinkFields } from '@/features/work-items/work-item-link-fields';
 
+/** What's already known when the form opens. */
+export interface NewWorkItemDraft {
+  title?: string;
+  estimate?: string;
+  areaPath?: string;
+  parentId?: number;
+}
+
 function preferredCreateTypes(available: string[]): string[] {
   const preferred = WORK_ITEM_CREATE_TYPES.filter((type) => available.includes(type));
   if (preferred.length > 0) return preferred;
@@ -46,6 +58,7 @@ function CreateWorkItemForm({
   iterations,
   workItemTypes,
   defaultIterationPath = '',
+  initial = {},
   onCancel,
   onCreated,
 }: {
@@ -54,6 +67,7 @@ function CreateWorkItemForm({
   iterations: SearchableSelectOption[];
   workItemTypes: string[];
   defaultIterationPath?: string;
+  initial?: NewWorkItemDraft;
   onCancel: () => void;
   onCreated: (item: WorkItem) => void;
 }) {
@@ -67,17 +81,19 @@ function CreateWorkItemForm({
   const createTypes = preferredCreateTypes(workItemTypes);
   const defaultSprint = defaultIterationPath || iterations.at(-1)?.value || '';
   const [type, setType] = useState(createTypes[0] ?? 'Task');
-  const [title, setTitle] = useState('');
+  const [title, setTitle] = useState(initial.title ?? '');
   const [description, setDescription] = useState('');
   const [assigneeOverride, setAssigneeOverride] = useState<string | null>(null);
   const assignee = assigneeOverride ?? defaultAssignee;
   const [priority, setPriority] = useState('2');
   const [iteration, setIteration] = useState(defaultSprint);
   const [sprintTouched, setSprintTouched] = useState(Boolean(defaultSprint));
-  const [estimate, setEstimate] = useState('');
+  const [estimate, setEstimate] = useState(initial.estimate ?? '');
   const [tags, setTags] = useState('');
-  const [linkType, setLinkType] = useState('');
-  const [linkedIds, setLinkedIds] = useState<string[]>([]);
+  const [linkType, setLinkType] = useState(initial.parentId ? HIERARCHY_PARENT_REL : '');
+  const [linkedIds, setLinkedIds] = useState<string[]>(
+    initial.parentId ? [String(initial.parentId)] : [],
+  );
   const [submitting, setSubmitting] = useState(false);
 
   const sprintValue = sprintTouched ? iteration : defaultSprint;
@@ -138,6 +154,13 @@ function CreateWorkItemForm({
         op: 'add',
         path: '/fields/System.IterationPath',
         value: sprintValue.trim(),
+      });
+    }
+    if (initial.areaPath) {
+      operations.push({
+        op: 'add',
+        path: '/fields/System.AreaPath',
+        value: initial.areaPath,
       });
     }
     if (estimate.trim() !== '' && Number.isFinite(Number(estimate))) {
@@ -349,6 +372,7 @@ export function WorkItemCreateDialog({
   iterations,
   workItemTypes,
   defaultIterationPath,
+  initial,
   onCreated,
 }: {
   open: boolean;
@@ -358,6 +382,7 @@ export function WorkItemCreateDialog({
   iterations: SearchableSelectOption[];
   workItemTypes: string[];
   defaultIterationPath?: string;
+  initial?: NewWorkItemDraft;
   onCreated: (item: WorkItem) => void;
 }) {
   return (
@@ -378,6 +403,7 @@ export function WorkItemCreateDialog({
             iterations={iterations}
             workItemTypes={workItemTypes}
             defaultIterationPath={defaultIterationPath}
+            initial={initial}
             onCancel={() => onOpenChange(false)}
             onCreated={(item) => {
               onOpenChange(false);

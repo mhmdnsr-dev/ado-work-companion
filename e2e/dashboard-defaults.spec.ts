@@ -32,7 +32,7 @@ test.describe('sprint defaults and layout', () => {
     page,
   }) => {
     await configureMockConnection(page);
-    await page.goto('/sprint');
+    await page.goto('/sprint?view=progress');
 
     const summary = page.getByRole('region', { name: 'Your remaining work' });
     await expect(summary).toBeVisible({ timeout: 20_000 });
@@ -73,12 +73,12 @@ test.describe('sprint defaults and layout', () => {
       route.fulfill({ status: 404, json: { message: 'Not found' } }),
     );
     await configureMockConnection(page);
-    await page.goto('/sprint');
+    await page.goto('/sprint?view=progress');
     await page
       .getByRole('button', { name: /^Change team and member/ })
       .click({ timeout: 20_000 });
     await page.locator('#dashboard-member').click();
-    await page.getByRole('button', { name: /^Team overview/ }).click();
+    await page.getByRole('button', { name: /^Everyone Sprint summary/ }).click();
     await page.getByRole('button', { name: 'Done' }).click();
 
     const burndown = page.getByRole('region', { name: 'Burndown' });

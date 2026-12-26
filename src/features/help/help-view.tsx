@@ -135,10 +135,7 @@ export function HelpView() {
   return (
     <article className="mx-auto w-full max-w-3xl">
       <header className="space-y-4 pb-6 md:pb-10">
-        {/* Smaller on phones: the logo shouldn't push the help itself below the fold. */}
-        <div className="max-w-56 rounded-lg bg-white px-3 py-2 ring-1 ring-border/60 md:max-w-sm">
-          <BrandLockup width={320} priority />
-        </div>
+        <BrandLockup />
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-[1.75rem] leading-9 font-extrabold md:text-4xl">
             Help & About
@@ -254,7 +251,8 @@ export function HelpView() {
             <div>
               <dt className="font-bold">Sprint</dt>
               <dd className="mt-1 text-muted-foreground">
-                Remaining work and burndown, for you or the whole team.
+                The sprint board, and its remaining work and burndown, for you or the
+                whole team.
               </dd>
             </div>
             <div>
@@ -276,6 +274,10 @@ export function HelpView() {
           <p className="text-sm text-muted-foreground">
             Supported browsers show an install action in Settings. On iPhone, open the
             site in Safari, use Share, then choose Add to Home Screen and Open as Web App.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            On Android, press and hold the app’s icon to go straight to Log time, New
+            task, Sprint board, or My Work.
           </p>
         </section>
 

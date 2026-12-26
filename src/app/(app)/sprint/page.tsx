@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
-import { DashboardView } from '@/features/dashboard';
+import { SprintView } from '@/features/sprint';
 
 export const metadata: Metadata = {
   title: 'Sprint',
-  description: 'Sprint progress: remaining work, burndown, and open items.',
+  description: 'The sprint board, and its progress: remaining work and burndown.',
 };
 
 export default function SprintPage() {
-  return <DashboardView />;
+  return <SprintView />;
 }

@@ -5,6 +5,7 @@ import { JsonLd } from '@/components/seo/json-ld';
 import { AppFooter } from '@/components/shared/app-footer';
 import { HelpView } from '@/features/help';
 import { buildHelpPageSchema } from '@/lib/seo/schema';
+import { SOCIAL_IMAGE } from '@/lib/seo/social-image';
 
 const description = `Help for ${APP_INFO.name}: connect Azure DevOps, manage daily work, and contact the author.`;
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
     title: `Help & About · ${APP_INFO.name}`,
     description,
     url: '/help',
+    images: [SOCIAL_IMAGE],
   },
 };
 

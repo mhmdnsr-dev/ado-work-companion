@@ -10,18 +10,14 @@ import {
   identityDisplayName,
   listWorkItemAttachments,
   summarizeHierarchyNode,
-  workItemStateInfo,
+  workItemStateCategory,
   type VisibleHierarchyRow,
   type WorkItemHierarchyNode,
   type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
-import {
-  STATE_DOT_CLASS,
-  formatHours,
-  usableStateColor,
-  workItemTypeVisual,
-} from '@/features/work-items/work-item-visuals';
+import { StateDot } from '@/features/work-items/state-dot';
+import { formatHours, workItemTypeVisual } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
 /**
@@ -235,17 +231,8 @@ function WorkItemTreeRow({
   // Context parents roll up too: with "all children" off, that is your share
   // of the story (only your tasks are loaded under it).
   const summary = isParent ? summarizeHierarchyNode(row.node, stateLookup) : null;
-  const stateInfo = workItemStateInfo(item, stateLookup);
-  const stateColor = usableStateColor(stateInfo.color);
   const stateDot = (
-    <span
-      aria-hidden
-      className={cn(
-        'size-2 shrink-0 rounded-full',
-        !stateColor && STATE_DOT_CLASS[stateInfo.category],
-      )}
-      style={stateColor ? { backgroundColor: stateColor } : undefined}
-    />
+    <StateDot category={workItemStateCategory(item, stateLookup)} className="size-2" />
   );
   const progress = summary && summary.total > 0 ? summary.completed / summary.total : 0;
   const childCount = row.node.children.length;
@@ -375,10 +362,10 @@ function WorkItemTreeRow({
               <span className="flex shrink-0 items-center gap-1.5">
                 <span
                   aria-hidden
-                  className="flex h-1 w-12 shrink-0 overflow-hidden rounded-full bg-border @2xl:w-14"
+                  className="flex h-1 w-12 shrink-0 overflow-hidden rounded-full bg-track @2xl:w-14"
                 >
                   <span
-                    className="rounded-full bg-state-completed"
+                    className="rounded-full bg-hours"
                     style={{ width: `${Math.round(progress * 100)}%` }}
                   />
                 </span>

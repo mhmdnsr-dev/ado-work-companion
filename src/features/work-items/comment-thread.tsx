@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
-import { identityDisplayName, nameInitials } from '@core/domain';
+import { identityDisplayName, mentionEntry, nameInitials } from '@core/domain';
+import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -44,6 +45,20 @@ export function useComments(id: number | null, project: string) {
       return [...result.data].reverse();
     },
   });
+}
+
+/** Shown while the newest comment that names me has no answer from me. */
+export function WaitingForMe({ item, project }: { item: WorkItem; project: string }) {
+  const { currentUserId } = useCurrentUser();
+  const { data } = useComments(item.id ?? null, project);
+  if (!data || !currentUserId) return null;
+  const { comment, replied } = mentionEntry(item, [...data].reverse(), currentUserId);
+  if (!comment || replied) return null;
+  return (
+    <span className="shrink-0 rounded-full bg-alert-soft px-3 py-1 text-[0.8125rem] leading-4.5 font-bold text-alert-text">
+      Waiting for your reply
+    </span>
+  );
 }
 
 export function CommentThread({

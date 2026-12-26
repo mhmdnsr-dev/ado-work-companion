@@ -1,6 +1,6 @@
 # dev-sign-in
 
-Branch: feat/dev-sign-in · Started: 2026-12-26 · Status: in progress
+Branch: feat/dev-sign-in · Started: 2026-12-26 · Status: shipped (2026-12-26, #48)
 
 ## Goal
 

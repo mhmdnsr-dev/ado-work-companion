@@ -53,6 +53,29 @@ test.describe('task screen', () => {
     ]);
   });
 
+  test('shows hours done, and who waits for my reply until I answer', async ({
+    page,
+  }) => {
+    const { sheet } = await open(page, 101, (items) => {
+      items[101]!.fields['Microsoft.VSTS.Scheduling.CompletedWork'] = 4;
+      items[101]!.comments = [
+        {
+          id: 1,
+          text: '<a href="#" data-vss-mention="version:2.0,user-1">@Alex Doe</a> which date?',
+          createdBy: BLAIR,
+          createdDate: '2026-01-05',
+        },
+      ];
+    });
+    const bar = sheet.locator('[data-slot=hours-meter] > div');
+    await expect(bar).toHaveAttribute('style', /width: 50%/);
+    await expect(sheet.getByText('Waiting for your reply')).toBeVisible();
+
+    await sheet.getByLabel('Comment on this task').fill('The first one');
+    await sheet.getByRole('button', { name: 'Send comment' }).click();
+    await expect(sheet.getByText('Waiting for your reply')).toBeHidden();
+  });
+
   test('mentions a person from the list', async ({ page }) => {
     const { store, sheet } = await open(page, 101);
     const box = sheet.getByLabel('Comment on this task');

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { APP_INFO } from '@core/constants';
 import { HomeGate } from '@/components/providers/home-gate';
+import { SOCIAL_IMAGE } from '@/lib/seo/social-image';
 
 export const metadata: Metadata = {
   title: { absolute: APP_INFO.name },
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
     title: APP_INFO.name,
     description: APP_INFO.description,
     url: '/',
+    images: [SOCIAL_IMAGE],
   },
 };
 

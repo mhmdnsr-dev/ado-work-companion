@@ -7,41 +7,51 @@ export {
   savePersistedSettings,
 } from './settings';
 export {
-  buildIdentityMentionHtml,
+  findCurrentIterationPath,
+  flattenClassificationPaths,
+  type IterationCandidate,
+} from './iterations';
+export {
   buildLogWorkPatches,
+  buildRemainingWorkPatch,
+  buildUndoLogPatches,
+  type HoursInput,
+  type LogWorkPlan,
   MAX_LOG_HOURS,
   parseHoursInput,
   planLogWork,
-  type HoursInput,
-  type LogWorkPlan,
-  buildRemainingWorkPatch,
-  buildUndoLogPatches,
+} from './log-work';
+export {
   buildWorkItemLinkCandidatesWiql,
+  buildWorkItemsListWiql,
+  escapeWiqlString,
+  type WorkItemScope,
+} from './wiql';
+export {
+  listWorkItemAttachments,
+  parseAttachmentIdFromUrl,
+  type WorkItemAttachment,
+} from './work-item-attachments';
+export {
+  buildIdentityMentionHtml,
+  fieldNumber,
+  fieldString,
+  fieldValue,
+  identityDisplayName,
+  identityUniqueName,
+  nameInitials,
+} from './work-item-fields';
+export {
   buildWorkItemLinkPatches,
   buildWorkItemLinkRemovePatches,
   buildWorkItemLinkUpdatePatches,
   buildWorkItemRelationUrl,
-  buildWorkItemsListWiql,
-  escapeWiqlString,
+  type ExistingWorkItemLinkGroup,
   extractExistingWorkItemLinkGroup,
-  fieldNumber,
-  fieldString,
-  fieldValue,
-  findCurrentIterationPath,
-  flattenClassificationPaths,
-  identityDisplayName,
-  identityUniqueName,
   isWorkItemLinkRelation,
-  listWorkItemAttachments,
-  nameInitials,
-  parseAttachmentIdFromUrl,
   parseWorkItemIdFromRelationUrl,
   workItemLinkTypes,
-  type ExistingWorkItemLinkGroup,
-  type IterationCandidate,
-  type WorkItemScope,
-  type WorkItemAttachment,
-} from './work-items';
+} from './work-item-links';
 export {
   commentPreview,
   followedEntry,
@@ -134,7 +144,6 @@ export {
   type MemberSprintTaskRow,
   type SprintBurndownMetrics,
   type SprintBurndownModel,
-  type SprintChartsResult,
   type SprintSnapshotModel,
   type WorkItemSnapshotBurndownRow,
 } from './sprint-burndown';
@@ -149,6 +158,7 @@ export {
   SPRINT_PROGRESS_ORDER,
   buildSprintStateBreakdown,
   isCountedSprintWork,
+  isLeafWork,
   isSprintWorkDone,
   selectOpenSprintWork,
   summarizeSprintWork,
@@ -156,3 +166,13 @@ export {
   type SprintProgressCategory,
   type SprintStateSlice,
 } from './sprint-dashboard';
+
+export {
+  buildSprintBoard,
+  limitBoardStories,
+  type BoardCells,
+  type BoardStory,
+  type SprintBoard,
+} from './sprint-board';
+
+export { buildNewTaskPatches, findTaskType, takesTasks } from './new-task';

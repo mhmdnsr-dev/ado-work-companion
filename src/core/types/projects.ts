@@ -54,6 +54,8 @@ export interface AuthenticatedUser {
   providerDisplayName?: string;
   customDisplayName?: string;
   isAuthenticated?: boolean;
+  /** `Account` is the sign-in name, usually an email address. */
+  properties?: { Account?: { $value?: string } };
 }
 
 export interface ConnectionData {

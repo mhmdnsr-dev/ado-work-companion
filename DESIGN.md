@@ -13,11 +13,12 @@ The app serves one person's day. The task you are on comes first and large, with
 1. **Me first.** My Work is home, and everything tied to `@me` leads. Other people's work is one tab away in Search, never mixed in.
 2. **Simple first, advanced on request.** A screen opens with what most people need. Filters, tree, links, and estimates sit one level down and are never removed.
 3. **One blue acts.** Blue marks the current task and the main action. Ink (`--story`) belongs to the User Story. Because each owns a colour, people can see where a comment will go before they send it.
-4. **State is never colour alone.** A dot or tint always comes with the state's name.
-5. **Numbers are data.** Hours and counts are large, bold, and aligned (`tabular-nums`).
-6. **Phone first, always.** Design at 360px (see AGENTS.md › Mobile-first), with actions in reach of the thumb.
-7. **Dark is its own design.** True black ground, neutral raised surfaces, a lighter blue for text. Never an inverted light theme, never blue-tinted greys.
-8. **Motion explains state changes only.** Nothing loops. The global reduced-motion rule applies.
+4. **Accents have one job each.** Mint is hours and progress, coral is bugs and what needs you, sun is resolved. If a colour doesn't say one of those, leave it out.
+5. **State is never colour alone.** A dot or tint always comes with the state's name.
+6. **Numbers are data.** Hours and counts are large, bold, and aligned (`tabular-nums`).
+7. **Phone first, always.** Design at 360px (see AGENTS.md › Mobile-first), with actions in reach of the thumb.
+8. **Dark is its own design.** True black ground, neutral raised surfaces, a lighter blue for text. Never an inverted light theme, never blue-tinted greys.
+9. **Motion explains state changes only.** Nothing loops. The global reduced-motion rule applies.
 
 ## Tokens (`src/app/globals.css`)
 
@@ -35,11 +36,21 @@ Stored as oklch; hex here for reference. Use tokens, never raw values.
 | `--action`           | Blue **text and icons** on ground or cards    | `#1F3DFF` | `#93A3FF` |
 | `--accent`           | Blue tint behind icons, hover                 | `#E4E8FF` | `#262B45` |
 | `--story`            | User Story band, story comments, active pivot | `#101223` | `#E6E8F2` |
+| `--hours`            | Mint fill: hours done, progress               | `#00A884` | `#2FE0B5` |
+| `--hours-text`       | Mint text on ground, cards, `--hours-soft`    | `#00755C` | `#5CF2CF` |
+| `--hours-bright`     | Mint on a blue fill                           | `#5CF2CF` | `#5CF2CF` |
+| `--track`            | The empty part of a bar or ring               | `#DFE3EA` | `#2F333F` |
+| `--alert`            | Coral fill: new counts and dots, dark text    | `#F04B37` | `#FF7A66` |
+| `--alert-text`       | Coral text and bug icons                      | `#BF2F1C` | `#FF9F90` |
+| `--alert-soft`       | Behind coral text and bug icons               | `#FFE3DE` | `#46201B` |
+| `--state-resolved`   | Sun: resolved, waiting for review             | `#E09B00` | `#FFC94D` |
 | `--sidebar`          | Phone tab bar and desktop sidebar             | `#101223` | `#1D2028` |
 
 `--primary` is too dark for text on black, so blue text always uses `text-action`, never `text-primary`.
 
-Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. State dots use the project's own process colours from `workitemtypes` when ADO provides them (near-white ones fall back to the category token).
+Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Measured contrast: text pairs at least 4.5:1, bars and rings at least 3:1 against the card. The sun dot is lower on white, so it always sits beside the state's name.
+
+**States** use one set of dots everywhere (`StateDot`): grey not started, blue in progress, sun resolved, mint done. Custom states take the colour of their category, not their ADO colour, so a dot always means the same thing. **Types**: tasks blue, bugs coral, stories ink; epics and features keep a hue of their own.
 
 **Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Page title 26px/800, card title 20px/700, body 14 to 16px, nothing below 12px.
 
@@ -52,7 +63,7 @@ Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. 
 ### My Work (`src/features/my-work`)
 
 - **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint; **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next, so the screen never looks empty while someone has work.
-- **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the state, hours left, title (3 lines), Log time, and Comment. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid.
+- **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the state, hours left, title (3 lines), Log time, and Comment. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid. A mint bar shows hours done against hours left once something is logged (`HoursMeter`, also on the task screen).
 - **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.
 - **Row actions** (`TaskRow`): every row has a ⋯ menu with Log time, Move to, and Comment. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
 - **Menus that open sheets are not modal** (`modal={false}`), so they never hide the page from screen readers.
@@ -88,7 +99,7 @@ Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. 
 
 - **Mentions** shows, for each item, the newest comment that names me, even if others wrote after it: that's the one waiting for an answer. **Following** shows the latest comment or change.
 - **You replied** marks an item I already answered.
-- **New** is a blue dot, a count on the Inbox tab, and "New" for screen readers. ADO keeps no read state, so it's remembered per device. Opening an item marks it read. My own changes, and items I answered, are never new. On first use only the last 3 days count.
+- **New** is a coral dot, a count on the Inbox tab, and "New" for screen readers. ADO keeps no read state, so it's remembered per device. Opening an item marks it read. My own changes, and items I answered, are never new. On first use only the last 3 days count.
 - Tapping an entry opens the task screen at its comment box.
 
 ### Search (`src/features/search`)
@@ -108,7 +119,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 3. **Log time panel**, overlapping the blue. The same `LogTimeForm` as the My Work sheet.
 4. **Long texts**: Description, Repro steps, Acceptance criteria. Each is clamped with Show more, and skipped when empty.
 5. **Child items**, when there are any.
-6. **Comments** for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones.
+6. **Comments** (with a coral "Waiting for your reply" until I answer the newest comment that names me) for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones.
 7. **Disclosures**: Details (the full form), Attachments, Linked items, History. Closed at first; their data loads on opening.
 
 - **The dock** is always at the bottom. Normally it's the comment box; with unsaved details it becomes Discard / Save changes. Never both.
@@ -127,16 +138,26 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.
 - **Motion tokens** (`@theme`): `--ease-standard`, `--ease-emphasized`, `--duration-quick` (150ms), `--duration-moderate` (220ms). Use them as `duration-(--duration-moderate) ease-(--ease-standard)`.
 
-### Sprint (`src/features/dashboard`)
+### Sprint (`src/features/sprint`)
 
-How the sprint is going, built with the `dataviz` method (form first, colour last, validated):
+Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share the scope row and an **Everyone** button that switches between me and the whole team.
+
+**Board**
+
+- **Phones: one column at a time.** Four equal-weight buttons show each column's count: To do, In progress, Resolved (only when the sprint uses it), Done. It opens on In progress. Cards sit under their User Story, whose heading opens its comments.
+- **From `xl`: every column side by side**, one row per User Story with its hours finished. Narrower screens keep the phone layout, because the cards need the width.
+- **Cards**: type, title, hours bar, exact state, hours left, and the owner's initials when several people are shown. **Move** (or a right swipe) opens the usual "Move to" sheet with Undo; a left swipe logs time. No dragging: it fights with scrolling on phones.
+- **Columns are state categories**, so any process works. Cards are the same counted work as Progress. Big sprints draw 30 cards (60 on wide screens), then "Show more".
+- The board never waits for the burndown, or fails with it.
+
+**Progress**: how the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 
 - **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, the sprint name and dates.
 - **Summary**: a blue card like the current task. A **hero figure** (hours left), a **days-left meter** ("Day 11 of 14", counting both ends), and four figures: Done, Logged, Open, Closed.
 - **One counted set**: every number (hero, tiles, burndown end, state bar, open-work list) is computed over **leaf** sprint work (no child links, not Removed), with "done" from the process state categories (`summarizeSprintWork`, `isCountedSprintWork`). Never mix sources on one screen.
 - **Open work**: leaf items not done, in progress first, as standard rows (max 20, then a link to Search). On phones it sits right after the summary; from `lg` it's the left column.
 - **Burndown**: emphasis form. Remaining is the `--action` 2px line with a 10% wash, the end dot (r4, 2px surface ring) and the one direct label; ideal is a grey 2px context line. Two series, so there's a line-key legend. Hairline solid gridlines on round ticks. A crosshair tooltip works with pointer and ←/→/Home/End, and **Show data** opens a table, so no value is hover-only. Rendered at measured pixel width (`useElementWidth`), not a scaled viewBox.
-- **By state**: part-to-whole as one stacked bar (12px, 2px surface gaps, 4px outer radius) with a counted legend. States are ordered by progress, so they use an **ordinal blue ramp** (`--progress-*`, validated with `validate_palette.js --ordinal` in light and dark). Categorical state colours failed the CVD check (Resolved vs Done under protan, ΔE 2.3).
+- **By state**: part-to-whole as one stacked bar (12px, 2px surface gaps, 4px outer radius) with a counted legend. It uses the same state colours as the dots. Checked for colour-blind viewers (OKLab ΔE ×100): with red or green blindness every pair is at least 10 apart, and the legend always names each state. Check again before changing one.
 - **Sprint details**: a disclosure with the estimate, average burndown, and item counts.
 
 ### States (`src/components/shared/states.tsx`)
@@ -149,6 +170,9 @@ How the sprint is going, built with the `dataviz` method (form first, colour las
 
 - **Queries**: phones show the library _or_ the open query; `lg` shows both. The library is a searchable folder tree of 52px rows. **Opening a query runs it**; results are standard rows with Show more, and WIQL sits in a disclosure.
 - **Settings**: one card per topic: a bold title, a line on what it does, then the control. Connection shows its health beside the title. Theme is a one-row segmented radio group.
+- **Quick add**: a + on every User Story heading (My Work, board) and "Add task" on the story's own screen open one small sheet: title, optional hours, Add. It stays open for the next task, keeps what was typed until it's saved, and says where the task goes ("Assigned to you, in Sprint 24"). **More fields** hands the text to the full form. Only items that hold tasks get a + (`takesTasks`).
+- **App icon shortcuts** (`public/manifest.json`): Log time, New task, Sprint board, My Work, in that order because launchers may show only the first ones. `useLaunchAction` reads `?open=` once and cleans the link.
+- **Brand**: the icon is an A crossed by a mint tick, on blue. `public/brand/icon.svg` is the only source: change it, then run `npm run brand:build` to remake every PNG, the favicon and the social image. In the app use `BrandMark` or `BrandLockup`, with no plate behind them.
 - **First-run setup**: a centred logo and page title above one card, without the app's navigation. API version sits in a disclosure, and Reset appears only when there is something to clear.
 - **Help**: public, so it works without the app shell. Sticky pill tabs, one card per section; headings use `scroll-mt-24` so the tabs never cover them.
 - **Offline**: one icon, one sentence, Try again.
@@ -161,7 +185,19 @@ One PR per slice. Tick each when it merges to `main`. The first redesign (Boards
 - [x] 2. New look and shell: tokens, typeface, tab bar, menu, routes
 - [x] 3. My Work: current-task cards, Up next grouped by User Story
 - [x] 4. Task screen: story band, log time, comments on the task or its story
-- [ ] 5. Row quick actions (merged to `development`)
-- [ ] 6. Today timesheet (merged to `development`)
-- [ ] 7. Inbox and Search (merged to `development`)
-- [ ] 8. Sprint and remaining screens
+- [x] 5. Row quick actions
+- [x] 6. Today timesheet
+- [x] 7. Inbox and Search
+- [x] 8. Sprint and remaining screens
+
+Next phase, "fresh and board" (2026-12):
+
+- [x] 1. 500-line limit and code structure (#55)
+- [x] 2. Accent colours with one job each (#56)
+- [x] 3. New brand from one SVG (#57)
+- [x] 4. Sprint board (#58)
+- [x] 5. Quick add (#59)
+- [x] 6. App icon shortcuts (#60)
+- [x] 7. README with generated screenshots (#61)
+
+Ideas for what comes after are in `next-features-can-we-add/README.md`.

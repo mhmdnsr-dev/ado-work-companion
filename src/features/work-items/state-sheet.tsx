@@ -9,10 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { useTypeStates } from '@/features/work-items/use-type-states';
 import { useWorkItemUpdate } from '@/features/work-items/use-work-item-update';
-import {
-  STATE_DOT_CLASS,
-  usableStateColor,
-} from '@/features/work-items/work-item-visuals';
+import { StateDot } from '@/features/work-items/state-dot';
 import { cn } from '@/lib/utils';
 
 /** Pick a state. Workflows differ, so this lists them instead of guessing the next one. */
@@ -70,7 +67,6 @@ export function StateSheet({
                 },
                 lookup,
               );
-              const color = usableStateColor(info.color);
               const selected = name === current;
               return (
                 <li key={name}>
@@ -90,14 +86,7 @@ export function StateSheet({
                       selected ? 'bg-accent' : 'hover:bg-muted',
                     )}
                   >
-                    <span
-                      aria-hidden
-                      className={cn(
-                        'size-3 shrink-0 rounded-full',
-                        !color && STATE_DOT_CLASS[info.category],
-                      )}
-                      style={color ? { backgroundColor: color } : undefined}
-                    />
+                    <StateDot category={info.category} className="size-3" />
                     <span className="min-w-0 flex-1 break-words">{name}</span>
                     {pending === `state:${name}` ? (
                       <Loader2 className="size-5 animate-spin" aria-hidden />

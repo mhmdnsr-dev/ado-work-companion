@@ -4,7 +4,8 @@ import {
   workItemStateCategory,
   type WorkItemStateLookup,
 } from './work-item-hierarchy';
-import { fieldNumber, fieldString, type IterationCandidate } from './work-items';
+import { type IterationCandidate } from './iterations';
+import { fieldNumber, fieldString } from './work-item-fields';
 
 const REMAINING_WORK = 'Microsoft.VSTS.Scheduling.RemainingWork';
 

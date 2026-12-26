@@ -78,11 +78,23 @@ const projectRules = {
   },
 };
 
+/**
+ * Every code file, tests included, stays at 500 lines or fewer. Don't raise it
+ * or disable it for a file: split the file by responsibility instead.
+ */
+const fileSizeRules = {
+  files: ['**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+  rules: {
+    'max-lines': ['error', { max: 500, skipBlankLines: false, skipComments: false }],
+  },
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   projectRules,
   corePurityRules,
+  fileSizeRules,
   globalIgnores([
     '.next/**',
     '.open-next/**',

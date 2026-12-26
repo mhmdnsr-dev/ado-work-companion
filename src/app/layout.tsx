@@ -6,6 +6,7 @@ import { APP_INFO, AUTHOR } from '@core/constants';
 import { AppProviders } from '@/components/providers';
 import { JsonLd } from '@/components/seo/json-ld';
 import { buildSiteGraph } from '@/lib/seo/schema';
+import { SOCIAL_IMAGE } from '@/lib/seo/social-image';
 import { getSiteUrl } from '@/lib/site-url';
 
 import './globals.css';
@@ -58,6 +59,7 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: '/favicon.ico', sizes: 'any' },
+      { url: '/brand/icon.svg', type: 'image/svg+xml' },
       { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
@@ -74,11 +76,13 @@ export const metadata: Metadata = {
     siteName: APP_INFO.name,
     title: APP_INFO.name,
     description,
+    images: [SOCIAL_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: APP_INFO.name,
     description,
+    images: [SOCIAL_IMAGE],
   },
   robots: {
     index: true,

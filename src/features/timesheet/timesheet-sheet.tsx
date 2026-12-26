@@ -182,12 +182,12 @@ export function TimesheetSheet({
             {/* One block per task; what you're adding shows lighter. */}
             <div
               aria-hidden
-              className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-accent"
+              className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-track"
             >
               {entries.map(({ item, hours }) => (
                 <span
                   key={item.id}
-                  className="bg-action"
+                  className="bg-hours"
                   style={{
                     width: `${(100 * hours) / Math.max(target, total + adding)}%`,
                   }}
@@ -195,7 +195,7 @@ export function TimesheetSheet({
               ))}
               {adding > 0 ? (
                 <span
-                  className="bg-action/45"
+                  className="bg-hours/50"
                   style={{
                     width: `${(100 * adding) / Math.max(target, total + adding)}%`,
                   }}

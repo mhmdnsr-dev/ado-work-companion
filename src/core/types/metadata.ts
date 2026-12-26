@@ -86,6 +86,8 @@ export interface WorkItemType {
   isDisabled?: boolean;
   /** Returned by the list endpoint: each state's colour and category. */
   states?: WorkItemStateColor[];
+  /** The fields this type has. */
+  fields?: { referenceName?: string }[];
   url?: string;
 }
 

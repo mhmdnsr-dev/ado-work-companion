@@ -38,13 +38,13 @@ export function HoursTodayButton({
         strokeWidth={5}
         className="size-8 shrink-0"
       >
-        <circle cx={16} cy={16} r={RADIUS} className="stroke-accent" />
+        <circle cx={16} cy={16} r={RADIUS} className="stroke-track" />
         {share > 0 ? (
           <circle
             cx={16}
             cy={16}
             r={RADIUS}
-            className="stroke-action transition-[stroke-dasharray] duration-(--duration-moderate)"
+            className="stroke-hours transition-[stroke-dasharray] duration-(--duration-moderate)"
             strokeDasharray={`${share * LENGTH} ${LENGTH}`}
             transform="rotate(-90 16 16)"
           />

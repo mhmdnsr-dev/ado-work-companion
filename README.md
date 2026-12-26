@@ -1,178 +1,140 @@
-# ADO Work Companion
+<p align="center"><img src="public/brand/icon.svg" alt="" width="88"></p>
 
-A daily companion for **anyone with Azure DevOps tasks**—update status and remaining hours, add or read comments, and upload or view attachments without living in classic boards. Useful for developers, QA, product owners, and anyone else on the team.
+<h1 align="center">ADO Work Companion</h1>
 
-Built with Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, TanStack Query, React Hook Form, and Zod. Targets Azure DevOps REST API **7.2-preview** (configurable).
+<p align="center">
+  <b>Your Azure DevOps tasks, hours and comments, on your phone.</b><br>
+  See what's yours, log time, answer people, and move work across the board, without the full Boards site.
+</p>
 
-> Author: **Mohamed Nasr** · [mhmdnsr.dev@gmail.com](mailto:mhmdnsr.dev@gmail.com) · [LinkedIn](https://www.linkedin.com/in/mdnsr/) · [GitHub](https://github.com/mhmdnsr-dev)
+<p align="center">
+  <a href="https://ado-work-companion.mhmdnsr.workers.dev"><b>Open the app</b></a> ·
+  <a href="#quick-start">Run it yourself</a> ·
+  <a href="#create-a-token">Create a token</a> ·
+  <a href="docs/security.md">Privacy</a>
+</p>
 
----
+![Three phones showing a task, the My Work list and the sprint board](docs/screenshots/hero.png)
 
-## Features (current)
+> Every name, task and number in these pictures is made up. They follow your GitHub theme: switch to dark mode to see the dark ones.
 
-- **Configuration gate** — organization (required), project (optional), API version (`7.2-preview` default), access token
-- **Help & About** — public guide for token setup, daily workflow, installation, and contact
-- **PAT cookie lifetime** — remember token on this device for 7 / 14 (default) / 30 / 90 days or Forever (~400 days browser max)
-- **Hybrid storage** — org/project/apiVersion/theme/cookie lifetime in `localStorage`; PAT in an **HttpOnly** encrypted cookie
-- **Test Connection / Load Projects** use live form values
-- **Searchable project combobox** with manual entry fallback
-- **Proxied ADO calls** (`/api/ado/...`) — PAT decrypted from the cookie on the server
-- **My Work**, **Inbox**, **Search**, and **Sprint** focused on daily work
-- **Comments and attachments** managed inside each work item
-- **Project selection** managed in the Settings connection form
-- **PWA** — installable offline shell
-- **Theme** — light / dark / system
-- **Shared `src/core`** — portable for a future React Native / Expo app
+## What you can do
 
----
+### Do your daily work
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/my-work-dark.png"><img src="docs/screenshots/my-work-light.png" alt="My Work: the current task with its hours, and the next tasks under their User Stories" width="250"></picture><br><b>My Work</b><br>What you are on now, what is next, and how many hours you logged today.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/task-dark.png"><img src="docs/screenshots/task-light.png" alt="A task with a box to log an hour, its description and its comments" width="250"></picture><br><b>One task</b><br>Log time, change its state, and read everything about it on one screen.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/comments-dark.png"><img src="docs/screenshots/comments-light.png" alt="A conversation on a task, with a tag saying it waits for your reply" width="250"></picture><br><b>Comments</b><br>Reply on the task or its User Story, with @mentions and quick answers.</td>
+  </tr>
+</table>
+
+### Keep your hours right
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/timesheet-dark.png"><img src="docs/screenshots/timesheet-light.png" alt="Today: 4.5 of 8 hours logged, with buttons to add hours to several tasks" width="250"></picture><br><b>Today</b><br>Log the rest of the day on several tasks at once. Every save can be undone.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/quick-add-dark.png"><img src="docs/screenshots/quick-add-light.png" alt="A small sheet that adds tasks to a User Story one after another" width="250"></picture><br><b>Quick add</b><br>Add tasks to a User Story: title, hours, Enter, next.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Inbox with three comments that mention you" width="250"></picture><br><b>Inbox</b><br>Comments that mention you, newest first, with what is new marked.</td>
+  </tr>
+</table>
+
+### Follow the sprint
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png"><img src="docs/screenshots/board-light.png" alt="Sprint board on a phone, showing the In progress column" width="250"></picture><br><b>Board</b><br>One column at a time on a phone. Mine, or the whole team, in one tap.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/move-dark.png"><img src="docs/screenshots/move-light.png" alt="The Move to sheet with the states New, Active, Resolved and Closed" width="250"></picture><br><b>Move</b><br>Pick the new state from your own process. Undo is one tap away.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/search-dark.png"><img src="docs/screenshots/search-light.png" alt="Search with a list of recent work items" width="250"></picture><br><b>Search</b><br>Find any item by title, ID or filter, as a list or a tree.</td>
+  </tr>
+</table>
+
+### On a computer too
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-board-dark.png"><img src="docs/screenshots/desktop-board-light.png" alt="The sprint board on a computer: four columns side by side, one row per User Story" width="100%"></picture>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-progress-dark.png"><img src="docs/screenshots/desktop-progress-light.png" alt="Sprint progress on a computer: hours left, open work and the burndown chart" width="100%"></picture>
+
+### Also included
+
+- **Works like an app.** Install it on your phone. On Android, press and hold the icon for Log time, New task, Sprint board or My Work.
+- **Swipe** a task to move it or log time.
+- **Attachments, history and linked items** on every task, and your saved **queries**.
+- **Safe saves.** If someone else changed the task first, nothing is overwritten.
+- **Light and dark**, large touch targets, keyboard support, and right-to-left titles.
+
+## Install it on your phone
+
+1. Open <https://ado-work-companion.mhmdnsr.workers.dev>.
+2. **Android:** tap **Install** in Settings, or use your browser's menu. **iPhone:** in Safari, tap Share, then **Add to Home Screen**.
+3. Enter your organization and token, choose a project, and save.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/setup-dark.png"><img src="docs/screenshots/setup-light.png" alt="The setup screen, asking for an organization and a token" width="250"></picture></p>
+
+## Create a token
+
+The app signs in with a Personal Access Token (PAT). In Azure DevOps, open **User settings → Personal access tokens → New Token**, and give it only these permissions:
+
+| Scope            | Access       | Needed for                            |
+| ---------------- | ------------ | ------------------------------------- |
+| Work Items       | Read & write | Tasks, comments, attachments, queries |
+| Project and Team | Read         | Projects, teams and members           |
+| Analytics        | Read         | The team burndown (optional)          |
+
+Microsoft's guide: [Use personal access tokens](https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate).
+
+## Privacy and security
+
+- Your token is encrypted (AES-256-GCM) in a cookie that page scripts can't read. It is never stored on the server or in the browser's local storage.
+- The app has no database. Requests pass through its server to Azure DevOps, because the token has to be decrypted there.
+- You choose how long the token is remembered. **Reset** in Settings removes it.
+
+The details are in [Token and privacy](docs/security.md).
 
 ## Quick start
 
+You need Node.js 20.9 or newer.
+
 ```bash
-cp .env.example .env.local
-# Required: set ADO_SESSION_SECRET (openssl rand -base64 32)
+git clone https://github.com/mhmdnsr-dev/ado-work-companion.git
+cd ado-work-companion
 npm install
-npm run dev
+cp .env.example .env.local
+openssl rand -base64 32
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Put the value it prints in `.env.local` as `ADO_SESSION_SECRET`, then run `npm run dev` and open <http://localhost:3000>. Every variable, local sign-in and hosting on Cloudflare are in [Configuration and hosting](docs/hosting.md).
 
-| Script               | Description                                                   |
-| -------------------- | ------------------------------------------------------------- |
-| `npm run dev`        | Dev server (Turbopack)                                        |
-| `npm run dev:local`  | Dev server on this computer only, signed in from `.env.local` |
-| `npm run build`      | Production build (webpack/PWA)                                |
-| `npm run start`      | Serve production build                                        |
-| `npm run test`       | Vitest unit tests (core helpers)                              |
-| `npm run test:e2e`   | Playwright smoke (Chromium)                                   |
-| `npm run verify`     | typecheck + lint + format + unit tests                        |
-| `npm run cf:build`   | Build the Cloudflare Worker into `.open-next/`                |
-| `npm run cf:preview` | Serve that build locally in the Workers runtime               |
+| Command                    | What it does                                                      |
+| -------------------------- | ----------------------------------------------------------------- |
+| `npm run dev`              | Development server                                                |
+| `npm run dev:local`        | The same, on this computer only, signed in from `.env.local`      |
+| `npm run verify`           | Types, lint, formatting and unit tests. Must pass before a commit |
+| `npm run test:e2e`         | Browser tests against a mocked Azure DevOps                       |
+| `npm run docs:screenshots` | Remakes the pictures above from made-up data                      |
+| `npm run brand:build`      | Remakes every icon from `public/brand/icon.svg`                   |
+| `npm run cf:build`         | Builds the Cloudflare Worker                                      |
 
----
+## How it's built
 
-## Authentication model (hybrid)
-
-```
-Browser                         Next.js API                      Azure DevOps
-   |                                |                                 |
-   |  localStorage: org, project,   |                                 |
-   |  apiVersion, theme,            |                                 |
-   |  patCookieLifetime             |                                 |
-   |                                |                                 |
-   |  POST /api/config              |                                 |
-   |  { pat, cookieLifetime }       |                                 |
-   |------------------------------->|  encrypt PAT                    |
-   |  Set-Cookie: ado_pat=…         |  (AES-256-GCM, HttpOnly,        |
-   |  (Max-Age from lifetime)       |   Max-Age from cookieLifetime)  |
-   |<-------------------------------|                                 |
-   |                                |                                 |
-   |  GET /api/ado/{org}/_apis/…    |                                 |
-   |  Cookie: ado_pat               |                                 |
-   |------------------------------->|  decrypt PAT from cookie        |
-   |                                |-------------------------------->|
-   |  JSON                          |<--------------------------------|
-   |<-------------------------------|                                 |
-   |                                |                                 |
-   |  Reset                         |                                 |
-   |  clear localStorage + DELETE   |  clear cookie                   |
-```
-
-| Data                                                                      | Where                                 | Readable by JS? |
-| ------------------------------------------------------------------------- | ------------------------------------- | --------------- |
-| Organization, project, API version, theme, PAT cookie lifetime preference | `localStorage`                        | Yes             |
-| PAT                                                                       | HttpOnly cookie `ado_pat` (encrypted) | **No**          |
-| Connection health (UI banner)                                             | `localStorage`                        | Yes             |
-
-### PAT cookie lifetime
-
-Controls how long **this app** keeps the encrypted `ado_pat` cookie (`Max-Age`) — **not** the expiry of the PAT in the Azure DevOps portal.
-
-| Option  | Cookie Max-Age                            |
-| ------- | ----------------------------------------- |
-| 7 days  | 7d                                        |
-| 14 days | **Default**                               |
-| 30 days | 30d                                       |
-| 90 days | 90d                                       |
-| Forever | ~400 days (practical browser upper bound) |
-
-Preference is stored in `localStorage` so Settings restores your last choice. Saving with an empty PAT field keeps the existing token and refreshes `Max-Age` to the selected lifetime.
-
-### Reset
-
-**Reset** clears connection keys in `localStorage` and expires the `ado_pat` cookie (`DELETE /api/config`). Settings returns to focused connection setup.
-
-### Env
-
-| Variable                        | Purpose                                                                                                           |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `ADO_SESSION_SECRET`            | **Required always.** Encrypts the PAT cookie (AES-256-GCM). Min 32 chars. Generate with `openssl rand -base64 32` |
-| `NEXT_PUBLIC_SITE_URL`          | Optional. Canonical origin for SEO (`metadataBase`, sitemap, robots). Defaults to `http://localhost:3000`         |
-| `CORS_ALLOWED_ORIGIN`           | Optional. One origin or comma-separated list for credentialed CORS                                                |
-| `RESEND_API_KEY` / contact vars | Optional. Help & About contact form (Resend)                                                                      |
-| `TRUSTED_IP_HEADER`             | Optional. Header with the real client IP. Set only on hosts that overwrite it (Cloudflare, via `wrangler.jsonc`)  |
-
-Copy `.env.example` → `.env.local` and set a real secret before running. There is **no development fallback** — a missing or short secret fails the same way locally and in production.
-
-Same-origin Next.js does not need CORS. Client fetches use `credentials: 'include'`.
-
-> The app does **not** write the PAT into a `.env` file or a server session database. The browser holds the encrypted cookie; the API encrypts/decrypts it with `ADO_SESSION_SECRET`.
-
-**Local sign-in (optional).** Put `PAT_TOKEN`, `ORGANIZATION` and `PROJECT` in `.env.local` and run `npm run dev:local`. A browser with no saved connection is then signed in for you. It listens on `127.0.0.1` only, and `npm run dev` and production ignore it. On Windows, use WSL or Git Bash.
-
----
-
-## Hosting
-
-`main` deploys to **Cloudflare Workers** (<https://ado-work-companion.mhmdnsr.workers.dev>) through [OpenNext](https://opennext.js.org/cloudflare), configured in `wrangler.jsonc` and `open-next.config.ts`.
-
-Cloudflare Workers Builds settings:
-
-| Setting           | Value                                                                                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Production branch | `main`                                                                                                                                       |
-| Build command     | `npx opennextjs-cloudflare build`                                                                                                            |
-| Deploy command    | `npx opennextjs-cloudflare deploy -- --keep-vars`                                                                                            |
-| Build variable    | `NEXT_PUBLIC_SITE_URL=https://ado-work-companion.mhmdnsr.workers.dev` (inlined at build time, so the copy in `wrangler.jsonc` is not enough) |
-| Runtime secrets   | `ADO_SESSION_SECRET`, and `RESEND_API_KEY` plus the contact variables for the contact form                                                   |
-
-Add runtime secrets under the Worker's **Settings → Variables and Secrets**, not under **Build**: build variables never reach the running site. If `ADO_SESSION_SECRET` is missing at runtime, pages load but saving a token returns a 500. To set it without displaying the value (this replaces any existing secret, which signs everyone out):
-
-```bash
-openssl rand -base64 32 | npx wrangler secret put ADO_SESSION_SECRET --name ado-work-companion
-```
-
-The old Vercel address (<https://ado-work-companion.vercel.app>) only redirects here, through `vercel.json`. `/api/` is left out so sessions already open there can finish. It also serves `hosting/vercel/retired-sw.js` as `/sw.js`, which clears old installs so they reach the redirect. Once the Vercel project is deleted, delete `vercel.json`, `hosting/vercel/`, and the `VERCEL` check in `next.config.ts`.
-
-**Deploy only from Git.** A local build copies values from `.env.local` into the Worker bundle. `cf:build` and `cf:preview` stop if `PAT_TOKEN` is set there.
-
----
-
-## Routing
-
-| Route       | Behavior                                                                    |
-| ----------- | --------------------------------------------------------------------------- |
-| `/`         | → `/my-work` if configured; otherwise `/settings`                           |
-| `/settings` | Connection setup before configuration; full preferences after configuration |
-| `/help`     | Public Help & About page (PAT setup, workflow, installation, contact)       |
-| App routes  | Require org + PAT cookie                                                    |
-
----
-
-## Architecture (short)
+Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui, TanStack Query, React Hook Form and Zod, against the Azure DevOps REST API 7.2-preview.
 
 ```
 src/
-  app/api/config     # set / status / clear PAT cookie (+ cookieLifetime Max-Age)
-  app/api/ado        # proxy; decrypts PAT from cookie
-  lib/server/        # pat-cookie, CORS
-  lib/config-api.ts  # browser → /api/config
-  core/              # schemas, domain (localStorage prefs), API client
-  features/          # dashboard, work items, queries, settings, help
+  core/        API client, rules and types. No React, ready for a native app
+  features/    One folder per screen: my-work, sprint, inbox, work-items, …
+  components/  Shared interface parts
+  app/         Routes, and the proxy to Azure DevOps (app/api)
+e2e/           Browser tests, mock data and the screenshot script
 ```
 
-API reference: [Azure DevOps REST API 7.2](https://learn.microsoft.com/en-us/rest/api/azure/devops/?view=azure-devops-rest-7.2) (app default query param: `api-version=7.2-preview`)
+## Contributing
+
+- Read [AGENTS.md](AGENTS.md) for the rules (phone first, files up to 500 lines, tests) and [DESIGN.md](DESIGN.md) before changing the interface.
+- Branch from `development` and open pull requests into it. `main` is what's live.
+- Ideas for later are in [next-features-can-we-add](next-features-can-we-add/README.md).
 
 ---
 
-Made by [Mohamed Nasr](https://github.com/mhmdnsr-dev) — happy to connect on [LinkedIn](https://www.linkedin.com/in/mdnsr/).
+Made by [Mohamed Nasr](https://github.com/mhmdnsr-dev) · [LinkedIn](https://www.linkedin.com/in/mdnsr/) · [mhmdnsr.dev@gmail.com](mailto:mhmdnsr.dev@gmail.com)
