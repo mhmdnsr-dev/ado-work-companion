@@ -38,7 +38,11 @@ export function ActionSheet({
         onOpenAutoFocus={(event) => {
           if (!initialFocus?.current) return;
           event.preventDefault();
-          initialFocus.current.focus();
+          const field = initialFocus.current;
+          field.focus();
+          // Browsers start before text that is already there.
+          if (field instanceof HTMLTextAreaElement)
+            field.setSelectionRange(field.value.length, field.value.length);
         }}
         className="mobile-safe-bottom max-h-[94dvh] gap-0 overflow-y-auto bg-card p-0 md:max-h-dvh"
       >
