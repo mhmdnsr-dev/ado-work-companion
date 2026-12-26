@@ -1,6 +1,6 @@
 # sprint-templates
 
-Branch: feat/sprint-templates · Started: 2026-12-27 · Status: in progress
+Branch: feat/sprint-templates · Started: 2026-12-27 · Status: shipped (2026-12-27)
 
 ## Goal
 
