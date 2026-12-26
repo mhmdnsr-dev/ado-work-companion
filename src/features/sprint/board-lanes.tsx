@@ -11,7 +11,7 @@ import { AddTask } from '@/features/work-items/add-task';
 import { StateDot } from '@/features/work-items/state-dot';
 import { StoryHeading } from '@/features/work-items/story-heading';
 
-/** Wide screens: every column side by side, one row per User Story. */
+/** Wide screens: every column side by side, one panel per User Story. */
 export function BoardLanes({
   board,
   stories,
@@ -34,12 +34,15 @@ export function BoardLanes({
   onOpenStory: (id: number) => void;
 }) {
   const grid = {
-    gridTemplateColumns: `minmax(0, 1fr) repeat(${board.columns.length}, minmax(0, 1.1fr))`,
+    gridTemplateColumns: `repeat(${board.columns.length}, minmax(0, 1fr))`,
   };
   return (
-    <div className="space-y-3">
-      <div className="grid gap-3 px-1 text-sm font-bold" style={grid}>
-        <span className="text-muted-foreground">User Story</span>
+    <div className="space-y-4">
+      {/* Stays under the top bar, so every story's columns keep their names. */}
+      <div
+        className="sticky top-14 z-20 grid gap-3 bg-background px-3 py-2 text-sm font-bold"
+        style={grid}
+      >
         {board.columns.map((category) => (
           <h2 key={category} className="flex items-center gap-2 px-1">
             <StateDot category={category} />
@@ -54,56 +57,50 @@ export function BoardLanes({
         <section
           key={group.id ?? 'none'}
           aria-label={boardStoryName(group)}
-          className="grid items-start gap-3"
-          style={grid}
+          className="overflow-hidden rounded-xl border border-lane-head bg-lane"
         >
-          <div className="space-y-1">
+          <div className="flex min-h-14 items-center gap-4 bg-lane-head pe-2">
             {group.story ? (
               <StoryHeading
                 story={group.story}
                 project={project}
                 onOpen={onOpenStory}
-                wrap
-                className="px-1"
+                prominent
+                add={false}
+                className="min-w-0 flex-1"
               />
             ) : (
-              <p className="flex min-h-12 items-center px-1 text-sm font-bold">
-                {boardStoryName(group)}
-              </p>
+              <p className="min-w-0 flex-1 px-4 font-bold">{boardStoryName(group)}</p>
             )}
-            <StoryHours group={group} className="px-1" />
-            {group.story ? (
-              <AddTask story={group.story} project={project} label className="-ms-2" />
-            ) : null}
+            <StoryHours group={group} inline className="w-60 shrink-0" />
+            {group.story ? <AddTask story={group.story} project={project} label /> : null}
           </div>
-          {board.columns.map((category) =>
-            group.cells[category].length > 0 ? (
-              <ul
-                key={category}
-                aria-label={COLUMN_LABELS[category]}
-                className="divide-y divide-border overflow-hidden rounded-xl bg-card"
-              >
-                {group.cells[category].map((item) => (
-                  <li key={item.id}>
-                    <BoardCard
-                      item={item}
-                      typeLookup={typeLookup}
-                      stateLookup={stateLookup}
-                      showOwner={showOwner}
-                      mine={mine}
-                      {...actions}
-                    />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <div
-                key={category}
-                aria-hidden
-                className="h-full min-h-20 rounded-xl border border-dashed border-border"
-              />
-            ),
-          )}
+          <div className="grid items-start gap-3 p-3" style={grid}>
+            {board.columns.map((category) =>
+              group.cells[category].length > 0 ? (
+                <ul
+                  key={category}
+                  aria-label={COLUMN_LABELS[category]}
+                  className="space-y-2"
+                >
+                  {group.cells[category].map((item) => (
+                    <li key={item.id} className="overflow-hidden rounded-lg bg-card">
+                      <BoardCard
+                        item={item}
+                        typeLookup={typeLookup}
+                        stateLookup={stateLookup}
+                        showOwner={showOwner}
+                        mine={mine}
+                        {...actions}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span key={category} aria-hidden />
+              ),
+            )}
+          </div>
         </section>
       ))}
     </div>

@@ -36,6 +36,8 @@ Stored as oklch; hex here for reference. Use tokens, never raw values.
 | `--action`           | Blue **text and icons** on ground or cards    | `#1F3DFF` | `#93A3FF` |
 | `--accent`           | Blue tint behind icons, hover                 | `#E4E8FF` | `#262B45` |
 | `--story`            | User Story band, story comments, active pivot | `#101223` | `#E6E8F2` |
+| `--lane`             | A User Story's panel on the board             | `#E3E6EE` | `#0B0C10` |
+| `--lane-head`        | The band with the story's name on it          | `#D6DAEA` | `#2A2D3B` |
 | `--hours`            | Mint fill: hours done, progress               | `#00A884` | `#2FE0B5` |
 | `--hours-text`       | Mint text on ground, cards, `--hours-soft`    | `#00755C` | `#5CF2CF` |
 | `--hours-bright`     | Mint on a blue fill                           | `#5CF2CF` | `#5CF2CF` |
@@ -163,7 +165,8 @@ Two views in one tab, **Board** (first) and **Progress**, kept in the address (`
 **Board**
 
 - **Phones: one column at a time.** Four equal-weight buttons show each column's count: To do, In progress, Resolved (only when the sprint uses it), Done. It opens on In progress. Cards sit under their User Story, whose heading opens its comments.
-- **From `xl`: every column side by side**, one row per User Story with its hours finished. Narrower screens keep the phone layout, because the cards need the width.
+- **From `xl`: every column side by side**, one panel (`--lane`) per User Story. Its band (`--lane-head`) holds the ink story icon, the title, comments, hours finished and Add task; its tasks are separate cards inside. The column names stay in view while scrolling. Narrower screens keep the phone layout with the same band, because the cards need the width.
+- **Story and task never look alike**: the band is tinted and its title larger, and cards are plain. Finished cards show no hours bar, and on wide screens Move turns blue only on hover, so colour points at what's left.
 - **Cards**: type, title, hours bar, exact state, hours left, and the owner's initials when several people are shown. **Move** (or a right swipe) opens the usual "Move to" sheet with Undo; a left swipe logs time. No dragging: it fights with scrolling on phones.
 - **Columns are state categories**, so any process works. Cards are the same counted work as Progress. Big sprints draw 30 cards (60 on wide screens), then "Show more".
 - The board never waits for the burndown, or fails with it.

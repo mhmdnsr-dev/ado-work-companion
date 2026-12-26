@@ -3,6 +3,7 @@ import {
   fieldString,
   identityDisplayName,
   nameInitials,
+  workItemStateCategory,
   type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
@@ -47,6 +48,8 @@ export function BoardCard({
   const title = fieldString(item, 'System.Title') || 'Untitled';
   const state = fieldString(item, 'System.State');
   const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  // Nothing is left to follow on finished work, so its card stays quiet.
+  const done = workItemStateCategory(item, stateLookup) === 'completed';
   const owner = identityDisplayName(item.fields?.['System.AssignedTo']);
   const second = hasHourFields(item)
     ? { label: 'Log time', icon: ClockIcon, run: () => onLogTime(id) }
@@ -78,7 +81,7 @@ export function BoardCard({
           >
             {title}
           </span>
-          <HoursMeter item={item} />
+          {done ? null : <HoursMeter item={item} />}
         </span>
       </button>
       {mine ? (
@@ -93,7 +96,7 @@ export function BoardCard({
       ) : null}
       <div className="flex items-center gap-2 ps-4 pe-2 pb-1.5 text-[0.8125rem]">
         <span className="min-w-0 flex-1 break-words text-muted-foreground">{state}</span>
-        {left == null ? null : (
+        {left == null || (done && left === 0) ? null : (
           <span className="shrink-0 font-bold tabular-nums">{formatHours(left)} h</span>
         )}
         {showOwner ? (
@@ -110,7 +113,7 @@ export function BoardCard({
           onClick={() => onMove(id)}
           aria-label={`Move ${type} ${id}: ${title}`}
           title="Move to"
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 font-bold text-action hover:bg-accent focus-visible:rounded-full"
+          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 font-bold text-action hover:bg-accent focus-visible:rounded-full xl:text-muted-foreground xl:hover:text-action"
         >
           <MoveIcon className="size-5" />
           {/* The columns of a wide board are too narrow for the word. */}
