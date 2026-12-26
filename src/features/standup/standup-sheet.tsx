@@ -4,25 +4,29 @@ import { useRef, useState } from 'react';
 import { Copy, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { buildStandupText, type StandupDay } from '@core/domain';
+import { buildStandupText, isTaggedBlocked, type StandupDay } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { TodayPicker } from '@/features/standup/today-picker';
 import { useLastActiveDay } from '@/features/standup/use-standup';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 
 /** The daily standup as text: last active day, today, and what's blocked. */
 export function StandupSheet({
   project,
-  today,
+  started,
+  upNext,
   open,
   onClose,
 }: {
   project: string;
-  /** What I'm on, or what's next when nothing is started. */
-  today: WorkItem[];
+  /** Tasks in progress: today's plan, unless there are none. */
+  started: WorkItem[];
+  /** Tasks not started yet, most important first. */
+  upNext: WorkItem[];
   /** All my open tasks. */
   open: WorkItem[];
   onClose: () => void;
@@ -31,7 +35,7 @@ export function StandupSheet({
   return (
     <ActionSheet
       title="Standup"
-      subject="Made from your task history. Edit it before you send it."
+      subject="Tick today’s tasks, then edit the text if you like."
       onClose={onClose}
     >
       {lastDay.isError ? (
@@ -48,7 +52,7 @@ export function StandupSheet({
           <Skeleton className="h-13 rounded-full" />
         </div>
       ) : (
-        <StandupText last={lastDay.data} today={today} open={open} />
+        <StandupText last={lastDay.data} started={started} upNext={upNext} open={open} />
       )}
     </ActionSheet>
   );
@@ -56,17 +60,24 @@ export function StandupSheet({
 
 function StandupText({
   last,
-  today,
+  started,
+  upNext,
   open,
 }: {
   last: StandupDay | null;
-  today: WorkItem[];
+  started: WorkItem[];
+  upNext: WorkItem[];
   open: WorkItem[];
 }) {
   const box = useRef<HTMLTextAreaElement>(null);
   // Made once: a refresh in the background must not undo someone's edits.
   const [text, setText] = useState(() =>
-    buildStandupText({ last, today, open, now: new Date() }),
+    buildStandupText({
+      last,
+      today: started.length > 0 ? started : upNext.slice(0, 3),
+      open,
+      now: new Date(),
+    }),
   );
   const canShare = typeof navigator.share === 'function';
 
@@ -92,15 +103,22 @@ function StandupText({
 
   return (
     <div className="space-y-3">
+      <TodayPicker
+        // Blocked tasks have their own part of the text.
+        started={started.filter((item) => !isTaggedBlocked(item))}
+        upNext={upNext.filter((item) => !isTaggedBlocked(item))}
+        text={text}
+        onChange={setText}
+      />
       <Textarea
         ref={box}
         aria-label="Standup text"
         dir="auto"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="max-h-[60dvh] min-h-48 leading-6"
+        className="min-h-48 leading-6"
       />
-      <div className="flex gap-2">
+      <div className="sticky bottom-0 -mx-5 flex gap-2 bg-card px-5 pt-3 pb-1">
         <Button
           type="button"
           className="h-13 flex-1 text-base font-bold"

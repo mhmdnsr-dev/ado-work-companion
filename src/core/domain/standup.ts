@@ -111,6 +111,49 @@ const itemLine = (item: WorkItem, facts: string[]) =>
   `- #${item.id} ${fieldString(item, 'System.Title').trim() || 'Untitled'}` +
   (facts.length > 0 ? `: ${facts.join(', ')}` : '');
 
+const TODAY = 'Today';
+const NOTHING_TODAY = '- Nothing started yet';
+
+function todayLine(item: WorkItem): string {
+  const left = fieldNumber(item, REMAINING_WORK);
+  return itemLine(item, left ? [`${round(left)} h left`] : []);
+}
+
+/** Where the Today lines are in the text: after its heading, up to a blank line. */
+function todayRange(lines: readonly string[]): { start: number; end: number } | null {
+  const heading = lines.findIndex((line) => line.trim() === TODAY);
+  if (heading === -1) return null;
+  const blank = lines.findIndex((line, index) => index > heading && !line.trim());
+  return { start: heading + 1, end: blank === -1 ? lines.length : blank };
+}
+
+const isLineOf = (line: string, item: WorkItem) =>
+  new RegExp(`^\\s*-?\\s*#${item.id}(?!\\d)`).test(line);
+
+/** Whether the text, which may have been edited, lists the item under Today. */
+export function isPlannedToday(text: string, item: WorkItem): boolean {
+  const lines = text.split('\n');
+  const range = todayRange(lines);
+  return (
+    range !== null &&
+    lines.slice(range.start, range.end).some((line) => isLineOf(line, item))
+  );
+}
+
+/** Adds the item under Today or takes it out, and leaves the rest as it was typed. */
+export function setPlannedToday(text: string, item: WorkItem, planned: boolean): string {
+  if (isPlannedToday(text, item) === planned) return text;
+  const lines = text.split('\n');
+  const range = todayRange(lines);
+  if (!range) return `${text.trimEnd()}\n\n${TODAY}\n${todayLine(item)}`.trimStart();
+  const kept = lines
+    .slice(range.start, range.end)
+    .filter((line) => !isLineOf(line, item) && line.trim() !== NOTHING_TODAY);
+  if (planned) kept.push(todayLine(item));
+  if (kept.length === 0) kept.push(NOTHING_TODAY);
+  return [...lines.slice(0, range.start), ...kept, ...lines.slice(range.end)].join('\n');
+}
+
 function dayLabel(day: Date, now: Date): string {
   const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
   return startOfDay(day).getTime() === yesterday.getTime()
@@ -141,26 +184,21 @@ export function buildStandupText(params: {
     ),
   );
   const blocked = open.filter(isTaggedBlocked);
-  const next = today
-    .filter((item) => !isTaggedBlocked(item))
-    .map((item) => {
-      const left = fieldNumber(item, REMAINING_WORK);
-      return itemLine(item, left ? [`${round(left)} h left`] : []);
-    });
+  const next = today.filter((item) => !isTaggedBlocked(item)).map(todayLine);
 
   const section = (title: string, lines: string[], none: string) =>
-    [title, ...(lines.length > 0 ? lines : [`- ${none}`])].join('\n');
+    [title, ...(lines.length > 0 ? lines : [none])].join('\n');
   return [
     section(
       (last ? dayLabel(last.day, now) : 'Yesterday') + (total > 0 ? ` (${total} h)` : ''),
       done,
-      'Nothing recorded',
+      '- Nothing recorded',
     ),
-    section('Today', next, 'Nothing started yet'),
+    section(TODAY, next, NOTHING_TODAY),
     section(
       'Blocked',
       blocked.map((item) => itemLine(item, [])),
-      'None',
+      '- None',
     ),
   ].join('\n\n');
 }
