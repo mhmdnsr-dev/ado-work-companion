@@ -145,4 +145,4 @@ e2e/           Browser tests, mock data and the screenshot script
 
 ---
 
-Made by [Mohamed Nasr](https://github.com/mhmdnsr-dev) · [LinkedIn](https://www.linkedin.com/in/mdnsr/) · [mhmdnsr.dev@gmail.com](mailto:mhmdnsr.dev@gmail.com)
+Made by [Mohamed Nasr](https://github.com/mhmdnsr-dev) · [Portfolio](https://me.mhmdnsr.workers.dev/en/) · [LinkedIn](https://www.linkedin.com/in/mdnsr/) · [mhmdnsr.dev@gmail.com](mailto:mhmdnsr.dev@gmail.com)
