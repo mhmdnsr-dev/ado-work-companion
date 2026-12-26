@@ -85,6 +85,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Partial failures**: what saved is cleared, what failed keeps its hours and shows ADO's reason, and Undo covers only what saved.
 - **Where the number comes from** (`hoursLoggedSince`): my changes to Completed Work since midnight on this device, read from item history. Nothing extra is stored, hours logged on the ADO site count too, and an undone log counts as nothing.
 - **Daily target** (`useHoursPerDay`), one number for the ring, the sheet and Sprint: my own from Settings (saved on the device), else my capacity in the running sprint, else in the latest sprint that has it, else 8h. Say where it comes from wherever there's room.
+- **My working days and days off** (`work-days.ts`, `useWorkDayChoices`), in Settings under the daily target: the team's week and the running sprint's days off from Azure DevOps, until changed. Changes stay on the device and never touch ADO. Each says where it comes from and has its way back ("Use my team's days", "Day off again", Remove). They set my time left in Sprint > Progress.
 
 ### Standup (`src/features/standup`)
 

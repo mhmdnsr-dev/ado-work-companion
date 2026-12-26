@@ -19,6 +19,7 @@ export const STORAGE_KEYS = {
   NUDGES_DISMISSED: 'ado.nudgesDismissed',
   SAVED_ITEMS: 'ado.savedItems',
   DAILY_TARGET: 'ado.dailyTarget',
+  WORK_DAYS: 'ado.workDays',
   DASHBOARD_TEAM: 'ado.dashboardTeam',
   DASHBOARD_MEMBER: 'ado.dashboardMember',
 } as const;

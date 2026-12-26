@@ -121,6 +121,8 @@ export const adoQueryKeys = {
         team,
         user,
       ] as const,
+    teamWeek: (organization: string, project: string, team: string) =>
+      [...adoQueryKeys.dashboard.all, 'team-week', organization, project, team] as const,
     daysOff: (
       organization: string,
       project: string,

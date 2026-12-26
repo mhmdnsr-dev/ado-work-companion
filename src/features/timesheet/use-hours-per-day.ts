@@ -10,8 +10,7 @@ import {
   type HoursSource,
 } from '@core/domain';
 import { useConnection } from '@/components/providers';
-import { readChosenTeam } from '@/features/sprint/sprint-scope-storage';
-import { useDefaultTeam } from '@/features/sprint/use-default-team';
+import { useMyTeam } from '@/features/sprint/use-my-team';
 import { useCurrentUser, useDailyTarget } from '@/hooks';
 
 export interface HoursPerDay {
@@ -33,10 +32,7 @@ export function useHoursPerDay(): HoursPerDay {
   const project = settings.project?.trim() ?? '';
   const ask = own === null && Boolean(api && project);
 
-  // Read each time: the team can be changed on the Sprint screen.
-  const chosenTeam = readChosenTeam(organization, project);
-  const defaultTeam = useDefaultTeam(organization, project, ask && !chosenTeam);
-  const team = chosenTeam || defaultTeam.data || '';
+  const { team, none } = useMyTeam(organization, project, ask);
 
   const planned = useQuery({
     queryKey: adoQueryKeys.dashboard.hoursPerDay(
@@ -73,11 +69,10 @@ export function useHoursPerDay(): HoursPerDay {
       source: { kind: 'sprint', name: planned.data.sprint },
       loading: false,
     };
-  const noTeam = !chosenTeam && (defaultTeam.isError || defaultTeam.data === '');
   return {
     hours: DEFAULT_DAILY_TARGET,
     source: { kind: 'default' },
-    loading: ask && !noTeam && planned.isPending,
+    loading: ask && !none && planned.isPending,
   };
 }
 
