@@ -1,6 +1,6 @@
 # work-item-save
 
-Branch: fix/work-item-save · Started: 2026-12-26 · Status: merged to development (#43)
+Branch: fix/work-item-save · Started: 2026-12-26 · Status: shipped (2026-12-26, #43 → main via #48)
 
 ## Goal
 
