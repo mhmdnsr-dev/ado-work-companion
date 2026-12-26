@@ -120,6 +120,7 @@ export function WorkItemFiltersSheet({
           <div className="space-y-2">
             <Label>Type</Label>
             <SearchableSelect
+              label="Type"
               value={filters.typeFilter === 'all' ? '' : filters.typeFilter}
               onChange={(value) => onChange({ typeFilter: value || 'all' })}
               options={typeOptions}
@@ -153,6 +154,7 @@ export function WorkItemFiltersSheet({
           <div className="space-y-2">
             <Label>Team</Label>
             <SearchableSelect
+              label="Team"
               value={filters.teamId}
               onChange={(value) =>
                 onChange({
@@ -173,6 +175,7 @@ export function WorkItemFiltersSheet({
           <div className="space-y-2">
             <Label>Sprint</Label>
             <SearchableSelect
+              label="Sprint"
               value={filters.sprintPath}
               onChange={(value) => onChange({ sprintPath: value })}
               options={sprintOptions}
@@ -187,6 +190,7 @@ export function WorkItemFiltersSheet({
           <div className="space-y-2">
             <Label>Assigned to</Label>
             <SearchableSelect
+              label="Assigned to"
               value={filters.assignedTo}
               onChange={(value) => onChange({ assignedTo: value })}
               options={assigneeOptions}

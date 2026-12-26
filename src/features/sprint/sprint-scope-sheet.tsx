@@ -48,6 +48,7 @@ export function SprintScopeSheet({
           <div className="space-y-2">
             <Label htmlFor="dashboard-team">Team</Label>
             <SearchableSelect
+              label="Team"
               id="dashboard-team"
               value={team}
               onChange={scope.changeTeam}
@@ -60,6 +61,7 @@ export function SprintScopeSheet({
           <div className="space-y-2">
             <Label htmlFor="dashboard-member">Member</Label>
             <SearchableSelect
+              label="Member"
               id="dashboard-member"
               value={memberKey}
               onChange={scope.changeMember}
