@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { WorkItemComment } from '../types/metadata';
 import type { WorkItem } from '../types/work-items';
 import { htmlToPlainText } from './work-item-edit';
-import { fieldString } from './work-items';
+import { fieldString } from './work-item-fields';
 
 export interface InboxEntry {
   item: WorkItem;

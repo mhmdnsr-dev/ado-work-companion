@@ -127,7 +127,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.
 - **Motion tokens** (`@theme`): `--ease-standard`, `--ease-emphasized`, `--duration-quick` (150ms), `--duration-moderate` (220ms). Use them as `duration-(--duration-moderate) ease-(--ease-standard)`.
 
-### Sprint (`src/features/dashboard`)
+### Sprint (`src/features/sprint`)
 
 How the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 

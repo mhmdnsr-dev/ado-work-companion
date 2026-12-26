@@ -1,6 +1,7 @@
 import type { WorkItemType } from '../types/metadata';
 import type { WorkItem } from '../types/work-items';
-import { fieldNumber, fieldString, parseWorkItemIdFromRelationUrl } from './work-items';
+import { fieldNumber, fieldString } from './work-item-fields';
+import { parseWorkItemIdFromRelationUrl } from './work-item-links';
 
 /** Parent relation points from a child to its parent. */
 export const HIERARCHY_PARENT_REL = 'System.LinkTypes.Hierarchy-Reverse';

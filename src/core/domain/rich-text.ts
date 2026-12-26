@@ -1,5 +1,5 @@
 import type { WorkItem } from '../types/work-items';
-import { buildIdentityMentionHtml, fieldString } from './work-items';
+import { buildIdentityMentionHtml, fieldString } from './work-item-fields';
 
 export function escapeHtml(text: string): string {
   return text

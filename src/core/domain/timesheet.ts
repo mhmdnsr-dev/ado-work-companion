@@ -1,5 +1,6 @@
 import type { WorkItem } from '../types/work-items';
-import { escapeWiqlString, fieldNumber, fieldString } from './work-items';
+import { escapeWiqlString } from './wiql';
+import { fieldNumber, fieldString } from './work-item-fields';
 
 const COMPLETED_WORK = 'Microsoft.VSTS.Scheduling.CompletedWork';
 

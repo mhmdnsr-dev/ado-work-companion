@@ -170,6 +170,16 @@ export function useProjectOptions({
     [iterationsQuery.data?.data],
   );
 
+  const iterationOptions = useMemo(
+    () =>
+      iterations.map((iteration) => ({
+        value: iteration.path || iteration.name,
+        label: iteration.name,
+        description: iteration.path,
+      })),
+    [iterations],
+  );
+
   return {
     teams,
     teamName,
@@ -180,6 +190,8 @@ export function useProjectOptions({
     people,
     peopleLoading: membersQuery.isLoading,
     iterations,
+    /** The same iterations, ready for a select. */
+    iterationOptions,
     iterationsLoading: iterationsQuery.isLoading,
   };
 }
