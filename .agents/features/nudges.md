@@ -1,6 +1,6 @@
 # nudges
 
-Branch: feat/nudges · Started: 2026-12-26 · Status: in progress
+Branch: feat/nudges · Started: 2026-12-26 · Status: shipped (2026-12-26)
 
 ## Goal
 
@@ -18,7 +18,7 @@ Point out stuck work on the card, with the action one tap away. The same branch 
 ## Open questions
 
 - Overdue by due date: left out, since tasks here rarely have one.
-- The searchable select's list has accessibility problems that were there before (found by axe with the list open): a missing name, and list items without the option role.
+- The searchable select's accessibility problems are fixed in `fix/searchable-list-a11y`.
 
 ## Verification evidence (2026-12-26)
 

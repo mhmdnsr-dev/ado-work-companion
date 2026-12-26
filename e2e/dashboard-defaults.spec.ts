@@ -58,12 +58,36 @@ test.describe('sprint defaults and layout', () => {
 
     await page.getByRole('button', { name: /^Change team and member/ }).click();
     await page.locator('#dashboard-team').click();
-    await page.getByRole('button', { name: /^Team Alpha/ }).click();
+    await page.getByRole('option', { name: /^Team Alpha/ }).click();
     await page.getByRole('button', { name: 'Done' }).click();
     await page.reload();
     await expect(page.getByRole('button', { name: /Now Team Alpha/ })).toBeVisible({
       timeout: 20_000,
     });
+  });
+
+  test('picks a team with the keyboard, and names each field', async ({ page }) => {
+    await configureMockConnection(page);
+    await page.goto('/sprint');
+    await page
+      .getByRole('button', { name: /^Change team and member/ })
+      .click({ timeout: 20_000 });
+    const team = page.getByRole('combobox', { name: 'Team: Team Alpha' });
+    await team.focus();
+    await page.keyboard.press('Enter');
+
+    const search = page.getByRole('combobox', { name: 'Search: Team' });
+    await expect(search).toBeFocused();
+    await expect(page.getByRole('option', { name: /^Team Alpha/ })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await search.fill('nothing like this');
+    await expect(page.getByRole('status').getByText('No matches')).toBeVisible();
+    await search.fill('team');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('combobox', { name: 'Team: Team Beta' })).toBeFocused();
   });
 
   test('leads with your sprint numbers and opens your work for quick updates', async ({
@@ -116,7 +140,7 @@ test.describe('sprint defaults and layout', () => {
       .getByRole('button', { name: /^Change team and member/ })
       .click({ timeout: 20_000 });
     await page.locator('#dashboard-member').click();
-    await page.getByRole('button', { name: /^Everyone Sprint summary/ }).click();
+    await page.getByRole('option', { name: /^Everyone Sprint summary/ }).click();
     await page.getByRole('button', { name: 'Done' }).click();
 
     const burndown = page.getByRole('region', { name: 'Burndown' });

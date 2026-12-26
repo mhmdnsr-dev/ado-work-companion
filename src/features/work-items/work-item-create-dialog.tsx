@@ -218,6 +218,7 @@ function CreateWorkItemForm({
         <div className="space-y-2">
           <Label>Type</Label>
           <SearchableSelect
+            label="Type"
             value={type}
             onChange={setType}
             options={(createTypes.length > 0 ? createTypes : workItemTypes).map(
@@ -258,6 +259,7 @@ function CreateWorkItemForm({
           <div className="space-y-2">
             <Label>Assigned to</Label>
             <SearchableSelect
+              label="Assigned to"
               value={assignee}
               onChange={(value) => {
                 setAssigneeOverride(value);
@@ -289,6 +291,7 @@ function CreateWorkItemForm({
           <div className="space-y-2">
             <Label>Sprint</Label>
             <SearchableSelect
+              label="Sprint"
               value={sprintValue}
               onChange={(value) => {
                 setSprintTouched(true);
