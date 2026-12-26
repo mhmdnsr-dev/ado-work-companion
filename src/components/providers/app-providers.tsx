@@ -44,7 +44,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
                 offset={{ top: '4rem', bottom: '2rem', left: '1rem', right: '1rem' }}
                 mobileOffset={{
                   top: 'calc(4rem + env(safe-area-inset-top))',
-                  bottom: 'calc(5rem + env(safe-area-inset-bottom))',
+                  bottom: 'calc(5.75rem + env(safe-area-inset-bottom))',
                   left: '0.75rem',
                   right: '0.75rem',
                 }}

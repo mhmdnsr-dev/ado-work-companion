@@ -6,7 +6,7 @@ test.describe('work item quick update', () => {
   test.beforeEach(async ({ page }) => {
     await installAdoMocks(page);
     await configureMockConnection(page);
-    await page.goto('/work-items?item=101');
+    await page.goto('/my-work?item=101');
   });
 
   test('composes logged hours and saves them in one request', async ({ page }) => {

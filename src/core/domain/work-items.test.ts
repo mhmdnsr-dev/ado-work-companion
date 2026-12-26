@@ -9,6 +9,7 @@ import {
   flattenClassificationPaths,
   parseHoursInput,
   planLogWork,
+  nameInitials,
 } from './work-items';
 
 describe('flattenClassificationPaths', () => {
@@ -258,5 +259,17 @@ describe('log work validation and planning', () => {
 
   it('reports no estimate over-run without an original estimate', () => {
     expect(planLogWork(task({ remaining: 1, completed: 50 }), 1).overEstimate).toBe(0);
+  });
+});
+
+describe('nameInitials', () => {
+  it.each([
+    ['Alex Doe', 'AD'],
+    ['Alex van der Doe (Contoso)', 'AD'],
+    ['alex', 'A'],
+    ['محمد نصر', 'من'],
+    ['', ''],
+  ])('%s → %s', (name, initials) => {
+    expect(nameInitials(name)).toBe(initials);
   });
 });

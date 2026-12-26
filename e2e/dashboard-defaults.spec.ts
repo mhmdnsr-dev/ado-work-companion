@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import { configureMockConnection, installAdoMocks } from './support/ado-mocks';
 
-test.describe('dashboard defaults and layout', () => {
+test.describe('sprint defaults and layout', () => {
   test.beforeEach(async ({ page }) => {
     await installAdoMocks(page);
   });
@@ -11,7 +11,7 @@ test.describe('dashboard defaults and layout', () => {
     page,
   }) => {
     await configureMockConnection(page);
-    await page.goto('/dashboard');
+    await page.goto('/sprint');
 
     const scope = page.getByRole('button', {
       name: 'Change team and member. Now Team Alpha, Me (Alex Doe)',
@@ -37,7 +37,7 @@ test.describe('dashboard defaults and layout', () => {
     page,
   }) => {
     await configureMockConnection(page);
-    await page.goto('/dashboard');
+    await page.goto('/sprint');
 
     const summary = page.getByRole('region', { name: 'Your remaining work' });
     await expect(summary).toBeVisible({ timeout: 20_000 });
@@ -93,7 +93,7 @@ for (const width of [320, 390, 430]) {
     }) => {
       await installAdoMocks(page);
       await configureMockConnection(page);
-      await page.goto('/work-items');
+      await page.goto('/search');
 
       await page.getByRole('button', { name: 'Open filters' }).click();
       await page.getByRole('button', { name: 'Save filters' }).click();
@@ -105,7 +105,7 @@ for (const width of [320, 390, 430]) {
       // Let the enter animation settle before measuring the toast.
       await page.waitForTimeout(700);
 
-      const header = page.locator('header').filter({ hasText: 'Work Items' }).first();
+      const header = page.locator('header').filter({ hasText: 'Search' }).first();
       const nav = page.getByRole('navigation', { name: 'Primary' });
       const toast = page.locator('[data-sonner-toast]').first();
 

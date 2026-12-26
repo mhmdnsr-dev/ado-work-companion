@@ -15,27 +15,28 @@ function storageWithFavorites(value: string | null): StorageAdapter {
 describe('loadFavorites', () => {
   it('uses focused defaults when no favorites are stored', async () => {
     await expect(loadFavorites(storageWithFavorites(null))).resolves.toEqual([
-      'dashboard',
-      'work-items',
-      'queries',
-      'settings',
+      'my-work',
+      'inbox',
+      'search',
+      'sprint',
     ]);
   });
 
-  it('drops unknown navigation IDs and preserves valid favorites', async () => {
-    const stored = JSON.stringify(['work-items', 'unknown-section', 'help']);
+  it('drops unknown IDs and moves old favorites to their new screens', async () => {
+    const stored = JSON.stringify(['work-items', 'unknown-section', 'help', 'dashboard']);
     await expect(loadFavorites(storageWithFavorites(stored))).resolves.toEqual([
-      'work-items',
+      'my-work',
       'help',
+      'sprint',
     ]);
   });
 
   it('falls back to defaults for malformed storage', async () => {
     await expect(loadFavorites(storageWithFavorites('{broken'))).resolves.toEqual([
-      'dashboard',
-      'work-items',
-      'queries',
-      'settings',
+      'my-work',
+      'inbox',
+      'search',
+      'sprint',
     ]);
   });
 });

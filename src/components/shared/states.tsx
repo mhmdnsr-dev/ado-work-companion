@@ -105,10 +105,7 @@ export function RowsSkeleton({
     <div
       aria-busy
       aria-label="Loading"
-      className={cn(
-        '-mx-4 overflow-hidden border-y border-border md:mx-0 md:rounded-lg md:border',
-        className,
-      )}
+      className={cn('overflow-hidden rounded-xl bg-card', className)}
     >
       {Array.from({ length: rows }).map((_, index) => (
         <div

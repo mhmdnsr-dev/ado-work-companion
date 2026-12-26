@@ -24,15 +24,15 @@ export function NavLink({ item, onNavigate, className }: NavLinkProps) {
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'touch-target relative flex w-full items-center gap-3 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-        // Active: an accent bar on the leading edge instead of a ring.
-        active &&
-          "bg-sidebar-accent text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-sidebar-primary before:content-['']",
+        'touch-target flex w-full items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:rounded-full focus-visible:ring-white focus-visible:ring-offset-sidebar',
+        active
+          ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'
+          : 'text-sidebar-foreground [--icon-cut:var(--sidebar)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
         className,
       )}
     >
       {createElement(getNavIcon(item.icon), {
-        className: 'size-4 shrink-0',
+        className: 'size-5 shrink-0',
         'aria-hidden': true,
       })}
       <span className="truncate">{item.label}</span>

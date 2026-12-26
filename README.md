@@ -17,7 +17,7 @@ Built with Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/u
 - **Test Connection / Load Projects** use live form values
 - **Searchable project combobox** with manual entry fallback
 - **Proxied ADO calls** (`/api/ado/...`) — PAT decrypted from the cookie on the server
-- **Dashboard**, **Work Items**, and **Queries** focused on daily work
+- **My Work**, **Inbox**, **Search**, and **Sprint** focused on daily work
 - **Comments and attachments** managed inside each work item
 - **Project selection** managed in the Settings connection form
 - **PWA** — installable offline shell
@@ -152,7 +152,7 @@ The old Vercel address (<https://ado-work-companion.vercel.app>) only redirects 
 
 | Route       | Behavior                                                                    |
 | ----------- | --------------------------------------------------------------------------- |
-| `/`         | → `/dashboard` if configured; otherwise `/settings`                         |
+| `/`         | → `/my-work` if configured; otherwise `/settings`                           |
 | `/settings` | Connection setup before configuration; full preferences after configuration |
 | `/help`     | Public Help & About page (PAT setup, workflow, installation, contact)       |
 | App routes  | Require org + PAT cookie                                                    |

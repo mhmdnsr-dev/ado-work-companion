@@ -11,7 +11,7 @@ test.describe('configuration gate', () => {
   });
 
   test('dashboard requires configuration and redirects', async ({ page }) => {
-    await page.goto('/dashboard');
+    await page.goto('/my-work');
     await expect(page).toHaveURL(/\/settings$/, { timeout: 30_000 });
     await expect(
       page.getByText('Connect so you can work on your tasks', { exact: true }),
@@ -87,8 +87,8 @@ test.describe('focused product routes', () => {
     await expect(page.getByText('Connection settings saved')).toBeVisible();
     await expect(page).toHaveURL(/\/settings$/);
     await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Continue to Dashboard' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.getByRole('button', { name: 'Continue to My Work' }).click();
+    await expect(page).toHaveURL(/\/my-work$/);
   });
 
   test('reset returns full Settings to focused setup', async ({ page }) => {
@@ -139,16 +139,14 @@ test.describe('native-like phone shell', () => {
       const context = await browser.newContext({ viewport });
       const page = await context.newPage();
       await configurePhone(page);
-      await page.goto('/dashboard');
+      await page.goto('/my-work');
 
       const primary = page.getByRole('navigation', { name: 'Primary' });
       await expect(primary).toBeVisible();
-      await expect(primary.getByRole('link', { name: 'Dashboard' })).toBeVisible();
-      await expect(primary.getByRole('link', { name: 'Work Items' })).toBeVisible();
-      await expect(primary.getByRole('link', { name: 'Queries' })).toBeVisible();
-      await expect(
-        primary.getByRole('button', { name: 'Open more navigation' }),
-      ).toBeVisible();
+      for (const name of ['My Work', 'Inbox', 'Search', 'Sprint']) {
+        await expect(primary.getByRole('link', { name })).toBeVisible();
+      }
+      await expect(page.getByRole('button', { name: /^Open menu/ })).toBeVisible();
 
       const box = await primary.boundingBox();
       expect(box).not.toBeNull();
@@ -157,21 +155,22 @@ test.describe('native-like phone shell', () => {
     });
   }
 
-  test('provides phone More navigation and work item controls', async ({ browser }) => {
+  test('provides the phone menu and search controls', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await configurePhone(page);
-    await page.goto('/dashboard');
+    await page.goto('/my-work');
 
-    await page.getByRole('button', { name: 'Open more navigation' }).click();
-    await expect(page.getByRole('heading', { name: 'More' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Settings' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Help & About' })).toBeVisible();
+    await page.getByRole('button', { name: /^Open menu/ }).click();
+    const menu = page.getByRole('navigation', { name: 'Menu' });
+    for (const name of ['Queries', 'Settings', 'Help & About']) {
+      await expect(menu.getByRole('link', { name })).toBeVisible();
+    }
     await page.getByRole('button', { name: 'Close' }).click();
 
     await page
       .getByRole('navigation', { name: 'Primary' })
-      .getByRole('link', { name: 'Work Items' })
+      .getByRole('link', { name: 'Search' })
       .click();
     await expect(page.getByRole('button', { name: 'New work item' })).toBeVisible();
     await page.getByRole('button', { name: 'Open filters' }).click();
@@ -179,7 +178,7 @@ test.describe('native-like phone shell', () => {
     await expect(page.getByRole('button', { name: 'Show work items' })).toBeVisible();
     await page.getByRole('button', { name: 'Show work items' }).click();
 
-    await page.goto('/work-items?item=not-a-number');
+    await page.goto('/search?item=not-a-number');
     await expect(page.getByText('Invalid work item link')).toBeVisible();
     await context.close();
   });

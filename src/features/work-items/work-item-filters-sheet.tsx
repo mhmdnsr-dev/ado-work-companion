@@ -87,9 +87,7 @@ export function WorkItemFiltersSheet({
         showCloseButton={false}
         className={cn(
           'gap-0 p-0',
-          side === 'bottom'
-            ? 'mobile-safe-bottom max-h-[88dvh] rounded-t-2xl'
-            : 'w-full sm:max-w-md',
+          side === 'bottom' ? 'mobile-safe-bottom max-h-[88dvh]' : 'w-full sm:max-w-md',
         )}
       >
         {side === 'bottom' ? (
@@ -118,7 +116,7 @@ export function WorkItemFiltersSheet({
           </SheetClose>
         </SheetHeader>
 
-        <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-4 py-4">
+        <div className="grid min-h-0 flex-1 auto-rows-max gap-4 overflow-y-auto px-4 py-4">
           <div className="space-y-2">
             <Label>Type</Label>
             <SearchableSelect
@@ -206,7 +204,7 @@ export function WorkItemFiltersSheet({
           </div>
 
           {filters.displayMode === 'hierarchy' ? (
-            <div className="flex min-h-11 items-center justify-between gap-3 rounded-md border border-border px-3 py-2">
+            <div className="flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-lg border border-border px-4 py-3">
               <div className="space-y-0.5">
                 <Label htmlFor="work-items-include-children" className="font-normal">
                   Show all children

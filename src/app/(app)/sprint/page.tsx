@@ -3,10 +3,10 @@ import type { Metadata } from 'next';
 import { DashboardView } from '@/features/dashboard';
 
 export const metadata: Metadata = {
-  title: 'Dashboard',
-  description: 'Connection overview, quick actions, and favorites for organizing work.',
+  title: 'Sprint',
+  description: 'Sprint progress: remaining work, burndown, and open items.',
 };
 
-export default function DashboardPage() {
+export default function SprintPage() {
   return <DashboardView />;
 }

@@ -363,7 +363,7 @@ function ConfigurationFormLoaded({
       toast.error('Save your organization and access token before continuing');
       return;
     }
-    router.push('/dashboard');
+    router.push('/my-work');
   }
 
   const formFields = (
@@ -628,7 +628,7 @@ function ConfigurationFormLoaded({
           onClick={onContinue}
           disabled={!isConfigured && !canCallApi}
         >
-          Continue to Dashboard
+          Continue to My Work
         </Button>
       ) : null}
 

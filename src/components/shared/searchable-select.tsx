@@ -75,7 +75,7 @@ export function SearchableSelect({
           aria-expanded={open}
           aria-label={selected?.label ?? (allowClear ? clearLabel : placeholder)}
           disabled={disabled}
-          className="touch-target h-11 w-full justify-between font-normal"
+          className="touch-target h-11 w-full justify-between border-input px-4 font-normal"
         >
           <span className={cn('truncate', !selected && 'text-muted-foreground')}>
             {displayLabel}

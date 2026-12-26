@@ -205,7 +205,7 @@ export function ProjectCombobox({
       ) : allowManualEntry ? (
         <button
           type="button"
-          className="touch-target flex w-fit items-center text-sm font-medium text-primary hover:underline disabled:opacity-50"
+          className="touch-target flex w-fit items-center text-sm font-medium text-action hover:underline disabled:opacity-50"
           disabled={disabled}
           onClick={() => setTyping(true)}
         >

@@ -6,7 +6,7 @@ test.describe('work item search, quick views, and filters', () => {
   test.beforeEach(async ({ page }) => {
     await installAdoMocks(page);
     await configureMockConnection(page);
-    await page.goto('/work-items');
+    await page.goto('/search');
     await expect(page.getByText('8 work items in 2 groups', { exact: true })).toBeVisible(
       { timeout: 20_000 },
     );
@@ -19,19 +19,13 @@ test.describe('work item search, quick views, and filters', () => {
         queries.push(request.postData() ?? '');
     });
     const views = page.getByRole('group', { name: 'Quick views' });
-    await expect(views.getByRole('button', { name: 'Assigned to me' })).toHaveAttribute(
+    await expect(views.getByRole('button', { name: 'Everyone' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
 
-    await views.getByRole('button', { name: 'Following' }).click();
-    await expect(views.getByRole('button', { name: 'Following' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
-    await expect.poll(() => queries.some((q) => q.includes('@Follows'))).toBe(true);
-    // Following is not limited to the current user.
-    expect(queries.find((q) => q.includes('@Follows'))).not.toContain('@Me');
+    await views.getByRole('button', { name: 'Assigned to me' }).click();
+    await expect.poll(() => queries.some((q) => q.includes('= @Me'))).toBe(true);
 
     await views.getByRole('button', { name: 'My activity' }).click();
     await expect

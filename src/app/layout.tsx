@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
+import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next } from 'next/font/google';
 import type { ReactNode } from 'react';
 
 import { APP_INFO, AUTHOR } from '@core/constants';
@@ -10,17 +10,19 @@ import { getSiteUrl } from '@/lib/site-url';
 
 import './globals.css';
 
-const plexSans = IBM_Plex_Sans({
+/** Drawn for legibility: 0/O, 1/l/I and 8/B stay distinct in work item IDs. */
+const atkinson = Atkinson_Hyperlegible_Next({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-plex-sans',
+  variable: '--font-atkinson',
+  // Next.js has no fallback metrics for this family yet.
+  adjustFontFallback: false,
   display: 'swap',
 });
 
-const plexMono = IBM_Plex_Mono({
+const atkinsonMono = Atkinson_Hyperlegible_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
-  variable: '--font-plex-mono',
+  variable: '--font-atkinson-mono',
+  adjustFontFallback: false,
   display: 'swap',
 });
 
@@ -92,8 +94,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e1014' },
+    { media: '(prefers-color-scheme: light)', color: '#f1f2f5' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
   ],
   width: 'device-width',
   initialScale: 1,
@@ -105,7 +107,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plexSans.variable} ${plexMono.variable}`}
+      className={`${atkinson.variable} ${atkinsonMono.variable}`}
     >
       <body className="min-h-dvh font-sans">
         <JsonLd data={buildSiteGraph()} />

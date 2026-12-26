@@ -9,7 +9,7 @@ export {
 export type { AdoHttpMethod } from './api';
 export { APP_INFO } from './app-info';
 export { AUTHOR } from './author';
-export { NAV_ITEMS } from './navigation';
+export { LEGACY_ROUTES, MENU_ITEMS, NAV_ITEMS, TAB_ITEMS } from './navigation';
 export type { NavItem, NavItemId } from './navigation';
 export { adoQueryKeys } from './query-keys';
 export { STORAGE_KEYS } from './storage-keys';

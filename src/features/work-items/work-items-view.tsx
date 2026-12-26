@@ -64,7 +64,10 @@ import {
   WorkItemFiltersSheet,
   type WorkItemFiltersPatch,
 } from '@/features/work-items/work-item-filters-sheet';
-import { WorkItemQuickViews } from '@/features/work-items/work-item-quick-views';
+import {
+  WorkItemQuickViews,
+  type WorkItemPivot,
+} from '@/features/work-items/work-item-quick-views';
 import { WorkItemTree, toFlatNodes } from '@/features/work-items/work-item-tree';
 import { cn } from '@/lib/utils';
 
@@ -81,6 +84,48 @@ const HIERARCHY_PAGE_SIZE = 8;
 const MAX_HIERARCHY_ITEMS = 300;
 /** Ancestor levels fetched above the matches (Story → Feature → Epic → …). */
 const MAX_ANCESTOR_ROUNDS = 4;
+
+/**
+ * One list engine, three daily screens. My Work and Inbox are fixed views with
+ * no filters to manage; Search has them all and remembers saved ones.
+ */
+export type WorkItemsViewId = 'my-work' | 'inbox' | 'search';
+
+const VIEWS: Record<
+  WorkItemsViewId,
+  {
+    title: string;
+    description: string;
+    defaults: Pick<WorkItemFiltersState, 'scope' | 'assignedTo'>;
+    pivots: WorkItemPivot[];
+  }
+> = {
+  'my-work': {
+    title: 'My Work',
+    description: 'Open work assigned to you.',
+    defaults: { scope: 'all', assignedTo: '@Me' },
+    pivots: [],
+  },
+  inbox: {
+    title: 'Inbox',
+    description: 'Work items that mention you or that you follow.',
+    defaults: { scope: 'mentioned', assignedTo: '' },
+    pivots: [
+      { id: 'mentioned', label: 'Mentions', scope: 'mentioned', assignedTo: '' },
+      { id: 'following', label: 'Following', scope: 'following', assignedTo: '' },
+    ],
+  },
+  search: {
+    title: 'Search',
+    description: 'Find any work item in the project.',
+    defaults: { scope: 'all', assignedTo: '' },
+    pivots: [
+      { id: 'everyone', label: 'Everyone', scope: 'all', assignedTo: '' },
+      { id: 'mine', label: 'Assigned to me', scope: 'all', assignedTo: '@Me' },
+      { id: 'activity', label: 'My activity', scope: 'activity', assignedTo: '' },
+    ],
+  },
+};
 
 type StateFilter = 'open' | 'all' | 'closed';
 type DisplayMode = WorkItemFiltersState['displayMode'];
@@ -254,20 +299,33 @@ function initialCollapsedIds(organization: string, project: string): Set<number>
   );
 }
 
-function initialFiltersFor(organization: string, project: string): WorkItemFiltersState {
-  if (typeof window === 'undefined' || !organization || !project) {
-    return emptyWorkItemFilters(organization, project);
+function defaultFiltersFor(
+  view: WorkItemsViewId,
+  organization: string,
+  project: string,
+): WorkItemFiltersState {
+  return { ...emptyWorkItemFilters(organization, project), ...VIEWS[view].defaults };
+}
+
+function initialFiltersFor(
+  view: WorkItemsViewId,
+  organization: string,
+  project: string,
+): WorkItemFiltersState {
+  const defaults = defaultFiltersFor(view, organization, project);
+  if (view !== 'search' || typeof window === 'undefined' || !organization || !project) {
+    return defaults;
   }
   return (
     parseWorkItemFilters(
       window.localStorage.getItem(STORAGE_KEYS.WORK_ITEM_FILTERS),
       organization,
       project,
-    ) ?? emptyWorkItemFilters(organization, project)
+    ) ?? defaults
   );
 }
 
-export function WorkItemsView() {
+export function WorkItemsView({ view }: { view: WorkItemsViewId }) {
   const { settings, hydrated } = useConnection();
   const organization = settings.organization;
   const project = settings.project?.trim() ?? '';
@@ -284,7 +342,8 @@ export function WorkItemsView() {
 
   return (
     <WorkItemsViewContent
-      key={`${organization}::${project}`}
+      key={`${view}::${organization}::${project}`}
+      view={view}
       organization={organization}
       project={project}
     />
@@ -292,9 +351,11 @@ export function WorkItemsView() {
 }
 
 function WorkItemsViewContent({
+  view,
   organization,
   project,
 }: {
+  view: WorkItemsViewId;
   organization: string;
   project: string;
 }) {
@@ -305,8 +366,8 @@ function WorkItemsViewContent({
   const queryClient = useQueryClient();
   const storage = useMemo(() => createLocalStorageAdapter(), []);
   const initial = useMemo(
-    () => initialFiltersFor(organization, project),
-    [organization, project],
+    () => initialFiltersFor(view, organization, project),
+    [view, organization, project],
   );
 
   const [filters, setFilters] = useState<WorkItemFiltersState>(initial);
@@ -676,7 +737,7 @@ function WorkItemsViewContent({
   }
 
   async function onResetFilters() {
-    const empty = emptyWorkItemFilters(organization, project);
+    const empty = defaultFiltersFor(view, organization, project);
     setFilters(empty);
     setSearch(empty.search);
     setCollapsedIds(new Set());
@@ -778,7 +839,7 @@ function WorkItemsViewContent({
       stateFilter: 'open',
       teamId: '',
       sprintPath: '',
-      assignedTo: scope === 'all' ? '@Me' : '',
+      assignedTo: VIEWS[view].defaults.assignedTo,
       includeChildren: true,
     });
   }
@@ -804,10 +865,10 @@ function WorkItemsViewContent({
       <div className="flex flex-col gap-6">
         <header className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Work Items
+            {VIEWS[view].title}
           </h1>
           <p className="text-sm text-muted-foreground md:text-base">
-            Organize tasks, bugs, and user stories in a project.
+            {VIEWS[view].description}
           </p>
         </header>
         <Alert>
@@ -832,11 +893,10 @@ function WorkItemsViewContent({
       <header className="hidden flex-col gap-3 md:flex md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Work Items
+            {VIEWS[view].title}
           </h1>
           <p className="text-sm text-muted-foreground md:text-base">
-            Track and update work in{' '}
-            <span className="font-medium text-foreground">{project}</span>.
+            {VIEWS[view].description}
           </p>
         </div>
         <Button
@@ -850,76 +910,84 @@ function WorkItemsViewContent({
       </header>
 
       <div className="flex flex-col gap-3">
-        <form
-          role="search"
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            applySearch();
-            // Dismiss the phone keyboard so the results are visible.
-            if (document.activeElement instanceof HTMLElement)
-              document.activeElement.blur();
-          }}
-        >
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              type="search"
-              enterKeyHint="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              aria-label="Search work items"
-              placeholder="Search title or ID"
-              className="touch-target h-11 ps-9 pe-11 [&::-webkit-search-cancel-button]:hidden"
-            />
-            {search ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="absolute top-1/2 right-0.5 size-10 -translate-y-1/2 text-muted-foreground"
-                aria-label="Clear search"
-                onClick={clearSearch}
-              >
-                <X className="size-4" />
-              </Button>
-            ) : null}
-          </div>
-          <Button
-            type="submit"
-            variant="secondary"
-            className="touch-target hidden h-11 md:inline-flex"
+        {view === 'search' ? (
+          <form
+            role="search"
+            className="flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              applySearch();
+              // Dismiss the phone keyboard so the results are visible.
+              if (document.activeElement instanceof HTMLElement)
+                document.activeElement.blur();
+            }}
           >
-            Search
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="touch-target relative h-11 w-11 shrink-0 gap-2 md:w-auto md:px-4"
-            onClick={() => setFilterOpen(true)}
-            aria-label={
-              activeFilterCount > 0
-                ? `Open filters, ${activeFilterCount} active`
-                : 'Open filters'
-            }
-          >
-            <SlidersHorizontal className="size-5 md:size-4" />
-            <span className="hidden md:inline">Filters</span>
-            {activeFilterCount > 0 ? (
-              <span
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden
-                className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-primary font-mono text-[11px] font-semibold text-primary-foreground tabular-nums md:static md:size-5"
-              >
-                {activeFilterCount}
-              </span>
-            ) : null}
-          </Button>
-        </form>
+              />
+              <Input
+                type="search"
+                enterKeyHint="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                aria-label="Search work items"
+                placeholder="Search title or ID"
+                className="touch-target h-11 ps-9 pe-11 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {search ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-1/2 right-0.5 size-10 -translate-y-1/2 text-muted-foreground"
+                  aria-label="Clear search"
+                  onClick={clearSearch}
+                >
+                  <X className="size-4" />
+                </Button>
+              ) : null}
+            </div>
+            <Button
+              type="submit"
+              variant="secondary"
+              className="touch-target hidden h-11 md:inline-flex"
+            >
+              Search
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="touch-target relative h-11 w-11 shrink-0 gap-2 md:w-auto md:px-4"
+              onClick={() => setFilterOpen(true)}
+              aria-label={
+                activeFilterCount > 0
+                  ? `Open filters, ${activeFilterCount} active`
+                  : 'Open filters'
+              }
+            >
+              <SlidersHorizontal className="size-5 md:size-4" />
+              <span className="hidden md:inline">Filters</span>
+              {activeFilterCount > 0 ? (
+                <span
+                  aria-hidden
+                  className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground tabular-nums md:static md:size-5"
+                >
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </Button>
+          </form>
+        ) : null}
 
-        <WorkItemQuickViews filters={filters} onSelect={patchFilters} />
+        {VIEWS[view].pivots.length > 0 ? (
+          <WorkItemQuickViews
+            pivots={VIEWS[view].pivots}
+            filters={filters}
+            onSelect={patchFilters}
+          />
+        ) : null}
         <WorkItemFilterChips chips={filterChips} onClearAll={clearAllChips} />
       </div>
 
@@ -954,7 +1022,7 @@ function WorkItemsViewContent({
           <div
             role="group"
             aria-label="Display"
-            className="flex rounded-md border border-border bg-muted/40 p-0.5"
+            className="flex rounded-full bg-secondary p-0.5"
           >
             {(
               [
@@ -971,8 +1039,7 @@ function WorkItemsViewContent({
                 title={label}
                 className={cn(
                   'h-9 w-9 gap-1.5 px-0 text-muted-foreground md:w-auto md:px-2.5',
-                  displayMode === mode &&
-                    'bg-background text-foreground shadow-xs hover:bg-background',
+                  displayMode === mode && 'bg-card text-foreground hover:bg-card',
                 )}
                 onClick={() => changeDisplayMode(mode)}
               >
@@ -1019,11 +1086,13 @@ function WorkItemsViewContent({
           .length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title="No work items match"
+          title={view === 'inbox' ? 'Nothing here yet' : 'No work items match'}
           description={
             filterChips.length > 0
               ? 'Try removing a filter, or pick another quick view.'
-              : 'Nothing here yet. Create a work item or pick another quick view.'
+              : view === 'inbox'
+                ? 'Items show up here when someone mentions you or you follow them.'
+                : 'Create a work item, or look for one in Search.'
           }
           action={
             filterChips.length > 0 ? (
@@ -1153,7 +1222,7 @@ function WorkItemsViewContent({
       <Button
         type="button"
         size="icon"
-        className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 size-14 rounded-full shadow-lg md:hidden"
+        className="above-tab-bar fixed right-4 z-30 size-14 rounded-full shadow-lg md:hidden"
         onClick={() => setCreateOpen(true)}
         aria-label="New work item"
       >

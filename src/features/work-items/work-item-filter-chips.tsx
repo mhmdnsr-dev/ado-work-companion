@@ -23,7 +23,7 @@ export function WorkItemFilterChips({
   return (
     <ul
       aria-label="Active filters"
-      className="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:flex-wrap md:px-0"
+      className="-mx-3.5 flex scrollbar-none gap-2 overflow-x-auto px-3.5 py-1 md:mx-0 md:flex-wrap md:px-0"
     >
       {chips.map((chip) => (
         <li key={chip.key} className="shrink-0">
@@ -32,7 +32,7 @@ export function WorkItemFilterChips({
             type="button"
             aria-label={`Remove filter: ${chip.label}`}
             onClick={chip.onRemove}
-            className="relative flex h-9 max-w-64 items-center gap-1.5 rounded-full border border-border bg-secondary/60 ps-3 pe-2 text-xs font-medium text-secondary-foreground transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:bg-secondary"
+            className="relative flex h-9 max-w-64 items-center gap-1.5 rounded-full bg-secondary ps-3 pe-2 text-xs font-medium text-secondary-foreground transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:bg-accent"
           >
             <span className="truncate">{chip.label}</span>
             <X className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -44,7 +44,7 @@ export function WorkItemFilterChips({
           <button
             type="button"
             onClick={onClearAll}
-            className="relative h-9 px-2 text-xs font-semibold text-primary before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:underline"
+            className="relative h-9 px-2 text-xs font-semibold text-action before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:underline"
           >
             Clear all
           </button>

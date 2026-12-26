@@ -1,6 +1,6 @@
 'use client';
 
-import { APP_INFO, NAV_ITEMS } from '@core/constants';
+import { APP_INFO, MENU_ITEMS, TAB_ITEMS } from '@core/constants';
 import { BrandMark } from '@/components/brand';
 import { NavLink } from '@/components/layout/nav-link';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -16,26 +16,26 @@ export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
   return (
     <aside
       className={cn(
-        'flex h-full w-64 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground',
+        'flex h-full w-64 flex-col bg-sidebar text-sidebar-foreground',
         className,
       )}
       aria-label="Primary"
     >
-      <div className="flex h-14 shrink-0 items-center gap-2 px-4">
+      <div className="flex h-18 shrink-0 items-center gap-2 px-4">
         <BrandMark size={32} />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold tracking-tight">
-            {APP_INFO.shortName}
-          </p>
-          <p className="truncate text-xs text-muted-foreground">Work Companion</p>
+          <p className="truncate text-sm font-bold text-white">{APP_INFO.shortName}</p>
+          <p className="truncate text-xs">Work Companion</p>
         </div>
       </div>
 
-      <Separator />
-
       <ScrollArea className="flex-1 px-2 py-3">
         <nav className="flex flex-col gap-1" aria-label="Main">
-          {NAV_ITEMS.map((item) => (
+          {TAB_ITEMS.map((item) => (
+            <NavLink key={item.id} item={item} onNavigate={onNavigate} />
+          ))}
+          <Separator className="my-3 bg-sidebar-border" />
+          {MENU_ITEMS.map((item) => (
             <NavLink key={item.id} item={item} onNavigate={onNavigate} />
           ))}
         </nav>
