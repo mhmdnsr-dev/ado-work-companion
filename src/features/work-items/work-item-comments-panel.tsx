@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2, RefreshCw, Send } from 'lucide-react';
 import { toast } from 'sonner';
@@ -43,12 +43,15 @@ export function WorkItemCommentsPanel({
   people,
   top = 50,
   showHeading = true,
+  autoFocus = false,
 }: {
   workItemId: number;
   project: string;
   people: IdentityRef[];
   top?: number;
   showHeading?: boolean;
+  /** Scrolls to the comment box and focuses it when the panel appears. */
+  autoFocus?: boolean;
 }) {
   const { api, settings } = useConnection();
   const queryClient = useQueryClient();
@@ -57,6 +60,12 @@ export function WorkItemCommentsPanel({
   const [mentionOpen, setMentionOpen] = useState(false);
   const [mentionQuery, setMentionQuery] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!autoFocus) return;
+    textareaRef.current?.focus({ preventScroll: true });
+    textareaRef.current?.scrollIntoView({ block: 'center' });
+  }, [autoFocus]);
 
   const commentsQuery = useQuery({
     queryKey: adoQueryKeys.workItems.comments(settings.organization, workItemId),

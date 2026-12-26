@@ -9,6 +9,7 @@ import {
   flattenClassificationPaths,
   parseHoursInput,
   planLogWork,
+  buildUndoLogPatches,
   nameInitials,
 } from './work-items';
 
@@ -271,5 +272,18 @@ describe('nameInitials', () => {
     ['', ''],
   ])('%s → %s', (name, initials) => {
     expect(nameInitials(name)).toBe(initials);
+  });
+});
+
+describe('buildUndoLogPatches', () => {
+  it('restores the old hours and clears a field that was empty', () => {
+    const before = {
+      id: 1,
+      fields: { 'Microsoft.VSTS.Scheduling.RemainingWork': 4 },
+    };
+    expect(buildUndoLogPatches(before)).toEqual([
+      { op: 'add', path: '/fields/Microsoft.VSTS.Scheduling.RemainingWork', value: 4 },
+      { op: 'remove', path: '/fields/Microsoft.VSTS.Scheduling.CompletedWork' },
+    ]);
   });
 });

@@ -16,6 +16,7 @@ export {
   type HoursInput,
   type LogWorkPlan,
   buildRemainingWorkPatch,
+  buildUndoLogPatches,
   buildWorkItemLinkCandidatesWiql,
   buildWorkItemLinkPatches,
   buildWorkItemLinkRemovePatches,
@@ -42,6 +43,13 @@ export {
   type WorkItemScope,
   type WorkItemAttachment,
 } from './work-items';
+export {
+  buildMyWork,
+  currentIterationPaths,
+  iterationLabel,
+  type MyWork,
+  type MyWorkGroup,
+} from './my-work';
 export {
   buildWorkItemEditPatches,
   findPatchConflicts,

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { WorkItemsView } from '@/features/work-items';
+import { MyWorkView } from '@/features/my-work';
 
 export const metadata: Metadata = {
   title: 'My Work',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function MyWorkPage() {
-  return <WorkItemsView view="my-work" />;
+  return <MyWorkView />;
 }

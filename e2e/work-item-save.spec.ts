@@ -19,7 +19,7 @@ test.describe('saving a work item', () => {
     store[101]!.fields['System.Description'] = RICH;
     await configureMockConnection(page);
     const patches = recordPatches(page);
-    await page.goto('/my-work?item=101');
+    await page.goto('/search?item=101');
 
     const sheet = page.getByRole('dialog', { name: 'Implement search' });
     await expect(sheet.getByText(/This description has formatting/)).toBeVisible({
@@ -41,7 +41,7 @@ test.describe('saving a work item', () => {
   test('does not overwrite hours someone else changed', async ({ page }) => {
     const store = await installAdoMocks(page);
     await configureMockConnection(page);
-    await page.goto('/my-work?item=101');
+    await page.goto('/search?item=101');
     const quick = page.getByRole('region', { name: 'Quick update' });
     await quick.getByRole('button', { name: 'Add 1 hours' }).click({ timeout: 20_000 });
 
@@ -57,7 +57,7 @@ test.describe('saving a work item', () => {
   test('saves over unrelated changes without asking', async ({ page }) => {
     const store = await installAdoMocks(page);
     await configureMockConnection(page);
-    await page.goto('/my-work?item=101');
+    await page.goto('/search?item=101');
     const quick = page.getByRole('region', { name: 'Quick update' });
     await expect(quick).toBeVisible({ timeout: 20_000 });
 
@@ -73,7 +73,7 @@ test.describe('saving a work item', () => {
   test('keeps typed edits when the save conflicts', async ({ page }) => {
     const store = await installAdoMocks(page);
     await configureMockConnection(page);
-    await page.goto('/my-work?item=101');
+    await page.goto('/search?item=101');
     const title = page.getByRole('dialog').getByLabel('Title');
     await title.fill('My title', { timeout: 20_000 });
 
@@ -90,7 +90,7 @@ test.describe('saving a work item', () => {
     const store = await installAdoMocks(page);
     store[101]!.rev = 45;
     await configureMockConnection(page);
-    await page.goto('/my-work?item=101');
+    await page.goto('/search?item=101');
 
     const sheet = page.getByRole('dialog');
     await expect(sheet.getByText(/^Revision 45/)).toBeVisible({ timeout: 20_000 });

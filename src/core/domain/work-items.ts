@@ -595,6 +595,16 @@ export function planLogWork(
   };
 }
 
+/** Puts both hour fields back to what `before` held, to undo one log. */
+export function buildUndoLogPatches(before: WorkItem): JsonPatchOperation[] {
+  return [REMAINING_WORK, COMPLETED_WORK].map((field) => {
+    const value = fieldNumber(before, field);
+    return value == null
+      ? { op: 'remove', path: `/fields/${field}` }
+      : { op: 'add', path: `/fields/${field}`, value };
+  });
+}
+
 /** Sets Remaining Work directly (negative values clamp to zero). */
 export function buildRemainingWorkPatch(hours: number): JsonPatchOperation[] {
   return [

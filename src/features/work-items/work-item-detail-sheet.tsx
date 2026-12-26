@@ -89,6 +89,7 @@ function WorkItemEditor({
   organization,
   people,
   iterations,
+  focusComments,
   revisions,
   revisionsLoading,
   onChanged,
@@ -99,6 +100,7 @@ function WorkItemEditor({
   organization: string;
   people: IdentityRef[];
   iterations: SearchableSelectOption[];
+  focusComments: boolean;
   revisions: WorkItem[];
   revisionsLoading: boolean;
   onChanged: () => void;
@@ -454,6 +456,7 @@ function WorkItemEditor({
               workItemId={item.id}
               project={project}
               people={people}
+              autoFocus={focusComments}
             />
           ) : null}
 
@@ -606,6 +609,7 @@ export function WorkItemDetailSheet({
   project,
   people,
   iterations,
+  focusComments = false,
   onChanged,
 }: {
   open: boolean;
@@ -614,6 +618,8 @@ export function WorkItemDetailSheet({
   project: string;
   people: IdentityRef[];
   iterations: SearchableSelectOption[];
+  /** Opens at the comment box, ready to type. */
+  focusComments?: boolean;
   onChanged: () => void;
 }) {
   const { api, settings } = useConnection();
@@ -725,6 +731,7 @@ export function WorkItemDetailSheet({
               organization={organization}
               people={people}
               iterations={iterations}
+              focusComments={focusComments}
               revisions={revisions}
               revisionsLoading={revisionsQuery.isLoading}
               onChanged={onChanged}
