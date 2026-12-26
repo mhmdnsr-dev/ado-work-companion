@@ -218,3 +218,11 @@ export {
   type DayRange,
   type WorkDayChoices,
 } from './work-days';
+export {
+  buildBulkUndoPatches,
+  commonStates,
+  mapLimited,
+  planBulkChange,
+  type BulkChange,
+  type BulkStep,
+} from './bulk-change';

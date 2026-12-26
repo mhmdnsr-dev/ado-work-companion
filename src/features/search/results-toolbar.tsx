@@ -7,6 +7,8 @@ import {
   SquarePlus,
 } from 'lucide-react';
 
+import type { ReactNode } from 'react';
+
 import type { WorkItemFiltersState } from '@core/domain';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,6 +41,7 @@ export function ResultsToolbar({
   onToggleAll,
   refreshing,
   onRefresh,
+  select,
 }: {
   /** Showing what I viewed or changed lately instead of a search. */
   recent: boolean;
@@ -50,10 +53,12 @@ export function ResultsToolbar({
   onToggleAll: () => void;
   refreshing: boolean;
   onRefresh: () => void;
+  /** The Select button, where the rows can be ticked. */
+  select: ReactNode;
 }) {
   return (
     <div className="flex min-h-11 items-center justify-between gap-2 px-1.5">
-      <div className="min-w-0">
+      <div className="me-auto min-w-0">
         {recent ? (
           <h2
             id="results-heading"
@@ -70,6 +75,7 @@ export function ResultsToolbar({
           {status}
         </p>
       </div>
+      {select}
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button

@@ -19,12 +19,14 @@ import { SwipeRow, type SwipeAction } from '@/features/work-items/swipe-row';
 import { useFollow } from '@/features/work-items/use-follow';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
+import type { Selection } from '@/hooks';
 
 export interface TaskRowActions {
   onOpen: (id: number) => void;
   onComment: (id: number) => void;
   onChangeState: (id: number) => void;
   onLogTime: (id: number) => void;
+  selection: Selection;
 }
 
 /**
@@ -40,6 +42,7 @@ export function TaskRow({
   onComment,
   onChangeState,
   onLogTime,
+  selection,
 }: {
   item: WorkItem;
   typeLookup: WorkItemTypeLookup;
@@ -75,6 +78,21 @@ export function TaskRow({
     },
   };
   const logsHours = hasHourFields(item);
+
+  if (selection.active)
+    return (
+      <div className="flex">
+        <WorkItemRow
+          item={item}
+          typeLookup={typeLookup}
+          stateLookup={stateLookup}
+          meta={[state, sprint]}
+          onOpen={selection.toggle}
+          selected={selection.ids.has(id)}
+          className="pe-4"
+        />
+      </div>
+    );
 
   return (
     <SwipeRow toRight={move} toLeft={logsHours ? log : comment}>

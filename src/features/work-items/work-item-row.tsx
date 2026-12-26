@@ -1,6 +1,7 @@
 'use client';
 
 import { Fragment } from 'react';
+import { Check } from 'lucide-react';
 
 import {
   fieldNumber,
@@ -22,6 +23,7 @@ export function WorkItemRow({
   stateLookup,
   meta,
   onOpen,
+  selected,
   className,
 }: {
   item: WorkItem;
@@ -30,6 +32,8 @@ export function WorkItemRow({
   /** Short facts under the title. Empty ones are skipped; the state gets its dot. */
   meta: string[];
   onOpen: (id: number) => void;
+  /** Set while selecting: the row becomes a tick box, and `onOpen` ticks it. */
+  selected?: boolean;
   className?: string;
 }) {
   const id = item.id!;
@@ -38,13 +42,16 @@ export function WorkItemRow({
   const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
   const state = fieldString(item, 'System.State');
   const facts = meta.filter(Boolean);
+  const selecting = selected !== undefined;
 
   return (
     <button
       type="button"
+      role={selecting ? 'checkbox' : undefined}
+      aria-checked={selected}
       onClick={() => onOpen(id)}
       aria-label={[
-        `Open ${type} ${id}: ${title}`,
+        `${selecting ? '' : 'Open '}${type} ${id}: ${title}`,
         ...facts,
         remaining == null ? null : `${formatHours(remaining)} hours left`,
       ]
@@ -52,10 +59,27 @@ export function WorkItemRow({
         .join(', ')}
       className={cn(
         'flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2.5 ps-4 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
+        selected && 'bg-accent hover:bg-accent',
         className,
       )}
     >
-      <TypeChip type={type} typeLookup={typeLookup} />
+      {selecting ? (
+        // Takes the type icon's place, so titles don't move.
+        <span aria-hidden className="grid size-10 shrink-0 place-items-center">
+          <span
+            className={cn(
+              'grid size-6 place-items-center rounded-[0.4rem] border-2',
+              selected
+                ? 'border-primary bg-primary text-primary-foreground'
+                : 'border-muted-foreground',
+            )}
+          >
+            {selected ? <Check className="size-4" strokeWidth={3.5} /> : null}
+          </span>
+        </span>
+      ) : (
+        <TypeChip type={type} typeLookup={typeLookup} />
+      )}
       <span className="min-w-0 flex-1">
         <span
           dir="auto"
