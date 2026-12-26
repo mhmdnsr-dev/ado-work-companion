@@ -86,6 +86,13 @@ export {
   type MyWork,
   type MyWorkGroup,
 } from './my-work';
+export {
+  dismissNudge,
+  isNudgeDismissed,
+  parseDismissedNudges,
+  workItemNudge,
+  type WorkItemNudge,
+} from './work-item-nudge';
 export { pickDefaultTeam, type TeamSprint } from './default-team';
 export {
   buildWorkItemEditPatches,
