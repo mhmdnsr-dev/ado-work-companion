@@ -94,6 +94,8 @@ export interface WorkItemComment {
   workItemId?: number;
   version?: number;
   text?: string;
+  /** HTML, whatever format the comment was written in. */
+  renderedText?: string;
   createdDate?: string;
   modifiedDate?: string;
   createdBy?: IdentityRef;

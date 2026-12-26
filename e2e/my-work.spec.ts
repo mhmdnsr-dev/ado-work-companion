@@ -89,10 +89,12 @@ test.describe('My Work', () => {
       .getByRole('article')
       .getByRole('button', { name: /^Comment on User Story: Search experience/ })
       .click();
-    await expect(page).toHaveURL(/item=201&focus=comments/);
-    const sheet = page.getByRole('dialog', { name: 'Search experience' });
-    await expect(sheet.getByLabel('New comment')).toBeFocused();
-    await expect(sheet.getByLabel('New comment')).toBeInViewport();
+    await expect(page).toHaveURL(/item=101&focus=story/);
+    const sheet = page.getByRole('dialog', { name: 'Implement search' });
+    await expect(sheet.getByLabel('Comment on the User Story')).toBeFocused();
+    await expect(
+      sheet.getByRole('heading', { name: 'Comments on the User Story' }),
+    ).toBeInViewport();
   });
 
   test('never looks empty when all my work is in other sprints', async ({ page }) => {

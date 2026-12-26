@@ -62,3 +62,5 @@ export const ClockIcon = icon(
   <circle cx="12" cy="12" r="8.5" />,
   <path d="M12 7.5V12l3 2" />,
 );
+
+export const SendIcon = icon(<path d="M4 11.5L20 4l-6 16-3-6.5z" />);

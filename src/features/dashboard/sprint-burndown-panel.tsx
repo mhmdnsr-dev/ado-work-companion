@@ -819,12 +819,6 @@ export function SprintBurndownPanel() {
         }}
         workItemId={selectedId}
         project={project}
-        people={members}
-        iterations={
-          currentSprint?.path
-            ? [{ value: currentSprint.path, label: currentSprint.name }]
-            : []
-        }
         onChanged={() =>
           void queryClient.invalidateQueries({
             queryKey: adoQueryKeys.dashboard.burndown(

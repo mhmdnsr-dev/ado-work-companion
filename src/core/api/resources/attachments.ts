@@ -163,36 +163,3 @@ export async function attachFileToWorkItem(
     ],
   });
 }
-
-/**
- * Removes an attachment relation from a work item by relation index.
- */
-export async function detachWorkItemAttachment(
-  transport: AdoTransport,
-  options: {
-    workItemId: number;
-    relationIndex: number;
-    project?: string | null;
-    signal?: AbortSignal;
-  },
-): Promise<AdoRequestResult<WorkItem>> {
-  if (!Number.isInteger(options.relationIndex) || options.relationIndex < 0) {
-    throw new AdoClientError({
-      kind: 'validation',
-      message: 'A valid attachment relation index is required.',
-      retryable: false,
-    });
-  }
-
-  return updateWorkItem(transport, {
-    id: options.workItemId,
-    project: options.project,
-    signal: options.signal,
-    operations: [
-      {
-        op: 'remove',
-        path: `/relations/${options.relationIndex}`,
-      },
-    ],
-  });
-}

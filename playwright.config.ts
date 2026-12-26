@@ -23,6 +23,8 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    // Fail a stuck click quickly instead of using up the whole test timeout.
+    actionTimeout: 15_000,
     serviceWorkers: 'block',
   },
   projects: [

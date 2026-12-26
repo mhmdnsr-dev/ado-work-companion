@@ -1,6 +1,6 @@
 # work-item-save
 
-Branch: fix/work-item-save · Started: 2026-12-26 · Status: in progress
+Branch: fix/work-item-save · Started: 2026-12-26 · Status: merged to development (#43)
 
 ## Goal
 
@@ -16,8 +16,7 @@ Slice 1a of the My Work redesign: stop saves from losing data, before the task s
 
 ## Open questions
 
-- Confirm on real ADO that a failed `test /rev` returns 412. The check also accepts 409 and the `RevisionMismatch` / `TF26071` markers.
-- Removing an attachment still uses its position in a possibly old list. It should use `updateWorkItemFrom` too; planned for the task screen slice, which rebuilds that panel.
+- None. A failed `test /rev` returns 412 on real ADO (checked 2026-12-26), and attachments are now removed safely (task screen slice).
 
 ## Progress log
 

@@ -22,6 +22,7 @@ export async function listWorkItemComments(
     query: {
       $top: options.top ?? 50,
       order: 'desc',
+      $expand: 'renderedText',
     },
     signal: options.signal,
     retry: true,
@@ -48,6 +49,28 @@ export async function addWorkItemComment(
     path: `_apis/wit/workItems/${options.id}/comments`,
     project: options.project,
     body: { text: options.text },
+    signal: options.signal,
+    retry: false,
+  });
+}
+
+/**
+ * Deletes a comment.
+ * @see https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/comments/delete?view=azure-devops-rest-7.2
+ */
+export async function deleteWorkItemComment(
+  transport: AdoTransport,
+  options: {
+    id: number;
+    commentId: number;
+    project: string;
+    signal?: AbortSignal;
+  },
+): Promise<AdoRequestResult<unknown>> {
+  return transport.request<unknown>({
+    method: 'DELETE',
+    path: `_apis/wit/workItems/${options.id}/comments/${options.commentId}`,
+    project: options.project,
     signal: options.signal,
     retry: false,
   });

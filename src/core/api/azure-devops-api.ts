@@ -1,12 +1,12 @@
 import { queryAnalytics as queryAnalyticsRequest } from './resources/analytics';
 import {
   attachFileToWorkItem as attachFileToWorkItemRequest,
-  detachWorkItemAttachment as detachWorkItemAttachmentRequest,
   downloadAttachment as downloadAttachmentRequest,
   uploadAttachment as uploadAttachmentRequest,
 } from './resources/attachments';
 import {
   addWorkItemComment as addWorkItemCommentRequest,
+  deleteWorkItemComment as deleteWorkItemCommentRequest,
   listWorkItemComments as listWorkItemCommentsRequest,
 } from './resources/comments';
 import {
@@ -250,15 +250,6 @@ export class AzureDevOpsApi {
     return attachFileToWorkItemRequest(this.transport, options);
   }
 
-  detachWorkItemAttachment(options: {
-    workItemId: number;
-    relationIndex: number;
-    project?: string | null;
-    signal?: AbortSignal;
-  }) {
-    return detachWorkItemAttachmentRequest(this.transport, options);
-  }
-
   // --- Metadata ---
 
   listTeams(options: { project: string; top?: number; signal?: AbortSignal }) {
@@ -330,6 +321,15 @@ export class AzureDevOpsApi {
     signal?: AbortSignal;
   }) {
     return listWorkItemCommentsRequest(this.transport, options);
+  }
+
+  deleteWorkItemComment(options: {
+    id: number;
+    commentId: number;
+    project: string;
+    signal?: AbortSignal;
+  }) {
+    return deleteWorkItemCommentRequest(this.transport, options);
   }
 
   addWorkItemComment(options: {

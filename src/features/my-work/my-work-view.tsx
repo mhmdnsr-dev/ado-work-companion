@@ -22,8 +22,8 @@ import { EmptyState, ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FocusCard } from '@/features/my-work/focus-card';
-import { LogTimeSheet } from '@/features/my-work/log-time-sheet';
-import { StateSheet } from '@/features/my-work/state-sheet';
+import { LogTimeSheet } from '@/features/work-items/log-time-sheet';
+import { StateSheet } from '@/features/work-items/state-sheet';
 import { StoryGroup } from '@/features/my-work/story-group';
 import { fetchWorkItemsByIds } from '@/features/work-items/fetch-work-items';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
@@ -117,7 +117,7 @@ function MyWorkContent({
   const options = useProjectOptions({
     organization,
     project,
-    loadPeople: selectedId !== null || createOpen,
+    loadPeople: createOpen,
   });
 
   const workQuery = useQuery({
@@ -162,10 +162,10 @@ function MyWorkContent({
   );
   const actionItem = data?.items.find((item) => item.id === action?.id);
 
-  function open(id: number, focusComments = false) {
+  function open(id: number, focus?: 'comments' | 'story') {
     const next = new URLSearchParams(searchParams.toString());
     next.set('item', String(id));
-    if (focusComments) next.set('focus', 'comments');
+    if (focus) next.set('focus', focus);
     else next.delete('focus');
     router.push(`${pathname}?${next.toString()}`, { scroll: false });
   }
@@ -187,8 +187,8 @@ function MyWorkContent({
     groups.reduce((sum, group) => sum + group.items.length, 0);
   const groupProps = {
     typeLookup: options.typeLookup,
-    onOpen: open,
-    onComment: (id: number) => open(id, true),
+    onOpen: (id: number) => open(id),
+    onComment: (id: number) => open(id, 'comments'),
   };
   const sprintOptions = iterations.map((iteration) => ({
     value: iteration.path || iteration.name,
@@ -262,7 +262,8 @@ function MyWorkContent({
                     item={item}
                     story={story(item) ?? null}
                     onOpen={open}
-                    onComment={(id) => open(id, true)}
+                    onComment={(id) => open(id, 'comments')}
+                    onCommentStory={(id) => open(id, 'story')}
                     onChangeState={(target) =>
                       setAction({ kind: 'state', id: target.id! })
                     }
@@ -400,9 +401,6 @@ function MyWorkContent({
         }}
         workItemId={selectedId}
         project={project}
-        people={options.people}
-        iterations={sprintOptions}
-        focusComments={searchParams.get('focus') === 'comments'}
         onChanged={() => void refresh()}
       />
 

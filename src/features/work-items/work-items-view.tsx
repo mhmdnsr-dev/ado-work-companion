@@ -1053,8 +1053,6 @@ function WorkItemsViewContent({
         }}
         workItemId={selectedId}
         project={project}
-        people={people}
-        iterations={sprintOptions}
         onChanged={() => void invalidateList()}
       />
       {/* Lets the last row and the pager scroll clear of the floating button. */}

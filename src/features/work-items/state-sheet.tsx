@@ -6,7 +6,7 @@ import { buildWorkItemStateLookup, fieldString, workItemStateInfo } from '@core/
 import type { WorkItem } from '@core/types';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ActionSheet } from '@/features/my-work/action-sheet';
+import { ActionSheet } from '@/features/work-items/action-sheet';
 import { useTypeStates } from '@/features/work-items/use-type-states';
 import { useWorkItemUpdate } from '@/features/work-items/use-work-item-update';
 import {

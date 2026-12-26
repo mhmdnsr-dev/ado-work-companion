@@ -19,6 +19,7 @@ export function FocusCard({
   story,
   onOpen,
   onComment,
+  onCommentStory,
   onChangeState,
   onLogTime,
 }: {
@@ -26,6 +27,8 @@ export function FocusCard({
   story: WorkItem | null;
   onOpen: (id: number) => void;
   onComment: (id: number) => void;
+  /** Opens this item with the comment box set to its story. */
+  onCommentStory: (id: number) => void;
   onChangeState: (item: WorkItem) => void;
   onLogTime: (item: WorkItem) => void;
 }) {
@@ -44,7 +47,7 @@ export function FocusCard({
       {story?.id != null ? (
         <button
           type="button"
-          onClick={() => onComment(story.id!)}
+          onClick={() => onCommentStory(id)}
           aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${storyTitle}. ${commentLabel(story)}`}
           className="flex min-h-12.5 items-center gap-2.5 bg-story ps-4.5 pe-4 text-left text-sm font-bold text-story-foreground [--icon-cut:var(--story)] focus-visible:rounded-t-[1.75rem] focus-visible:rounded-b-none focus-visible:ring-offset-0 focus-visible:ring-inset"
         >
