@@ -22,7 +22,7 @@ None.
 ## Progress log (dated)
 
 - 2026-12-26: Code structure done. Removed the unused `features/projects` screens, `ui/checkbox`, unused barrel files, the `cmdk` dependency, and an old screenshot in `public/docs`.
-- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done (#58). Quick add done (#59). App shortcuts done.
+- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done (#58). Quick add done (#59). App shortcuts done (#60). README done.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -63,3 +63,8 @@ None.
 - Every shortcut in the manifest is opened in a test, from its own link.
 - The timesheet waits for the tasks, so a cold start never says there's nothing to log on.
 - Not tried yet: pressing and holding the icon on a real phone. Installed apps pick up new shortcuts when the browser refreshes the manifest, which can take a day or more.
+
+### README (2026-12-26)
+
+- Pictures come from `npm run docs:screenshots` with a fixed clock, so a rerun only changes what really changed. All were looked at one by one: made-up data only, apart from the app's own public author credit in the footer.
+- Token, hosting and environment details moved to `docs/security.md` and `docs/hosting.md`.

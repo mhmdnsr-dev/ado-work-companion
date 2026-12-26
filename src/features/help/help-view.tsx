@@ -251,7 +251,8 @@ export function HelpView() {
             <div>
               <dt className="font-bold">Sprint</dt>
               <dd className="mt-1 text-muted-foreground">
-                Remaining work and burndown, for you or the whole team.
+                The sprint board, and its remaining work and burndown, for you or the
+                whole team.
               </dd>
             </div>
             <div>
