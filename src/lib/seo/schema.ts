@@ -25,7 +25,7 @@ export function buildSiteGraph(): JsonLdObject {
         name: AUTHOR.name,
         url: AUTHOR.url,
         email: AUTHOR.email,
-        sameAs: [AUTHOR.github, AUTHOR.linkedin],
+        sameAs: [AUTHOR.portfolio, AUTHOR.github, AUTHOR.linkedin],
       },
       {
         '@type': 'WebSite',

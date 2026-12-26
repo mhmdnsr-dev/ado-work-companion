@@ -305,6 +305,15 @@ export function HelpView() {
               Email
             </a>
             <a
+              href={AUTHOR.portfolio}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+            >
+              Portfolio
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+            <a
               href={AUTHOR.github}
               target="_blank"
               rel="noopener noreferrer"

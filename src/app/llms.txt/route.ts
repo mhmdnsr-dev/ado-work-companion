@@ -31,6 +31,7 @@ Public pages are for onboarding and product context. Authenticated app routes re
 - [llms.txt specification](https://llmstxt.org/): Format used by this file
 - [Chrome Lighthouse llms.txt](https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt): Agent expectations for /llms.txt
 - [Schema.org](https://schema.org/): Structured data on public pages (SoftwareApplication, WebSite, HowTo, AboutPage)
+- [Author's portfolio](${AUTHOR.portfolio})
 - [Author on GitHub](${AUTHOR.github})
 - [Author on LinkedIn](${AUTHOR.linkedin})
 `;
