@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment } from 'react';
 
 import {
   fieldNumber,
@@ -11,7 +11,8 @@ import {
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { StateDot } from '@/features/work-items/state-dot';
-import { formatHours, workItemTypeVisual } from '@/features/work-items/work-item-visuals';
+import { TypeChip } from '@/features/work-items/type-chip';
+import { formatHours } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
 /** The app's standard row for a work item: what it is, its title, hours left. */
@@ -35,8 +36,6 @@ export function WorkItemRow({
   const type = fieldString(item, 'System.WorkItemType');
   const title = fieldString(item, 'System.Title') || 'Untitled';
   const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
-  const visual = workItemTypeVisual(type, typeLookup?.get(type.trim().toLowerCase()));
-  const TypeIcon = visual.icon;
   const state = fieldString(item, 'System.State');
   const facts = meta.filter(Boolean);
 
@@ -56,22 +55,7 @@ export function WorkItemRow({
         className,
       )}
     >
-      <span
-        className={cn(
-          'grid size-10 shrink-0 place-items-center rounded-full',
-          visual.chipClassName ?? 'bg-accent text-action [--icon-cut:var(--accent)]',
-        )}
-      >
-        <TypeIcon
-          className={cn('size-5', visual.customColor && 'wit-custom-glyph')}
-          style={
-            visual.customColor
-              ? ({ '--wit-custom': visual.customColor } as CSSProperties)
-              : undefined
-          }
-          aria-hidden
-        />
-      </span>
+      <TypeChip type={type} typeLookup={typeLookup} />
       <span className="min-w-0 flex-1">
         <span
           dir="auto"

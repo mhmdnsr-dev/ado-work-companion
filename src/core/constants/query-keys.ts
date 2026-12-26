@@ -98,6 +98,14 @@ export const adoQueryKeys = {
         project,
         team,
       ] as const,
+    sprintItems: (organization: string, project: string, team: string) =>
+      [
+        ...adoQueryKeys.dashboard.all,
+        'sprint-items',
+        organization,
+        project,
+        team,
+      ] as const,
     burndown: (organization: string, project: string, team: string) =>
       [...adoQueryKeys.dashboard.all, 'burndown', organization, project, team] as const,
     members: (organization: string, project: string, team: string) =>

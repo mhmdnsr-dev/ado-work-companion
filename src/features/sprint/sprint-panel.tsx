@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { FolderKanban, Users } from 'lucide-react';
 
@@ -10,12 +11,13 @@ import { EmptyState, ErrorState } from '@/components/shared/states';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SprintBurndownCard } from '@/features/sprint/sprint-burndown-card';
-import { SprintMemberDetails } from '@/features/sprint/sprint-member-details';
-import { SprintOpenWork } from '@/features/sprint/sprint-open-work';
+import { SprintBoardView } from '@/features/sprint/sprint-board';
+import { SprintProgress } from '@/features/sprint/sprint-progress';
 import { SprintScopeBar } from '@/features/sprint/sprint-scope-bar';
-import { SprintStateBar } from '@/features/sprint/sprint-state-bar';
-import { SprintSummary } from '@/features/sprint/sprint-summary';
+import {
+  SprintViewSwitch,
+  type SprintViewName,
+} from '@/features/sprint/sprint-view-switch';
 import { useSprintData } from '@/features/sprint/use-sprint-data';
 import { useSprintScope } from '@/features/sprint/use-sprint-scope';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
@@ -35,14 +37,35 @@ function formatDate(iso?: string | null): string {
 export function SprintPanel() {
   const { hydrated } = useConnection();
   const queryClient = useQueryClient();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const openItem = useOpenItem();
   const scope = useSprintScope();
   const { organization, project, team, teams, teamsQuery } = scope;
-  const { selectedMember, isMemberView, isMe } = scope;
-  const data = useSprintData(scope);
-  const { sprintQuery, chartsQuery, currentSprint, model, snapshot } = data;
-  const { memberStats, memberModel, openWork, breakdown, workSummary } = data;
-  const ready = Boolean(model && snapshot && !chartsQuery.isError);
+  const view: SprintViewName =
+    searchParams.get('view') === 'progress' ? 'progress' : 'board';
+  const data = useSprintData(scope, view === 'progress');
+  const { sprintQuery, itemsQuery, burndownQuery, currentSprint } = data;
+
+  /** Waits for the board only. The charts and other screens catch up on their own. */
+  async function refresh() {
+    void queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
+    void queryClient.invalidateQueries({
+      queryKey: adoQueryKeys.dashboard.burndown(organization, project, team),
+    });
+    await queryClient.invalidateQueries({
+      queryKey: adoQueryKeys.dashboard.sprintItems(organization, project, team),
+    });
+  }
+
+  function changeView(next: SprintViewName) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === 'board') params.delete('view');
+    else params.set('view', next);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   if (!hydrated) {
     return <Skeleton className="h-72 w-full rounded-xl" />;
@@ -68,13 +91,15 @@ export function SprintPanel() {
       {/* Scope first, in one row above everything it filters. */}
       <SprintScopeBar
         scope={scope}
-        refreshing={chartsQuery.isFetching}
+        refreshing={itemsQuery.isFetching || burndownQuery.isFetching}
         onRefresh={() => {
           void sprintQuery.refetch();
-          void chartsQuery.refetch();
+          void refresh();
           void scope.membersQuery.refetch();
         }}
       />
+
+      <SprintViewSwitch view={view} onChange={changeView} scope={scope} />
 
       {currentSprint && team ? (
         <p className="-mt-1 px-1.5 text-sm text-muted-foreground">
@@ -111,96 +136,37 @@ export function SprintPanel() {
         </Alert>
       ) : null}
 
-      {chartsQuery.isError ? (
+      {itemsQuery.isError ? (
         <ErrorState
           title="Could not load the sprint"
-          error={chartsQuery.error}
-          onRetry={() => void chartsQuery.refetch()}
-          retrying={chartsQuery.isFetching}
+          error={itemsQuery.error}
+          onRetry={() => void itemsQuery.refetch()}
+          retrying={itemsQuery.isFetching}
         />
       ) : null}
 
-      {team && (sprintQuery.isLoading || chartsQuery.isLoading) ? (
+      {team && (sprintQuery.isLoading || itemsQuery.isLoading) ? (
         <div className="space-y-3">
           <Skeleton className="h-40 w-full rounded-xl" />
           <Skeleton className="h-56 w-full rounded-xl" />
         </div>
       ) : null}
 
-      {ready && model && snapshot ? (
-        // Phones read top to bottom: numbers, then the work to update, then charts.
-        // From lg the open work becomes the left column beside them.
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-          <div className="lg:col-start-2 lg:row-start-1">
-            <SprintSummary
-              scopeLabel={
-                isMe
-                  ? 'Your remaining work'
-                  : isMemberView
-                    ? `Remaining for ${selectedMember?.displayName ?? 'this member'}`
-                    : 'Team remaining work'
-              }
-              remainingHours={model.metrics.remainingWork}
-              completedHours={workSummary.completedHours}
-              completedPercent={model.metrics.completedPercent}
-              openCount={workSummary.openCount}
-              closedCount={workSummary.closedCount}
-              daysElapsed={model.metrics.daysElapsed}
-              daysRemaining={model.metrics.daysRemaining}
-            />
-          </div>
-          <div className="lg:col-start-1 lg:row-span-4 lg:row-start-1">
-            <SprintOpenWork
-              openWork={openWork}
-              typeLookup={data.typeLookup}
-              stateLookup={data.stateLookup}
-              isMe={isMe}
-              isMemberView={isMemberView}
-              onOpen={openItem.open}
-            />
-          </div>
-          <div className="lg:col-start-2">
-            <SprintBurndownCard
-              model={model}
-              nativeChartPath={data.nativeChartPath}
-              refreshing={chartsQuery.isFetching}
-            />
-          </div>
-          <section
-            aria-labelledby="state-heading"
-            className="space-y-2 rounded-xl bg-card p-5 lg:col-start-2"
-          >
-            <h2 id="state-heading" className="text-lg font-bold">
-              By state
-            </h2>
-            <SprintStateBar slices={breakdown} />
-          </section>
-          {isMemberView && memberStats && memberModel ? (
-            <div className="lg:col-start-2">
-              <SprintMemberDetails stats={memberStats} model={memberModel} />
-            </div>
-          ) : null}
-        </div>
+      {itemsQuery.isSuccess ? (
+        view === 'board' ? (
+          <SprintBoardView
+            // A new scope starts again from its own busiest column.
+            key={`${team}::${scope.memberKey}`}
+            data={data}
+            scope={scope}
+            onUpdated={refresh}
+          />
+        ) : (
+          <SprintProgress data={data} scope={scope} onOpen={openItem.open} />
+        )
       ) : null}
 
-      {chartsQuery.isSuccess &&
-      model &&
-      model.metrics.startingWork === 0 &&
-      openWork.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No task work in this sprint yet. Add Tasks with Remaining Work to see the
-          burndown.
-        </p>
-      ) : null}
-
-      <OpenItemSheet
-        project={project}
-        onChanged={() =>
-          void queryClient.invalidateQueries({
-            queryKey: adoQueryKeys.dashboard.burndown(organization, project, team),
-          })
-        }
-      />
+      <OpenItemSheet project={project} onChanged={() => void refresh()} />
     </div>
   );
 }
