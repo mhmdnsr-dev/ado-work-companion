@@ -74,6 +74,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
   - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
   - **Log time**: half-hour steps or typing, with the effect shown before saving. Over-runs are explained, not blocked.
+- **Follow** (`useFollow`, `FollowButton`) is Azure DevOps' own follow, so the website shows it too and emails come with it; the toast says so. It's a labelled button on every task screen and an entry in the row menu. **Pin** is different: it keeps an item on this phone and tells nobody.
 - **Undo** is on every quick save (`useWorkItemUpdate`).
 
 ### Today timesheet (`src/features/timesheet`)

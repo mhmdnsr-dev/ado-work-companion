@@ -56,6 +56,12 @@ export interface DateRange {
   end?: string;
 }
 
+/** One of a person's notification settings. Only the parts the app reads. */
+export interface NotificationSubscription {
+  id: string;
+  filter?: { type?: string; artifactType?: string; artifactId?: string };
+}
+
 export interface TeamMemberCapacity {
   teamMember?: IdentityRef;
   activities?: Array<{ name?: string; capacityPerDay?: number }>;

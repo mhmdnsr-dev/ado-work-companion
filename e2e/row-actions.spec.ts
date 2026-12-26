@@ -82,6 +82,7 @@ test.describe('row quick actions', () => {
       'Log time',
       'Move to',
       'Comment',
+      'Follow',
     ]);
     await expect(page.getByRole('menuitem', { name: 'Log time' })).toBeFocused();
     await page.keyboard.press('ArrowDown');
