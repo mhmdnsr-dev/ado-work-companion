@@ -62,6 +62,14 @@ Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. 
   - **Log time**: half-hour steps or typing, with the effect shown before saving. Over-runs are explained, not blocked.
 - **Undo** is on every quick save (`useWorkItemUpdate`).
 
+### Today timesheet (`src/features/timesheet`)
+
+- **Hours ring** in the My Work header: "5.5 of 8 h", always in view, opens the sheet. Pages add their own control to the phone app bar with `AppBarActions`.
+- **Today sheet**: the total and what's to go, a bar with one block per task (what you're adding shows lighter), the tasks logged today, then every open task with its own stepper. One button saves them all and says how much on how many tasks. Tasks from other sprints sit behind "Show N from other sprints".
+- **Partial failures**: what saved is cleared, what failed keeps its hours and shows ADO's reason, and Undo covers only what saved.
+- **Where the number comes from** (`hoursLoggedSince`): my changes to Completed Work since midnight on this device, read from item history. Nothing extra is stored, hours logged on the ADO site count too, and an undone log counts as nothing.
+- **Daily target**: 8h by default, set in Settings, saved on the device.
+
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
 
 - ARIA tree: `ul[role=tree]` > `li[role=treeitem]` with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` (parents only), and `aria-selected` (the open item). Roving tabindex: one row is tabbable. ↑/↓ move, → expands or enters, ← collapses or goes to the parent, Home/End jump, Enter/Space opens.
@@ -141,10 +149,10 @@ How the sprint is going, built with the `dataviz` method (form first, colour las
 
 One PR per slice. Tick each when it merges to `main`. The first redesign (Boards+ / Ledger, six slices) shipped 2026-10-23.
 
-- [ ] 1. Groundwork: safe saves (#43) and local sign-in (#44)
-- [ ] 2. New look and shell: tokens, typeface, tab bar, menu, routes
-- [ ] 3. My Work: current-task cards, Up next grouped by User Story
-- [ ] 4. Task screen: story band, log time, comments on the task or its story
+- [x] 1. Groundwork: safe saves (#43) and local sign-in (#44)
+- [x] 2. New look and shell: tokens, typeface, tab bar, menu, routes
+- [x] 3. My Work: current-task cards, Up next grouped by User Story
+- [x] 4. Task screen: story band, log time, comments on the task or its story
 - [ ] 5. Row quick actions
 - [ ] 6. Today timesheet
 - [ ] 7. Inbox and Search

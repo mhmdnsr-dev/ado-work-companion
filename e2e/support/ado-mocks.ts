@@ -113,6 +113,8 @@ interface MockWorkItem {
   rev: number;
   fields: Record<string, unknown>;
   relations: Array<{ rel: string; url: string; attributes?: Record<string, unknown> }>;
+  /** Field values by revision, for revisions replaced during the test. */
+  history?: Record<number, Record<string, unknown>>;
   comments?: Array<{
     id: number;
     text: string;
@@ -507,7 +509,8 @@ export async function installAdoMocks(page: Page) {
       const all = Array.from({ length: item?.rev ?? 0 }, (_, index) => ({
         id: item?.id,
         rev: index + 1,
-        fields: item?.fields,
+        // Revisions made during the test keep the values they had.
+        fields: item?.history?.[index + 1] ?? item?.fields,
       }));
       return json(route, { value: all.slice(skip, skip + top) });
     }
@@ -547,6 +550,10 @@ export async function installAdoMocks(page: Page) {
             412,
           );
         }
+        singleItem.history = {
+          ...singleItem.history,
+          [singleItem.rev]: { ...singleItem.fields },
+        };
         for (const operation of operations) {
           const position = /^\/relations\/(\d+)$/.exec(operation.path);
           if (operation.op === 'remove' && position)
@@ -557,6 +564,8 @@ export async function installAdoMocks(page: Page) {
           else singleItem.fields[field] = operation.value;
         }
         singleItem.rev += 1;
+        singleItem.fields['System.ChangedBy'] = ALEX;
+        singleItem.fields['System.ChangedDate'] = new Date().toISOString();
         return json(route, singleItem);
       }
       if (singleItem) return json(route, singleItem);

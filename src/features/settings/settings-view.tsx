@@ -2,7 +2,16 @@
 
 import { useTheme } from 'next-themes';
 import { useMemo, useSyncExternalStore, useState, type ReactNode } from 'react';
-import { Download, Monitor, Moon, RotateCcw, Smartphone, Sun } from 'lucide-react';
+import {
+  Download,
+  Minus,
+  Monitor,
+  Moon,
+  Plus,
+  RotateCcw,
+  Smartphone,
+  Sun,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import { STORAGE_KEYS, APP_INFO } from '@core/constants';
@@ -13,6 +22,7 @@ import { usePwaInstall } from '@/components/pwa/pwa-install-provider';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfigurationForm } from '@/features/config';
+import { useDailyTarget } from '@/hooks';
 import { createLocalStorageAdapter } from '@/lib/adapters';
 import { cn } from '@/lib/utils';
 
@@ -59,6 +69,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
   const [clearing, setClearing] = useState(false);
   const [installing, setInstalling] = useState(false);
   const storage = useMemo(() => createLocalStorageAdapter(), []);
+  const [, setDailyTarget] = useDailyTarget();
 
   if (!hydrated) {
     return (
@@ -91,6 +102,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       await storage.removeItem(STORAGE_KEYS.FAVORITES);
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_TEAM);
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_MEMBER);
+      setDailyTarget(null);
       toast.success('Local preferences cleared');
     } catch (error) {
       toast.error(
@@ -169,6 +181,8 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         </div>
       </SettingsSection>
 
+      <DailyTargetSection />
+
       <SettingsSection
         title="Home screen"
         description={`Add ${APP_INFO.shortName} to your home screen for a full-screen app. Azure DevOps still needs a network connection.`}
@@ -215,7 +229,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 
       <SettingsSection
         title="Local data"
-        description="Clears saved work item filters, collapsed tree groups, dashboard picks, and favorites on this device. Your connection and theme stay."
+        description="Clears saved work item filters, collapsed tree groups, dashboard picks, favorites, and the daily target on this device. Your connection and theme stay."
         labelledBy="settings-local-data"
       >
         <Button
@@ -231,6 +245,49 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         </Button>
       </SettingsSection>
     </div>
+  );
+}
+
+function DailyTargetSection() {
+  const [target, setTarget] = useDailyTarget();
+  const step = (delta: number) => setTarget(Math.min(24, Math.max(0.5, target + delta)));
+  return (
+    <SettingsSection
+      title="Timesheet"
+      description="Hours to log per day, shown in My Work. Saved on this device."
+      labelledBy="settings-timesheet"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <p className="font-semibold">Daily target</p>
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon"
+            className="size-11"
+            aria-label="Half an hour less"
+            disabled={target <= 0.5}
+            onClick={() => step(-0.5)}
+          >
+            <Minus className="size-4" />
+          </Button>
+          <output aria-live="polite" className="w-16 text-center font-bold tabular-nums">
+            {target} h
+          </output>
+          <Button
+            type="button"
+            variant="secondary"
+            size="icon"
+            className="size-11"
+            aria-label="Half an hour more"
+            disabled={target >= 24}
+            onClick={() => step(0.5)}
+          >
+            <Plus className="size-4" />
+          </Button>
+        </div>
+      </div>
+    </SettingsSection>
   );
 }
 

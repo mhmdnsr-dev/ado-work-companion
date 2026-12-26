@@ -32,9 +32,9 @@ export function ActionSheet({
       <SheetContent
         side={wide ? 'right' : 'bottom'}
         showCloseButton={false}
-        className="mobile-safe-bottom max-h-dvh gap-0 overflow-y-auto bg-card p-0"
+        className="mobile-safe-bottom max-h-[94dvh] gap-0 overflow-y-auto bg-card p-0 md:max-h-dvh"
       >
-        <div className="flex items-start gap-2 px-5 pt-4">
+        <div className="sticky top-0 z-10 flex items-start gap-2 bg-card px-5 pt-4 pb-1">
           <div className="min-w-0 flex-1">
             <SheetTitle className="text-xl leading-8 font-bold">{title}</SheetTitle>
             <SheetDescription dir="auto" className="line-clamp-2 break-words">
@@ -53,7 +53,7 @@ export function ActionSheet({
             </Button>
           </SheetClose>
         </div>
-        <div className="px-5 pt-4 pb-5">{children}</div>
+        <div className="px-5 pt-3 pb-5">{children}</div>
       </SheetContent>
     </Sheet>
   );
