@@ -9,18 +9,23 @@ import { cn } from '@/lib/utils';
 export function Disclosure({
   title,
   hint,
+  description,
+  defaultOpen = false,
   className,
   children,
 }: {
   title: string;
   /** A count or short status next to the title. */
   hint?: string;
+  /** What's inside, in a few words, under the title. */
+  description?: string;
+  defaultOpen?: boolean;
   className?: string;
   children: ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   // Once opened it stays mounted, so half-typed edits survive closing it.
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(defaultOpen);
   const id = useId();
   return (
     <section className={cn('rounded-xl bg-card', className)}>
@@ -35,14 +40,21 @@ export function Disclosure({
           }}
           className="flex min-h-13 w-full items-center gap-3 px-4 text-left font-bold focus-visible:rounded-xl"
         >
-          <span className="flex-1">{title}</span>
+          <span className={cn('min-w-0 flex-1', description && 'py-2.5')}>
+            {title}
+            {description ? (
+              <span className="block text-sm font-normal text-muted-foreground">
+                {description}
+              </span>
+            ) : null}
+          </span>
           {hint ? (
             <span className="text-sm font-normal text-muted-foreground">{hint}</span>
           ) : null}
           <ChevronDown
             aria-hidden
             className={cn(
-              'size-5 text-muted-foreground transition-transform duration-(--duration-quick)',
+              'size-5 shrink-0 text-muted-foreground transition-transform duration-(--duration-quick)',
               open && 'rotate-180',
             )}
           />

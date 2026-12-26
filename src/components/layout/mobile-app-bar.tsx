@@ -41,7 +41,7 @@ export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
           </Button>
         ) : null}
         {/* Pages hide their own header below md, so this is the phone page heading. */}
-        <h1 className="min-w-0 flex-1 truncate text-[1.625rem] leading-8 font-extrabold">
+        <h1 className="min-w-0 flex-1 truncate text-[min(1.625rem,7.5vw)] leading-8 font-extrabold">
           {title}
         </h1>
         {!hasDetail ? <AppBarSlot /> : null}
@@ -50,7 +50,7 @@ export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
             type="button"
             onClick={onOpenMenu}
             aria-label={connectionFailed ? 'Open menu, connection problem' : 'Open menu'}
-            className="relative grid size-11 shrink-0 place-items-center rounded-full bg-story text-sm font-bold text-story-foreground focus-visible:rounded-full"
+            className="relative grid size-[max(44px,min(2.75rem,12vw))] shrink-0 place-items-center rounded-full bg-story text-sm font-bold text-story-foreground focus-visible:rounded-full"
           >
             {initials || <UserRound className="size-5" aria-hidden />}
             {connectionFailed ? (

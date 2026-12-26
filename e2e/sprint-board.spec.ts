@@ -87,7 +87,9 @@ test.describe('sprint board on a phone', () => {
     expect(asked).toBe(0);
     await page.getByRole('button', { name: 'Progress', exact: true }).click();
     await expect(page).toHaveURL(/view=progress/);
-    await expect(page.getByRole('region', { name: 'Your remaining work' })).toBeVisible();
+    await expect(
+      page.getByRole('region', { name: 'Your sprint', exact: true }),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Board', exact: true }).click();
     await expect(page).toHaveURL(/\/sprint$/);
     await expect(card(page, 101)).toBeVisible();

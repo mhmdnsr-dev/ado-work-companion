@@ -3,7 +3,7 @@ export {
   sprintsToAskForHours,
   type HoursSource,
 } from './hours-per-day';
-export { sprintTimeLeft, type SprintTimeLeft } from './sprint-capacity';
+export { sprintDay, sprintTimeLeft, type SprintTimeLeft } from './sprint-capacity';
 export { COMMENT_REACTIONS, givenReactions, setMyReaction } from './comment-reactions';
 export {
   clearConnectionLocalState,
@@ -158,17 +158,13 @@ export {
   buildSprintBurndownApply,
   buildSprintBurndownFromWorkItems,
   buildSprintBurndownModel,
-  buildSprintSnapshotFromWorkItems,
-  buildMemberSprintStats,
+  burndownGap,
   filterWorkItemsByAssignee,
   parseBurndownRows,
   type AnalyticsODataResponse,
   type BurndownPoint,
-  type MemberSprintStatsModel,
-  type MemberSprintTaskRow,
   type SprintBurndownMetrics,
   type SprintBurndownModel,
-  type SprintSnapshotModel,
   type WorkItemSnapshotBurndownRow,
 } from './sprint-burndown';
 export {

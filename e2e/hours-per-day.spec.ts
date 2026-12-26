@@ -50,10 +50,11 @@ test('uses my capacity, from the sprint before when this one is empty', async ({
   ).toBeVisible();
 
   await page.goto('/sprint?view=progress');
-  await expect(page.getByRole('region', { name: 'Your hours' })).toContainText(
-    '6.5 h a day is from your capacity in Sprint Before.',
-    { timeout: 20_000 },
-  );
+  await expect(
+    page.getByRole('button', {
+      name: /6.5 h a day, from your capacity in Sprint Before/,
+    }),
+  ).toBeVisible({ timeout: 20_000 });
 });
 
 test('my own number in Settings wins until I give it back', async ({ page }) => {
