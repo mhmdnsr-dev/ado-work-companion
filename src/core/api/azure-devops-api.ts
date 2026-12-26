@@ -9,6 +9,11 @@ import {
   setCommentReaction as setCommentReactionRequest,
 } from './resources/comment-reactions';
 import {
+  deleteSubscription as deleteSubscriptionRequest,
+  followWorkItem as followWorkItemRequest,
+  listSubscriptions as listSubscriptionsRequest,
+} from './resources/follows';
+import {
   addWorkItemComment as addWorkItemCommentRequest,
   deleteWorkItemComment as deleteWorkItemCommentRequest,
   listWorkItemComments as listWorkItemCommentsRequest,
@@ -368,6 +373,20 @@ export class AzureDevOpsApi {
     options: Parameters<typeof listCommentReactionUsersRequest>[1],
   ) {
     return listCommentReactionUsersRequest(this.transport, options);
+  }
+
+  // --- Following ---
+
+  listSubscriptions(options?: { signal?: AbortSignal }) {
+    return listSubscriptionsRequest(this.transport, options);
+  }
+
+  followWorkItem(options: { id: number }) {
+    return followWorkItemRequest(this.transport, options);
+  }
+
+  deleteSubscription(options: { id: string }) {
+    return deleteSubscriptionRequest(this.transport, options);
   }
 
   // --- Analytics ---

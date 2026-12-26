@@ -92,7 +92,7 @@ export function InboxView() {
           <EmptyState
             icon={Bell}
             title="You don’t follow anything yet"
-            description="Open a work item in Azure DevOps and choose Follow. Its news then shows up here."
+            description="Open a task or User Story and tap Follow. Its news then shows up here, and Azure DevOps emails you too."
           />
         )
       ) : (

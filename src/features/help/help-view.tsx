@@ -21,6 +21,7 @@ const PAT_PERMISSIONS = [
   'Work Items — Read & write',
   'Project and Team — Read',
   'Analytics — Read (optional, for sprint charts)',
+  'Notifications — Read & write (optional, to follow items)',
 ] as const;
 
 function ContactForm() {

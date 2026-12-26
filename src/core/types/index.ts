@@ -45,6 +45,7 @@ export type {
   DateRange,
   TeamMember,
   TeamMemberCapacity,
+  NotificationSubscription,
   TeamSetting,
   TeamSettingsIteration,
   IterationWorkItemRelation,
