@@ -167,7 +167,7 @@ function searchedId(search: string): number | null {
 }
 
 /**
- * Runs a search. Without words or filters (`recent`), it lists what I changed
+ * Runs a search. Without words or filters (`recent`), it lists what I viewed or changed
  * lately: the likeliest things to look for again.
  */
 export function useSearchResults({

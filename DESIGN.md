@@ -89,7 +89,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - Opens from the Today sheet, and from the My Work header on desktop. Plain text in an editable box, with Copy, and Share where the device has it.
 - **Last active day**, not "yesterday": the last day before today with hours, a move, a comment or a new item of mine. That skips weekends and holidays without a setting. It looks back 7 days.
 - **Today** is what's in progress, or the first three up next when nothing is. Resolved work waits for someone else, so it's left out. **Blocked** goes by the tag.
-- **What's on today?** Ticks above the text add or remove a line under Today: tasks in progress start ticked, Up next is there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
+- **What's on today?** Closed at first, with the number chosen, so the text stays in view. Its ticks add or remove a line under Today: tasks in progress start ticked, Up next is there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
 - The text is made once per opening, so a background refresh never undoes an edit. Nothing is sent or stored.
 
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
@@ -115,7 +115,8 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### Search (`src/features/search`)
 
-- **Empty box**: "Your recent items", the ones I changed lately. Typing or filtering searches the whole project.
+- **Empty box**: **Pinned**, then **Opened in this app** (the last 5), then **Recent activity** (what ADO says I viewed or changed). An item shows in the first list it fits. Typing or filtering searches the whole project instead.
+- **Pins** are set in an item's menu, up to 20. Pins and opened items are kept as IDs on the device, per organization and project (`src/core/domain/saved-items.ts`); titles load fresh. A pin whose item is gone says so and offers to unpin it.
 - **Searches while typing**, after a 400ms pause. Every word must be in the title, in any order; "quoted text" matches exactly. An ID (`4120` or `#4120`) finds its item first, whatever the filters say.
 - **Results**: standard rows (`WorkItemRow`) by default, or the tree. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
 - **No results** offers the likely fix: clear the filters, or include done items.
@@ -130,7 +131,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 3. **Log time panel**, overlapping the blue. The same `LogTimeForm` as the My Work sheet.
 4. **Long texts**: Description, Repro steps, Acceptance criteria. Each is clamped with Show more, and skipped when empty.
 5. **Child items**, when there are any.
-6. **Comments** (with a coral "Waiting for your reply" until I answer the newest comment that names me) for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones.
+6. **Comments** (with a coral "Waiting for your reply" until I answer the newest comment that names me) for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones. **Reactions** sit under the bubble as counts: tap one to add mine or take it back. The smiley in the bubble opens all six and says who reacted. They show at once and go back if saving fails.
 7. **Disclosures**: Details (the full form), Attachments, Linked items, History. Closed at first; their data loads on opening.
 
 - **The dock** is always at the bottom. Normally it's the comment box; with unsaved details it becomes Discard / Save changes. Never both.

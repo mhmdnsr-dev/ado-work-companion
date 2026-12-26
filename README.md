@@ -26,7 +26,7 @@
   <tr>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/my-work-dark.png"><img src="docs/screenshots/my-work-light.png" alt="My Work: the current task with its hours, and the next tasks under their User Stories" width="250"></picture><br><b>My Work</b><br>What you are on now, what is next, and how many hours you logged today.</td>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/task-dark.png"><img src="docs/screenshots/task-light.png" alt="A task with a box to log an hour, its description and its comments" width="250"></picture><br><b>One task</b><br>Log time, change its state, and read everything about it on one screen.</td>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/comments-dark.png"><img src="docs/screenshots/comments-light.png" alt="A conversation on a task, with a tag saying it waits for your reply" width="250"></picture><br><b>Comments</b><br>Reply on the task or its User Story, with @mentions and quick answers.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/comments-dark.png"><img src="docs/screenshots/comments-light.png" alt="A conversation on a task, with a tag saying it waits for your reply" width="250"></picture><br><b>Comments</b><br>Reply on the task or its User Story, with @mentions, reactions and quick answers.</td>
   </tr>
 </table>
 
@@ -60,6 +60,7 @@
 
 - **Works like an app.** Install it on your phone. On Android, press and hold the icon for Log time, New task, Sprint board or My Work.
 - **Standup summary:** your last active day, today and what's blocked, ready to paste into a chat.
+- **Pinned items** at the top of Search, with the ones you opened last.
 - **Nudges** on tasks that look stuck: blocked, out of hours, or quiet for days.
 - **Swipe** a task to move it or log time.
 - **Attachments, history and linked items** on every task, and your saved **queries**.

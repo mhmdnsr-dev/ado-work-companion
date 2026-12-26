@@ -17,7 +17,7 @@ export function ResultsToolbar({
   refreshing,
   onRefresh,
 }: {
-  /** Showing recent items instead of a search. */
+  /** Showing what I viewed or changed lately instead of a search. */
   recent: boolean;
   status: string;
   displayMode: DisplayMode;
@@ -31,7 +31,7 @@ export function ResultsToolbar({
   return (
     <div className="flex min-h-11 items-center justify-between gap-2 px-1.5">
       <div className="min-w-0">
-        {recent ? <h2 className="text-lg font-bold">Your recent items</h2> : null}
+        {recent ? <h2 className="text-lg font-bold">Recent activity</h2> : null}
         <p
           role="status"
           className={cn('text-sm text-muted-foreground', recent && 'sr-only')}

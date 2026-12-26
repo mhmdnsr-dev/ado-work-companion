@@ -6,11 +6,13 @@ import {
   Copy,
   Ellipsis,
   ExternalLink,
+  Pin,
+  PinOff,
   Trash2,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { fieldNumber, fieldString, identityDisplayName } from '@core/domain';
+import { fieldNumber, fieldString, identityDisplayName, MAX_PINS } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { CommentIcon, StoryIcon } from '@/components/icons';
 import {
@@ -22,6 +24,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { HoursMeter } from '@/features/work-items/hours-meter';
+import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
@@ -44,6 +47,22 @@ export function TaskHeader({
   const type = fieldString(item, 'System.WorkItemType') || 'Work item';
   const storyType = story ? fieldString(story, 'System.WorkItemType') : '';
   const storyTitle = story ? fieldString(story, 'System.Title') || 'Untitled' : '';
+  const { pinned, pin, unpin } = useSavedItems();
+  const isPinned = pinned.includes(item.id!);
+
+  function togglePin() {
+    if (isPinned) {
+      if (unpin(item.id!)) toast.success('Unpinned');
+      else toast.error('Could not unpin it on this device.');
+    } else if (pin(item.id!)) toast.success('Pinned to the top of Search');
+    else
+      toast.error(
+        pinned.length >= MAX_PINS
+          ? `You can pin ${MAX_PINS} items. Unpin one first.`
+          : 'Could not save the pin on this device.',
+      );
+  }
+
   return (
     <header className="safe-top sticky top-0 z-10 bg-story text-story-foreground [--icon-cut:var(--story)] [&_:focus-visible]:ring-offset-story">
       <div className="flex min-h-13 items-center gap-0.5 px-1.5">
@@ -78,6 +97,10 @@ export function TaskHeader({
             </HeaderButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-56">
+            <DropdownMenuItem className="min-h-11" onSelect={togglePin}>
+              {isPinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+              {isPinned ? 'Unpin from Search' : 'Pin to Search'}
+            </DropdownMenuItem>
             <DropdownMenuItem asChild className="min-h-11">
               <a href={adoUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink aria-hidden /> Open in Azure DevOps

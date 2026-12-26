@@ -1,3 +1,4 @@
+export { COMMENT_REACTIONS, givenReactions, setMyReaction } from './comment-reactions';
 export {
   clearConnectionLocalState,
   emptyClientSettings,
@@ -193,3 +194,14 @@ export {
 } from './sprint-board';
 
 export { buildNewTaskPatches, findTaskType, takesTasks } from './new-task';
+export {
+  markItemOpened,
+  MAX_PINS,
+  openedToShow,
+  parseSavedItems,
+  pinItem,
+  savedItemsScope,
+  unpinItems,
+  writeSavedItems,
+  type SavedItems,
+} from './saved-items';

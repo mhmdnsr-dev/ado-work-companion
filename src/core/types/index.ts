@@ -49,6 +49,8 @@ export type {
   IterationWorkItems,
   WebApiTeam,
   WorkItemClassificationNode,
+  CommentReaction,
+  CommentReactionType,
   WorkItemComment,
   WorkItemCommentList,
   WorkItemField,

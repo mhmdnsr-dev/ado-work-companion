@@ -21,7 +21,7 @@ test.describe('search and filters', () => {
         queries.push(request.postData() ?? '');
     });
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Your recent items' })).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Recent activity' })).toBeVisible({
       timeout: 20_000,
     });
     expect(queries.some((q) => q.includes('@MyRecentActivity'))).toBe(true);
@@ -34,7 +34,9 @@ test.describe('search and filters', () => {
     // One query for the finished text, not one per letter, and not limited to me.
     expect(queries.filter((q) => q.includes('CONTAINS'))).toHaveLength(1);
     expect(queries[0]).not.toMatch(/@Me|@MyRecentActivity/);
-    await expect(page.getByRole('heading', { name: /^Your recent/ })).toHaveCount(0);
+    await expect(
+      page.getByRole('heading', { name: /^(Recent activity|Pinned)$/ }),
+    ).toHaveCount(0);
   });
 
   test('an ID finds its item, even one the filters hide', async ({ page }) => {

@@ -4,12 +4,13 @@ import { useState } from 'react';
 
 import { fieldString, isPlannedToday, setPlannedToday } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { Disclosure } from '@/features/work-items/disclosure';
 
 /** Unstarted tasks offered before "Show more". */
 const FIRST = 3;
 
 /**
- * Ticks for the text's Today part. The text itself says what is ticked, so
+ * Ticks for the text's Today part, closed at first: the usual choice is made. The text itself says what is ticked, so
  * lines deleted by hand untick too, and ticking never undoes other edits.
  */
 export function TodayPicker({
@@ -27,11 +28,17 @@ export function TodayPicker({
   const shown = showAll ? upNext : upNext.slice(0, FIRST);
   const hidden = upNext.length - shown.length;
   if (started.length + upNext.length === 0) return null;
+  const chosen = [...started, ...upNext].filter((item) =>
+    isPlannedToday(text, item),
+  ).length;
 
   return (
-    <fieldset>
-      <legend className="text-lg font-bold">What’s on today?</legend>
-      <ul className="mt-1">
+    <Disclosure
+      title="What’s on today?"
+      hint={`${chosen} chosen`}
+      className="border border-border"
+    >
+      <ul aria-label="Tasks for today">
         {[...started, ...shown].map((item) => (
           <li key={item.id}>
             <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-[0.9375rem] leading-5">
@@ -62,6 +69,6 @@ export function TodayPicker({
           Show {hidden} more from Up next
         </button>
       ) : null}
-    </fieldset>
+    </Disclosure>
   );
 }

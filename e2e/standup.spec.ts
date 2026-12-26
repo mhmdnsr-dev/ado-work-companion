@@ -64,7 +64,12 @@ test('ticks choose what is on today, and keep my edits', async ({ page }) => {
   store[102]!.fields['System.Tags'] = '';
   await page.reload();
   await page.getByRole('button', { name: 'Standup' }).click({ timeout: 20_000 });
-  const today = page.getByRole('group', { name: 'What’s on today?' });
+  const toggle = page.getByRole('button', { name: /^What’s on today\?/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toContainText('1 chosen');
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+  await toggle.click();
+  const today = page.getByRole('list', { name: 'Tasks for today' });
   const started = today.getByRole('checkbox', { name: /^Implement search/ });
   const waiting = today.getByRole('checkbox', { name: /^Fix login/ });
   const text = page.getByLabel('Standup text');
@@ -73,6 +78,7 @@ test('ticks choose what is on today, and keep my edits', async ({ page }) => {
 
   await text.fill(`Good morning!\n\n${await text.inputValue()}`);
   await waiting.check();
+  await expect(toggle).toContainText('2 chosen');
   await started.uncheck();
   await expect(text).toHaveValue(
     /^Good morning![^]*\nToday\n- #102 Fix login.*\n\nBlocked/,

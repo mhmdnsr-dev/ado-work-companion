@@ -123,6 +123,8 @@ export interface MockWorkItem {
     text: string;
     createdBy: { id: string; displayName: string };
     createdDate: string;
+    /** Who gave each reaction. */
+    reactions?: Record<string, Array<{ id: string; displayName: string }>>;
   }>;
 }
 

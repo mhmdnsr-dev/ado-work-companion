@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TaskScreen } from '@/features/work-items/task-screen';
+import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { useOpenItem } from '@/hooks';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 
@@ -67,6 +68,12 @@ export function WorkItemDetailSheet({
 
   const itemQuery = useWorkItem(open ? id : 0, project);
   const item = itemQuery.data?.data;
+  const { markOpened } = useSavedItems();
+  const loadedId = open ? item?.id : undefined;
+  useEffect(() => {
+    if (loadedId) markOpened(loadedId);
+  }, [loadedId, markOpened]);
+
   const parentId = item ? getWorkItemParentId(item) : null;
   // A parent the token can't read simply isn't shown.
   const storyQuery = useWorkItem(parentId ?? 0, project);

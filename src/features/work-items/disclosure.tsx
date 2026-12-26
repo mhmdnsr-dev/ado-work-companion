@@ -9,11 +9,13 @@ import { cn } from '@/lib/utils';
 export function Disclosure({
   title,
   hint,
+  className,
   children,
 }: {
   title: string;
   /** A count or short status next to the title. */
   hint?: string;
+  className?: string;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -21,7 +23,7 @@ export function Disclosure({
   const [opened, setOpened] = useState(false);
   const id = useId();
   return (
-    <section className="rounded-xl bg-card">
+    <section className={cn('rounded-xl bg-card', className)}>
       <h3>
         <button
           type="button"
