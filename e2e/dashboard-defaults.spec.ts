@@ -2,6 +2,13 @@ import { expect, test } from '@playwright/test';
 
 import { configureMockConnection, installAdoMocks } from './support/ado-mocks';
 
+const OTHER_SPRINT = {
+  id: 'sprint-other',
+  name: 'Sprint Other',
+  path: 'Mock Project\\Sprint Other',
+  attributes: { startDate: '2026-10-01T00:00:00Z', finishDate: '2026-11-11T00:00:00Z' },
+};
+
 test.describe('sprint defaults and layout', () => {
   test.beforeEach(async ({ page }) => {
     await installAdoMocks(page);
@@ -26,6 +33,37 @@ test.describe('sprint defaults and layout', () => {
     await expect(page.getByText('Quick Actions', { exact: true })).toHaveCount(0);
     await expect(page.getByText(/api version/i)).toHaveCount(0);
     await expect(page.getByText(/personal access token/i)).toHaveCount(0);
+  });
+
+  test('opens the team whose sprint has your work, until you choose another', async ({
+    page,
+  }) => {
+    await page.route(/Team%20Alpha\/_apis\/work\/teamsettings\/iterations\?/, (route) =>
+      route.fulfill({ json: { count: 1, value: [OTHER_SPRINT] } }),
+    );
+    await configureMockConnection(page);
+    // Older versions saved the first team in the list as if it was chosen.
+    await page.evaluate(
+      (value) => localStorage.setItem('ado.dashboardTeam', value),
+      JSON.stringify({
+        organization: 'contoso',
+        project: 'Mock Project',
+        team: 'Team Alpha',
+      }),
+    );
+    await page.goto('/sprint');
+    await expect(page.getByRole('button', { name: /Now Team Beta, Me/ })).toBeVisible({
+      timeout: 20_000,
+    });
+
+    await page.getByRole('button', { name: /^Change team and member/ }).click();
+    await page.locator('#dashboard-team').click();
+    await page.getByRole('button', { name: /^Team Alpha/ }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
+    await page.reload();
+    await expect(page.getByRole('button', { name: /Now Team Alpha/ })).toBeVisible({
+      timeout: 20_000,
+    });
   });
 
   test('leads with your sprint numbers and opens your work for quick updates', async ({

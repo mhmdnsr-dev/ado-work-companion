@@ -86,6 +86,7 @@ export {
   type MyWork,
   type MyWorkGroup,
 } from './my-work';
+export { pickDefaultTeam, type TeamSprint } from './default-team';
 export {
   buildWorkItemEditPatches,
   findPatchConflicts,
