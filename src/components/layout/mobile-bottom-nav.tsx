@@ -18,7 +18,7 @@ export function MobileBottomNav({ newMentions }: { newMentions: number }) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-[1.75rem] bg-sidebar p-[5px] text-sidebar-foreground shadow-lg md:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-[1.75rem] bg-sidebar p-[5px] text-sidebar-foreground shadow-lg md:hidden [body:has([data-selection-bar])_&]:hidden"
     >
       {TAB_ITEMS.map((item, index) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);

@@ -27,8 +27,9 @@ import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/times
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { useCreateItem } from '@/features/work-items/create-item-provider';
+import { SelectionBar } from '@/features/work-items/selection-bar';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
-import { useLaunchAction, useOpenItem } from '@/hooks';
+import { useLaunchAction, useOpenItem, useSelection } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 export function MyWorkView() {
@@ -110,6 +111,7 @@ function MyWorkContent({
     if (launch === 'new-task') create();
   }, [launch, create]);
   const [timesheetOpen, setTimesheetOpen] = useState(launch === 'log-time');
+  const selection = useSelection();
   const [standupOpen, setStandupOpen] = useState(false);
   const timesheet = useTimesheet(project);
 
@@ -155,6 +157,7 @@ function MyWorkContent({
     onComment: (id: number) => open(id, 'comments'),
     onChangeState: (id: number) => setAction({ kind: 'state', id }),
     onLogTime: (id: number) => setAction({ kind: 'log', id }),
+    selection,
   };
 
   // Sections depend on sprint dates and process states, so wait for all three
@@ -285,6 +288,15 @@ function MyWorkContent({
           onClose={() => setStandupOpen(false)}
         />
       ) : null}
+
+      <SelectionBar
+        selection={selection}
+        items={[...(work?.next ?? []), ...(work?.later ?? [])].flatMap(
+          (group) => group.items,
+        )}
+        project={project}
+        onUpdated={refresh}
+      />
 
       <OpenItemSheet project={project} onChanged={() => void refresh()} />
     </>

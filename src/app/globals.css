@@ -333,3 +333,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * The toast library's green is just under 4.5:1 on its own background. Its styles
+ * are in no layer, so this can't be in one either.
+ */
+html [data-sonner-toaster][data-sonner-theme='light'] {
+  --success-text: oklch(0.45 0.13 150);
+}

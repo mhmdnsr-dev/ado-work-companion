@@ -25,13 +25,15 @@ import { useSearchFilters } from '@/features/search/use-search-filters';
 import { useSearchResults } from '@/features/search/use-search-results';
 import { useCreateItem } from '@/features/work-items/create-item-provider';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
+import { SelectButton } from '@/features/work-items/select-button';
+import { SelectionBar } from '@/features/work-items/selection-bar';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { WorkItemFilterChips } from '@/features/work-items/work-item-filter-chips';
 import { WorkItemFiltersSheet } from '@/features/work-items/work-item-filters-sheet';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
 import { WorkItemTree } from '@/features/work-items/work-item-tree';
-import { useOpenItem } from '@/hooks';
+import { useOpenItem, useSelection } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 const PAGE = { list: 20, hierarchy: 10 };
@@ -78,6 +80,7 @@ function SearchContent({
   const search = useSearchFilters(organization, project);
   const { filters, patchFilters, clearFilters, collapsedIds, updateCollapsed } = search;
   const { create } = useCreateItem();
+  const selection = useSelection();
   const [filterOpen, setFilterOpen] = useState(false);
   const { teamId, assignedTo, displayMode } = filters;
 
@@ -178,7 +181,20 @@ function SearchContent({
               : count
         }
         displayMode={displayMode}
-        onDisplayMode={(mode) => patchFilters({ displayMode: mode })}
+        onDisplayMode={(mode) => {
+          // The tree has no tick boxes.
+          selection.stop();
+          patchFilters({ displayMode: mode });
+        }}
+        select={
+          !tree && rows.length > 0 ? (
+            <SelectButton
+              selection={selection}
+              ids={rows.slice(0, shown).map((item) => item.id!)}
+              list={recent ? 'Recent activity' : 'Work items'}
+            />
+          ) : null
+        }
         allCollapsed={tree && parentIds.length > 0 ? allCollapsed : null}
         onToggleAll={() => updateCollapsed(new Set(allCollapsed ? [] : parentIds))}
         refreshing={results.isFetching}
@@ -268,7 +284,8 @@ function SearchContent({
                     typeLookup={typeLookup}
                     stateLookup={stateLookup}
                     meta={searchRowMeta(item)}
-                    onOpen={openItem.open}
+                    onOpen={selection.active ? selection.toggle : openItem.open}
+                    selected={selection.active ? selection.ids.has(item.id!) : undefined}
                     className="pe-4"
                   />
                 </li>
@@ -316,6 +333,13 @@ function SearchContent({
         showPeopleHint={!teamName && people.length === 0}
         onReset={() => void search.resetFilters()}
         onSave={() => void search.saveFilters()}
+      />
+
+      <SelectionBar
+        selection={selection}
+        items={tree ? [] : rows.slice(0, shown)}
+        project={project}
+        onUpdated={refresh}
       />
 
       <OpenItemSheet project={project} onChanged={() => void refresh()} />
