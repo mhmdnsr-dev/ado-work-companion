@@ -35,7 +35,7 @@ export function StandupSheet({
   return (
     <ActionSheet
       title="Standup"
-      subject="Tick today’s tasks, then edit the text if you like."
+      subject="Choose today’s tasks or edit the text before you send it."
       onClose={onClose}
     >
       {lastDay.isError ? (
