@@ -65,7 +65,7 @@ test.describe('sprint defaults and layout', () => {
 
     await open.getByRole('treeitem').first().click();
     await expect(page).toHaveURL(/item=101/);
-    await expect(page.getByRole('region', { name: 'Quick update' })).toBeVisible();
+    await expect(page.getByRole('form', { name: 'Log time' })).toBeVisible();
   });
 
   test('settings selects the first project when none is saved', async ({ page }) => {

@@ -13,22 +13,29 @@ function recordPatches(page: Page) {
   return patches;
 }
 
+async function openTask(page: Page) {
+  await configureMockConnection(page);
+  await page.goto('/search?item=101');
+  const sheet = page.getByRole('dialog').first();
+  await expect(sheet.getByRole('button', { name: /^State:/ })).toBeVisible({
+    timeout: 20_000,
+  });
+  return sheet;
+}
+
 test.describe('saving a work item', () => {
   test('sends only what changed and keeps description formatting', async ({ page }) => {
     const store = await installAdoMocks(page);
     store[101]!.fields['System.Description'] = RICH;
-    await configureMockConnection(page);
     const patches = recordPatches(page);
-    await page.goto('/search?item=101');
+    const sheet = await openTask(page);
 
-    const sheet = page.getByRole('dialog', { name: 'Implement search' });
-    await expect(sheet.getByText(/This description has formatting/)).toBeVisible({
-      timeout: 20_000,
-    });
+    await sheet.getByRole('button', { name: /^Details/ }).click();
+    await expect(sheet.getByText(/can only be edited in/)).toBeVisible();
     await sheet.getByLabel('Title').fill('Implement fast search');
     await sheet.getByRole('button', { name: 'Save changes' }).click();
 
-    await expect(page.getByText('Updated #101')).toBeVisible();
+    await expect(page.getByText('Saved #101')).toBeVisible();
     expect(patches).toEqual([
       [
         { op: 'test', path: '/rev', value: 1 },
@@ -40,61 +47,63 @@ test.describe('saving a work item', () => {
 
   test('does not overwrite hours someone else changed', async ({ page }) => {
     const store = await installAdoMocks(page);
-    await configureMockConnection(page);
-    await page.goto('/search?item=101');
-    const quick = page.getByRole('region', { name: 'Quick update' });
-    await quick.getByRole('button', { name: 'Add 1 hours' }).click({ timeout: 20_000 });
+    const sheet = await openTask(page);
 
     store[101]!.fields[REMAINING] = 9;
     store[101]!.rev += 1;
-    await quick.getByRole('button', { name: 'Log 1h' }).click();
+    await sheet.getByRole('button', { name: 'Log 1 hour' }).click();
 
     await expect(page.getByText(/Someone else changed this work item/)).toBeVisible();
-    await expect(quick.getByText('Remaining 9h · Completed 0h')).toBeVisible();
+    await expect(sheet.getByText('hours, then 8 left')).toBeVisible();
     expect(store[101]!.fields[REMAINING]).toBe(9);
   });
 
   test('saves over unrelated changes without asking', async ({ page }) => {
     const store = await installAdoMocks(page);
-    await configureMockConnection(page);
-    await page.goto('/search?item=101');
-    const quick = page.getByRole('region', { name: 'Quick update' });
-    await expect(quick).toBeVisible({ timeout: 20_000 });
+    const sheet = await openTask(page);
 
     store[101]!.fields['System.Tags'] = 'reviewed';
     store[101]!.rev += 1;
-    await quick.getByRole('button', { name: 'Add 2 hours' }).click();
-    await quick.getByRole('button', { name: 'Log 2h' }).click();
+    await sheet.getByRole('button', { name: 'Log 1 hour' }).click();
 
-    await expect(page.getByText('Logged 2h on #101 · 2h remaining')).toBeVisible();
+    await expect(page.getByText('Logged 1h on #101 · 3h remaining')).toBeVisible();
     expect(store[101]!.fields['System.Tags']).toBe('reviewed');
   });
 
-  test('keeps typed edits when the save conflicts', async ({ page }) => {
+  test('keeps typed edits when the save conflicts, then saves on request', async ({
+    page,
+  }) => {
     const store = await installAdoMocks(page);
-    await configureMockConnection(page);
-    await page.goto('/search?item=101');
-    const title = page.getByRole('dialog').getByLabel('Title');
-    await title.fill('My title', { timeout: 20_000 });
+    const sheet = await openTask(page);
+    await sheet.getByRole('button', { name: /^Details/ }).click();
+    const title = sheet.getByLabel('Title');
+    await title.fill('My title');
 
     store[101]!.fields['System.Title'] = 'Their title';
     store[101]!.rev += 1;
-    await page.getByRole('button', { name: 'Save changes' }).click();
+    await sheet.getByRole('button', { name: 'Save changes' }).click();
 
     await expect(page.getByText(/Your edits are still here/)).toBeVisible();
     await expect(title).toHaveValue('My title');
     expect(store[101]!.fields['System.Title']).toBe('Their title');
+
+    await sheet.getByRole('button', { name: 'Save changes' }).click();
+    await expect(page.getByText('Saved #101')).toBeVisible();
+    expect(store[101]!.fields['System.Title']).toBe('My title');
   });
 
-  test('shows the newest activity of a long history', async ({ page }) => {
+  test('explains the newest activity of a long history', async ({ page }) => {
     const store = await installAdoMocks(page);
     store[101]!.rev = 45;
-    await configureMockConnection(page);
-    await page.goto('/search?item=101');
-
-    const sheet = page.getByRole('dialog');
-    await expect(sheet.getByText(/^Revision 45/)).toBeVisible({ timeout: 20_000 });
-    await expect(sheet.getByText(/^Revision 38/)).toBeVisible();
-    await expect(sheet.getByText(/^Revision 37/)).toHaveCount(0);
+    const requested: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/revisions'))
+        requested.push(new URL(request.url()).searchParams.get('$skip') ?? '');
+    });
+    const sheet = await openTask(page);
+    expect(requested).toEqual([]);
+    await sheet.getByRole('button', { name: 'History' }).click();
+    await expect(sheet.getByText('Updated links or other fields')).toHaveCount(10);
+    expect(requested).toEqual(['34']);
   });
 });

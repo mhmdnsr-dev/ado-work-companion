@@ -44,6 +44,13 @@ export {
   type WorkItemAttachment,
 } from './work-items';
 export {
+  buildCommentHtml,
+  markdownToHtml,
+  workItemLongTexts,
+  type CommentMention,
+} from './rich-text';
+export { describeHistory, type HistoryEntry } from './work-item-history';
+export {
   buildMyWork,
   currentIterationPaths,
   iterationLabel,

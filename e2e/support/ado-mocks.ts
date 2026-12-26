@@ -112,7 +112,13 @@ interface MockWorkItem {
   id: number;
   rev: number;
   fields: Record<string, unknown>;
-  relations: Array<{ rel: string; url: string }>;
+  relations: Array<{ rel: string; url: string; attributes?: Record<string, unknown> }>;
+  comments?: Array<{
+    id: number;
+    text: string;
+    createdBy: { id: string; displayName: string };
+    createdDate: string;
+  }>;
 }
 
 function relationUrl(id: number): string {
@@ -467,6 +473,31 @@ export async function installAdoMocks(page: Page) {
       return json(route, WIQL_RESULT);
     }
 
+    const comments = /\/workitems\/(\d+)\/comments(?:\/(\d+))?$/i.exec(path);
+    if (comments) {
+      const item = store[Number(comments[1])];
+      if (!item) return json(route, { message: 'Work item not found' }, 404);
+      item.comments ??= [];
+      const method = route.request().method();
+      if (method === 'POST') {
+        const comment = {
+          id: item.comments.length + 1,
+          text: (route.request().postDataJSON() as { text: string }).text,
+          createdBy: ALEX,
+          createdDate: new Date().toISOString(),
+        };
+        item.comments.push(comment);
+        item.rev += 1;
+        return json(route, comment);
+      }
+      if (method === 'DELETE') {
+        item.comments = item.comments.filter(({ id }) => id !== Number(comments[2]));
+        return route.fulfill({ status: 204 });
+      }
+      // Newest first, as the app asks for.
+      return json(route, { comments: [...item.comments].reverse() });
+    }
+
     const revisions = /\/workitems\/(\d+)\/revisions$/i.exec(path);
     if (revisions) {
       // Oldest first, like ADO.
@@ -517,6 +548,9 @@ export async function installAdoMocks(page: Page) {
           );
         }
         for (const operation of operations) {
+          const position = /^\/relations\/(\d+)$/.exec(operation.path);
+          if (operation.op === 'remove' && position)
+            singleItem.relations.splice(Number(position[1]), 1);
           if (!operation.path.startsWith('/fields/')) continue;
           const field = operation.path.slice('/fields/'.length);
           if (operation.op === 'remove') delete singleItem.fields[field];

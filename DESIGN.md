@@ -83,18 +83,24 @@ Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. 
 - **Filters sheet**: a bottom sheet on phones (grab handle, max 88dvh, safe-area padding) and a right sheet from `md` up. Filters apply live. The footer has Reset and Save in one row and a full-width "Show work items".
 - **Toolbar**: one row with the count (short on phones), List/Tree (icon-only on phones), a single Expand/Collapse toggle, and Refresh.
 
-### Work item detail sheet (`work-item-detail-sheet.tsx`, `work-item-quick-update.tsx`)
+### Task screen (`src/features/work-items/task-screen.tsx`)
 
-- **Header**: the type and `#id` on a small line, then the work item title (2-line clamp) as the sheet title, and a 44px close button.
-- **Quick update card** (first thing in the sheet). These are the daily actions, one tap each:
-  - **State chips**: the type's process states with ADO colours. A tap saves the state immediately, and the toast offers **Undo**. "Removed" is never a chip.
-  - **Log work composer**: the +0.5h / +1h / +2h / +4h chips and the −/+ stepper only **build an amount** (or type one, e.g. 2.5). A live preview shows both effects ("Remaining 4 → 1.5h · Completed 0 → 2.5h"), and one **Log 2.5h** button saves it in a single PATCH (`buildLogWorkPatches`; Remaining never goes below 0).
-  - **Validation**: block only impossible input (not a number, ≤ 0, more than 40h in one log). Show the reason under the field and disable Log. Hours round to 2 decimals.
-  - **Over-runs are allowed, and explained**: estimates are guesses. The preview notes "1h more than the remaining estimate." and "Completed goes 1h past the original 8h estimate." in muted text with an info icon, not as errors.
-  - **Remaining after**: when a log would clear Remaining, a field asks how much is still left (default 0), saved in the same PATCH (`planLogWork`).
-  - **Close nudge**: when Remaining reaches 0 on open work, the success toast offers "Mark as <process done state>" (Undo follows from the state change).
-  - **Adjust remaining only**: a disclosure for re-estimates ("Set remaining to …h"), labelled so it's clear Completed doesn't change. Save is enabled only for a valid, changed number.
-- **Full form** below, unchanged. **Footer**: one row on phones (delete icon, Close, Save changes) with safe-area padding.
+Full screen on phones, a side sheet from `md`. One item, in the order people need it:
+
+1. **Header band** (`--story`): back, the User Story (tap to open it) with its comment count, and a menu (open in Azure DevOps, copy link, delete).
+2. **Blue block**: the full title, type, ID and owner, the state (opens **Move to**), and hours left of the estimate.
+3. **Log time panel**, overlapping the blue. The same `LogTimeForm` as the My Work sheet.
+4. **Long texts**: Description, Repro steps, Acceptance criteria. Each is clamped with Show more, and skipped when empty.
+5. **Child items**, when there are any.
+6. **Comments** for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones.
+7. **Disclosures**: Details (the full form), Attachments, Linked items, History. Closed at first; their data loads on opening.
+
+- **The dock** is always at the bottom. Normally it's the comment box; with unsaved details it becomes Discard / Save changes. Never both.
+- **Comment target**: a switch between this item and its User Story. The active tab, the box's border, the send button, and my bubbles all take the target's colour (blue or ink). Each target keeps its own draft, even after closing the screen.
+- **Edits survive**: the form holds only changed fields (`useWorkItemForm`), so a quick update can reload the item without losing typed text. Closing with unsaved details asks first.
+- **Rich text** (`RichText`): rebuilt from an allowlist, never inserted as HTML. Pasted ADO images load through the proxy. Markdown goes through `markdownToHtml`, then the same allowlist. A formatted description is edited in Azure DevOps, because the app would flatten it.
+- **History says what changed** ("Logged 1.5 h", "Moved to Done"), not revision numbers.
+- **Undo or confirm, not both**: quick saves and comments offer Undo. Only delete, removing an attachment, and discarding edits ask first (`ConfirmDialog`).
 - **Toasts over modals**: `[data-sonner-toaster]` keeps pointer events, and Sheet/Dialog ignore outside-interactions on toasts, so toast actions work while a sheet is open.
 
 ### App shell (`src/components/layout`)

@@ -600,8 +600,6 @@ function QueriesViewContent({
         }}
         workItemId={detailId}
         project={project}
-        people={[]}
-        iterations={[]}
         onChanged={() => {
           void queryClient.invalidateQueries({
             queryKey: adoQueryKeys.queries.run(organization, project, selectedId ?? ''),
