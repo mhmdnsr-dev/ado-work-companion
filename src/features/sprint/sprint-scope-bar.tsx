@@ -18,7 +18,7 @@ export function SprintScopeBar({
   refreshing: boolean;
   onRefresh: () => void;
 }) {
-  const { team, teamsQuery, memberLabel, isMe } = scope;
+  const { team, teamsQuery, findingTeam, memberLabel, isMe } = scope;
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -32,7 +32,8 @@ export function SprintScopeBar({
         >
           <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="truncate">
-            {team || (teamsQuery.isLoading ? 'Loading teams…' : 'Select team')}
+            {team ||
+              (teamsQuery.isLoading || findingTeam ? 'Loading teams…' : 'Select team')}
             <span className="text-muted-foreground"> · {isMe ? 'Me' : memberLabel}</span>
           </span>
           <ChevronDown

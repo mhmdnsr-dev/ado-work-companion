@@ -90,6 +90,8 @@ export const adoQueryKeys = {
     all: ['ado', 'dashboard'] as const,
     teams: (organization: string, project: string) =>
       [...adoQueryKeys.dashboard.all, 'teams', organization, project] as const,
+    defaultTeam: (organization: string, project: string) =>
+      [...adoQueryKeys.dashboard.all, 'default-team', organization, project] as const,
     currentSprint: (organization: string, project: string, team: string) =>
       [
         ...adoQueryKeys.dashboard.all,

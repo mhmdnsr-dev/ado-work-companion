@@ -252,7 +252,12 @@ export class AzureDevOpsApi {
 
   // --- Metadata ---
 
-  listTeams(options: { project: string; top?: number; signal?: AbortSignal }) {
+  listTeams(options: {
+    project: string;
+    top?: number;
+    mine?: boolean;
+    signal?: AbortSignal;
+  }) {
     return listTeamsRequest(this.transport, options);
   }
 

@@ -42,7 +42,7 @@ export function SprintPanel() {
   const searchParams = useSearchParams();
   const openItem = useOpenItem();
   const scope = useSprintScope();
-  const { organization, project, team, teams, teamsQuery } = scope;
+  const { organization, project, team, teams, teamsQuery, findingTeam } = scope;
   const view: SprintViewName =
     searchParams.get('view') === 'progress' ? 'progress' : 'board';
   const data = useSprintData(scope, view === 'progress');
@@ -145,7 +145,7 @@ export function SprintPanel() {
         />
       ) : null}
 
-      {team && (sprintQuery.isLoading || itemsQuery.isLoading) ? (
+      {findingTeam || (team && (sprintQuery.isLoading || itemsQuery.isLoading)) ? (
         <div className="space-y-3">
           <Skeleton className="h-40 w-full rounded-xl" />
           <Skeleton className="h-56 w-full rounded-xl" />
