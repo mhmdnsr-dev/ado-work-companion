@@ -22,7 +22,7 @@ import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { NewWorkItem } from '@/features/work-items/new-work-item';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
-import { useOpenItem } from '@/hooks';
+import { useLaunchAction, useOpenItem } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 export function MyWorkView() {
@@ -84,8 +84,9 @@ function MyWorkContent({
   const [action, setAction] = useState<{ kind: 'state' | 'log'; id: number } | null>(
     null,
   );
-  const [createOpen, setCreateOpen] = useState(false);
-  const [timesheetOpen, setTimesheetOpen] = useState(false);
+  const launch = useLaunchAction();
+  const [createOpen, setCreateOpen] = useState(launch === 'new-task');
+  const [timesheetOpen, setTimesheetOpen] = useState(launch === 'log-time');
   const timesheet = useTimesheet(project);
 
   const options = useProjectOptions({
@@ -218,7 +219,8 @@ function MyWorkContent({
         )
       ) : null}
 
-      {timesheetOpen ? (
+      {/* A shortcut can ask for it before the tasks are here to log on. */}
+      {timesheetOpen && (!loading || workQuery.isError) ? (
         <TimesheetSheet
           timesheet={timesheet}
           tasks={loggable([

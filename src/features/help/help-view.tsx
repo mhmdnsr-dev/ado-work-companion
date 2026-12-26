@@ -274,6 +274,10 @@ export function HelpView() {
             Supported browsers show an install action in Settings. On iPhone, open the
             site in Safari, use Share, then choose Add to Home Screen and Open as Web App.
           </p>
+          <p className="text-sm text-muted-foreground">
+            On Android, press and hold the app’s icon to go straight to Log time, New
+            task, Sprint board, or My Work.
+          </p>
         </section>
 
         <section

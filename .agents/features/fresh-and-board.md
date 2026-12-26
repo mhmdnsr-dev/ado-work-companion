@@ -22,7 +22,7 @@ None.
 ## Progress log (dated)
 
 - 2026-12-26: Code structure done. Removed the unused `features/projects` screens, `ui/checkbox`, unused barrel files, the `cmdk` dependency, and an old screenshot in `public/docs`.
-- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done (#58). Quick add done.
+- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done (#58). Quick add done (#59). App shortcuts done.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -57,3 +57,9 @@ None.
 - `autoFocus` fails in a sheet opened over another sheet, so `ActionSheet` takes an `initialFocus`.
 - axe on the sheet, phone and desktop, light and dark: 0 violations.
 - Not tried yet: creating a real task (needs the user's permission).
+
+### App shortcuts (2026-12-26)
+
+- Every shortcut in the manifest is opened in a test, from its own link.
+- The timesheet waits for the tasks, so a cold start never says there's nothing to log on.
+- Not tried yet: pressing and holding the icon on a real phone. Installed apps pick up new shortcuts when the browser refreshes the manifest, which can take a day or more.

@@ -71,7 +71,26 @@ const social = page(
    p { margin-top: 32px; font-size: 38px; line-height: 50px; font-weight: 500; }`,
 );
 
+/** The app icon's shortcuts: white marks on the same blue, one job each in mint. */
+const glyphs = {
+  'log-time':
+    '<circle cx="32" cy="32" r="17" stroke="#fff" /><path d="M32 23v9l6.500 4.500" stroke="#5cf2cf" />',
+  'new-task': '<path d="M32 16v32M16 32h32" stroke="#fff" />',
+  board:
+    '<path d="M18 17v30M32 17v14" stroke="#fff" /><path d="M46 17v22" stroke="#5cf2cf" />',
+  'my-work':
+    '<rect x="16" y="16" width="32" height="32" rx="8" stroke="#fff" /><path d="M25 32.500l5 5 9.500-10" stroke="#5cf2cf" />',
+};
+const shortcut = (glyph) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="32" fill="#1f3dff" />${glyph}</svg>`;
+
 const files = {
+  ...Object.fromEntries(
+    Object.entries(glyphs).map(([name, glyph]) => [
+      `public/icons/shortcut-${name}.png`,
+      [page(shortcut(glyph)), 192],
+    ]),
+  ),
   'public/icons/icon-192.png': [page(icon), 192],
   'public/icons/icon-512.png': [page(icon), 512],
   'public/icons/icon-maskable-512.png': [page(maskable), 512],
