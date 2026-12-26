@@ -42,6 +42,14 @@ export {
   type WorkItemAttachment,
 } from './work-items';
 export {
+  buildWorkItemEditPatches,
+  findPatchConflicts,
+  hasRichDescription,
+  htmlToPlainText,
+  workItemFormValues,
+  type WorkItemFormValues,
+} from './work-item-edit';
+export {
   HIERARCHY_CHILD_REL,
   HIERARCHY_PARENT_REL,
   buildWorkItemHierarchy,

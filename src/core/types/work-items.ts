@@ -36,6 +36,8 @@ export interface WorkItem {
   rev?: number;
   fields?: Record<string, unknown>;
   relations?: WorkItemRelation[];
+  /** Per long-text field: "html" (the default when absent) or "markdown". */
+  multilineFieldsFormat?: Record<string, string>;
   _links?: ReferenceLinks;
   url?: string;
 }

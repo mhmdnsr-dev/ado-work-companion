@@ -14,7 +14,12 @@ import {
   planLogWork,
   workItemStateInfo,
 } from '@core/domain';
-import type { JsonPatchOperation, WorkItem, WorkItemStateColor } from '@core/types';
+import {
+  WorkItemConflictError,
+  type JsonPatchOperation,
+  type WorkItem,
+  type WorkItemStateColor,
+} from '@core/types';
 import { useConnection } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -93,43 +98,62 @@ export function WorkItemQuickUpdate({
   const remainingValid = /^\d+([.,]\d+)?$/.test(remainingDraft.trim());
   const remainingDirty = remainingValid && remainingTarget !== remaining;
 
-  async function patch(key: string, operations: JsonPatchOperation[]) {
-    if (!api || id == null) return false;
+  /**
+   * Saves against the version the numbers on screen came from, and returns the
+   * saved item. Follow-ups such as Undo start from that one.
+   */
+  async function patch(
+    key: string,
+    operations: JsonPatchOperation[],
+    base: WorkItem = item,
+  ): Promise<WorkItem | null> {
+    if (!api || id == null) return null;
     setPending(key);
     try {
-      await api.updateWorkItem({ id, project, operations });
+      const saved = await api.updateWorkItemFrom({ base, project, operations });
       await onUpdated();
-      return true;
+      return saved.data;
     } catch (error) {
+      if (error instanceof WorkItemConflictError) {
+        await onUpdated();
+        toast.error(error.message, {
+          description: 'Nothing was saved. Check the latest values and try again.',
+        });
+        return null;
+      }
       toast.error(error instanceof Error ? error.message : 'Could not update work item');
-      return false;
+      return null;
     } finally {
       setPending(null);
     }
   }
 
-  async function changeState(next: string) {
+  async function changeState(next: string, base: WorkItem = item) {
     if (next === currentState) return;
     const previous = currentState;
-    const ok = await patch(`state:${next}`, [
-      { op: 'add', path: '/fields/System.State', value: next },
-    ]);
-    if (!ok) return;
+    const saved = await patch(
+      `state:${next}`,
+      [{ op: 'add', path: '/fields/System.State', value: next }],
+      base,
+    );
+    if (!saved) return;
     toast.success(`#${id} moved to ${next}`, {
       action: {
         label: 'Undo',
         onClick: () =>
-          void patch(`state:${previous}`, [
-            { op: 'add', path: '/fields/System.State', value: previous },
-          ]),
+          void patch(
+            `state:${previous}`,
+            [{ op: 'add', path: '/fields/System.State', value: previous }],
+            saved,
+          ),
       },
     });
   }
 
   async function logWork() {
     if (!plan || !canLog) return;
-    const ok = await patch('log', plan.operations);
-    if (!ok) return;
+    const saved = await patch('log', plan.operations);
+    if (!saved) return;
     setAmountDraft('');
     setRemainingAfterDraft('');
     const message = `Logged ${formatHours(amount)}h on #${id} · ${formatHours(plan.remaining)}h remaining`;
@@ -138,7 +162,7 @@ export function WorkItemQuickUpdate({
       toast.success(message, {
         action: {
           label: `Mark as ${doneState}`,
-          onClick: () => void changeState(doneState),
+          onClick: () => void changeState(doneState, saved),
         },
       });
     } else {
