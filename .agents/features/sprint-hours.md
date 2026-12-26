@@ -20,7 +20,7 @@ In Sprint > Progress, show my time left, estimated, completed and remaining hour
 - **Why:** remaining hours showed four times on Progress and completed hours three times. The user chose "answer first" from two mockups.
 - The hero, Your hours, Open work, By state and Sprint details became a hero, Against the estimate and Items. Burndown and the time sum are closed by default.
 - **Everyone keeps its own button** and the scope row stays, because the board uses both.
-- Checked at 360x800 and with 125% text, for an Oppo Reno5 4G and similar phones.
+- Checked at 360x800 and with 125% text.
 
 ## Open questions
 
