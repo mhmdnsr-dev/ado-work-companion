@@ -2,11 +2,12 @@
 
 import { ChevronDown } from 'lucide-react';
 
-import { fieldNumber, fieldString } from '@core/domain';
+import { fieldNumber, fieldString, type WorkItemStateLookup } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon, StoryIcon } from '@/components/icons';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { HoursMeter } from '@/features/work-items/hours-meter';
+import { Nudge } from '@/features/work-items/nudge';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
 function commentLabel(item: WorkItem): string {
@@ -18,6 +19,7 @@ function commentLabel(item: WorkItem): string {
 export function FocusCard({
   item,
   story,
+  stateLookup,
   onOpen,
   onComment,
   onCommentStory,
@@ -26,6 +28,7 @@ export function FocusCard({
 }: {
   item: WorkItem;
   story: WorkItem | null;
+  stateLookup?: WorkItemStateLookup;
   onOpen: (id: number) => void;
   onComment: (id: number) => void;
   /** Opens this item with the comment box set to its story. */
@@ -99,6 +102,14 @@ export function FocusCard({
         </button>
 
         {logsHours ? <HoursMeter item={item} onPrimary /> : null}
+
+        <Nudge
+          item={item}
+          stateLookup={stateLookup}
+          onMove={() => onChangeState(item)}
+          onLogTime={() => onLogTime(item)}
+          onComment={() => onComment(id)}
+        />
 
         <div className="flex gap-2">
           {logsHours ? (

@@ -35,7 +35,7 @@ test.describe('My Work', () => {
 
   test('logs time from the card and can undo it', async ({ page }) => {
     const store = await open(page);
-    await page.getByRole('button', { name: 'Log time' }).click();
+    await page.getByRole('button', { name: 'Log time', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Log time' });
     await sheet.getByRole('button', { name: 'Half an hour more' }).click();
     await expect(sheet.getByText('hours, then 2.5 left')).toBeVisible();
@@ -53,7 +53,7 @@ test.describe('My Work', () => {
 
   test('blocks impossible hours and explains an over-run', async ({ page }) => {
     await open(page);
-    await page.getByRole('button', { name: 'Log time' }).click();
+    await page.getByRole('button', { name: 'Log time', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Log time' });
     const hours = sheet.getByLabel('Hours to log');
     await hours.fill('abc');
@@ -105,7 +105,7 @@ test.describe('My Work', () => {
         delete store[id]!.fields[REMAINING];
       }
     });
-    await expect(page.getByRole('heading', { name: 'Up next' })).toHaveCount(0);
+    await expect(page.getByText(/^Nothing left to start in this sprint/)).toBeVisible();
     const toggle = page.getByRole('button', { name: /^Other sprints/ });
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     // Named by sprint, and no made-up "0 hours" for items without an estimate.

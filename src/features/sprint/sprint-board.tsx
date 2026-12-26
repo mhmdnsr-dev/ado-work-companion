@@ -91,7 +91,9 @@ export function SprintBoardView({
           stories={stories}
           project={scope.project}
           typeLookup={typeLookup}
+          stateLookup={stateLookup}
           showOwner={showOwner}
+          mine={scope.isMe}
           actions={actions}
           onOpenStory={onOpenStory}
         />
@@ -133,7 +135,9 @@ export function SprintBoardView({
                     <BoardCard
                       item={item}
                       typeLookup={typeLookup}
+                      stateLookup={stateLookup}
                       showOwner={showOwner}
+                      mine={scope.isMe}
                       {...actions}
                     />
                   </li>
