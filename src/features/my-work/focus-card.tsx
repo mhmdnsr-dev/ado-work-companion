@@ -91,7 +91,7 @@ export function FocusCard({
           type="button"
           onClick={() => onOpen(id)}
           aria-label={`Open ${fieldString(item, 'System.WorkItemType')} ${id}: ${title}`}
-          className="flex flex-1 items-start text-left"
+          className="flex min-h-11 flex-1 items-start text-left"
         >
           <span
             dir="auto"

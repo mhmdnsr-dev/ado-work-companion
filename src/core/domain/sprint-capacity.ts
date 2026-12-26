@@ -14,7 +14,22 @@ const DEFAULT_WORKING_DAYS = WEEKDAYS.slice(1, 6);
 
 /** A date-only ADO value ("2026-10-01T00:00:00Z") as a day number. */
 const adoDay = (iso?: string | null) => Math.floor(Date.parse(iso ?? '') / DAY);
+/** Today where this person is, as a day number. */
+const localDay = (now: Date) =>
+  Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY;
 const round = (hours: number) => Math.round(hours * 100) / 100;
+
+/** Which day of the sprint it is, both ends counted. Null outside it, or undated. */
+export function sprintDay(params: {
+  now: Date;
+  startDate?: string | null;
+  finishDate?: string | null;
+}): { day: number; total: number } | null {
+  const start = adoDay(params.startDate);
+  const total = adoDay(params.finishDate) - start + 1;
+  const day = localDay(params.now) - start + 1;
+  return day >= 1 && day <= total ? { day, total } : null;
+}
 
 export interface SprintTimeLeft {
   /** The last day of the sprint has passed. */
@@ -42,7 +57,7 @@ export function sprintTimeLeft(params: {
   loggedToday: number;
 }): SprintTimeLeft {
   const { now, daysOff, hoursPerDay, loggedToday } = params;
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY;
+  const today = localDay(now);
   const finish = adoDay(params.finishDate);
   const workingDays = params.workingDays?.length
     ? params.workingDays.map((day) => day.toLowerCase())

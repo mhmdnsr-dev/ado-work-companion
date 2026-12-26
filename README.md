@@ -54,7 +54,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-board-dark.png"><img src="docs/screenshots/desktop-board-light.png" alt="The sprint board on a computer: four columns side by side, one row per User Story" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-progress-dark.png"><img src="docs/screenshots/desktop-progress-light.png" alt="Sprint progress on a computer: hours left, open work and the burndown chart" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-progress-dark.png"><img src="docs/screenshots/desktop-progress-light.png" alt="Sprint progress on a computer: hours left, items and the burndown chart" width="100%"></picture>
 
 ### Also included
 

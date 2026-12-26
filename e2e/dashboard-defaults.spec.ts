@@ -96,14 +96,13 @@ test.describe('sprint defaults and layout', () => {
     await configureMockConnection(page);
     await page.goto('/sprint?view=progress');
 
-    const summary = page.getByRole('region', { name: 'Your remaining work' });
+    const summary = page.getByRole('region', { name: 'Your sprint' });
     await expect(summary).toBeVisible({ timeout: 20_000 });
     // Alex owns Implement search (4h) and Fix login (2h) in the sprint.
-    await expect(summary).toContainText('6h');
-    await expect(summary).toContainText('Open2');
-    await expect(page.getByRole('meter', { name: 'Sprint time elapsed' })).toBeVisible();
+    await expect(summary).toContainText('work left');
+    await expect(summary.getByRole('definition').first()).toHaveText('6 h');
 
-    const open = page.getByRole('region', { name: /Your open work/ });
+    const open = page.getByRole('region', { name: 'Items' });
     await expect(open.getByRole('listitem').getByRole('button')).toHaveCount(2);
     // In-progress work comes first.
     await expect(
@@ -111,10 +110,11 @@ test.describe('sprint defaults and layout', () => {
     ).toHaveAccessibleName(/^Open Task 101: Implement search/);
 
     await expect(
-      page.getByRole('img', { name: 'Not started 1, In progress 1' }),
+      page.getByRole('img', { name: '1 in progress, 1 not started' }),
     ).toBeVisible();
 
     // The burndown keeps every value reachable without hovering.
+    await page.getByRole('button', { name: /^Burndown/ }).click();
     await page.getByText('Show data', { exact: true }).click();
     await expect(
       page.getByRole('table', { name: 'Remaining and ideal work per day' }),
@@ -143,10 +143,10 @@ test.describe('sprint defaults and layout', () => {
     await page.getByRole('option', { name: /^Everyone Sprint summary/ }).click();
     await page.getByRole('button', { name: 'Done' }).click();
 
-    const burndown = page.getByRole('region', { name: 'Burndown' });
-    await expect(burndown.getByText(/Estimated from the sprint’s current/)).toBeVisible();
-    await burndown.getByText('Show data', { exact: true }).click();
-    await expect(burndown.getByRole('table')).toBeVisible();
+    // Open already: for the whole team it's the main chart.
+    await expect(page.getByText(/Estimated from the sprint’s current/)).toBeVisible();
+    await page.getByText('Show data', { exact: true }).click();
+    await expect(page.getByRole('table')).toBeVisible();
   });
 
   test('settings selects the first project when none is saved', async ({ page }) => {

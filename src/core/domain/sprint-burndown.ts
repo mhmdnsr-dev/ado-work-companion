@@ -39,31 +39,6 @@ export interface SprintBurndownModel {
   source: 'analytics' | 'rest';
 }
 
-export interface SprintSnapshotModel {
-  tasksByState: Array<{ state: string; count: number }>;
-  openTaskCount: number;
-  completedTaskCount: number;
-  remainingHours: number;
-  completedHours: number;
-}
-
-export interface MemberSprintTaskRow {
-  id: number;
-  title: string;
-  type: string;
-  state: string;
-  remainingHours: number;
-  completedHours: number;
-  originalEstimate: number | null;
-}
-
-export interface MemberSprintStatsModel extends SprintSnapshotModel {
-  tasksByType: Array<{ type: string; count: number }>;
-  totalTasks: number;
-  originalEstimateHours: number;
-  tasks: MemberSprintTaskRow[];
-}
-
 function escapeODataString(value: string): string {
   return value.replace(/'/g, "''");
 }
@@ -342,49 +317,6 @@ export function buildSprintBurndownFromWorkItems(params: {
   };
 }
 
-/** Aggregates sprint work item counts and hours for dashboard charts. */
-export function buildSprintSnapshotFromWorkItems(
-  items: WorkItem[],
-  options?: { tasksOnly?: boolean },
-): SprintSnapshotModel {
-  const tasksOnly = options?.tasksOnly !== false;
-  const source = tasksOnly ? items.filter(isTask) : items;
-  const stateCounts = new Map<string, number>();
-  let openTaskCount = 0;
-  let completedTaskCount = 0;
-  let remainingHours = 0;
-  let completedHours = 0;
-
-  for (const item of source) {
-    const state = fieldString(item, 'System.State') || 'Unknown';
-    stateCounts.set(state, (stateCounts.get(state) ?? 0) + 1);
-
-    const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') ?? 0;
-    const completed = fieldNumber(item, 'Microsoft.VSTS.Scheduling.CompletedWork') ?? 0;
-
-    if (isCompletedTaskState(item)) {
-      completedTaskCount += 1;
-      completedHours += completed;
-    } else {
-      openTaskCount += 1;
-      remainingHours += remaining;
-      completedHours += completed;
-    }
-  }
-
-  const tasksByState = [...stateCounts.entries()]
-    .map(([state, count]) => ({ state, count }))
-    .sort((a, b) => b.count - a.count);
-
-  return {
-    tasksByState,
-    openTaskCount,
-    completedTaskCount,
-    remainingHours: Number(remainingHours.toFixed(1)),
-    completedHours: Number(completedHours.toFixed(1)),
-  };
-}
-
 function assigneeIdentityId(item: WorkItem): string {
   const assigned = item.fields?.['System.AssignedTo'];
   if (assigned == null) return '';
@@ -405,44 +337,10 @@ export function filterWorkItemsByAssignee(
   return items.filter((item) => assigneeIdentityId(item) === id);
 }
 
-/** Detailed sprint statistics for a single member's assigned work items. */
-export function buildMemberSprintStats(items: WorkItem[]): MemberSprintStatsModel {
-  const snapshot = buildSprintSnapshotFromWorkItems(items, { tasksOnly: false });
-  const typeCounts = new Map<string, number>();
-  let originalEstimateHours = 0;
-  const tasks: MemberSprintTaskRow[] = [];
-
-  for (const item of items) {
-    const type = fieldString(item, 'System.WorkItemType') || 'Unknown';
-    typeCounts.set(type, (typeCounts.get(type) ?? 0) + 1);
-    originalEstimateHours +=
-      fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate') ?? 0;
-
-    if (!item.id) continue;
-    tasks.push({
-      id: item.id,
-      title: fieldString(item, 'System.Title') || `#${item.id}`,
-      type,
-      state: fieldString(item, 'System.State') || 'Unknown',
-      remainingHours: fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') ?? 0,
-      completedHours: fieldNumber(item, 'Microsoft.VSTS.Scheduling.CompletedWork') ?? 0,
-      originalEstimate: fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate'),
-    });
-  }
-
-  tasks.sort((a, b) => a.state.localeCompare(b.state) || a.title.localeCompare(b.title));
-
-  const tasksByType = [...typeCounts.entries()]
-    .map(([type, count]) => ({ type, count }))
-    .sort((a, b) => b.count - a.count);
-
-  return {
-    ...snapshot,
-    tasksByType,
-    totalTasks: items.length,
-    originalEstimateHours: Number(originalEstimateHours.toFixed(1)),
-    tasks,
-  };
+/** Hours behind the ideal line on the last known day; negative when ahead. */
+export function burndownGap(series: readonly BurndownPoint[]): number | null {
+  const last = series.filter((point) => Number.isFinite(point.remainingWork)).at(-1);
+  return last ? last.remainingWork - last.idealWork : null;
 }
 
 /** Proxy path for the native ADO sprint burndown chart image (Work API). */

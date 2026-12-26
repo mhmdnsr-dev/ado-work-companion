@@ -7,7 +7,6 @@ import type { AzureDevOpsApi } from '@core/api/azure-devops-api';
 import { adoQueryKeys } from '@core/constants';
 import {
   buildIterationBurndownChartPath,
-  buildMemberSprintStats,
   buildSprintBurndownApply,
   buildSprintBurndownFromWorkItems,
   buildSprintBurndownModel,
@@ -184,11 +183,6 @@ export function useSprintData(scope: SprintScope, withBurndown: boolean) {
     [sprintItems, selectedMember],
   );
 
-  const memberStats = useMemo(
-    () => (isMemberView ? buildMemberSprintStats(memberItems) : null),
-    [isMemberView, memberItems],
-  );
-
   const memberModel = useMemo(() => {
     if (!isMemberView || !itemsQuery.data || !sprintStart || !sprintEnd) return null;
     // Same set and "done" rule as the summary, so the chart's end equals the hero.
@@ -223,8 +217,6 @@ export function useSprintData(scope: SprintScope, withBurndown: boolean) {
     typeLookup,
     stateLookup,
     model: isMemberView ? memberModel : teamModel,
-    memberStats,
-    memberModel,
     /** Set when the team chart is an estimate and ADO may have a picture instead. */
     nativeChartPath:
       !isMemberView && teamModel?.source === 'rest' && currentSprint

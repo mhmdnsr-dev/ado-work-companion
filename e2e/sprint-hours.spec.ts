@@ -54,51 +54,53 @@ async function open(page: Page, params: { remaining: number; today?: number }) {
   );
   await configureMockConnection(page);
   await page.goto('/sprint?view=progress');
-  const hours = page.getByRole('region', { name: 'Your hours' });
-  await expect(hours).toBeVisible({ timeout: 20_000 });
-  return hours;
+  const hero = page.getByRole('region', { name: 'Your sprint' });
+  await expect(hero).toBeVisible({ timeout: 20_000 });
+  return hero;
 }
 
-test('says the work fits, and shows how the hours relate', async ({ page }) => {
-  const hours = await open(page, { remaining: 12 });
-  await expect(hours.getByText('On track')).toBeVisible();
-  // Today, Thursday, Monday and Tuesday; Friday is off.
-  await expect(hours).toContainText('Your remaining work fits, with 20 h to spare.');
-  await expect(hours).toContainText('3 working days × 8 h + 8 h today');
-  await expect(hours).toContainText('1 day off not counted');
-  await expect(hours).toContainText(
-    'Completed and remaining add up to 18 h, 6 h less than estimated.',
-  );
-  await expect(hours).toContainText('1 open item has no remaining hours');
-  const bars = hours.getByRole('list', { name: 'Hours compared' }).getByRole('listitem');
-  await expect(bars).toHaveText([
-    'Estimated24 h',
-    'Completed + remaining18 h',
-    'Completed + time left38 h',
-  ]);
+test('says the work fits, and shows each number once', async ({ page }) => {
+  const hero = await open(page, { remaining: 12 });
+  await expect(hero.getByRole('heading', { name: 'On track' })).toBeVisible();
+  // Today, Thursday, Monday and Tuesday at 8 h; Friday is off.
+  await expect(hero).toContainText('20 h to spare before the sprint ends.');
+  await expect(hero.getByRole('definition')).toHaveText(['12 h', '32 h']);
+  await expect(hero).toContainText('1 item has no remaining hours');
+  await expect(page.getByText('day 8 of 14 · ends Dec 22')).toBeVisible();
 
-  // A teammate's hours show without a verdict: their time isn't known.
+  const estimate = page.getByRole('region', { name: 'Against the estimate' });
+  await expect(estimate.getByRole('definition')).toHaveText(['6 h', '24 h']);
+  await expect(estimate).toContainText('about 6 h less than estimated');
+
+  await page.getByRole('button', { name: /^How your time is worked out/ }).click();
+  await expect(page.getByText('3 working days × 8 h + 8 h today.')).toBeVisible();
+  await expect(page.getByText(/1 day off not counted/)).toBeVisible();
+
+  // Someone else's time isn't known, so they get their work without a verdict.
   await page.getByRole('button', { name: /^Change team and member/ }).click();
   await page.locator('#dashboard-member').click();
   await page.getByRole('option', { name: /^Blair Smith/ }).click();
   await page.getByRole('button', { name: 'Done' }).click();
-  const theirs = page.getByRole('region', { name: 'Hours', exact: true });
-  await expect(theirs).toBeVisible();
-  await expect(theirs).not.toContainText('time left');
+  await expect(
+    page.getByRole('region', { name: 'Sprint for Blair Smith' }),
+  ).toBeVisible();
+  await expect(hero).toHaveCount(0);
+  await expect(page.getByText('your time')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Everyone' }).click();
-  await expect(page.getByRole('region', { name: 'Team remaining work' })).toBeVisible();
-  await expect(theirs).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Team sprint' })).toBeVisible();
+  await expect(estimate).toHaveCount(0);
 });
 
 test('warns when there is more work than time', async ({ page }) => {
-  const hours = await open(page, { remaining: 40 });
-  await expect(hours.getByText('8 h too much')).toBeVisible();
+  const hero = await open(page, { remaining: 40 });
+  await expect(hero.getByRole('heading', { name: '8 h too much' })).toBeVisible();
 });
 
 test('says when the sprint has ended', async ({ page }) => {
-  const hours = await open(page, { remaining: 12, today: 26 });
-  await expect(hours.getByText('This sprint has ended')).toBeVisible();
-  await expect(hours).toContainText('2 items are still open, with 12 h remaining.');
-  await expect(hours).not.toContainText('time left');
+  const hero = await open(page, { remaining: 12, today: 26 });
+  await expect(hero.getByText('This sprint has ended')).toBeVisible();
+  await expect(hero).toContainText('2 items are still open, with 12 h left.');
+  await expect(hero).not.toContainText('your time');
+  await expect(page.getByText(/· ended Dec\s22$/)).toBeVisible();
 });

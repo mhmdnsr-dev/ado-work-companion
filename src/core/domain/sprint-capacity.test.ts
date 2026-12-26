@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { sprintTimeLeft } from './sprint-capacity';
+import { sprintDay, sprintTimeLeft } from './sprint-capacity';
 
 /** Wednesday morning; the sprint ends on Tuesday the 22nd. */
 const BASE = {
@@ -55,5 +55,22 @@ describe('sprintTimeLeft', () => {
       ended: false,
       hours: 0,
     });
+  });
+});
+
+describe('sprintDay', () => {
+  const startDate = '2026-12-09T00:00:00Z';
+  const on = (day: number) =>
+    sprintDay({ ...BASE, startDate, now: new Date(2026, 11, day, 23) });
+
+  it('counts both ends', () => {
+    expect(on(9)).toEqual({ day: 1, total: 14 });
+    expect(on(22)).toEqual({ day: 14, total: 14 });
+  });
+
+  it('is empty outside the sprint, or without dates', () => {
+    expect(on(8)).toBeNull();
+    expect(on(23)).toBeNull();
+    expect(sprintDay({ now: BASE.now })).toBeNull();
   });
 });

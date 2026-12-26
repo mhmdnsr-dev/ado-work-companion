@@ -6,6 +6,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { FolderKanban, Users } from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
+import { sprintDay } from '@core/domain';
+import type { TeamSettingsIteration } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { EmptyState, ErrorState } from '@/components/shared/states';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -23,15 +25,23 @@ import { useSprintScope } from '@/features/sprint/use-sprint-scope';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
 import { useOpenItem } from '@/hooks';
 
-function formatDate(iso?: string | null): string {
-  if (!iso) return '—';
-  try {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(
-      new Date(iso),
-    );
-  } catch {
-    return iso;
-  }
+/** "day 8 of 14 · ends Dec 22". ADO keeps a sprint "current" after it has ended. */
+function sprintDates({ attributes }: TeamSettingsIteration): string {
+  const { startDate, finishDate } = attributes ?? {};
+  if (!finishDate) return 'no dates set';
+  const now = new Date();
+  // Date-only values: read them as UTC, or they show a day early west of it.
+  const format = new Intl.DateTimeFormat(undefined, {
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+  const finish = format.format(new Date(finishDate)).replaceAll(' ', '\u00a0');
+  const today = sprintDay({ now, startDate, finishDate });
+  if (today) return `day ${today.day} of ${today.total} · ends ${finish}`;
+  return new Date(finishDate) < now
+    ? `ended ${finish}`
+    : `${startDate ? `${format.format(new Date(startDate))} – ` : 'ends '}${finish}`;
 }
 
 export function SprintPanel() {
@@ -104,8 +114,7 @@ export function SprintPanel() {
       {currentSprint && team ? (
         <p className="-mt-1 px-1.5 text-sm text-muted-foreground">
           <span className="font-bold text-foreground">{currentSprint.name}</span> ·{' '}
-          {formatDate(currentSprint.attributes?.startDate)} –{' '}
-          {formatDate(currentSprint.attributes?.finishDate)}
+          {sprintDates(currentSprint)}
         </p>
       ) : null}
 
