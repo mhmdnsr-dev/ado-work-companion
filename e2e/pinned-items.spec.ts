@@ -16,7 +16,10 @@ test('pins an item from its menu, and unpins it with undo', async ({ page }) => 
   await configureMockConnection(page);
   await page.goto('/search');
   const pinned = section(page, 'Pinned');
-  await expect(pinned.getByText(/^Nothing pinned yet/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: 'Recent activity' })).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(pinned).toHaveCount(0);
 
   await openMenu(page, 201);
   await page.getByRole('menuitem', { name: 'Pin to Search' }).click();
@@ -40,7 +43,7 @@ test('pins an item from its menu, and unpins it with undo', async ({ page }) => 
   await openMenu(page, 201);
   await page.getByRole('menuitem', { name: 'Unpin from Search' }).click();
   await page.getByRole('button', { name: 'Close work item' }).click();
-  await expect(pinned.getByText(/^Nothing pinned yet/)).toBeVisible();
+  await expect(pinned).toHaveCount(0);
 });
 
 test('lists what I opened, last first, without the pinned ones', async ({ page }) => {
@@ -72,5 +75,5 @@ test('says when a pinned item is gone', async ({ page }) => {
     timeout: 20_000,
   });
   await pinned.getByRole('button', { name: 'Unpin' }).click();
-  await expect(pinned.getByText(/^Nothing pinned yet/)).toBeVisible();
+  await expect(pinned).toHaveCount(0);
 });

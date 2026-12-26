@@ -308,11 +308,6 @@
     color: oklch(from var(--wit-custom) clamp(0.72, l, 0.86) c h);
   }
 
-  /* The floating phone tab bar: 4rem tall, 0.75rem from the edge. */
-  .above-tab-bar {
-    bottom: calc(5.75rem + env(safe-area-inset-bottom));
-  }
-
   /* Horizontal chip/tab rails: swipeable without a visible scrollbar. */
   .scrollbar-none {
     scrollbar-width: none;

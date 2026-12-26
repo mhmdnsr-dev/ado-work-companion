@@ -34,6 +34,7 @@ test.describe('task screen', () => {
     ]);
     await expect(sheet.getByText('if a < b')).toBeVisible();
 
+    await sheet.getByLabel('Comment on this task').click();
     await sheet.getByRole('button', { name: 'User Story', exact: true }).click();
     await expect(sheet.getByText('Design is final')).toBeVisible();
     await sheet.getByLabel('Comment on the User Story').fill('Agreed');

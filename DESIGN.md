@@ -64,11 +64,11 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### My Work (`src/features/my-work`)
 
-- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint, plus what's left from the sprint that just ended (within 14 days, marked "From Sprint 3"); **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next. An empty section keeps its heading and says why it's empty; it never just disappears.
-- **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the state, hours left, title (3 lines), Log time, and Comment. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid. A mint bar shows hours done against hours left once something is logged (`HoursMeter`, also on the task screen).
+- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint, plus what's left from the sprint that just ended (within 14 days, marked "From Sprint 3"); **Other sprints**, everything else, collapsed into one line. Other sprints opens by itself when nothing is up next. An empty section keeps its heading and says why it's empty; it never just disappears.
+- **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the title (3 lines), the state, hours left, Log time, and Comment, both labelled. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid. A mint bar shows hours done against hours left once something is logged (`HoursMeter`, also on the task screen).
 - **Nudge** (`Nudge`, rules in `workItemNudge`): one coral line on a started card when it's tagged Blocked, has no hours left, or hasn't changed for 4 days, in that order. Tapping it opens the matching sheet, so nothing changes by itself. Dismissing hides it on this device until the item changes. On the board, only my own cards get one.
 - **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.
-- **Row actions** (`TaskRow`): every row has a ⋯ menu with Log time, Move to, and Comment. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
+- **Row actions** (`TaskRow`): every row has a ⋯ menu with Log time, Move to, Comment, and Follow. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
 - **Menus that open sheets are not modal** (`modal={false}`), so they never hide the page from screen readers.
 - **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
@@ -117,10 +117,10 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### Search (`src/features/search`)
 
-- **Empty box**: **Pinned**, then **Opened in this app** (the last 5), then **Recent activity** (what ADO says I viewed or changed). An item shows in the first list it fits. Typing or filtering searches the whole project instead.
+- **Empty box**: **Pinned** (only once something is), then **Opened in this app** (the last 5), then **Recent activity** (what ADO says I viewed or changed). An item shows in the first list it fits. Typing or filtering searches the whole project instead.
 - **Pins** are set in an item's menu, up to 20. Pins and opened items are kept as IDs on the device, per organization and project (`src/core/domain/saved-items.ts`); titles load fresh. A pin whose item is gone says so and offers to unpin it.
 - **Searches while typing**, after a 400ms pause. Every word must be in the title, in any order; "quoted text" matches exactly. An ID (`4120` or `#4120`) finds its item first, whatever the filters say.
-- **Results**: standard rows (`WorkItemRow`) by default, or the tree. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
+- **Results**: standard rows (`WorkItemRow`) by default, or the tree. On phones, list, tree, collapse and refresh share one "List options" menu; from `md` they are buttons. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
 - **No results** offers the likely fix: clear the filters, or include done items.
 - **Active filters** are removable chips. **Filters sheet**: a bottom sheet on phones and a right sheet from `md` up. Filters apply live. The footer has Reset and Save in one row and a full-width "Show work items". Saved filters are remembered per project.
 
@@ -129,15 +129,15 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 Full screen on phones, a side sheet from `md`. One item, in the order people need it:
 
 1. **Header band** (`--story`): back, the User Story (tap to open it) with its comment count, and a menu (open in Azure DevOps, copy link, delete).
-2. **Blue block**: the full title, type, ID and owner, the state (opens **Move to**), and hours left of the estimate.
-3. **Log time panel**, overlapping the blue. The same `LogTimeForm` as the My Work sheet.
-4. **Long texts**: Description, Repro steps, Acceptance criteria. Each is clamped with Show more, and skipped when empty.
+2. **Blue block**: the full title, type, ID and owner, the state (opens **Move to**), Follow, and hours left of the estimate.
+3. **Log time row**, still in the blue: `LogTimeForm` with `compact`. One tap logs. It grows only for a mistake, an over-run, or to ask about work left.
+4. **Long texts**: Description, Repro steps, Acceptance criteria. Each shows three lines with Show more, so comments stay in view, and is skipped when empty.
 5. **Child items**, when there are any.
 6. **Comments** (with a coral "Waiting for your reply" until I answer the newest comment that names me) for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones. **Reactions** sit under the bubble as counts: tap one to add mine or take it back. The smiley in the bubble opens all six and says who reacted. They show at once and go back if saving fails.
 7. **Disclosures**: Details (the full form), Attachments, Linked items, History. Closed at first; their data loads on opening.
 
 - **The dock** is always at the bottom. Normally it's the comment box; with unsaved details it becomes Discard / Save changes. Never both.
-- **Comment target**: a switch between this item and its User Story. The active tab, the box's border, the send button, and my bubbles all take the target's colour (blue or ink). Each target keeps its own draft, even after closing the screen.
+- **Comment target**: a switch between this item and its User Story. It and the quick replies show only while writing, or while the target is the story, so the thread gets the room until then. They close on a tap outside, never on blur: iPhones blur the box before a tapped button gets its click. The active tab, the box's border, the send button, and my bubbles all take the target's colour (blue or ink). Each target keeps its own draft, even after closing the screen.
 - **Edits survive**: the form holds only changed fields (`useWorkItemForm`), so a quick update can reload the item without losing typed text. Closing with unsaved details asks first.
 - **Rich text** (`RichText`): rebuilt from an allowlist, never inserted as HTML. Pasted ADO images load through the proxy. Markdown goes through `markdownToHtml`, then the same allowlist. A formatted description is edited in Azure DevOps, because the app would flatten it.
 - **History says what changed** ("Logged 1.5 h", "Moved to Done"), not revision numbers.
@@ -147,7 +147,8 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 ### App shell (`src/components/layout`)
 
 - **Navigation model** (`src/core/constants/navigation.ts`): four tabs (My Work, Inbox, Search, Sprint) and a menu (Queries, Settings, Help). Old routes redirect and keep their query string.
-- **Phone tab bar**: a floating `--sidebar` pill, 64px tall and 12px from the edges, with the active tab filled blue. Anything fixed above it uses `.above-tab-bar`.
+- **Phone tab bar**: a floating `--sidebar` pill, 64px tall and 12px from the edges, with the active tab filled blue. **New** sits in the middle, white, so it's in reach on every screen and never covers a row. Nothing else floats above the bar.
+- **Creating** (`useCreateItem`): one form in the shell, opened from the tab bar or a desktop page header. The new item opens on the screen you're on.
 - **Phone header**: the page title is the phone `<h1>` (page headers are `hidden` below `md`, so each breakpoint has exactly one visible `<h1>`). The profile button shows initials, opens the menu sheet, and gets a red dot when the connection fails.
 - **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.
 - **Motion tokens** (`@theme`): `--ease-standard`, `--ease-emphasized`, `--duration-quick` (150ms), `--duration-moderate` (220ms). Use them as `duration-(--duration-moderate) ease-(--ease-standard)`.

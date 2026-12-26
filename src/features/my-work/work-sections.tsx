@@ -124,15 +124,15 @@ export function WorkSections({
               aria-expanded={showLater}
               aria-controls="later-list"
               onClick={() => setLaterOpen(!showLater)}
-              className="flex min-h-11 w-full items-center gap-2 px-1.5 text-left text-lg font-bold"
+              className="flex min-h-13 w-full items-center gap-2 rounded-xl bg-card px-4 text-left font-bold focus-visible:rounded-xl"
             >
               Other sprints
-              <span className="text-sm font-normal text-muted-foreground tabular-nums">
-                {laterCount}
+              <span className="ms-auto text-sm font-normal text-muted-foreground tabular-nums">
+                {laterCount} item{laterCount === 1 ? '' : 's'}
               </span>
               <ChevronDown
                 className={cn(
-                  'ms-auto size-5 text-muted-foreground transition-transform duration-(--duration-quick)',
+                  'size-5 text-muted-foreground transition-transform duration-(--duration-quick)',
                   showLater && 'rotate-180',
                 )}
                 aria-hidden
@@ -158,11 +158,14 @@ export function WorkSections({
           </div>
         </section>
       ) : (
-        <section aria-labelledby="later-heading" className="space-y-2">
-          <h2 id="later-heading" className="px-1.5 text-lg font-bold">
+        <section
+          aria-labelledby="later-heading"
+          className="flex min-h-13 items-center justify-between gap-2 rounded-xl bg-card px-4"
+        >
+          <h2 id="later-heading" className="font-bold">
             Other sprints
           </h2>
-          <EmptySection>No tasks in other sprints.</EmptySection>
+          <p className="text-sm text-muted-foreground">No tasks</p>
         </section>
       )}
     </>
