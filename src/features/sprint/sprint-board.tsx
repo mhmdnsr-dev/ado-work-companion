@@ -125,13 +125,15 @@ export function SprintBoardView({
                   story={group.story}
                   project={scope.project}
                   onOpen={onOpenStory}
+                  prominent
+                  className="bg-lane-head"
                 />
               ) : (
-                <p className="flex min-h-12 items-center px-4 text-sm font-bold">
+                <p className="flex min-h-12 items-center bg-lane-head px-4 font-bold">
                   {boardStoryName(group)}
                 </p>
               )}
-              <ul className="divide-y divide-border border-t border-border">
+              <ul className="divide-y divide-border">
                 {group.cells[column].map((item) => (
                   <li key={item.id}>
                     <BoardCard
