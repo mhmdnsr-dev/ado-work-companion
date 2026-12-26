@@ -57,4 +57,8 @@ Preference is stored in `localStorage` so Settings restores your last choice. Sa
 
 ## Rate limits
 
-The server limits how often one address can call it, so a leaked link or a broken script can't use up your Azure DevOps quota. Requests to `/api/` are never stored by the service worker.
+The server limits how many requests one person and one network address can send, with a stricter limit on saving a token and on the contact form.
+
+## Caching
+
+Responses from `/api/` are sent with `no-store`, and the service worker never caches them.

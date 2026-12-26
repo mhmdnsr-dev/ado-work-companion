@@ -94,17 +94,17 @@ The details are in [Token and privacy](docs/security.md).
 
 ## Quick start
 
-You need Node.js and npm.
+You need Node.js 20.9 or newer.
 
 ```bash
 git clone https://github.com/mhmdnsr-dev/ado-work-companion.git
 cd ado-work-companion
 npm install
-cp .env.example .env.local   # then set ADO_SESSION_SECRET: openssl rand -base64 32
-npm run dev
+cp .env.example .env.local
+openssl rand -base64 32
 ```
 
-Open <http://localhost:3000>. Every variable, local sign-in and hosting on Cloudflare are in [Configuration and hosting](docs/hosting.md).
+Put the value it prints in `.env.local` as `ADO_SESSION_SECRET`, then run `npm run dev` and open <http://localhost:3000>. Every variable, local sign-in and hosting on Cloudflare are in [Configuration and hosting](docs/hosting.md).
 
 | Command                    | What it does                                                      |
 | -------------------------- | ----------------------------------------------------------------- |
