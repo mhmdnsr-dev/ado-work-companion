@@ -93,6 +93,7 @@ export {
   workItemNudge,
   type WorkItemNudge,
 } from './work-item-nudge';
+export { buildStandupText, lastActiveDay, type StandupDay } from './standup';
 export { pickDefaultTeam, type TeamSprint } from './default-team';
 export {
   buildWorkItemEditPatches,
