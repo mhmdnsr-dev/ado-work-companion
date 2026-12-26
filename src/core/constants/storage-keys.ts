@@ -20,6 +20,7 @@ export const STORAGE_KEYS = {
   SAVED_ITEMS: 'ado.savedItems',
   DAILY_TARGET: 'ado.dailyTarget',
   WORK_DAYS: 'ado.workDays',
+  TASK_TEMPLATES: 'ado.taskTemplates',
   DASHBOARD_TEAM: 'ado.dashboardTeam',
   DASHBOARD_MEMBER: 'ado.dashboardMember',
 } as const;

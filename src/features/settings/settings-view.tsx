@@ -212,7 +212,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 
       <SettingsSection
         title="Local data"
-        description="Clears saved work item filters, collapsed tree groups, sprint picks, your daily target, and your working days and days off on this device. Your connection and theme stay."
+        description="Clears saved work item filters, collapsed tree groups, sprint picks, your daily target, and your working days and days off on this device. Your connection, theme and task templates stay."
         labelledBy="settings-local-data"
       >
         <Button

@@ -33,6 +33,8 @@ export function buildWorkItemsListWiql(params: {
   project: string;
   scope?: WorkItemScope;
   workItemType?: string;
+  /** Any of these types. */
+  workItemTypes?: readonly string[];
   /** open = exclude Closed/Removed; all = no state filter; closed = Closed only */
   stateScope?: 'open' | 'all' | 'closed';
   titleContains?: string;
@@ -48,6 +50,11 @@ export function buildWorkItemsListWiql(params: {
 
   if (params.workItemType && params.workItemType !== 'all') {
     clauses.push(`[System.WorkItemType] = '${escapeWiqlString(params.workItemType)}'`);
+  }
+
+  if (params.workItemTypes?.length) {
+    const names = params.workItemTypes.map((name) => `'${escapeWiqlString(name)}'`);
+    clauses.push(`[System.WorkItemType] IN (${names.join(', ')})`);
   }
 
   const stateScope = params.stateScope ?? 'open';
