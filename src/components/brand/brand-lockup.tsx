@@ -1,32 +1,15 @@
-import Image from 'next/image';
-
 import { APP_INFO } from '@core/constants';
+import { BrandMark } from './brand-mark';
 import { cn } from '@/lib/utils';
 
-const LOCKUP_SRC = '/brand/logo-lockup.png';
-
-interface BrandLockupProps {
-  className?: string;
-  /** Intrinsic display width; height follows aspect ratio (~1408×768). */
-  width?: number;
-  priority?: boolean;
-}
-
-export function BrandLockup({
-  className,
-  width = 320,
-  priority = false,
-}: BrandLockupProps) {
-  const height = Math.round((width * 768) / 1408);
-
+/** The icon with the name beside it. */
+export function BrandLockup({ className }: { className?: string }) {
   return (
-    <Image
-      src={LOCKUP_SRC}
-      alt={APP_INFO.name}
-      width={width}
-      height={height}
-      className={cn('h-auto w-full max-w-full object-contain object-left', className)}
-      priority={priority}
-    />
+    <div className={cn('flex items-center gap-3', className)}>
+      <BrandMark size={52} />
+      <p className="max-w-40 text-[1.375rem] leading-6 font-extrabold tracking-tight">
+        {APP_INFO.name}
+      </p>
+    </div>
   );
 }

@@ -135,10 +135,7 @@ export function HelpView() {
   return (
     <article className="mx-auto w-full max-w-3xl">
       <header className="space-y-4 pb-6 md:pb-10">
-        {/* Smaller on phones: the logo shouldn't push the help itself below the fold. */}
-        <div className="max-w-56 rounded-lg bg-white px-3 py-2 ring-1 ring-border/60 md:max-w-sm">
-          <BrandLockup width={320} priority />
-        </div>
+        <BrandLockup />
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-[1.75rem] leading-9 font-extrabold md:text-4xl">
             Help & About

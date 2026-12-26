@@ -11,6 +11,7 @@
     "dev:local": "ADO_DEV_SIGN_IN=1 next dev --turbopack --hostname 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start",
+    "brand:build": "node scripts/build-brand.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

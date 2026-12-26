@@ -22,7 +22,7 @@ None.
 ## Progress log (dated)
 
 - 2026-12-26: Code structure done. Removed the unused `features/projects` screens, `ui/checkbox`, unused barrel files, the `cmdk` dependency, and an old screenshot in `public/docs`.
-- 2026-12-26: Structure merged (#55). Fresh colours done.
+- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done: icon C, one SVG source.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -36,3 +36,8 @@ None.
 
 - axe on 17 views, phone and desktop, light and dark: 0 violations. No horizontal overflow.
 - `npm run verify` and `npm run test:e2e` pass, with a new test for the hours bar and the reply tag.
+
+### Brand (2026-12-26)
+
+- Rendered with Playwright's Chromium instead of `sharp`: the name needs the app's typeface, and it saves a dependency. The font file in `brand/` is used only by that script.
+- Viewed at 16, 32, 48, 96 and 120px, on white and black, in round and square masks.

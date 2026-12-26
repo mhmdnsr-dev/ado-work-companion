@@ -160,6 +160,7 @@ How the sprint is going, built with the `dataviz` method (form first, colour las
 
 - **Queries**: phones show the library _or_ the open query; `lg` shows both. The library is a searchable folder tree of 52px rows. **Opening a query runs it**; results are standard rows with Show more, and WIQL sits in a disclosure.
 - **Settings**: one card per topic: a bold title, a line on what it does, then the control. Connection shows its health beside the title. Theme is a one-row segmented radio group.
+- **Brand**: the icon is an A crossed by a mint tick, on blue. `public/brand/icon.svg` is the only source: change it, then run `npm run brand:build` to remake every PNG, the favicon and the social image. In the app use `BrandMark` or `BrandLockup`, with no plate behind them.
 - **First-run setup**: a centred logo and page title above one card, without the app's navigation. API version sits in a disclosure, and Reset appears only when there is something to clear.
 - **Help**: public, so it works without the app shell. Sticky pill tabs, one card per section; headings use `scroll-mt-24` so the tabs never cover them.
 - **Offline**: one icon, one sentence, Try again.
