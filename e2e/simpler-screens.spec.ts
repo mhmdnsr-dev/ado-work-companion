@@ -22,6 +22,17 @@ test('creates from the tab bar on any screen, and opens the new item there', asy
   await expect(page.getByRole('heading', { name: 'Check the date label' })).toBeVisible();
 });
 
+test('opens an item made on Settings in My Work', async ({ page }) => {
+  await page.goto('/settings');
+  const tabs = page.getByRole('navigation', { name: 'Primary' });
+  await tabs.getByRole('button', { name: 'New work item' }).click({ timeout: 20_000 });
+  const form = page.getByRole('dialog', { name: 'New work item' });
+  await form.getByLabel('Title').fill('Made on Settings');
+  await form.getByRole('button', { name: /^Create/ }).click();
+  await expect(page).toHaveURL(/\/my-work\?item=9\d\d/);
+  await expect(page.getByRole('heading', { name: 'Made on Settings' })).toBeVisible();
+});
+
 test('shows the comment choices only while writing', async ({ page }) => {
   await page.goto('/my-work?item=101');
   const box = page.getByLabel('Comment on this task');
