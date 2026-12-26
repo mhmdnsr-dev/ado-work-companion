@@ -84,7 +84,9 @@ test.describe('empty sections on My Work', () => {
     });
     await expect(page.getByRole('heading', { name: 'Up next' })).toBeVisible();
     await expect(page.getByText(/^Nothing left to start\. New tasks/)).toBeVisible();
-    await expect(page.getByText('No tasks in other sprints.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Other sprints' })).toContainText(
+      'No tasks',
+    );
   });
 });
 

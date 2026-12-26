@@ -23,7 +23,7 @@ import { SearchBox } from '@/features/search/search-box';
 import { searchRowMeta } from '@/features/search/search-row-meta';
 import { useSearchFilters } from '@/features/search/use-search-filters';
 import { useSearchResults } from '@/features/search/use-search-results';
-import { NewWorkItem } from '@/features/work-items/new-work-item';
+import { useCreateItem } from '@/features/work-items/create-item-provider';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
@@ -77,7 +77,7 @@ function SearchContent({
   const openItem = useOpenItem();
   const search = useSearchFilters(organization, project);
   const { filters, patchFilters, clearFilters, collapsedIds, updateCollapsed } = search;
-  const [createOpen, setCreateOpen] = useState(false);
+  const { create } = useCreateItem();
   const [filterOpen, setFilterOpen] = useState(false);
   const { teamId, assignedTo, displayMode } = filters;
 
@@ -85,7 +85,7 @@ function SearchContent({
     organization,
     project,
     teamId,
-    loadPeople: filterOpen || createOpen || (assignedTo !== '' && assignedTo !== '@Me'),
+    loadPeople: filterOpen || (assignedTo !== '' && assignedTo !== '@Me'),
   });
   const { teams, teamName, stateLookup, typeLookup, people } = options;
 
@@ -136,7 +136,7 @@ function SearchContent({
     <div className="flex flex-col gap-3 md:gap-5">
       <header className="hidden items-center justify-between gap-4 md:flex">
         <h1 className="text-3xl font-extrabold">Search</h1>
-        <Button type="button" className="h-11 px-5" onClick={() => setCreateOpen(true)}>
+        <Button type="button" className="h-11 px-5" onClick={create}>
           <Plus className="size-4" aria-hidden />
           New work item
         </Button>
@@ -318,16 +318,6 @@ function SearchContent({
         onSave={() => void search.saveFilters()}
       />
 
-      <NewWorkItem
-        project={project}
-        options={options}
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        onCreated={(id) => {
-          void refresh();
-          if (id) openItem.open(id);
-        }}
-      />
       <OpenItemSheet project={project} onChanged={() => void refresh()} />
     </div>
   );

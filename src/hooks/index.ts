@@ -7,4 +7,5 @@ export { useMediaQuery } from './use-media-query';
 export { useElementWidth } from './use-element-width';
 export { useLaunchAction, type LaunchAction } from './use-launch-action';
 export { useDailyTarget } from './use-daily-target';
+export { useWorkDayChoices } from './use-work-day-choices';
 export { useOpenItem, type ItemFocus } from './use-open-item';

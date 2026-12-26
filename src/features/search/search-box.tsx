@@ -41,7 +41,7 @@ export function SearchBox({
           onChange={(event) => setTyped(event.target.value)}
           aria-label="Search work items"
           placeholder="Title or ID"
-          className="h-12.5 ps-11.5 pe-12 text-base md:text-base [&::-webkit-search-cancel-button]:hidden"
+          className="h-12.5 ps-11.5 pe-4 text-base not-placeholder-shown:pe-12 md:text-base [&::-webkit-search-cancel-button]:hidden"
         />
         {typed ? (
           <Button
@@ -59,14 +59,14 @@ export function SearchBox({
       <Button
         type="button"
         variant="outline"
-        className="relative h-12.5 w-12.5 shrink-0 gap-2 px-0 md:w-auto md:px-5"
+        className="relative h-12.5 shrink-0 gap-2 px-4 md:px-5"
         onClick={onOpenFilters}
         aria-label={
           filterCount > 0 ? `Open filters, ${filterCount} active` : 'Open filters'
         }
       >
         <SlidersHorizontal className="size-5" aria-hidden />
-        <span className="hidden md:inline">Filters</span>
+        Filter
         {filterCount > 0 ? (
           <span
             aria-hidden

@@ -65,6 +65,20 @@ export function FocusCard({
       ) : null}
 
       <div className="flex flex-1 flex-col gap-3 p-4 pt-3.5 [--icon-cut:var(--primary-soft)] [&_:focus-visible]:ring-primary-foreground [&_:focus-visible]:ring-offset-primary">
+        <button
+          type="button"
+          onClick={() => onOpen(id)}
+          aria-label={`Open ${fieldString(item, 'System.WorkItemType')} ${id}: ${title}`}
+          className="flex min-h-11 flex-1 items-start text-left"
+        >
+          <span
+            dir="auto"
+            className="line-clamp-3 text-xl leading-6.5 font-bold break-words"
+          >
+            {title}
+          </span>
+        </button>
+
         <div className="flex min-h-11 items-center justify-between gap-3">
           <button
             type="button"
@@ -86,20 +100,6 @@ export function FocusCard({
             </p>
           )}
         </div>
-
-        <button
-          type="button"
-          onClick={() => onOpen(id)}
-          aria-label={`Open ${fieldString(item, 'System.WorkItemType')} ${id}: ${title}`}
-          className="flex min-h-11 flex-1 items-start text-left"
-        >
-          <span
-            dir="auto"
-            className="line-clamp-3 text-xl leading-6.5 font-bold break-words"
-          >
-            {title}
-          </span>
-        </button>
 
         {logsHours ? <HoursMeter item={item} onPrimary /> : null}
 
@@ -126,14 +126,10 @@ export function FocusCard({
             type="button"
             onClick={() => onComment(id)}
             aria-label={`Comment on this item. ${commentLabel(item)}`}
-            className={
-              logsHours
-                ? 'grid size-13 shrink-0 place-items-center rounded-full bg-primary-soft focus-visible:rounded-full'
-                : 'flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-primary-soft font-bold focus-visible:rounded-full'
-            }
+            className="flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-primary-soft text-base font-bold focus-visible:rounded-full"
           >
-            <CommentIcon className="size-6" />
-            {logsHours ? null : 'Comment'}
+            <CommentIcon className="size-5" />
+            Comment
           </button>
         </div>
       </div>

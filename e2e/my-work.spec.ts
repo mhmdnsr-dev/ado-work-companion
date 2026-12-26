@@ -126,7 +126,9 @@ test.describe('My Work', () => {
         name: /^Open Bug 102: Fix login, New, From Sprint Before/,
       }),
     ).toBeVisible();
-    await expect(page.getByText('No tasks in other sprints.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Other sprints' })).toContainText(
+      'No tasks',
+    );
   });
 
   test('never looks empty when all my work is in other sprints', async ({ page }) => {
