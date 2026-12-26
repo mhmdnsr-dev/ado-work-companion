@@ -27,3 +27,4 @@ Slice 1a of the My Work redesign: stop saves from losing data, before the task s
 
 - `npm run verify`.
 - `npm run test:e2e`: 45/45, 5 of them new (`e2e/work-item-save.spec.ts`).
+- Real ADO, read-only (2026-12-26): revisions come back oldest first, and skipping to the end returns the newest 8. 8 of 60 checked items have formatted descriptions, the ones a save used to flatten.
