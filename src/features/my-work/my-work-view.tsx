@@ -189,6 +189,8 @@ function MyWorkContent({
     typeLookup: options.typeLookup,
     onOpen: (id: number) => open(id),
     onComment: (id: number) => open(id, 'comments'),
+    onChangeState: (id: number) => setAction({ kind: 'state', id }),
+    onLogTime: (id: number) => setAction({ kind: 'log', id }),
   };
   const sprintOptions = iterations.map((iteration) => ({
     value: iteration.path || iteration.name,

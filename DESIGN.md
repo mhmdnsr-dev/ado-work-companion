@@ -54,6 +54,8 @@ Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. 
 - **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint; **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next, so the screen never looks empty while someone has work.
 - **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the state, hours left, title (3 lines), Log time, and Comment. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid.
 - **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.
+- **Row actions** (`TaskRow`): every row has a ⋯ menu with Log time, Move to, and Comment. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
+- **Menus that open sheets are not modal** (`modal={false}`), so they never hide the page from screen readers.
 - **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
   - **Move to** lists the type's states. It never guesses the next one, because workflows differ.

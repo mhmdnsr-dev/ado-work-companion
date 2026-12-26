@@ -1,6 +1,6 @@
 # my-work-redesign
 
-Branch: one per slice (now feat/task-screen) · Started: 2026-12-26 · Status: in progress
+Branch: one per slice (now feat/row-actions) · Started: 2026-12-26 · Status: in progress
 
 ## Goal
 
@@ -20,6 +20,7 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - **Formatted descriptions are read-only in the app**, with a link to Azure DevOps. Our editor is plain text and would flatten them.
 - **A small Markdown converter instead of a library**: 9 of 40 real long texts were Markdown, all simple. Its output goes through the same allowlist as HTML.
 - **Typed comments are escaped** before sending. Until now "a < b" was sent as raw HTML and could lose text.
+- **Swiping opens a sheet, never saves** (slice 5). Custom workflows have no obvious next state, and a stray swipe must not change anything.
 
 ## Open questions
 
@@ -31,6 +32,7 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - 2026-12-26: Slice 2 built: tokens, typeface, icons, tab bar, menu, sidebar, routes, redirects.
 - 2026-12-26: Slice 2 merged (#45). Slice 3 built: focus cards, story groups, state and log time sheets. Project data and saves moved into shared hooks (`useProjectOptions`, `useWorkItemUpdate`).
 - 2026-12-26: Slice 3 merged (#46). Slice 4 built: the task screen replaces the old sheet, quick update card, and comments panel.
+- 2026-12-26: Slice 4 merged (#47). Release PR from `development` to `main` opened. Slice 5 built: row menu and swipes in My Work. Lists in Search, Inbox, and Sprint still use the tree, which slices 7 and 8 rebuild.
 
 ## Verification evidence
 
@@ -60,3 +62,12 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - axe on 7 views in light and dark: 0 violations. 360px and 1280px: no overflow.
 - Real data, read-only: tasks, bugs, meetings, stories, and Markdown items open without errors.
 - Not tested on real data: sending a comment, because it can notify people.
+
+### Cloudflare check before the release (2026-12-26)
+
+- `cf:build` from a clean copy of `development`, served with `wrangler dev`: pages 200, old routes 307 with the query kept, `/api/dev/sign-in` 404, proxy without a token 401, CSP present, no token or dev flag in the bundle.
+
+### Slice 5 (2026-12-26)
+
+- `npm run test:e2e`: 61/61, 4 of them new (`e2e/row-actions.spec.ts`), with real touch input: swipes, short, vertical, and edge drags, the menu by keyboard and by tap.
+- axe with the menu open and mid-swipe, light and dark: 0 violations.
