@@ -32,7 +32,12 @@ import type {
   ThemePreference,
 } from '@core/types';
 import { createFetchHttpClient, createLocalStorageAdapter } from '@/lib/adapters';
-import { clearPatCookie, fetchPatStatus, savePatCookie } from '@/lib/config-api';
+import {
+  clearPatCookie,
+  fetchPatStatus,
+  savePatCookie,
+  signInFromLocalEnv,
+} from '@/lib/config-api';
 
 /** Live form values — org prefs → localStorage; PAT → HttpOnly cookie via /api/config. */
 export interface LiveConnectionCredentials {
@@ -119,7 +124,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
 
     void (async () => {
-      const persisted = await loadPersistedSettings(storage);
+      let persisted = await loadPersistedSettings(storage);
       const localHealth = await loadConnectionHealth(storage);
 
       // Purge any legacy plaintext PAT from older builds.
@@ -131,6 +136,20 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
         patStatus = await fetchPatStatus();
       } catch {
         patStatus = { hasPat: false };
+      }
+
+      // Next.js drops this branch from production builds.
+      if (
+        process.env.NODE_ENV === 'development' &&
+        !patStatus.hasPat &&
+        !persisted.organization
+      ) {
+        const local = await signInFromLocalEnv().catch(() => null);
+        if (local) {
+          persisted = { ...persisted, ...local };
+          await savePersistedSettings(storage, persisted);
+          patStatus = { hasPat: true };
+        }
       }
 
       if (cancelled) return;

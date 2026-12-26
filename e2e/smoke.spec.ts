@@ -18,6 +18,12 @@ test.describe('configuration gate', () => {
     ).toBeVisible();
   });
 
+  test('local sign-in does not exist in production', async ({ request }) => {
+    const response = await request.post('/api/dev/sign-in');
+    expect(response.status()).toBe(404);
+    expect(response.headers()['set-cookie']).toBeUndefined();
+  });
+
   test('removed configure route returns not found', async ({ request }) => {
     const response = await request.get('/configure', { maxRedirects: 0 });
     expect(response.status()).toBe(404);
