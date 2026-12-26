@@ -257,11 +257,11 @@ export function WorkItemQuickUpdate({
             </p>
             <p className="text-xs text-muted-foreground">
               Remaining{' '}
-              <span className="font-mono text-foreground tabular-nums">
+              <span className="text-foreground tabular-nums">
                 {formatHours(remaining)}h
               </span>{' '}
               · Completed{' '}
-              <span className="font-mono text-foreground tabular-nums">
+              <span className="text-foreground tabular-nums">
                 {formatHours(completed)}h
               </span>
             </p>
@@ -291,7 +291,7 @@ export function WorkItemQuickUpdate({
                   placeholder="0"
                   value={amountDraft}
                   onChange={(event) => setAmountDraft(event.target.value)}
-                  className="h-11 pe-7 text-center font-mono text-base tabular-nums"
+                  className="h-11 pe-7 text-center text-base tabular-nums"
                 />
                 <span
                   aria-hidden
@@ -318,7 +318,7 @@ export function WorkItemQuickUpdate({
                   key={hours}
                   type="button"
                   variant="secondary"
-                  className="touch-target h-11 px-0 font-mono tabular-nums"
+                  className="touch-target h-11 px-0 tabular-nums"
                   aria-label={`Add ${formatHours(hours)} hours`}
                   disabled={pending != null}
                   onClick={() => addToAmount(hours)}
@@ -350,7 +350,7 @@ export function WorkItemQuickUpdate({
                 value={remainingAfterDraft}
                 aria-invalid={!remainingAfterValid}
                 onChange={(event) => setRemainingAfterDraft(event.target.value)}
-                className="h-11 w-20 shrink-0 text-center font-mono tabular-nums"
+                className="h-11 w-20 shrink-0 text-center tabular-nums"
               />
             </div>
           ) : null}
@@ -425,7 +425,7 @@ export function WorkItemQuickUpdate({
                       inputMode="decimal"
                       value={remainingDraft}
                       onChange={(event) => setRemainingDraft(event.target.value)}
-                      className="h-11 font-mono tabular-nums"
+                      className="h-11 tabular-nums"
                     />
                   </div>
                   <Button

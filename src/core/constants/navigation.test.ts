@@ -1,15 +1,27 @@
 import { describe, expect, it } from 'vitest';
 
-import { NAV_ITEMS } from './navigation';
+import { LEGACY_ROUTES, MENU_ITEMS, NAV_ITEMS, TAB_ITEMS } from './navigation';
 
-describe('NAV_ITEMS', () => {
-  it('contains only the focused product destinations', () => {
-    expect(NAV_ITEMS.map(({ id, href }) => ({ id, href }))).toEqual([
-      { id: 'dashboard', href: '/dashboard' },
-      { id: 'work-items', href: '/work-items' },
-      { id: 'queries', href: '/queries' },
-      { id: 'settings', href: '/settings' },
-      { id: 'help', href: '/help' },
+describe('navigation', () => {
+  it('puts the daily screens in tabs and the rest in the menu', () => {
+    expect(TAB_ITEMS.map((item) => item.href)).toEqual([
+      '/my-work',
+      '/inbox',
+      '/search',
+      '/sprint',
     ]);
+    expect(MENU_ITEMS.map((item) => item.href)).toEqual([
+      '/queries',
+      '/settings',
+      '/help',
+    ]);
+  });
+
+  it('sends old links to screens that exist', () => {
+    const current = NAV_ITEMS.map((item) => item.href as string);
+    for (const { source, destination } of LEGACY_ROUTES) {
+      expect(current).not.toContain(source);
+      expect(current).toContain(destination);
+    }
   });
 });

@@ -10,7 +10,13 @@ const navItemIdSchema = z.enum(
 
 const favoritesSchema = z.array(z.string());
 
-const DEFAULT_FAVORITES: NavItemId[] = ['dashboard', 'work-items', 'queries', 'settings'];
+const DEFAULT_FAVORITES: NavItemId[] = ['my-work', 'inbox', 'search', 'sprint'];
+
+/** Favorites saved before the My Work navigation (2026-12). */
+const RENAMED: Record<string, NavItemId> = {
+  dashboard: 'sprint',
+  'work-items': 'my-work',
+};
 
 export async function loadFavorites(storage: StorageAdapter): Promise<NavItemId[]> {
   const raw = await storage.getItem(STORAGE_KEYS.FAVORITES);
@@ -19,9 +25,10 @@ export async function loadFavorites(storage: StorageAdapter): Promise<NavItemId[
   try {
     const parsed = favoritesSchema.safeParse(JSON.parse(raw));
     if (!parsed.success) return [...DEFAULT_FAVORITES];
-    return parsed.data.filter(
-      (id): id is NavItemId => navItemIdSchema.safeParse(id).success,
-    );
+    const ids = parsed.data
+      .map((id) => RENAMED[id] ?? id)
+      .filter((id): id is NavItemId => navItemIdSchema.safeParse(id).success);
+    return [...new Set(ids)];
   } catch {
     return [...DEFAULT_FAVORITES];
   }

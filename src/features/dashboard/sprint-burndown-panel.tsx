@@ -62,7 +62,7 @@ const WorkItemDetailSheet = dynamic(
   { ssr: false },
 );
 
-/** The phone list stays short; the full list lives in Work Items. */
+/** The phone list stays short; the full list lives in Search. */
 const OPEN_WORK_LIMIT = 20;
 
 const TEAM_OVERVIEW = '__team__';
@@ -635,13 +635,13 @@ export function SprintBurndownPanel() {
             <div className="flex items-baseline justify-between gap-2">
               <h2 id="open-work-heading" className="text-sm font-semibold">
                 {isMe ? 'Your open work' : 'Open work'}{' '}
-                <span className="font-mono font-normal text-muted-foreground tabular-nums">
+                <span className="font-normal text-muted-foreground tabular-nums">
                   {openWork.length}
                 </span>
               </h2>
               <Link
-                href="/work-items"
-                className="touch-target flex items-center text-xs font-semibold text-primary hover:underline"
+                href="/search"
+                className="touch-target flex items-center text-xs font-semibold text-action hover:underline"
               >
                 All work items
               </Link>
@@ -666,10 +666,10 @@ export function SprintBurndownPanel() {
                   <p className="text-xs text-muted-foreground">
                     Showing {OPEN_WORK_LIMIT} of {openWork.length}.{' '}
                     <Link
-                      href="/work-items"
-                      className="font-semibold text-primary hover:underline"
+                      href="/search"
+                      className="font-semibold text-action hover:underline"
                     >
-                      See all in Work Items
+                      See all in Search
                     </Link>
                   </p>
                 ) : null}
@@ -708,21 +708,19 @@ export function SprintBurndownPanel() {
               </summary>
               <dl className="grid grid-cols-2 gap-x-4 gap-y-2 pb-4 text-sm">
                 <dt className="text-muted-foreground">Original estimate</dt>
-                <dd className="text-right font-mono tabular-nums">
+                <dd className="text-right tabular-nums">
                   {memberStats.originalEstimateHours}h
                 </dd>
                 <dt className="text-muted-foreground">Avg burndown</dt>
-                <dd className="text-right font-mono tabular-nums">
+                <dd className="text-right tabular-nums">
                   {memberModel.metrics.averageBurndownPerDay}h/day
                 </dd>
                 <dt className="text-muted-foreground">Assigned items</dt>
-                <dd className="text-right font-mono tabular-nums">
-                  {memberStats.totalTasks}
-                </dd>
+                <dd className="text-right tabular-nums">{memberStats.totalTasks}</dd>
                 {memberStats.tasksByType.map((row) => (
                   <Fragment key={row.type}>
                     <dt className="ps-3 text-muted-foreground">{row.type}</dt>
-                    <dd className="text-right font-mono tabular-nums">{row.count}</dd>
+                    <dd className="text-right tabular-nums">{row.count}</dd>
                   </Fragment>
                 ))}
               </dl>

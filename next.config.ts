@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 import withPWAInit from '@ducanh2912/next-pwa';
 
+import { LEGACY_ROUTES } from './src/core/constants/navigation';
+
 /**
  * The PAT is forwarded from the browser to our own Route Handler proxy and must
  * never be cached, logged by an intermediary, or leaked through a referrer.
@@ -93,6 +95,10 @@ const withPWA = withPWAInit({
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  /** Query strings carry over, so shared `?item=` links keep working. */
+  async redirects() {
+    return LEGACY_ROUTES.map((route) => ({ ...route, permanent: false }));
+  },
   async headers() {
     return [
       {

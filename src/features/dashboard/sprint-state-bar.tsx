@@ -72,7 +72,7 @@ export function SprintStateBar({ slices }: { slices: SprintStateSlice[] }) {
             <span className="min-w-0 flex-1 truncate text-muted-foreground">
               {LABELS[slice.category]}
             </span>
-            <span className="font-mono font-semibold text-foreground tabular-nums">
+            <span className="font-semibold text-foreground tabular-nums">
               {slice.count}
             </span>
           </li>

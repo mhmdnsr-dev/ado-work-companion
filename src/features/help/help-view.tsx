@@ -167,7 +167,7 @@ export function HelpView() {
 
       <nav
         aria-label="Help sections"
-        className="safe-top sticky top-0 z-20 -mx-4 flex scrollbar-none gap-2 overflow-x-auto border-y border-border bg-background/85 [mask-image:linear-gradient(to_right,black_88%,transparent)] px-4 py-2 backdrop-blur-md md:mx-0 md:flex-wrap md:border-x-0 md:[mask-image:none] md:px-0"
+        className="sticky top-0 z-20 -mx-4 flex scrollbar-none gap-2 overflow-x-auto border-y border-border bg-background/85 [mask-image:linear-gradient(to_right,black_88%,transparent)] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-md md:mx-0 md:flex-wrap md:border-x-0 md:[mask-image:none] md:px-0"
       >
         {[
           ['connect-heading', 'Connect'],
@@ -228,16 +228,27 @@ export function HelpView() {
           </h2>
           <dl className="space-y-4 text-sm">
             <div>
-              <dt className="font-medium">Dashboard</dt>
+              <dt className="font-medium">My Work</dt>
               <dd className="mt-1 text-muted-foreground">
-                Review sprint progress and jump back into active work.
+                Your open tasks. Open one to change its state, log hours, or comment.
               </dd>
             </div>
             <div>
-              <dt className="font-medium">Work Items</dt>
+              <dt className="font-medium">Inbox</dt>
               <dd className="mt-1 text-muted-foreground">
-                Filter tasks, bugs, and stories. Open an item to update fields, read or
-                add comments, and manage attachments.
+                Work items that mention you, and the ones you follow.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium">Search</dt>
+              <dd className="mt-1 text-muted-foreground">
+                Find any work item in the project, by title, ID, or filter.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-medium">Sprint</dt>
+              <dd className="mt-1 text-muted-foreground">
+                Remaining work and burndown, for you or the whole team.
               </dd>
             </div>
             <div>

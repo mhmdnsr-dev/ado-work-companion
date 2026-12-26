@@ -4,7 +4,7 @@ Shared instructions for every coding agent (Claude Code, Cursor, Codex, …) wor
 
 ## Product
 
-ADO Work Companion is a mobile-first PWA for people with Azure DevOps tasks: update state and remaining hours, comment, attach files, and see sprint progress without the full Boards UI. **Work Items is the most-used screen**, so treat it as the flagship.
+ADO Work Companion is a mobile-first PWA for people with Azure DevOps tasks: update state and remaining hours, comment, attach files, and see sprint progress without the full Boards UI. **My Work is the most-used screen**, so treat it as the flagship.
 
 Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui (new-york, Radix), TanStack Query, React Hook Form + Zod, lucide icons, sonner toasts, `@ducanh2912/next-pwa`.
 
@@ -75,3 +75,21 @@ Branch: feat/<feature-name> · Started: YYYY-MM-DD · Status: in progress
 3. Lighthouse (mobile, navigation) on touched routes: **Accessibility ≥ 0.9, Best Practices ≥ 0.9**. Fix all Critical/Serious a11y failures. Write reports to `.lighthouse/` (gitignored); do not commit them.
 4. Respect `prefers-reduced-motion` (a global rule in `globals.css` already shortens animations; don't fight it).
 5. Keyboard accessible: visible focus, correct ARIA roles (e.g. tree pattern for hierarchies), no keyboard traps.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

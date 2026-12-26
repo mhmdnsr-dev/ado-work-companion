@@ -406,7 +406,9 @@ export async function installAdoMocks(page: Page) {
     const path = decodeURIComponent(url.pathname);
 
     if (path.includes('/_apis/connectiondata')) {
-      return json(route, { authenticatedUser: ALEX });
+      return json(route, {
+        authenticatedUser: { ...ALEX, providerDisplayName: ALEX.displayName },
+      });
     }
 
     if (path.includes('/_apis/wit/workitemtypes/') && path.endsWith('/states')) {

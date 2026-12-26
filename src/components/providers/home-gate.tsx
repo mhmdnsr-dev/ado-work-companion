@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * `/` gate after hydration:
- * - configured (org + PAT in session) → `/dashboard`
+ * - configured (org + PAT in session) → `/my-work`
  * - otherwise → `/settings`
  */
 export function HomeGate() {
@@ -17,7 +17,7 @@ export function HomeGate() {
 
   useEffect(() => {
     if (!hydrated) return;
-    router.replace(isConfigured ? '/dashboard' : '/settings');
+    router.replace(isConfigured ? '/my-work' : '/settings');
   }, [hydrated, isConfigured, router]);
 
   return (

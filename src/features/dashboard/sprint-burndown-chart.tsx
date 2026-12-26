@@ -320,10 +320,10 @@ export function SprintBurndownChart({
               {series.map((point, index) => (
                 <tr key={point.date} className="border-t border-border/70">
                   <td className="px-3 py-1.5">{formatShortDate(point.date)}</td>
-                  <td className="px-3 py-1.5 text-right font-mono tabular-nums">
+                  <td className="px-3 py-1.5 text-right tabular-nums">
                     {remaining[index] != null ? formatHours(remaining[index]!) : '—'}
                   </td>
-                  <td className="px-3 py-1.5 text-right font-mono tabular-nums">
+                  <td className="px-3 py-1.5 text-right tabular-nums">
                     {formatHours(point.idealWork)}
                   </td>
                 </tr>

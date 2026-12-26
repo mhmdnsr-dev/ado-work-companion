@@ -33,6 +33,7 @@ export {
   identityUniqueName,
   isWorkItemLinkRelation,
   listWorkItemAttachments,
+  nameInitials,
   parseAttachmentIdFromUrl,
   parseWorkItemIdFromRelationUrl,
   workItemLinkTypes,

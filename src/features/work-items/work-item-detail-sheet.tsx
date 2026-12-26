@@ -661,9 +661,7 @@ export function WorkItemDetailSheet({
               {item && fieldString(item, 'System.WorkItemType')
                 ? `${fieldString(item, 'System.WorkItemType')} `
                 : 'Work item '}
-              <span className="font-mono tabular-nums">
-                {item?.id ? `#${item.id}` : ''}
-              </span>
+              <span className="tabular-nums">{item?.id ? `#${item.id}` : ''}</span>
             </p>
             <SheetTitle className="line-clamp-2 text-base leading-snug break-words">
               {item ? fieldString(item, 'System.Title') || 'Untitled' : 'Loading…'}
