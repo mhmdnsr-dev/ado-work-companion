@@ -134,7 +134,33 @@ export async function installAdoMocks(page: Page) {
         return route.fulfill({ status: 204 });
       }
       // Newest first, as the app asks for.
-      return json(route, { comments: [...item.comments].reverse() });
+      return json(route, {
+        comments: [...item.comments].reverse().map((comment) => ({
+          ...comment,
+          reactions: Object.entries(comment.reactions ?? {}).map(([type, people]) => ({
+            type,
+            count: people.length,
+            isCurrentUserEngaged: people.some(({ id }) => id === ALEX.id),
+          })),
+        })),
+      });
+    }
+
+    const reaction =
+      /\/workitems\/(\d+)\/comments\/(\d+)\/reactions\/(\w+)(\/users)?$/i.exec(path);
+    if (reaction) {
+      const [, itemId, commentId, type = ''] = reaction;
+      const comment = store[Number(itemId)]?.comments?.find(
+        ({ id }) => id === Number(commentId),
+      );
+      if (!comment) return json(route, { message: 'Comment not found' }, 404);
+      comment.reactions ??= {};
+      const people = comment.reactions[type] ?? [];
+      if (reaction[4]) return json(route, { count: people.length, value: people });
+      const others = people.filter(({ id }) => id !== ALEX.id);
+      const on = route.request().method() === 'PUT';
+      comment.reactions[type] = on ? [...others, ALEX] : others;
+      return json(route, { type, commentId: Number(commentId) });
     }
 
     const revisions = /\/workitems\/(\d+)\/revisions$/i.exec(path);

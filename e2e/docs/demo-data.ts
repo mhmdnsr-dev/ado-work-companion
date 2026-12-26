@@ -53,7 +53,7 @@ interface Demo {
   description?: string;
   /** Hours since the last change. */
   changed?: number;
-  comments?: Array<[who: typeof ME, text: string, hoursAgo: number]>;
+  comments?: Array<[who: typeof ME, text: string, hoursAgo: number, likedBy?: typeof ME]>;
 }
 
 const DEMO: Record<number, [title: string, demo: Demo]> = {
@@ -94,7 +94,7 @@ const DEMO: Record<number, [title: string, demo: Demo]> = {
       description:
         '<p>Show the earliest and latest date under each delivery option. Guests see the estimate for the postcode they typed.</p>',
       comments: [
-        [ME, 'The estimate is on staging for signed-in customers.', 22],
+        [ME, 'The estimate is on staging for signed-in customers.', 22, LINA],
         [
           LINA,
           `${mention} should the date follow the shop language or the phone language?`,
@@ -211,11 +211,12 @@ function build(id: number, title: string, demo: Demo): MockWorkItem {
         url: url(Number(child)),
       })),
     ],
-    comments: demo.comments?.map(([createdBy, text, ago], index) => ({
+    comments: demo.comments?.map(([createdBy, text, ago, likedBy], index) => ({
       id: index + 1,
       text,
       createdBy,
       createdDate: hoursAgo(ago),
+      reactions: likedBy ? { like: [likedBy] } : undefined,
     })),
   };
 }

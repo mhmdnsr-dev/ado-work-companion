@@ -131,7 +131,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 3. **Log time panel**, overlapping the blue. The same `LogTimeForm` as the My Work sheet.
 4. **Long texts**: Description, Repro steps, Acceptance criteria. Each is clamped with Show more, and skipped when empty.
 5. **Child items**, when there are any.
-6. **Comments** (with a coral "Waiting for your reply" until I answer the newest comment that names me) for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones.
+6. **Comments** (with a coral "Waiting for your reply" until I answer the newest comment that names me) for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones. **Reactions** sit under the bubble as counts: tap one to add mine or take it back. The smiley in the bubble opens all six and says who reacted. They show at once and go back if saving fails.
 7. **Disclosures**: Details (the full form), Attachments, Linked items, History. Closed at first; their data loads on opening.
 
 - **The dock** is always at the bottom. Normally it's the comment box; with unsaved details it becomes Discard / Save changes. Never both.

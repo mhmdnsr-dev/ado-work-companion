@@ -1,3 +1,4 @@
+export { COMMENT_REACTIONS, givenReactions, setMyReaction } from './comment-reactions';
 export {
   clearConnectionLocalState,
   emptyClientSettings,

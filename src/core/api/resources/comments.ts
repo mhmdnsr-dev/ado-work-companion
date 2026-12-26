@@ -22,7 +22,8 @@ export async function listWorkItemComments(
     query: {
       $top: options.top ?? 50,
       order: 'desc',
-      $expand: 'renderedText',
+      // The rendered text and the reactions.
+      $expand: 'all',
     },
     signal: options.signal,
     retry: true,
