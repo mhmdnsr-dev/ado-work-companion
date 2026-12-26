@@ -1,17 +1,8 @@
 'use client';
 
 import { useTheme } from 'next-themes';
-import { useMemo, useSyncExternalStore, useState, type ReactNode } from 'react';
-import {
-  Download,
-  Minus,
-  Monitor,
-  Moon,
-  Plus,
-  RotateCcw,
-  Smartphone,
-  Sun,
-} from 'lucide-react';
+import { useMemo, useSyncExternalStore, useState } from 'react';
+import { Download, Monitor, Moon, RotateCcw, Smartphone, Sun } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { STORAGE_KEYS, APP_INFO } from '@core/constants';
@@ -22,8 +13,9 @@ import { usePwaInstall } from '@/components/pwa/pwa-install-provider';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfigurationForm } from '@/features/config';
-import { hoursSourceText, useHoursPerDay } from '@/features/timesheet';
-import { useDailyTarget } from '@/hooks';
+import { SettingsSection } from '@/features/settings/settings-section';
+import { TimesheetSection } from '@/features/settings/timesheet-section';
+import { useDailyTarget, useWorkDayChoices } from '@/hooks';
 import { createLocalStorageAdapter } from '@/lib/adapters';
 import { cn } from '@/lib/utils';
 
@@ -71,6 +63,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
   const [installing, setInstalling] = useState(false);
   const storage = useMemo(() => createLocalStorageAdapter(), []);
   const [, setDailyTarget] = useDailyTarget();
+  const [, saveWorkDays] = useWorkDayChoices();
 
   if (!hydrated) {
     return (
@@ -105,6 +98,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_MEMBER);
       await storage.removeItem(STORAGE_KEYS.NUDGES_DISMISSED);
       setDailyTarget(null);
+      saveWorkDays(null);
       toast.success('Local preferences cleared');
     } catch (error) {
       toast.error(
@@ -170,7 +164,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         </div>
       </SettingsSection>
 
-      <DailyTargetSection />
+      <TimesheetSection />
 
       <SettingsSection
         title="Home screen"
@@ -218,7 +212,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 
       <SettingsSection
         title="Local data"
-        description="Clears saved work item filters, collapsed tree groups, sprint picks, and the daily target on this device. Your connection and theme stay."
+        description="Clears saved work item filters, collapsed tree groups, sprint picks, your daily target, and your working days and days off on this device. Your connection and theme stay."
         labelledBy="settings-local-data"
       >
         <Button
@@ -234,89 +228,5 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         </Button>
       </SettingsSection>
     </div>
-  );
-}
-
-function DailyTargetSection() {
-  const [own, setTarget] = useDailyTarget();
-  const { hours: target, source, loading } = useHoursPerDay();
-  const step = (delta: number) => setTarget(Math.min(24, Math.max(0.5, target + delta)));
-  return (
-    <SettingsSection
-      title="Timesheet"
-      description="Hours to log per day. It follows your sprint capacity in Azure DevOps, unless you set your own number on this device."
-      labelledBy="settings-timesheet"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <p className="font-semibold">Daily target</p>
-        <div className="flex items-center gap-1">
-          <Button
-            type="button"
-            variant="secondary"
-            size="icon"
-            className="size-11"
-            aria-label="Half an hour less"
-            disabled={loading || target <= 0.5}
-            onClick={() => step(-0.5)}
-          >
-            <Minus className="size-4" />
-          </Button>
-          <output aria-live="polite" className="w-16 text-center font-bold tabular-nums">
-            {loading ? '–' : target} h
-          </output>
-          <Button
-            type="button"
-            variant="secondary"
-            size="icon"
-            className="size-11"
-            aria-label="Half an hour more"
-            disabled={loading || target >= 24}
-            onClick={() => step(0.5)}
-          >
-            <Plus className="size-4" />
-          </Button>
-        </div>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground">
-        {loading
-          ? 'Looking up your sprint capacity…'
-          : `${target} hours a day is ${hoursSourceText(source)}.`}
-      </p>
-      {own !== null ? (
-        <Button
-          type="button"
-          variant="outline"
-          className="mt-3 h-11 w-full sm:w-auto"
-          onClick={() => setTarget(null)}
-        >
-          Use my sprint capacity
-        </Button>
-      ) : null}
-    </SettingsSection>
-  );
-}
-
-/** One settings card: what it's about, a line on what it does, then the control. */
-function SettingsSection({
-  title,
-  description,
-  labelledBy,
-  children,
-}: {
-  title: string;
-  description?: string;
-  labelledBy: string;
-  children: ReactNode;
-}) {
-  return (
-    <section aria-labelledby={labelledBy} className="rounded-xl bg-card p-5">
-      <h2 id={labelledBy} className="text-lg font-bold">
-        {title}
-      </h2>
-      {description ? (
-        <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
-      ) : null}
-      <div className="mt-4">{children}</div>
-    </section>
   );
 }

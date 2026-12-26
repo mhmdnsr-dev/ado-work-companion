@@ -1,16 +1,7 @@
 import type { DateRange } from '../types/metadata';
+import { DEFAULT_WORKING_DAYS, WEEKDAYS } from './work-days';
 
 const DAY = 86_400_000;
-const WEEKDAYS = [
-  'sunday',
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-];
-const DEFAULT_WORKING_DAYS = WEEKDAYS.slice(1, 6);
 
 /** A date-only ADO value ("2026-10-01T00:00:00Z") as a day number. */
 const adoDay = (iso?: string | null) => Math.floor(Date.parse(iso ?? '') / DAY);

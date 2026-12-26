@@ -9,7 +9,7 @@ import { Disclosure } from '@/features/work-items/disclosure';
 /** The sum behind "your time", for anyone who wants to check it. */
 export function SprintTimeDetails({
   time,
-  capacity: { hoursPerDay, hoursSource },
+  capacity: { hoursPerDay, hoursSource, ownWorkingDays },
 }: {
   time: SprintTimeLeft;
   capacity: SprintCapacity;
@@ -22,7 +22,9 @@ export function SprintTimeDetails({
       <div className="space-y-2 text-sm text-muted-foreground">
         <p>{timeSum(time, hoursPerDay)}.</p>
         <p>
-          Only your team’s working days count.
+          {ownWorkingDays
+            ? 'Only the working days you set in Settings count.'
+            : 'Only your team’s working days count.'}
           {time.daysOff > 0
             ? ` ${counted(time.daysOff, 'day', 'days')} off not counted.`
             : ''}{' '}
@@ -32,7 +34,7 @@ export function SprintTimeDetails({
           href="/settings"
           className="inline-flex min-h-11 items-center font-bold text-action underline"
         >
-          Change hours per day
+          Change my hours and days
         </Link>
       </div>
     </Disclosure>
