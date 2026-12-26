@@ -15,15 +15,16 @@ The order is a suggestion: small, useful things for the daily work first, then t
 
 ## Later
 
-| Idea                                                    | Size | Impact | Summary                                                                   |
-| ------------------------------------------------------- | ---- | ------ | ------------------------------------------------------------------------- |
-| [Native mobile app](native-mobile-app.md)               | XL   | high   | Expo app reusing `src/core`, with widgets, share extension and biometrics |
-| [Microsoft sign-in](microsoft-sign-in.md)               | L    | high   | Sign in with a work account instead of a token                            |
-| [Offline update queue](offline-update-queue.md)         | L    | high   | Read saved items offline and queue edits until back online                |
-| [Sprint capacity for a team](sprint-capacity.md)        | M    | medium | Everyone's remaining hours against their time left                        |
-| [Sprint task templates](sprint-task-templates.md)       | M    | medium | Create my recurring sprint tasks from a saved template                    |
-| [Change several items at once](change-several-items.md) | M    | medium | Move, reassign or change the sprint of a selection                        |
-| [Share target](share-target.md)                         | S    | medium | Share phone screenshots straight to an item (Android)                     |
+| Idea                                             | Size | Impact | Summary                                                                   |
+| ------------------------------------------------ | ---- | ------ | ------------------------------------------------------------------------- |
+| [Native mobile app](native-mobile-app.md)        | XL   | high   | Expo app reusing `src/core`, with widgets, share extension and biometrics |
+| [Microsoft sign-in](microsoft-sign-in.md)        | L    | high   | Sign in with a work account instead of a token                            |
+| [Offline update queue](offline-update-queue.md)  | L    | high   | Read saved items offline and queue edits until back online                |
+| [Sprint capacity for a team](sprint-capacity.md) | M    | medium | Everyone's remaining hours against their time left                        |
+| [Ask for a review](ask-for-review.md)            | S    | medium | Move a task and mention the reviewer in one step                          |
+| [Weekly summary](weekly-summary.md)              | S    | medium | The week's hours and finished work, as text to share                      |
+| [Templates on every device](shared-templates.md) | M    | low    | Keep task templates in Azure DevOps so a team can share them              |
+| [Share target](share-target.md)                  | S    | medium | Share phone screenshots straight to an item (Android)                     |
 
 ## Someday
 
@@ -38,8 +39,13 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 
 ## Shipped
 
+- Task templates (2026-12), kept on the device. Filling up to a total number of hours was left out; it shows whether the tasks fit in your time instead.
+- Changing several items at once (2026-12), with a visible Select button instead of press and hold.
+- Working days and days off in Settings (2026-12), from Azure DevOps until changed.
+- Reply from the Inbox (2026-12).
+- Follow and unfollow (2026-12), the same follow as on the Azure DevOps site.
 - My sprint capacity (2026-12), as "Your hours" in Sprint > Progress.
-- Pinned items and opened items (2026-12), at the top of Search. Kept on the device; following in ADO was left out because it sends notifications.
+- Pinned items and opened items (2026-12), at the top of Search. Kept on the device.
 - Standup summary (2026-12): last active day, today and blocked, as text to copy or share.
 - Nudges for stuck work (2026-12): blocked, no hours left, or quiet for 4 days. Due dates and a blocked setting per team were left out.
 - Sprint board (2026-12), in the Sprint tab. Moving is a sheet, not dragging.

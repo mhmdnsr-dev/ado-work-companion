@@ -1,6 +1,6 @@
 # change-several
 
-Branch: feat/change-several · Started: 2026-12-27 · Status: in progress
+Branch: feat/change-several · Started: 2026-12-27 · Status: shipped (2026-12-27)
 
 ## Goal
 

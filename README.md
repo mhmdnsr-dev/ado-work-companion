@@ -62,6 +62,8 @@
 - **Standup summary:** your last active day, today and what's blocked, ready to paste into a chat.
 - **Follow** any task or User Story, as on the Azure DevOps site, and see its news in the Inbox.
 - **Your hours and days** come from Azure DevOps: daily target, working days and days off. Change any of them on your device.
+- **Change several items at once:** move, reschedule or assign a selection, with a preview and one Undo.
+- **Task templates:** add the tasks a User Story always needs in one go, and see whether they fit in your sprint.
 - **Pinned items** at the top of Search, with the ones you opened last.
 - **Nudges** on tasks that look stuck: blocked, out of hours, or quiet for days.
 - **Swipe** a task to move it or log time.
