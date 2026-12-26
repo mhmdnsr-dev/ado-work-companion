@@ -1,6 +1,6 @@
 # standup
 
-Branch: feat/standup · Started: 2026-12-26 · Status: in progress
+Branch: feat/standup · Started: 2026-12-26 · Status: shipped (2026-12-26)
 
 ## Goal
 

@@ -6,7 +6,12 @@ import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, FolderKanban, Megaphone, Plus, RefreshCw } from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
-import { buildMyWork, currentIterationPaths, workItemStateCategory } from '@core/domain';
+import {
+  buildMyWork,
+  currentIterationPaths,
+  recentlyEndedIterations,
+  workItemStateCategory,
+} from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { AppBarActions } from '@/components/layout/app-bar-actions';
 import { useConnection } from '@/components/providers';
@@ -121,6 +126,7 @@ function MyWorkContent({
         ? buildMyWork({
             ...data,
             currentIterations: currentIterationPaths(iterations),
+            endedIterations: recentlyEndedIterations(iterations),
             stateLookup,
           })
         : null,

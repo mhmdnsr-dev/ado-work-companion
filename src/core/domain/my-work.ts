@@ -18,8 +18,10 @@ export interface MyWorkGroup {
 export interface MyWork {
   /** Started work from any sprint: one card each. */
   focus: WorkItem[];
-  /** Not started, in a sprint that is running now. */
+  /** Not started, in a sprint that is running now or has only just ended. */
   next: MyWorkGroup[];
+  /** IDs in `next` left over from the sprint that just ended. */
+  leftover: ReadonlySet<number>;
   /** Not started, in any other sprint or none. */
   later: MyWorkGroup[];
   /** Remaining hours across `next`. */
@@ -56,6 +58,24 @@ export function currentIterationPaths(
     if (current) paths.add(path || name);
   }
   return paths;
+}
+
+/** Long enough to cover a sprint, so older leftovers don't pile up. */
+const RECENT_DAYS = 14;
+
+/** Sprints that ended in the last two weeks, with the day each one ended. */
+export function recentlyEndedIterations(
+  iterations: ReadonlyArray<IterationCandidate>,
+  now: Date = new Date(),
+): Map<string, number> {
+  const today = dayNumber(now);
+  const ended = new Map<string, number>();
+  for (const { name, path, attributes } of iterations) {
+    const finish = Math.floor(Date.parse(attributes?.finishDate ?? '') / 86_400_000);
+    // NaN fails both comparisons, so undated sprints stay out.
+    if (finish < today && finish >= today - RECENT_DAYS) ended.set(path || name, finish);
+  }
+  return ended;
 }
 
 /** "Shop\\Team A\\Sprint 12" → "Sprint 12". */
@@ -99,27 +119,38 @@ export function buildMyWork(params: {
   items: WorkItem[];
   parents: ReadonlyMap<number, WorkItem>;
   currentIterations: ReadonlySet<string>;
+  /** From `recentlyEndedIterations`. */
+  endedIterations?: ReadonlyMap<string, number>;
   stateLookup?: WorkItemStateLookup;
 }): MyWork {
-  const { items, parents, currentIterations, stateLookup } = params;
+  const { items, parents, currentIterations, endedIterations, stateLookup } = params;
   // A story of mine that holds my tasks is their heading, not one more task.
   const headings = new Set(items.map(getWorkItemParentId));
   const inSprint = (item: WorkItem) =>
     currentIterations.has(fieldString(item, 'System.IterationPath'));
 
   const focus: WorkItem[] = [];
-  const next: WorkItem[] = [];
-  const later: WorkItem[] = [];
+  const waiting: WorkItem[] = [];
   for (const item of items) {
     if (item.id != null && headings.has(item.id)) continue;
     const category = workItemStateCategory(item, stateLookup);
     if (category === 'inProgress' || category === 'resolved') focus.push(item);
-    else if (category === 'proposed') {
-      // With no dated sprint to go by, everything is simply next.
-      if (currentIterations.size === 0 || inSprint(item)) next.push(item);
-      else later.push(item);
-    }
+    else if (category === 'proposed') waiting.push(item);
   }
+
+  // Tasks nobody moved after a sprint ended are usually still what's next. Only
+  // from the last sprint that has some of mine: teams end theirs on different days.
+  const endedOn = (item: WorkItem) =>
+    inSprint(item)
+      ? undefined
+      : endedIterations?.get(fieldString(item, 'System.IterationPath'));
+  const lastEnd = Math.max(...waiting.map((item) => endedOn(item) ?? -Infinity));
+  const isLeftover = (item: WorkItem) => endedOn(item) === lastEnd;
+  // With no dated sprint to go by, everything is simply next.
+  const isNext = (item: WorkItem) =>
+    currentIterations.size === 0 || inSprint(item) || isLeftover(item);
+  const next = waiting.filter(isNext);
+  const later = waiting.filter((item) => !isNext(item));
 
   const resolved = (item: WorkItem) =>
     Number(workItemStateCategory(item, stateLookup) === 'resolved');
@@ -133,6 +164,7 @@ export function buildMyWork(params: {
   return {
     focus,
     next: groupByStory(next, parents),
+    leftover: new Set(next.filter(isLeftover).map((item) => item.id!)),
     later: groupByStory(later, parents),
     nextHours:
       Math.round(
