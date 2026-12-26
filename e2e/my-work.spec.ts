@@ -97,6 +97,38 @@ test.describe('My Work', () => {
     ).toBeInViewport();
   });
 
+  test('keeps unstarted tasks from the sprint that just ended', async ({ page }) => {
+    const yesterday = new Date(Date.now() - 86_400_000).toISOString();
+    await open(page, (store) => {
+      store[102]!.fields['System.IterationPath'] = 'Mock Project\\Sprint Before';
+    });
+    await page.route('**/classificationnodes/iterations**', (route) =>
+      route.fulfill({
+        json: {
+          id: 1,
+          name: 'Mock Project',
+          structureType: 'iteration',
+          children: [
+            { id: 2, name: 'Sprint Current', attributes: { timeFrame: 'current' } },
+            {
+              id: 3,
+              name: 'Sprint Before',
+              attributes: { startDate: '2026-01-01T00:00:00Z', finishDate: yesterday },
+            },
+          ],
+        },
+      }),
+    );
+    await page.reload();
+    const next = page.getByRole('region', { name: 'Up next' });
+    await expect(
+      next.getByRole('button', {
+        name: /^Open Bug 102: Fix login, New, From Sprint Before/,
+      }),
+    ).toBeVisible();
+    await expect(page.getByText('No tasks in other sprints.')).toBeVisible();
+  });
+
   test('never looks empty when all my work is in other sprints', async ({ page }) => {
     await open(page, (store) => {
       for (const id of [101, 102]) {
