@@ -10,9 +10,10 @@ import { cn } from '@/lib/utils';
 interface AppSidebarProps {
   className?: string;
   onNavigate?: () => void;
+  newMentions?: number;
 }
 
-export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
+export function AppSidebar({ className, onNavigate, newMentions = 0 }: AppSidebarProps) {
   return (
     <aside
       className={cn(
@@ -32,7 +33,12 @@ export function AppSidebar({ className, onNavigate }: AppSidebarProps) {
       <ScrollArea className="flex-1 px-2 py-3">
         <nav className="flex flex-col gap-1" aria-label="Main">
           {TAB_ITEMS.map((item) => (
-            <NavLink key={item.id} item={item} onNavigate={onNavigate} />
+            <NavLink
+              key={item.id}
+              item={item}
+              onNavigate={onNavigate}
+              count={item.id === 'inbox' ? newMentions : 0}
+            />
           ))}
           <Separator className="my-3 bg-sidebar-border" />
           {MENU_ITEMS.map((item) => (

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { WorkItemsView } from '@/features/work-items';
+import { SearchView } from '@/features/search';
 
 export const metadata: Metadata = {
   title: 'Search',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function SearchPage() {
-  return <WorkItemsView view="search" />;
+  return <SearchView />;
 }

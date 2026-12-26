@@ -44,6 +44,16 @@ export {
   type WorkItemAttachment,
 } from './work-items';
 export {
+  commentPreview,
+  followedEntry,
+  isNewEntry,
+  markSeen,
+  mentionEntry,
+  parseInboxSeen,
+  type InboxEntry,
+  type InboxSeen,
+} from './inbox';
+export {
   DEFAULT_DAILY_TARGET,
   buildTimesheetWiql,
   changedSince,

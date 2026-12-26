@@ -2,12 +2,7 @@
 
 import { Ellipsis } from 'lucide-react';
 
-import {
-  fieldNumber,
-  fieldString,
-  iterationLabel,
-  type WorkItemTypeLookup,
-} from '@core/domain';
+import { fieldString, iterationLabel, type WorkItemTypeLookup } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon, MoveIcon } from '@/components/icons';
 import {
@@ -18,7 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SwipeRow, type SwipeAction } from '@/features/my-work/swipe-row';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
-import { formatHours, workItemTypeVisual } from '@/features/work-items/work-item-visuals';
+import { WorkItemRow } from '@/features/work-items/work-item-row';
 
 export interface TaskRowActions {
   onOpen: (id: number) => void;
@@ -46,15 +41,8 @@ export function TaskRow({
   showSprint: boolean;
 } & TaskRowActions) {
   const id = item.id!;
-  const type = fieldString(item, 'System.WorkItemType');
-  const TypeIcon = workItemTypeVisual(
-    type,
-    typeLookup.get(type.trim().toLowerCase()),
-  ).icon;
-  const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
   const title = fieldString(item, 'System.Title') || 'Untitled';
   const state = fieldString(item, 'System.State');
-  const sprint = showSprint ? iterationLabel(item) : '';
 
   const move: SwipeAction = {
     label: 'Move to',
@@ -76,42 +64,12 @@ export function TaskRow({
   return (
     <SwipeRow toRight={move} toLeft={logsHours ? log : comment}>
       <div className="flex items-center">
-        <button
-          type="button"
-          onClick={() => onOpen(id)}
-          aria-label={[
-            `Open ${type} ${id}: ${title}`,
-            state,
-            sprint,
-            remaining == null ? null : `${formatHours(remaining)} hours left`,
-          ]
-            .filter(Boolean)
-            .join(', ')}
-          className="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2.5 ps-4 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-action [--icon-cut:var(--accent)]">
-            <TypeIcon className="size-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span
-              dir="auto"
-              className="line-clamp-2 text-[0.9375rem] leading-5 font-semibold break-words"
-            >
-              {title}
-            </span>
-            <span className="mt-0.5 block text-[0.8125rem] leading-4.5 text-muted-foreground">
-              {[state, sprint].filter(Boolean).join(' · ')}
-            </span>
-          </span>
-          {remaining == null ? null : (
-            <span className="shrink-0 text-[0.8125rem] font-semibold text-muted-foreground">
-              <span className="text-lg font-bold text-foreground tabular-nums">
-                {formatHours(remaining)}
-              </span>{' '}
-              h
-            </span>
-          )}
-        </button>
+        <WorkItemRow
+          item={item}
+          typeLookup={typeLookup}
+          meta={[state, showSprint ? iterationLabel(item) : '']}
+          onOpen={onOpen}
+        />
         {/* Not modal: its items open sheets, which a closing modal menu would hide. */}
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>

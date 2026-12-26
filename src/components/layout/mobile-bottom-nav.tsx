@@ -9,7 +9,7 @@ import { getNavIcon } from '@/components/layout/nav-icons';
 import { cn } from '@/lib/utils';
 
 /** The four daily screens, floating within thumb reach. */
-export function MobileBottomNav() {
+export function MobileBottomNav({ newMentions }: { newMentions: number }) {
   const pathname = usePathname();
 
   return (
@@ -24,8 +24,13 @@ export function MobileBottomNav() {
             key={item.id}
             href={item.href}
             aria-current={active ? 'page' : undefined}
+            aria-label={
+              item.id === 'inbox' && newMentions > 0
+                ? `${item.label}, ${newMentions} new`
+                : undefined
+            }
             className={cn(
-              'flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] text-xs leading-4 font-semibold transition-colors duration-(--duration-moderate) ease-(--ease-standard) focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar',
+              'relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] text-xs leading-4 font-semibold transition-colors duration-(--duration-moderate) ease-(--ease-standard) focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar',
               active
                 ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'
                 : '[--icon-cut:var(--sidebar)] active:bg-sidebar-accent',
@@ -33,6 +38,14 @@ export function MobileBottomNav() {
           >
             {createElement(getNavIcon(item.icon), { className: 'size-[21px]' })}
             <span className="max-w-full truncate">{item.label}</span>
+            {item.id === 'inbox' && newMentions > 0 ? (
+              <span
+                aria-hidden
+                className="absolute top-1 right-[calc(50%-1.375rem)] grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary-foreground px-1 text-[11px] leading-none font-bold text-primary tabular-nums"
+              >
+                {newMentions > 9 ? '9+' : newMentions}
+              </span>
+            ) : null}
           </Link>
         );
       })}
