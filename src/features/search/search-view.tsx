@@ -9,8 +9,7 @@ import { adoQueryKeys } from '@core/constants';
 import {
   buildWorkItemHierarchy,
   collectHierarchyParentIds,
-  fieldString,
-  identityDisplayName,
+  openedToShow,
   identityUniqueName,
 } from '@core/domain';
 import { useConnection } from '@/components/providers';
@@ -19,12 +18,15 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { activeFilterChips } from '@/features/search/active-filters';
 import { ResultsToolbar } from '@/features/search/results-toolbar';
+import { SavedSections } from '@/features/search/saved-sections';
 import { SearchBox } from '@/features/search/search-box';
+import { searchRowMeta } from '@/features/search/search-row-meta';
 import { useSearchFilters } from '@/features/search/use-search-filters';
 import { useSearchResults } from '@/features/search/use-search-results';
 import { NewWorkItem } from '@/features/work-items/new-work-item';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
+import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { WorkItemFilterChips } from '@/features/work-items/work-item-filter-chips';
 import { WorkItemFiltersSheet } from '@/features/work-items/work-item-filters-sheet';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
@@ -112,13 +114,17 @@ function SearchContent({
     () => new Set(results.data?.contextIds ?? []),
     [results.data?.contextIds],
   );
+  // The empty box lists pinned and opened items first; don't repeat them below.
+  const saved = useSavedItems();
+  const above = recent ? [...saved.pinned, ...openedToShow(saved)] : [];
+  const rows = items.filter((item) => !above.includes(item.id ?? 0));
   const roots = useMemo(() => buildWorkItemHierarchy(items).roots, [items]);
   const parentIds = useMemo(() => collectHierarchyParentIds(roots), [roots]);
   const allCollapsed =
     parentIds.length > 0 && parentIds.every((id) => collapsedIds.has(id));
   const tree = displayMode === 'hierarchy';
   const shown = search.pages * PAGE[displayMode];
-  const hidden = Math.max(0, (tree ? roots.length : items.length) - shown);
+  const hidden = Math.max(0, (tree ? roots.length : rows.length) - shown);
   const matched = items.filter((item) => !contextIds.has(item.id ?? 0)).length;
   const count = `${matched}${results.data?.capped ? '+' : ''} work item${matched === 1 ? '' : 's'}`;
 
@@ -153,6 +159,15 @@ function SearchContent({
         </Alert>
       ) : null}
 
+      {recent ? (
+        <SavedSections
+          project={project}
+          typeLookup={typeLookup}
+          stateLookup={stateLookup}
+          onOpen={openItem.open}
+        />
+      ) : null}
+
       <ResultsToolbar
         recent={recent}
         status={
@@ -167,7 +182,7 @@ function SearchContent({
         allCollapsed={tree && parentIds.length > 0 ? allCollapsed : null}
         onToggleAll={() => updateCollapsed(new Set(allCollapsed ? [] : parentIds))}
         refreshing={results.isFetching}
-        onRefresh={() => void results.refetch()}
+        onRefresh={() => void refresh()}
       />
 
       {results.isError ? (
@@ -182,7 +197,7 @@ function SearchContent({
       ) : items.length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title={recent ? 'Nothing recent' : 'No work items match'}
+          title={recent ? 'No recent activity' : 'No work items match'}
           description={
             recent
               ? 'Type a title or an ID above to find any work item.'
@@ -237,23 +252,22 @@ function SearchContent({
               stateLookup={stateLookup}
               typeLookup={typeLookup}
             />
+          ) : rows.length === 0 ? (
+            <p className="rounded-xl bg-card px-4 py-3.5 text-sm text-muted-foreground">
+              Your other recent items are all listed above.
+            </p>
           ) : (
             <ul
               aria-label="Work items"
               className="divide-y divide-border overflow-hidden rounded-xl bg-card"
             >
-              {items.slice(0, shown).map((item) => (
+              {rows.slice(0, shown).map((item) => (
                 <li key={item.id} className="flex">
                   <WorkItemRow
                     item={item}
                     typeLookup={typeLookup}
                     stateLookup={stateLookup}
-                    meta={[
-                      String(item.id),
-                      fieldString(item, 'System.State'),
-                      identityDisplayName(item.fields?.['System.AssignedTo']) ||
-                        'Unassigned',
-                    ]}
+                    meta={searchRowMeta(item)}
                     onOpen={openItem.open}
                     className="pe-4"
                   />

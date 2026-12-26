@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
   WORK_ITEM_TREE_COLLAPSED: 'ado.workItemTreeCollapsed',
   INBOX_SEEN: 'ado.inboxSeen',
   NUDGES_DISMISSED: 'ado.nudgesDismissed',
+  SAVED_ITEMS: 'ado.savedItems',
   DAILY_TARGET: 'ado.dailyTarget',
   DASHBOARD_TEAM: 'ado.dashboardTeam',
   DASHBOARD_MEMBER: 'ado.dashboardMember',
