@@ -1,5 +1,10 @@
 import type { IdentityRef, JsonPatchOperation, WorkItem } from '../types/work-items';
-import { fieldNumber, fieldString, fieldValue, identityUniqueName } from './work-items';
+import {
+  fieldNumber,
+  fieldString,
+  fieldValue,
+  identityUniqueName,
+} from './work-item-fields';
 
 /** The full edit form, as the strings its inputs hold. */
 export interface WorkItemFormValues {

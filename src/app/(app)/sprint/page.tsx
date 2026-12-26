@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { DashboardView } from '@/features/dashboard';
+import { SprintView } from '@/features/sprint';
 
 export const metadata: Metadata = {
   title: 'Sprint',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function SprintPage() {
-  return <DashboardView />;
+  return <SprintView />;
 }

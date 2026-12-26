@@ -19,12 +19,12 @@ Most people use the app on their phone, usually as the installed PWA. Every chan
 
 ## Commands
 
-| Command            | Use                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| `npm run dev`      | Dev server (Turbopack)                                                                        |
-| `npm run verify`   | typecheck + lint + prettier check + Vitest. Must pass before every commit                     |
-| `npm run test:e2e` | Playwright (builds and serves prod on port 3456; ADO is mocked in `e2e/support/ado-mocks.ts`) |
-| `npm run format`   | Prettier write (Tailwind class sorting included)                                              |
+| Command            | Use                                                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`      | Dev server (Turbopack)                                                                                                |
+| `npm run verify`   | typecheck + lint + prettier check + Vitest. Must pass before every commit                                             |
+| `npm run test:e2e` | Playwright (builds and serves prod on port 3456; ADO is mocked in `e2e/support/ado-mocks.ts`, data in `mock-data.ts`) |
+| `npm run format`   | Prettier write (Tailwind class sorting included)                                                                      |
 
 ## Architecture
 
@@ -32,6 +32,9 @@ Most people use the app on their phone, usually as the installed PWA. Every chan
 - `src/features/<feature>/`: screen-level React (views, sheets, dialogs). Import via `@/features/...`.
 - `src/components/ui/`: shadcn primitives. Prefer extending with variants over forking. `src/components/shared|layout|providers`: app-level building blocks.
 - `src/app/`: routes only; `(app)` routes require a configured connection, `(setup)` routes do not. `src/app/api/ado/[...path]` proxies ADO and reads the PAT from an encrypted HttpOnly cookie. **Never expose, log, or persist a PAT client-side.**
+- **File size: 500 lines at most**, for every `ts`, `tsx`, `js`, and `mjs` file, tests included. ESLint (`max-lines`) fails `npm run verify` above that. Never raise the limit or disable the rule: split by responsibility. Aim for under 300 in new files.
+  - Data loading and state go in a `use-*.ts` hook, each screen section in its own component, and stored preferences in a small helper. The view file only puts them together.
+  - Reuse before adding: `useOpenItem` (the item in the URL), `OpenItemSheet` (the task screen on any list), `NewWorkItem` (floating button and create form), `useProjectOptions` (types, people, sprints).
 - Theme tokens are oklch CSS variables in `src/app/globals.css` (light `:root` + `.dark`), surfaced to Tailwind via `@theme inline`. Use tokens, never raw hex, in components.
 
 ## Design

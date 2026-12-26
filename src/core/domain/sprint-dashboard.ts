@@ -1,5 +1,5 @@
 import type { WorkItem } from '../types/work-items';
-import { fieldNumber, fieldString } from './work-items';
+import { fieldNumber, fieldString } from './work-item-fields';
 import {
   getWorkItemChildIds,
   workItemStateCategory,

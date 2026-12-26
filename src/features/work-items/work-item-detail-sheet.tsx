@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
@@ -19,6 +18,7 @@ import {
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TaskScreen } from '@/features/work-items/task-screen';
+import { useOpenItem } from '@/hooks';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 
 function useWorkItem(id: number, project: string) {
@@ -54,10 +54,7 @@ export function WorkItemDetailSheet({
 }) {
   const { settings } = useConnection();
   const organization = settings.organization;
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const focus = searchParams.get('focus');
+  const { focus, open: openItem } = useOpenItem();
   const id = workItemId ?? 0;
   const [dirty, setDirty] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -73,18 +70,11 @@ export function WorkItemDetailSheet({
   const parentId = item ? getWorkItemParentId(item) : null;
   // A parent the token can't read simply isn't shown.
   const storyQuery = useWorkItem(parentId ?? 0, project);
-  const { people, iterations } = useProjectOptions({
+  const { people, iterationOptions } = useProjectOptions({
     organization,
     project,
     loadPeople: open,
   });
-
-  function openItem(next: number) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set('item', String(next));
-    params.delete('focus');
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
-  }
 
   return (
     <Sheet open={open} onOpenChange={(next) => !next && requestClose()}>
@@ -100,11 +90,7 @@ export function WorkItemDetailSheet({
             story={storyQuery.data?.data ?? null}
             project={project}
             people={people}
-            iterations={iterations.map((iteration) => ({
-              value: iteration.path || iteration.name,
-              label: iteration.name,
-              description: iteration.path,
-            }))}
+            iterations={iterationOptions}
             initialTarget={focus === 'story' ? 'story' : 'item'}
             focusComments={focus !== null}
             onChanged={onChanged}

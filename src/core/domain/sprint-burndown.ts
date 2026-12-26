@@ -3,7 +3,7 @@
  * @see https://learn.microsoft.com/en-us/azure/devops/report/powerbi/sample-boards-sprintburndown
  */
 
-import { fieldNumber, fieldString } from './work-items';
+import { fieldNumber, fieldString } from './work-item-fields';
 import type { WorkItem } from '../types/work-items';
 import type { IdentityRef } from '../types/work-items';
 export interface AnalyticsODataResponse<T> {

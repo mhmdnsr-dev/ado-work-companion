@@ -1,5 +1,5 @@
 import type { WorkItem } from '../types/work-items';
-import { fieldNumber, fieldString, identityDisplayName } from './work-items';
+import { fieldNumber, fieldString, identityDisplayName } from './work-item-fields';
 
 export interface HistoryEntry {
   rev: number;
