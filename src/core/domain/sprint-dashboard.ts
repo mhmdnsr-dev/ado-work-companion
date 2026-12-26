@@ -64,10 +64,14 @@ export function isSprintWorkDone(item: WorkItem, lookup?: WorkItemStateLookup): 
 }
 
 export interface SprintWorkSummary {
+  /** Original estimates, finished work included. */
+  estimatedHours: number;
   remainingHours: number;
   completedHours: number;
   openCount: number;
   closedCount: number;
+  /** Open work without remaining hours, which the sums can't include. */
+  unplannedCount: number;
 }
 
 /**
@@ -79,23 +83,29 @@ export function summarizeSprintWork(
   lookup?: WorkItemStateLookup,
 ): SprintWorkSummary {
   const summary: SprintWorkSummary = {
+    estimatedHours: 0,
     remainingHours: 0,
     completedHours: 0,
     openCount: 0,
     closedCount: 0,
+    unplannedCount: 0,
   };
   for (const item of items) {
     if (!isCountedSprintWork(item, lookup)) continue;
+    summary.estimatedHours +=
+      fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate') ?? 0;
     summary.completedHours +=
       fieldNumber(item, 'Microsoft.VSTS.Scheduling.CompletedWork') ?? 0;
     if (isSprintWorkDone(item, lookup)) {
       summary.closedCount += 1;
     } else {
       summary.openCount += 1;
-      summary.remainingHours +=
-        fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') ?? 0;
+      const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+      if (left == null) summary.unplannedCount += 1;
+      summary.remainingHours += left ?? 0;
     }
   }
+  summary.estimatedHours = Math.round(summary.estimatedHours * 100) / 100;
   summary.remainingHours = Math.round(summary.remainingHours * 100) / 100;
   summary.completedHours = Math.round(summary.completedHours * 100) / 100;
   return summary;

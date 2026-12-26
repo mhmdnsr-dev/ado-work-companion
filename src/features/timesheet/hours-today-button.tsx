@@ -1,9 +1,9 @@
 'use client';
 
 import { timesheetTotal } from '@core/domain';
+import { useHoursPerDay } from '@/features/timesheet/use-hours-per-day';
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { formatHours } from '@/features/work-items/work-item-visuals';
-import { useDailyTarget } from '@/hooks';
 
 const RADIUS = 12;
 const LENGTH = 2 * Math.PI * RADIUS;
@@ -16,8 +16,9 @@ export function HoursTodayButton({
   timesheet: ReturnType<typeof useTimesheet>;
   onOpen: () => void;
 }) {
-  const [target] = useDailyTarget();
-  const total = timesheet.data ? timesheetTotal(timesheet.data) : null;
+  const { hours: target, loading } = useHoursPerDay();
+  // Together, so the target doesn't change under the reader.
+  const total = timesheet.data && !loading ? timesheetTotal(timesheet.data) : null;
   const share = Math.min(1, (total ?? 0) / target);
 
   return (
@@ -50,7 +51,8 @@ export function HoursTodayButton({
           />
         ) : null}
       </svg>
-      {total == null ? '–' : formatHours(total)} of {formatHours(target)} h
+      {total == null ? '–' : formatHours(total)} of {loading ? '–' : formatHours(target)}{' '}
+      h
     </button>
   );
 }

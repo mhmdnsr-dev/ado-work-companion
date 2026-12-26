@@ -18,10 +18,10 @@ import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { hoursSourceText, useHoursPerDay } from '@/features/timesheet/use-hours-per-day';
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { formatHours } from '@/features/work-items/work-item-visuals';
-import { useDailyTarget } from '@/hooks';
 
 const STEP = 0.5;
 
@@ -48,7 +48,7 @@ export function TimesheetSheet({
   onClose: () => void;
 }) {
   const { api } = useConnection();
-  const [target] = useDailyTarget();
+  const { hours: target, source, loading: targetLoading } = useHoursPerDay();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [errors, setErrors] = useState<Record<number, string>>({});
   const [saving, setSaving] = useState(false);
@@ -160,7 +160,7 @@ export function TimesheetSheet({
             onRetry={() => void timesheet.refetch()}
             retrying={timesheet.isFetching}
           />
-        ) : !timesheet.data ? (
+        ) : !timesheet.data || targetLoading ? (
           <div role="status" className="space-y-3">
             <span className="sr-only">Loading today’s hours…</span>
             <Skeleton className="h-12 w-40 rounded-lg" />
@@ -227,6 +227,11 @@ export function TimesheetSheet({
             ) : (
               <p className="text-sm text-muted-foreground">Nothing logged yet today.</p>
             )}
+            {source.kind === 'sprint' ? (
+              <p className="text-sm text-muted-foreground">
+                {formatHours(target)} hours a day, {hoursSourceText(source)}.
+              </p>
+            ) : null}
           </section>
         )}
 

@@ -96,7 +96,7 @@ test.describe('today timesheet', () => {
     await target
       .getByRole('button', { name: 'Half an hour less' })
       .click({ timeout: 20_000 });
-    await expect(target.getByText('7.5 h')).toBeVisible();
+    await expect(target.getByText('7.5 h', { exact: true })).toBeVisible();
     await page.goto('/my-work');
     await expect(
       page.getByRole('button', { name: /^1 of 7.5 hours logged today/ }),

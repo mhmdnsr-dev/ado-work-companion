@@ -42,7 +42,9 @@ export { WORK_ITEM_CREATE_TYPES, WORK_ITEM_LIST_FIELDS } from './work-items';
 export type { QueryExpand, QueryHierarchyItem, QueryType } from './queries';
 export type {
   TeamFieldValue,
+  DateRange,
   TeamMember,
+  TeamMemberCapacity,
   TeamSetting,
   TeamSettingsIteration,
   IterationWorkItemRelation,

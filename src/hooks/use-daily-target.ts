@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { STORAGE_KEYS } from '@core/constants';
-import { DEFAULT_DAILY_TARGET, parseDailyTarget } from '@core/domain';
+import { parseDailyTarget } from '@core/domain';
 
 const CHANGED = 'ado:daily-target';
 
@@ -16,17 +16,18 @@ function subscribe(onChange: () => void) {
   };
 }
 
-function read(): number {
+function read(): number | null {
   try {
-    return parseDailyTarget(window.localStorage.getItem(STORAGE_KEYS.DAILY_TARGET));
+    const raw = window.localStorage.getItem(STORAGE_KEYS.DAILY_TARGET);
+    return raw === null ? null : parseDailyTarget(raw);
   } catch {
-    return DEFAULT_DAILY_TARGET;
+    return null;
   }
 }
 
-/** Hours this person wants to log per day, saved on this device. */
-export function useDailyTarget(): [number, (hours: number | null) => void] {
-  const target = useSyncExternalStore(subscribe, read, () => DEFAULT_DAILY_TARGET);
+/** Hours per day set by this person on this device, or null. See `useHoursPerDay`. */
+export function useDailyTarget(): [number | null, (hours: number | null) => void] {
+  const target = useSyncExternalStore(subscribe, read, () => null);
   return [
     target,
     (hours) => {
@@ -34,7 +35,7 @@ export function useDailyTarget(): [number, (hours: number | null) => void] {
         if (hours === null) window.localStorage.removeItem(STORAGE_KEYS.DAILY_TARGET);
         else window.localStorage.setItem(STORAGE_KEYS.DAILY_TARGET, String(hours));
       } catch {
-        // Storage can be blocked; the default target still works.
+        // Storage can be blocked; the other sources still work.
       }
       window.dispatchEvent(new Event(CHANGED));
     },

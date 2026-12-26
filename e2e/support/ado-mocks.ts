@@ -85,6 +85,9 @@ export async function installAdoMocks(page: Page) {
       });
     }
 
+    if (/\/teamsettings\/iterations\/[^/]+\/(capacities|teamdaysoff)$/.test(path))
+      return json(route, { teamMembers: [], daysOff: [] });
+
     if (path.includes('/_apis/work/teamsettings/iterations')) {
       return json(route, {
         count: 2,

@@ -6,7 +6,9 @@ import { SprintBurndownCard } from '@/features/sprint/sprint-burndown-card';
 import { SprintMemberDetails } from '@/features/sprint/sprint-member-details';
 import { SprintOpenWork } from '@/features/sprint/sprint-open-work';
 import { SprintStateBar } from '@/features/sprint/sprint-state-bar';
+import { SprintHours } from '@/features/sprint/sprint-hours';
 import { SprintSummary } from '@/features/sprint/sprint-summary';
+import { useSprintCapacity } from '@/features/sprint/use-sprint-capacity';
 
 /** How the sprint is going: the numbers, the work left, and the charts. */
 export function SprintProgress({
@@ -21,6 +23,7 @@ export function SprintProgress({
   const { selectedMember, isMemberView, isMe } = scope;
   const { burndownQuery, model, memberStats, memberModel } = data;
   const { openWork, breakdown, workSummary } = data;
+  const capacity = useSprintCapacity(data, scope);
 
   if (!isMemberView && burndownQuery.isError)
     return (
@@ -59,7 +62,13 @@ export function SprintProgress({
             daysRemaining={model.metrics.daysRemaining}
           />
         </div>
-        <div className="lg:col-start-1 lg:row-span-4 lg:row-start-1">
+        {/* The team's numbers come from Analytics, which can differ from the items. */}
+        {isMemberView ? (
+          <div className="lg:col-start-2">
+            <SprintHours summary={workSummary} capacity={capacity} isMe={isMe} />
+          </div>
+        ) : null}
+        <div className="lg:col-start-1 lg:row-span-5 lg:row-start-1">
           <SprintOpenWork
             openWork={openWork}
             typeLookup={data.typeLookup}
