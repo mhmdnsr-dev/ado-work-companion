@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   },
   description,
   applicationName: APP_INFO.name,
-  authors: [{ name: AUTHOR.name, url: AUTHOR.url }],
+  authors: [{ name: AUTHOR.name, url: AUTHOR.portfolio }],
   creator: AUTHOR.name,
   publisher: AUTHOR.name,
   keywords: [

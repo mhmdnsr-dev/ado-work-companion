@@ -1,6 +1,6 @@
 # board-story-groups
 
-Branch: fix/board-story-groups · Started: 2026-12-27 · Status: in progress
+Branch: fix/board-story-groups · Started: 2026-12-27 · Status: shipped (2026-12-27)
 
 ## Goal
 
