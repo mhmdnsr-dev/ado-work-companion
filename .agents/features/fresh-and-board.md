@@ -22,7 +22,7 @@ None.
 ## Progress log (dated)
 
 - 2026-12-26: Code structure done. Removed the unused `features/projects` screens, `ui/checkbox`, unused barrel files, the `cmdk` dependency, and an old screenshot in `public/docs`.
-- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done.
+- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done (#58). Quick add done.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -49,3 +49,11 @@ None.
 - Side-by-side columns start at 1280px: below that, five columns next to the sidebar leave under 150px per card.
 - axe on the board (me, everyone, move sheet), phone and desktop, light and dark: 0 violations.
 - Not tried yet: a real sprint, a real move, and swipes on a physical phone.
+
+### Quick add (2026-12-26)
+
+- The task is assigned by account name (from ADO's connection data), because two people can share a display name.
+- Hours go to Remaining Work, and to Original Estimate only if the project's Task type has that field (Scrum doesn't).
+- `autoFocus` fails in a sheet opened over another sheet, so `ActionSheet` takes an `initialFocus`.
+- axe on the sheet, phone and desktop, light and dark: 0 violations.
+- Not tried yet: creating a real task (needs the user's permission).

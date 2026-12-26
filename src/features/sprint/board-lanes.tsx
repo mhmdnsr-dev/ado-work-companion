@@ -2,6 +2,7 @@ import type { BoardStory, SprintBoard, WorkItemTypeLookup } from '@core/domain';
 import { BoardCard, type BoardCardActions } from '@/features/sprint/board-card';
 import { COLUMN_LABELS } from '@/features/sprint/board-columns';
 import { boardStoryName, StoryHours } from '@/features/sprint/board-story';
+import { AddTask } from '@/features/work-items/add-task';
 import { StateDot } from '@/features/work-items/state-dot';
 import { StoryHeading } from '@/features/work-items/story-heading';
 
@@ -9,6 +10,7 @@ import { StoryHeading } from '@/features/work-items/story-heading';
 export function BoardLanes({
   board,
   stories,
+  project,
   typeLookup,
   showOwner,
   actions,
@@ -16,6 +18,7 @@ export function BoardLanes({
 }: {
   board: SprintBoard;
   stories: BoardStory[];
+  project: string;
   typeLookup: WorkItemTypeLookup;
   showOwner: boolean;
   actions: BoardCardActions;
@@ -49,6 +52,7 @@ export function BoardLanes({
             {group.story ? (
               <StoryHeading
                 story={group.story}
+                project={project}
                 onOpen={onOpenStory}
                 wrap
                 className="px-1"
@@ -59,6 +63,9 @@ export function BoardLanes({
               </p>
             )}
             <StoryHours group={group} className="px-1" />
+            {group.story ? (
+              <AddTask story={group.story} project={project} label className="-ms-2" />
+            ) : null}
           </div>
           {board.columns.map((category) =>
             group.cells[category].length > 0 ? (

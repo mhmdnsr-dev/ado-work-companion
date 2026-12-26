@@ -32,13 +32,23 @@ export async function installAdoMocks(page: Page) {
   // Per-page copy so PATCHes made by one test never leak into another.
   const store: Record<number, MockWorkItem> = structuredClone(WORK_ITEMS);
 
+  /** Items the test made through the app. */
+  const created = () =>
+    Object.keys(store)
+      .map(Number)
+      .filter((id) => id > 900 && id < 1000);
+
   await page.route('**/api/ado/**', async (route) => {
     const url = new URL(route.request().url());
     const path = decodeURIComponent(url.pathname);
 
     if (path.includes('/_apis/connectiondata')) {
       return json(route, {
-        authenticatedUser: { ...ALEX, providerDisplayName: ALEX.displayName },
+        authenticatedUser: {
+          ...ALEX,
+          providerDisplayName: ALEX.displayName,
+          properties: { Account: { $value: ALEX.uniqueName } },
+        },
       });
     }
 
@@ -68,9 +78,10 @@ export async function installAdoMocks(page: Page) {
       path.endsWith('/workitems')
     ) {
       return json(route, {
-        workItemRelations: [101, 102, 201, 202, 301, 302, 303, 304].map((id) => ({
-          target: { id },
-        })),
+        workItemRelations: [
+          ...[101, 102, 201, 202, 301, 302, 303, 304],
+          ...created(),
+        ].map((id) => ({ target: { id } })),
       });
     }
 
@@ -95,7 +106,10 @@ export async function installAdoMocks(page: Page) {
     }
 
     if (path.includes('/_apis/wit/wiql')) {
-      return json(route, WIQL_RESULT);
+      return json(route, {
+        ...WIQL_RESULT,
+        workItems: [...WIQL_RESULT.workItems, ...created().map((id) => ({ id }))],
+      });
     }
 
     const comments = /\/workitems\/(\d+)\/comments(?:\/(\d+))?$/i.exec(path);
@@ -136,6 +150,42 @@ export async function installAdoMocks(page: Page) {
         fields: item?.history?.[index + 1] ?? item?.fields,
       }));
       return json(route, { value: all.slice(skip, skip + top) });
+    }
+
+    const create = /\/_apis\/wit\/workitems\/\$(.+)$/.exec(path);
+    if (create && route.request().method() === 'POST') {
+      const id = Math.max(900, ...Object.keys(store).map(Number)) + 1;
+      const item: MockWorkItem = {
+        id,
+        rev: 1,
+        fields: {
+          'System.Id': id,
+          'System.WorkItemType': create[1],
+          'System.State': 'New',
+          'System.TeamProject': MOCK_PROJECT,
+          'System.ChangedDate': new Date().toISOString(),
+        },
+        relations: [],
+      };
+      for (const { path: target, value } of route.request().postDataJSON() as Array<{
+        path: string;
+        value: unknown;
+      }>) {
+        if (target.startsWith('/fields/')) {
+          const field = target.slice('/fields/'.length);
+          item.fields[field] = field === 'System.AssignedTo' ? ALEX : value;
+        } else item.relations.push(value as MockWorkItem['relations'][number]);
+      }
+      for (const { rel, url: link } of item.relations) {
+        const parent = store[Number(link.split('/').pop())];
+        if (rel === 'System.LinkTypes.Hierarchy-Reverse')
+          parent?.relations.push({
+            rel: 'System.LinkTypes.Hierarchy-Forward',
+            url: link.replace(/\d+$/, String(id)),
+          });
+      }
+      store[id] = item;
+      return json(route, item);
     }
 
     if (path.includes('/_apis/wit/workitems')) {

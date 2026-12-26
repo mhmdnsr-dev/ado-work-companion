@@ -3,13 +3,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 
-import { fieldString, listWorkItemAttachments, workItemLongTexts } from '@core/domain';
+import {
+  fieldString,
+  listWorkItemAttachments,
+  takesTasks,
+  workItemLongTexts,
+} from '@core/domain';
 import type { IdentityRef, WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import type { SearchableSelectOption } from '@/components/shared/searchable-select';
 import { Button } from '@/components/ui/button';
 import { WorkItemAttachmentsPanel } from '@/features/attachments';
+import { AddTask } from '@/features/work-items/add-task';
 import {
   CommentComposer,
   type CommentTarget,
@@ -126,14 +132,20 @@ export function TaskScreen({
             </section>
           ))}
 
-          {links.children.length > 0 ? (
-            <section aria-label="Child items" className="rounded-xl bg-card px-4 pt-3.5">
-              <h3 className="mb-1.5 font-bold">
-                Child items{' '}
-                <span className="font-normal text-muted-foreground tabular-nums">
-                  {links.children.length}
-                </span>
-              </h3>
+          {links.children.length > 0 || takesTasks(item) ? (
+            <section
+              aria-label="Child items"
+              className="overflow-hidden rounded-xl bg-card px-4"
+            >
+              <div className="flex min-h-13 items-center justify-between gap-3">
+                <h3 className="font-bold">
+                  Child items{' '}
+                  <span className="font-normal text-muted-foreground tabular-nums">
+                    {links.children.length}
+                  </span>
+                </h3>
+                <AddTask story={item} project={project} label className="-me-3" />
+              </div>
               <LinkedItems links={links.children} project={project} onOpen={onOpenItem} />
             </section>
           ) : null}

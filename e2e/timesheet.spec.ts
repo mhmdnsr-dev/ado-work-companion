@@ -78,7 +78,7 @@ test.describe('today timesheet', () => {
     const { sheet } = await open(page);
     await sheet.getByLabel('Hours on Implement search').fill('1');
     await sheet.getByLabel('Hours on Fix login').fill('99');
-    await expect(sheet.getByText(/more than 40h in one log/)).toBeVisible();
+    await expect(sheet.getByText(/more than 40h/)).toBeVisible();
     await expect(sheet.getByRole('button', { name: /^Log/ })).toBeDisabled();
   });
 

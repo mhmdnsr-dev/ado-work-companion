@@ -169,6 +169,7 @@ function MyWorkContent({
       <>
         <WorkSections
           work={work}
+          project={project}
           parents={data?.parents ?? new Map()}
           typeLookup={options.typeLookup}
           stateLookup={stateLookup}
