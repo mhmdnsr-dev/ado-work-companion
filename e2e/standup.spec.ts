@@ -58,6 +58,29 @@ test('makes the standup from my last day, and copies my edits', async ({
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('My own words');
 });
 
+test('ticks choose what is on today, and keep my edits', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const store = await open(page, 1);
+  store[102]!.fields['System.Tags'] = '';
+  await page.reload();
+  await page.getByRole('button', { name: 'Standup' }).click({ timeout: 20_000 });
+  const today = page.getByRole('group', { name: 'What’s on today?' });
+  const started = today.getByRole('checkbox', { name: /^Implement search/ });
+  const waiting = today.getByRole('checkbox', { name: /^Fix login/ });
+  const text = page.getByLabel('Standup text');
+  await expect(started).toBeChecked();
+  await expect(waiting).not.toBeChecked();
+
+  await text.fill(`Good morning!\n\n${await text.inputValue()}`);
+  await waiting.check();
+  await started.uncheck();
+  await expect(text).toHaveValue(
+    /^Good morning![^]*\nToday\n- #102 Fix login.*\n\nBlocked/,
+  );
+  await waiting.uncheck();
+  await expect(text).toHaveValue(/\nToday\n- Nothing started yet\n/);
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 360, height: 800 } });
 

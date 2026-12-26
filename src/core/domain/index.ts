@@ -88,13 +88,20 @@ export {
   type MyWorkGroup,
 } from './my-work';
 export {
+  isTaggedBlocked,
   dismissNudge,
   isNudgeDismissed,
   parseDismissedNudges,
   workItemNudge,
   type WorkItemNudge,
 } from './work-item-nudge';
-export { buildStandupText, lastActiveDay, type StandupDay } from './standup';
+export {
+  buildStandupText,
+  isPlannedToday,
+  setPlannedToday,
+  lastActiveDay,
+  type StandupDay,
+} from './standup';
 export { pickDefaultTeam, type TeamSprint } from './default-team';
 export {
   buildWorkItemEditPatches,

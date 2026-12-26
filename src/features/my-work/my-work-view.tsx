@@ -142,9 +142,6 @@ function MyWorkContent({
   const started = work?.focus.filter(
     (item) => workItemStateCategory(item, stateLookup) === 'inProgress',
   );
-  const standupToday = started?.length
-    ? started
-    : (work?.next.flatMap((group) => group.items).slice(0, 3) ?? []);
 
   const loggable = (items: WorkItem[]) => items.filter(hasHourFields);
   const hoursButton = (
@@ -279,7 +276,8 @@ function MyWorkContent({
       {standupOpen && !loading && work ? (
         <StandupSheet
           project={project}
-          today={standupToday}
+          started={started ?? []}
+          upNext={work.next.flatMap((group) => group.items)}
           open={data?.items ?? []}
           onClose={() => setStandupOpen(false)}
         />
