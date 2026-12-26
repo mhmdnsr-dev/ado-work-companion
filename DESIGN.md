@@ -112,7 +112,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Mentions** shows, for each item, the newest comment that names me, even if others wrote after it: that's the one waiting for an answer. **Following** shows the latest comment or change.
 - **You replied** marks an item I already answered.
 - **New** is a coral dot, a count on the Inbox tab, and "New" for screen readers. ADO keeps no read state, so it's remembered per device. Opening an item marks it read. My own changes, and items I answered, are never new. On first use only the last 3 days count.
-- Tapping an entry opens the task screen at its comment box.
+- Tapping an entry opens the task screen at its comment box. **Reply** (`ReplySheet`) answers without leaving the list: the comment, then a box that already names its author. Following's replies don't name anyone. It shares its draft and its box (`useCommentDraft`, `CommentBox`) with the task screen, so text started in one is in the other. Nothing to answer, no button.
 
 ### Search (`src/features/search`)
 

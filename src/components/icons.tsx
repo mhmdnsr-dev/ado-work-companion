@@ -65,6 +65,12 @@ export const ClockIcon = icon(
 
 export const SendIcon = icon(<path d="M4 11.5L20 4l-6 16-3-6.5z" />);
 
+export const ReplyIcon = icon(
+  <g fill="none">
+    <path d="M9 5.5L4 10.5l5 5M4 10.5h9a7 7 0 0 1 7 7v1.5" />
+  </g>,
+);
+
 export const MoveIcon = icon(
   <g fill="none">
     <path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5" />
