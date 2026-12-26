@@ -49,6 +49,17 @@ Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. 
 
 ## Patterns
 
+### My Work (`src/features/my-work`)
+
+- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint; **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next, so the screen never looks empty while someone has work.
+- **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the state, hours left, title (3 lines), Log time, and Comment. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid.
+- **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.
+- **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
+- **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
+  - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
+  - **Log time**: half-hour steps or typing, with the effect shown before saving. Over-runs are explained, not blocked.
+- **Undo** is on every quick save (`useWorkItemUpdate`).
+
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
 
 - ARIA tree: `ul[role=tree]` > `li[role=treeitem]` with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` (parents only), and `aria-selected` (the open item). Roving tabindex: one row is tabbable. ↑/↓ move, → expands or enters, ← collapses or goes to the parent, Home/End jump, Enter/Space opens.
@@ -63,9 +74,9 @@ Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. 
 - **Indent**: `--tree-indent` is 14px on phones and 20px from `md` up, so deep Epic → Task chains keep room for titles.
 - **Tree is the default view.** Flat list mode reuses the same rows at level 1, so the two modes look the same.
 
-### Lists: My Work, Inbox, Search (`work-items-view.tsx`, `work-item-filters-sheet.tsx`)
+### Lists: Inbox, Search (`work-items-view.tsx`, `work-item-filters-sheet.tsx`)
 
-- **One engine, three views**: `WorkItemsView view="my-work" | "inbox" | "search"`. Only Search has the search row and filters, and only Search remembers saved filters.
+- **One engine, two views**: `WorkItemsView view="inbox" | "search"`. Only Search has the search row and filters, and only Search remembers saved filters.
 - **One search row**: a `type="search"` field (the keyboard's search key submits it; an in-field clear button) plus a **Filters** button with a count badge. A separate Search button appears only from `md` up.
 - **Pivots** (`WorkItemQuickViews`): pill tabs, the active one in `--story`. Inbox has Mentions and Following; Search has Everyone, Assigned to me, and My activity. They're backed by the `@Me`, `@Follows`, `@RecentMentions`, and `@MyRecentActivity` WIQL macros.
 - **Active filter chips**: every non-default filter (search, type, status, team, sprint, a specific assignee, "Matching children only") is a removable chip, plus "Clear all" when there are two or more. Chips are 36px tall with a 44px hit area (`::before`).

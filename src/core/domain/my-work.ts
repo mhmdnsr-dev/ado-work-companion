@@ -1,0 +1,142 @@
+import type { WorkItem } from '../types/work-items';
+import {
+  getWorkItemParentId,
+  workItemStateCategory,
+  type WorkItemStateLookup,
+} from './work-item-hierarchy';
+import { fieldNumber, fieldString, type IterationCandidate } from './work-items';
+
+const REMAINING_WORK = 'Microsoft.VSTS.Scheduling.RemainingWork';
+
+export interface MyWorkGroup {
+  /** The direct parent, usually a User Story. Null when there is none to show. */
+  story: WorkItem | null;
+  items: WorkItem[];
+}
+
+export interface MyWork {
+  /** Started work from any sprint: one card each. */
+  focus: WorkItem[];
+  /** Not started, in a sprint that is running now. */
+  next: MyWorkGroup[];
+  /** Not started, in any other sprint or none. */
+  later: MyWorkGroup[];
+  /** Remaining hours across `next`. */
+  nextHours: number;
+}
+
+/** A date-only ADO value ("2026-10-01T00:00:00Z") as a local calendar day. */
+function dayNumber(date: Date): number {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+}
+
+/**
+ * Every iteration running today. Projects often run one sprint per team at the
+ * same time, so there can be several. The finish date counts as a full day.
+ */
+export function currentIterationPaths(
+  iterations: ReadonlyArray<IterationCandidate>,
+  now: Date = new Date(),
+): Set<string> {
+  const today = dayNumber(now);
+  const paths = new Set<string>();
+  for (const { name, path, attributes } of iterations) {
+    if (!attributes) continue;
+    let current = attributes.timeFrame === 'current';
+    if (!attributes.timeFrame) {
+      const start = Date.parse(attributes.startDate ?? '');
+      const finish = Date.parse(attributes.finishDate ?? '');
+      current =
+        Number.isFinite(start) &&
+        Number.isFinite(finish) &&
+        Math.floor(start / 86_400_000) <= today &&
+        today <= Math.floor(finish / 86_400_000);
+    }
+    if (current) paths.add(path || name);
+  }
+  return paths;
+}
+
+/** "Shop\\Team A\\Sprint 12" → "Sprint 12". */
+export function iterationLabel(item: WorkItem): string {
+  return fieldString(item, 'System.IterationPath').split('\\').pop() ?? '';
+}
+
+function byPriorityThenChange(a: WorkItem, b: WorkItem): number {
+  const priority = (item: WorkItem) =>
+    fieldNumber(item, 'Microsoft.VSTS.Common.Priority') ?? Number.MAX_SAFE_INTEGER;
+  return priority(a) - priority(b) || byChange(a, b);
+}
+
+function byChange(a: WorkItem, b: WorkItem): number {
+  return fieldString(b, 'System.ChangedDate').localeCompare(
+    fieldString(a, 'System.ChangedDate'),
+  );
+}
+
+function groupByStory(
+  items: WorkItem[],
+  parents: ReadonlyMap<number, WorkItem>,
+): MyWorkGroup[] {
+  const groups = new Map<number | null, MyWorkGroup>();
+  for (const item of [...items].sort(byPriorityThenChange)) {
+    const parentId = getWorkItemParentId(item);
+    const story = (parentId != null && parents.get(parentId)) || null;
+    const key = story?.id ?? null;
+    const group = groups.get(key);
+    if (group) group.items.push(item);
+    else groups.set(key, { story, items: [item] });
+  }
+  // Items without a story go last: they have no heading to scan by.
+  return [...groups.values()].sort(
+    (a, b) => Number(a.story === null) - Number(b.story === null),
+  );
+}
+
+/** Splits my open items into what I'm on, what's next, and everything else. */
+export function buildMyWork(params: {
+  items: WorkItem[];
+  parents: ReadonlyMap<number, WorkItem>;
+  currentIterations: ReadonlySet<string>;
+  stateLookup?: WorkItemStateLookup;
+}): MyWork {
+  const { items, parents, currentIterations, stateLookup } = params;
+  // A story of mine that holds my tasks is their heading, not one more task.
+  const headings = new Set(items.map(getWorkItemParentId));
+  const inSprint = (item: WorkItem) =>
+    currentIterations.has(fieldString(item, 'System.IterationPath'));
+
+  const focus: WorkItem[] = [];
+  const next: WorkItem[] = [];
+  const later: WorkItem[] = [];
+  for (const item of items) {
+    if (item.id != null && headings.has(item.id)) continue;
+    const category = workItemStateCategory(item, stateLookup);
+    if (category === 'inProgress' || category === 'resolved') focus.push(item);
+    else if (category === 'proposed') {
+      // With no dated sprint to go by, everything is simply next.
+      if (currentIterations.size === 0 || inSprint(item)) next.push(item);
+      else later.push(item);
+    }
+  }
+
+  const resolved = (item: WorkItem) =>
+    Number(workItemStateCategory(item, stateLookup) === 'resolved');
+  focus.sort(
+    (a, b) =>
+      resolved(a) - resolved(b) ||
+      Number(inSprint(b)) - Number(inSprint(a)) ||
+      byChange(a, b),
+  );
+
+  return {
+    focus,
+    next: groupByStory(next, parents),
+    later: groupByStory(later, parents),
+    nextHours:
+      Math.round(
+        next.reduce((sum, item) => sum + (fieldNumber(item, REMAINING_WORK) ?? 0), 0) *
+          100,
+      ) / 100,
+  };
+}

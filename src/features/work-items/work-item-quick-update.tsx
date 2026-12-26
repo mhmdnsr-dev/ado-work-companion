@@ -14,15 +14,13 @@ import {
   planLogWork,
   workItemStateInfo,
 } from '@core/domain';
-import {
-  WorkItemConflictError,
-  type JsonPatchOperation,
-  type WorkItem,
-  type WorkItemStateColor,
-} from '@core/types';
-import { useConnection } from '@/components/providers';
+import type { WorkItem, WorkItemStateColor } from '@core/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  hasHourFields,
+  useWorkItemUpdate,
+} from '@/features/work-items/use-work-item-update';
 import {
   STATE_DOT_CLASS,
   formatHours,
@@ -37,16 +35,6 @@ const STEP = 0.5;
 function parseHours(value: string): number {
   const parsed = Number(value.trim().replace(',', '.'));
   return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : 0;
-}
-
-function hasHourFields(item: WorkItem, type: string): boolean {
-  const lower = type.toLowerCase();
-  return (
-    lower === 'task' ||
-    lower === 'bug' ||
-    fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') != null ||
-    fieldNumber(item, 'Microsoft.VSTS.Scheduling.CompletedWork') != null
-  );
 }
 
 /**
@@ -66,8 +54,6 @@ export function WorkItemQuickUpdate({
   /** Refreshes the item, its history, and the list after a save. */
   onUpdated: () => Promise<void>;
 }) {
-  const { api } = useConnection();
-  const id = item.id;
   const type = fieldString(item, 'System.WorkItemType');
   const currentState = fieldString(item, 'System.State');
   const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') ?? 0;
@@ -79,7 +65,12 @@ export function WorkItemQuickUpdate({
   const [remainingAfterDraft, setRemainingAfterDraft] = useState('');
   const [adjustOpen, setAdjustOpen] = useState(false);
   const [remainingDraft, setRemainingDraft] = useState(formatHours(remaining));
-  const [pending, setPending] = useState<string | null>(null);
+  const { pending, patch, changeState, logWork } = useWorkItemUpdate({
+    item,
+    project,
+    states,
+    onUpdated,
+  });
   const lookup = buildWorkItemStateLookup([{ name: type, states }]);
   const amountInput = parseHoursInput(amountDraft);
   const amount = amountInput.kind === 'valid' ? amountInput.hours : 0;
@@ -91,83 +82,16 @@ export function WorkItemQuickUpdate({
     remainingAfterDraft.trim() === '' ? undefined : parseHours(remainingAfterDraft);
   const plan = amount > 0 ? planLogWork(item, amount, remainingAfter) : null;
   const canLog = plan != null && (!plan.clearsRemaining || remainingAfterValid);
-  const doneState = states.find((state) => state.category === 'Completed')?.name;
-  const isDone = workItemStateInfo(item, lookup).category === 'completed';
   const remainingTarget = parseHours(remainingDraft);
   // Only a real number may set Remaining: "abc" must not silently become 0.
   const remainingValid = /^\d+([.,]\d+)?$/.test(remainingDraft.trim());
   const remainingDirty = remainingValid && remainingTarget !== remaining;
 
-  /**
-   * Saves against the version the numbers on screen came from, and returns the
-   * saved item. Follow-ups such as Undo start from that one.
-   */
-  async function patch(
-    key: string,
-    operations: JsonPatchOperation[],
-    base: WorkItem = item,
-  ): Promise<WorkItem | null> {
-    if (!api || id == null) return null;
-    setPending(key);
-    try {
-      const saved = await api.updateWorkItemFrom({ base, project, operations });
-      await onUpdated();
-      return saved.data;
-    } catch (error) {
-      if (error instanceof WorkItemConflictError) {
-        await onUpdated();
-        toast.error(error.message, {
-          description: 'Nothing was saved. Check the latest values and try again.',
-        });
-        return null;
-      }
-      toast.error(error instanceof Error ? error.message : 'Could not update work item');
-      return null;
-    } finally {
-      setPending(null);
-    }
-  }
-
-  async function changeState(next: string, base: WorkItem = item) {
-    if (next === currentState) return;
-    const previous = currentState;
-    const saved = await patch(
-      `state:${next}`,
-      [{ op: 'add', path: '/fields/System.State', value: next }],
-      base,
-    );
-    if (!saved) return;
-    toast.success(`#${id} moved to ${next}`, {
-      action: {
-        label: 'Undo',
-        onClick: () =>
-          void patch(
-            `state:${previous}`,
-            [{ op: 'add', path: '/fields/System.State', value: previous }],
-            saved,
-          ),
-      },
-    });
-  }
-
-  async function logWork() {
+  async function onLogWork() {
     if (!plan || !canLog) return;
-    const saved = await patch('log', plan.operations);
-    if (!saved) return;
+    if (!(await logWork(plan, amount))) return;
     setAmountDraft('');
     setRemainingAfterDraft('');
-    const message = `Logged ${formatHours(amount)}h on #${id} · ${formatHours(plan.remaining)}h remaining`;
-    // Nothing left on open work: closing it is usually the next tap.
-    if (plan.remaining === 0 && !isDone && doneState) {
-      toast.success(message, {
-        action: {
-          label: `Mark as ${doneState}`,
-          onClick: () => void changeState(doneState, saved),
-        },
-      });
-    } else {
-      toast.success(message);
-    }
   }
 
   function addToAmount(delta: number) {
@@ -175,8 +99,8 @@ export function WorkItemQuickUpdate({
   }
 
   async function saveRemaining() {
-    const ok = await patch('remaining', buildRemainingWorkPatch(remainingTarget));
-    if (ok) {
+    const saved = await patch('remaining', buildRemainingWorkPatch(remainingTarget));
+    if (saved) {
       setAdjustOpen(false);
       toast.success(`Remaining set to ${formatHours(Math.max(0, remainingTarget))}h`);
     }
@@ -249,7 +173,7 @@ export function WorkItemQuickUpdate({
         })}
       </div>
 
-      {hasHourFields(item, type) ? (
+      {hasHourFields(item) ? (
         <div className="space-y-3">
           <div className="flex items-baseline justify-between gap-3">
             <p id="log-work-label" className="text-sm font-medium">
@@ -396,7 +320,7 @@ export function WorkItemQuickUpdate({
             type="button"
             className="touch-target h-11 w-full gap-2"
             disabled={!canLog || pending != null}
-            onClick={() => void logWork()}
+            onClick={() => void onLogWork()}
           >
             {pending === 'log' ? <Loader2 className="size-4 animate-spin" /> : null}
             {plan ? `Log ${formatHours(amount)}h` : 'Log work'}

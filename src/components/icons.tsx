@@ -43,3 +43,22 @@ export const SearchIcon = icon(
 );
 
 export const SprintIcon = icon(<path d="M5 20v-8M12 20V4M19 20v-5" />);
+
+export const StoryIcon = icon(<path d="M5 4h14v16l-7-4-7 4z" />);
+
+export const BugIcon = icon(
+  <>
+    <rect x="8" y="7.5" width="8" height="11.5" rx="4" />
+    <path d="M4 10l4 1.5M20 10l-4 1.5M4 18l4-2M20 18l-4-2M9 4.5l1.5 3M15 4.5l-1.5 3" />
+  </>,
+);
+
+export const CommentIcon = icon(
+  <path d="M4 5h16v11.5h-9L6.5 20v-3.5H4z" />,
+  <path d="M8 9.5h8M8 12.5h5" />,
+);
+
+export const ClockIcon = icon(
+  <circle cx="12" cy="12" r="8.5" />,
+  <path d="M12 7.5V12l3 2" />,
+);

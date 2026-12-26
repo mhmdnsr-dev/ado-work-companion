@@ -1,6 +1,6 @@
 # my-work-redesign
 
-Branch: one per slice (now feat/new-shell) · Started: 2026-12-26 · Status: in progress
+Branch: one per slice (now feat/my-work) · Started: 2026-12-26 · Status: in progress
 
 ## Goal
 
@@ -14,6 +14,9 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - **Slice 2 reuses the existing list** for My Work, Inbox, and Search, so every tab is useful before slices 3 and 7 rebuild them. Saved filters apply to Search only, so they can't hide someone's own tasks.
 - **`--action` next to `--primary`**: the blue that works as a button on black is too dark as text.
 - **Redirects are temporary (307)**, like the hosting ones: browsers cache permanent ones, which makes a rollback hard.
+- **Started work from any sprint leads** (slice 3). On real data, 9 open items sat in no running sprint, so sorting by sprint alone would have hidden everything.
+- **Several sprints can run at once** (6 on real data, one per team), so "current" is a set of paths, and a sprint's last day counts in full.
+- **Log time has Undo**: it restores both hour fields, and clears one that was empty before.
 
 ## Open questions
 
@@ -22,6 +25,7 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 ## Progress log
 
 - 2026-12-26: Slice 2 built: tokens, typeface, icons, tab bar, menu, sidebar, routes, redirects.
+- 2026-12-26: Slice 2 merged (#45). Slice 3 built: focus cards, story groups, state and log time sheets. Project data and saves moved into shared hooks (`useProjectOptions`, `useWorkItemUpdate`).
 
 ## Verification evidence
 
@@ -32,3 +36,10 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - Lighthouse mobile on /help and /settings: Accessibility 1.0, Best Practices 1.0. The signed-in screens were covered by axe only.
 - 360px with long titles: no horizontal overflow, with mocked and real data.
 - Real data, read-only: My Work, Inbox, Search, Sprint, and Queries load. Sprint got one 403, probably the optional Analytics permission, and still rendered.
+
+### Slice 3 (2026-12-26)
+
+- `npm run verify` (103 unit tests); `npm run test:e2e`: 56/56, 6 of them new in `e2e/my-work.spec.ts`.
+- axe on 9 views, both sheets included, in light and dark: 0 violations. All targets on the new screen are at least 44px.
+- 360px and 1280px with long, Arabic, and unestimated items: no overflow.
+- Real data, read-only at 360px: all 9 open items shown (1 card, 8 under Other sprints, opened by itself). Both sheets open; no page errors.
