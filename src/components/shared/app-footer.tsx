@@ -1,6 +1,6 @@
 'use client';
 
-import { Mail } from 'lucide-react';
+import { Globe, Mail } from 'lucide-react';
 
 import { AUTHOR } from '@core/constants';
 
@@ -43,6 +43,15 @@ export function AppFooter({ className }: { className?: string }) {
         >
           <Mail className="size-3.5 shrink-0" aria-hidden />
           {AUTHOR.email}
+        </a>
+        <a
+          href={AUTHOR.portfolio}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+        >
+          <Globe className="size-3.5 shrink-0" aria-hidden />
+          Portfolio
         </a>
         <a
           href={AUTHOR.linkedin}

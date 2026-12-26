@@ -27,10 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <MobileAppBar onOpenMenu={() => setMenuOpen(true)} />
           <AppTopbar />
 
-          <main
-            id="main-content"
-            className="flex min-h-0 flex-1 flex-col overflow-y-auto"
-          >
+          <main id="main-content" className="flex min-h-0 flex-1 flex-col">
             <div className="mx-auto w-full max-w-7xl flex-1 px-3.5 pt-1 pb-28 md:px-6 md:py-6 md:pb-6">
               {children}
             </div>

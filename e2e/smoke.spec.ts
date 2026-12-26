@@ -48,6 +48,15 @@ test.describe('focused product routes', () => {
     await expect(
       page.getByRole('region', { name: 'About' }).getByRole('link', { name: 'GitHub' }),
     ).toBeVisible();
+    // On the About card and in the footer.
+    for (const area of [
+      page.getByRole('region', { name: 'About' }),
+      page.getByRole('navigation', { name: 'Author links' }),
+    ])
+      await expect(area.getByRole('link', { name: 'Portfolio' })).toHaveAttribute(
+        'href',
+        'https://me.mhmdnsr.workers.dev/en/',
+      );
   });
 
   test('shows focused settings with advanced API version disclosure', async ({

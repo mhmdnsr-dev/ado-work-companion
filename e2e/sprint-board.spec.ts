@@ -138,6 +138,13 @@ test.describe('sprint board on a computer', () => {
       story.getByRole('list', { name: 'To do' }).getByRole('listitem'),
     ).toHaveCount(2);
 
+    // The column names stay in view further down.
+    await page.setViewportSize({ width: 1280, height: 420 });
+    await story.getByRole('button', { name: /^Open Bug 303/ }).scrollIntoViewIfNeeded();
+    await page.mouse.move(640, 300);
+    await page.mouse.wheel(0, 300);
+    await expect(page.getByRole('heading', { name: /^To do/ })).toBeInViewport();
+
     await card(page, 303).click();
     await expect(page).toHaveURL(/item=303/);
   });
