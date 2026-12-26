@@ -115,7 +115,8 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### Search (`src/features/search`)
 
-- **Empty box**: "Your recent items", the ones I changed lately. Typing or filtering searches the whole project.
+- **Empty box**: **Pinned**, then **Opened in this app** (the last 5), then **Recent activity** (what ADO says I viewed or changed). An item shows in the first list it fits. Typing or filtering searches the whole project instead.
+- **Pins** are set in an item's menu, up to 20. Pins and opened items are kept as IDs on the device, per organization and project (`src/core/domain/saved-items.ts`); titles load fresh. A pin whose item is gone says so and offers to unpin it.
 - **Searches while typing**, after a 400ms pause. Every word must be in the title, in any order; "quoted text" matches exactly. An ID (`4120` or `#4120`) finds its item first, whatever the filters say.
 - **Results**: standard rows (`WorkItemRow`) by default, or the tree. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
 - **No results** offers the likely fix: clear the filters, or include done items.

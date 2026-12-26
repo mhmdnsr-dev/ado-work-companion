@@ -1,0 +1,169 @@
+'use client';
+
+import { useRef } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { PinOff } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { adoQueryKeys } from '@core/constants';
+import {
+  fieldString,
+  openedToShow,
+  type WorkItemStateLookup,
+  type WorkItemTypeLookup,
+} from '@core/domain';
+import type { WorkItem } from '@core/types';
+import { useConnection } from '@/components/providers';
+import { ErrorState } from '@/components/shared/states';
+import { Skeleton } from '@/components/ui/skeleton';
+import { searchRowMeta } from '@/features/search/search-row-meta';
+import { fetchWorkItemsByIds } from '@/features/work-items/fetch-work-items';
+import { useSavedItems } from '@/features/work-items/use-saved-items';
+import { WorkItemRow } from '@/features/work-items/work-item-row';
+
+/** Pinned items, then the ones opened last. Shown while the search box is empty. */
+export function SavedSections({
+  project,
+  typeLookup,
+  stateLookup,
+  onOpen,
+}: {
+  project: string;
+  typeLookup?: WorkItemTypeLookup;
+  stateLookup?: WorkItemStateLookup;
+  onOpen: (id: number) => void;
+}) {
+  const { api, settings } = useConnection();
+  const { pinned, opened, pin, unpin } = useSavedItems();
+  const pinnedHeading = useRef<HTMLHeadingElement>(null);
+  const others = openedToShow({ pinned, opened });
+  const ids = [...pinned, ...others].sort((a, b) => a - b);
+
+  const query = useQuery({
+    queryKey: adoQueryKeys.workItems.list(settings.organization, project, {
+      view: 'saved',
+      ids: ids.join(','),
+    }),
+    enabled: Boolean(api && ids.length > 0),
+    placeholderData: keepPreviousData,
+    queryFn: async ({ signal }) => {
+      if (!api) throw new Error('Connection is not ready.');
+      return fetchWorkItemsByIds(api, project, ids, signal);
+    },
+  });
+  const byId = new Map(query.data?.map((item) => [item.id, item]));
+  const load = (wanted: number[]) =>
+    wanted.map((id) => byId.get(id)).filter((item): item is WorkItem => item != null);
+  const pinnedItems = load(pinned);
+  const openedItems = load(others);
+  // ADO leaves out items that are gone, instead of failing.
+  const missing =
+    query.isSuccess && !query.isPlaceholderData
+      ? pinned.filter((id) => !byId.has(id))
+      : [];
+
+  function removePin(item: WorkItem) {
+    if (!unpin(item.id!)) return;
+    // The button is gone now, so keep keyboard users in the section.
+    pinnedHeading.current?.focus();
+    toast.success('Unpinned', {
+      action: { label: 'Undo', onClick: () => void pin(item.id!) },
+    });
+  }
+
+  const row = (item: WorkItem, className?: string) => (
+    <WorkItemRow
+      item={item}
+      typeLookup={typeLookup}
+      stateLookup={stateLookup}
+      meta={searchRowMeta(item)}
+      onOpen={onOpen}
+      className={className}
+    />
+  );
+
+  return (
+    <>
+      <section aria-labelledby="pinned-items" className="space-y-2">
+        <h2
+          id="pinned-items"
+          ref={pinnedHeading}
+          tabIndex={-1}
+          className="px-1.5 text-lg font-bold outline-none"
+        >
+          Pinned
+        </h2>
+        {pinned.length === 0 ? (
+          <p className="rounded-xl bg-card px-4 py-3.5 text-sm text-muted-foreground">
+            Nothing pinned yet. Open an item and choose Pin to Search from its menu to
+            keep it here.
+          </p>
+        ) : query.isError ? (
+          <ErrorState
+            title="Could not load your pinned items"
+            error={query.error}
+            onRetry={() => void query.refetch()}
+            retrying={query.isFetching}
+          />
+        ) : query.isLoading ? (
+          <div role="status">
+            <span className="sr-only">Loading your pinned items…</span>
+            <Skeleton className="h-16 rounded-xl" />
+          </div>
+        ) : (
+          <>
+            {pinnedItems.length > 0 ? (
+              <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+                {pinnedItems.map((item) => (
+                  <li key={item.id} className="flex items-center">
+                    {row(item)}
+                    <button
+                      type="button"
+                      aria-label={`Unpin ${fieldString(item, 'System.Title')}`}
+                      onClick={() => removePin(item)}
+                      className="mx-1 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full focus-visible:ring-inset"
+                    >
+                      <PinOff className="size-4.5" aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {missing.length > 0 ? (
+              <p className="px-1.5 text-sm text-muted-foreground">
+                {missing.length === 1
+                  ? `Pinned item ${missing[0]} was deleted, or you can’t see it any more.`
+                  : `${missing.length} pinned items were deleted, or you can’t see them any more.`}{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    unpin(...missing);
+                    pinnedHeading.current?.focus();
+                  }}
+                  className="min-h-11 px-1 font-bold text-action"
+                >
+                  Unpin
+                </button>
+              </p>
+            ) : null}
+          </>
+        )}
+      </section>
+
+      {openedItems.length > 0 ? (
+        <section aria-labelledby="opened-items" className="space-y-2">
+          <h2 id="opened-items" className="px-1.5 text-lg font-bold">
+            Opened in this app
+          </h2>
+          <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {openedItems.map((item) => (
+              <li key={item.id} className="flex">
+                {row(item, 'pe-4')}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
+}

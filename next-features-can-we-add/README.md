@@ -10,7 +10,6 @@ The order is a suggestion: small, useful things for the daily work first, then t
 
 | Idea                                                  | Size | Impact | Summary                                                         |
 | ----------------------------------------------------- | ---- | ------ | --------------------------------------------------------------- |
-| [Pinned items and recents](pinned-items.md)           | S    | medium | Get back to the same few items without searching                |
 | [Pull requests on a task](pull-requests-on-a-task.md) | M    | high   | Review and build status on the task screen                      |
 | [AI chat assistant](ai-chat-assistant.md)             | L    | high   | Ask about your work in plain language, and confirm every change |
 
@@ -39,6 +38,7 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 
 ## Shipped
 
+- Pinned items and opened items (2026-12), at the top of Search. Kept on the device; following in ADO was left out because it sends notifications.
 - Standup summary (2026-12): last active day, today and blocked, as text to copy or share.
 - Nudges for stuck work (2026-12): blocked, no hours left, or quiet for 4 days. Due dates and a blocked setting per team were left out.
 - Sprint board (2026-12), in the Sprint tab. Moving is a sheet, not dragging.

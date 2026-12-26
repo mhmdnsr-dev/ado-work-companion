@@ -117,7 +117,7 @@ const PHONE: Shot[] = [
     },
   },
   { name: 'inbox', path: '/inbox', ready: /shop language/ },
-  { name: 'search', path: '/search', ready: 'Your recent items' },
+  { name: 'search', path: '/search', ready: 'Recent activity' },
   { name: 'setup', path: '/settings', ready: 'Connect so you can work on your tasks' },
 ];
 
