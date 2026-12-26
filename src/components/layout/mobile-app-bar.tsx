@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
 import { APP_INFO, NAV_ITEMS } from '@core/constants';
 import { nameInitials } from '@core/domain';
+import { AppBarSlot } from '@/components/layout/app-bar-actions';
 import { useConnection } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/hooks';
@@ -26,7 +27,7 @@ export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
 
   return (
     <header className="safe-top sticky top-0 z-30 bg-background/90 backdrop-blur-md md:hidden">
-      <div className="flex h-15 items-center gap-1 ps-4 pe-3.5">
+      <div className="flex h-15 items-center gap-2 ps-4 pe-3.5">
         {hasDetail ? (
           <Button
             type="button"
@@ -43,6 +44,7 @@ export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
         <h1 className="min-w-0 flex-1 truncate text-[1.625rem] leading-8 font-extrabold">
           {title}
         </h1>
+        {!hasDetail ? <AppBarSlot /> : null}
         {!hasDetail ? (
           <button
             type="button"

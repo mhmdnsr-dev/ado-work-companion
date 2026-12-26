@@ -1,0 +1,362 @@
+'use client';
+
+import { useState } from 'react';
+import { Loader2, Minus, Plus } from 'lucide-react';
+import { toast } from 'sonner';
+
+import {
+  MAX_LOG_HOURS,
+  buildUndoLogPatches,
+  fieldNumber,
+  fieldString,
+  parseHoursInput,
+  planLogWork,
+  timesheetTotal,
+} from '@core/domain';
+import type { WorkItem } from '@core/types';
+import { useConnection } from '@/components/providers';
+import { ErrorState } from '@/components/shared/states';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { useTimesheet } from '@/features/timesheet/use-timesheet';
+import { ActionSheet } from '@/features/work-items/action-sheet';
+import { formatHours } from '@/features/work-items/work-item-visuals';
+import { useDailyTarget } from '@/hooks';
+
+const STEP = 0.5;
+
+/** Today's hours, and one place to log the rest of the day on several tasks. */
+export function TimesheetSheet({
+  timesheet,
+  tasks,
+  moreTasks,
+  project,
+  onOpenItem,
+  onUpdated,
+  onClose,
+}: {
+  timesheet: ReturnType<typeof useTimesheet>;
+  /** Likely tasks to log on: started, or next in this sprint. */
+  tasks: WorkItem[];
+  /** The rest of my open tasks, behind a button. */
+  moreTasks: WorkItem[];
+  project: string;
+  onOpenItem: (id: number) => void;
+  onUpdated: () => Promise<void>;
+  onClose: () => void;
+}) {
+  const { api } = useConnection();
+  const [target] = useDailyTarget();
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [errors, setErrors] = useState<Record<number, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [showMore, setShowMore] = useState(tasks.length === 0);
+
+  const entries = timesheet.data ?? [];
+  const total = timesheetTotal(entries);
+  const listed = showMore ? [...tasks, ...moreTasks] : tasks;
+  const inputs = listed.map((item) => ({
+    item,
+    input: parseHoursInput(drafts[item.id!] ?? ''),
+  }));
+  const ready = inputs.flatMap(({ item, input }) =>
+    input.kind === 'valid' ? [{ item, hours: input.hours }] : [],
+  );
+  const invalid = inputs.some(({ input }) => input.kind === 'invalid');
+  const adding = timesheetTotal(ready);
+
+  function setDraft(id: number, value: string) {
+    setDrafts((current) => ({ ...current, [id]: value }));
+    setErrors((current) => {
+      const rest = { ...current };
+      delete rest[id];
+      return rest;
+    });
+  }
+
+  async function save() {
+    if (!api || saving || ready.length === 0 || invalid) return;
+    setSaving(true);
+    const saved: { before: WorkItem; after: WorkItem; hours: number }[] = [];
+    const failed: Record<number, string> = {};
+    // One at a time, so a failure is easy to tie to its task.
+    for (const { item, hours } of ready) {
+      try {
+        const result = await api.updateWorkItemFrom({
+          base: item,
+          project,
+          operations: planLogWork(item, hours).operations,
+        });
+        saved.push({ before: item, after: result.data, hours });
+      } catch (error) {
+        failed[item.id!] =
+          error instanceof Error ? error.message : 'Could not log time here.';
+      }
+    }
+    await onUpdated();
+    // Only what failed stays filled in, ready to try again.
+    setDrafts((current) =>
+      Object.fromEntries(Object.entries(current).filter(([id]) => Number(id) in failed)),
+    );
+    setErrors(failed);
+    setSaving(false);
+
+    const failures = Object.keys(failed).length;
+    if (saved.length > 0) {
+      toast.success(
+        `Logged ${formatHours(timesheetTotal(saved.map(({ after, hours }) => ({ item: after, hours }))))}h on ${saved.length} task${saved.length === 1 ? '' : 's'}`,
+        { action: { label: 'Undo', onClick: () => void undo(saved) } },
+      );
+    }
+    if (failures > 0)
+      toast.error(
+        `${failures} task${failures === 1 ? ' was' : 's were'} not saved. Your hours are still filled in.`,
+      );
+  }
+
+  async function undo(saved: { before: WorkItem; after: WorkItem }[]) {
+    if (!api) return;
+    let failures = 0;
+    for (const { before, after } of saved) {
+      await api
+        .updateWorkItemFrom({
+          base: after,
+          project,
+          operations: buildUndoLogPatches(before),
+        })
+        .catch(() => {
+          failures += 1;
+        });
+    }
+    await onUpdated();
+    if (failures > 0)
+      toast.error(
+        `Could not undo ${failures} task${failures === 1 ? '' : 's'}. Check the hours there.`,
+      );
+    else toast.success('Logged hours removed');
+  }
+
+  return (
+    <ActionSheet
+      title="Today"
+      subject={new Intl.DateTimeFormat(undefined, { dateStyle: 'full' }).format(
+        new Date(),
+      )}
+      onClose={onClose}
+    >
+      <form
+        aria-label="Timesheet"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void save();
+        }}
+      >
+        {timesheet.isError ? (
+          <ErrorState
+            title="Could not load today’s hours"
+            error={timesheet.error}
+            onRetry={() => void timesheet.refetch()}
+            retrying={timesheet.isFetching}
+          />
+        ) : !timesheet.data ? (
+          <div role="status" className="space-y-3">
+            <span className="sr-only">Loading today’s hours…</span>
+            <Skeleton className="h-12 w-40 rounded-lg" />
+            <Skeleton className="h-3 rounded-full" />
+          </div>
+        ) : (
+          <section aria-label="Logged today" className="space-y-3">
+            <p className="flex items-baseline gap-2">
+              <span className="text-5xl leading-12 font-extrabold tracking-tight tabular-nums">
+                {formatHours(total)}
+              </span>
+              <span className="text-muted-foreground">
+                of {formatHours(target)} hours
+                {total < target
+                  ? `, ${formatHours(target - total)} to go`
+                  : total > target
+                    ? `, ${formatHours(total - target)} over`
+                    : ', done'}
+              </span>
+            </p>
+            {/* One block per task; what you're adding shows lighter. */}
+            <div
+              aria-hidden
+              className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-accent"
+            >
+              {entries.map(({ item, hours }) => (
+                <span
+                  key={item.id}
+                  className="bg-action"
+                  style={{
+                    width: `${(100 * hours) / Math.max(target, total + adding)}%`,
+                  }}
+                />
+              ))}
+              {adding > 0 ? (
+                <span
+                  className="bg-action/45"
+                  style={{
+                    width: `${(100 * adding) / Math.max(target, total + adding)}%`,
+                  }}
+                />
+              ) : null}
+            </div>
+            {entries.length > 0 ? (
+              <ul>
+                {entries.map(({ item, hours }) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenItem(item.id!)}
+                      aria-label={`Open ${fieldString(item, 'System.Title')}, ${formatHours(hours)} hours today`}
+                      className="flex min-h-11 w-full items-center gap-3 text-left text-[0.9375rem]"
+                    >
+                      <span dir="auto" className="min-w-0 flex-1 truncate">
+                        {fieldString(item, 'System.Title')}
+                      </span>
+                      <span className="font-bold tabular-nums">
+                        {formatHours(hours)} h
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">Nothing logged yet today.</p>
+            )}
+          </section>
+        )}
+
+        <h3 className="mt-5 mb-1 text-lg font-bold">Log time</h3>
+        {listed.length === 0 && moreTasks.length === 0 ? (
+          <p className="pb-4 text-sm text-muted-foreground">
+            You have no open tasks to log time on.
+          </p>
+        ) : null}
+        <ul className="divide-y divide-border">
+          {inputs.map(({ item, input }) => (
+            <TaskHours
+              key={item.id}
+              item={item}
+              draft={drafts[item.id!] ?? ''}
+              hours={input.kind === 'valid' ? input.hours : 0}
+              error={input.kind === 'invalid' ? input.message : errors[item.id!]}
+              disabled={saving}
+              onChange={(value) => setDraft(item.id!, value)}
+            />
+          ))}
+        </ul>
+        {!showMore && moreTasks.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setShowMore(true)}
+            className="min-h-11 text-sm font-bold text-action"
+          >
+            Show {moreTasks.length} from other sprints
+          </button>
+        ) : null}
+
+        <div className="sticky bottom-0 -mx-5 mt-2 bg-card px-5 pt-3 pb-1">
+          <Button
+            type="submit"
+            className="h-13 w-full text-base font-bold"
+            disabled={saving || invalid || ready.length === 0}
+          >
+            {saving ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
+            {ready.length === 0
+              ? 'Log time'
+              : `Log ${formatHours(adding)} hour${adding === 1 ? '' : 's'} on ${ready.length} task${ready.length === 1 ? '' : 's'}`}
+          </Button>
+        </div>
+      </form>
+    </ActionSheet>
+  );
+}
+
+function TaskHours({
+  item,
+  draft,
+  hours,
+  error,
+  disabled,
+  onChange,
+}: {
+  item: WorkItem;
+  draft: string;
+  hours: number;
+  error?: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const title = fieldString(item, 'System.Title') || 'Untitled';
+  const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const errorId = `timesheet-error-${item.id}`;
+  const step = (delta: number) => {
+    const next = Math.min(MAX_LOG_HOURS, Math.max(0, hours + delta));
+    onChange(next === 0 ? '' : formatHours(next));
+  };
+  const stepClass = 'size-11 rounded-full bg-accent text-action hover:bg-accent/80';
+
+  return (
+    <li className="py-3">
+      <p
+        dir="auto"
+        className="line-clamp-2 text-[0.9375rem] leading-5 font-semibold break-words"
+      >
+        {title}
+      </p>
+      <div className="mt-1.5 flex items-center justify-between gap-3">
+        <p className="min-w-0 text-[0.8125rem] text-muted-foreground">
+          {left == null
+            ? 'No estimate'
+            : hours > 0
+              ? `${formatHours(left)} → ${formatHours(Math.max(0, left - hours))} h left`
+              : `${formatHours(left)} h left`}
+        </p>
+        <div role="group" aria-label={title} className="flex shrink-0 items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={stepClass}
+            aria-label="Half an hour less"
+            disabled={disabled || hours === 0}
+            onClick={() => step(-STEP)}
+          >
+            <Minus className="size-5" strokeWidth={2.5} />
+          </Button>
+          <input
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0"
+            aria-label={`Hours on ${title}`}
+            aria-invalid={error !== undefined}
+            aria-describedby={error ? errorId : undefined}
+            disabled={disabled}
+            value={draft}
+            onChange={(event) => onChange(event.target.value)}
+            onFocus={(event) => event.target.select()}
+            className="h-11 w-14 rounded-md bg-transparent text-center text-xl font-bold tabular-nums outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:text-destructive"
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={stepClass}
+            aria-label="Half an hour more"
+            disabled={disabled}
+            onClick={() => step(STEP)}
+          >
+            <Plus className="size-5" strokeWidth={2.5} />
+          </Button>
+        </div>
+      </div>
+      {error ? (
+        <p id={errorId} className="mt-1 text-sm font-semibold text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </li>
+  );
+}

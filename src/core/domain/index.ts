@@ -44,6 +44,16 @@ export {
   type WorkItemAttachment,
 } from './work-items';
 export {
+  DEFAULT_DAILY_TARGET,
+  buildTimesheetWiql,
+  changedSince,
+  hoursLoggedSince,
+  parseDailyTarget,
+  startOfDay,
+  timesheetTotal,
+  type TimesheetEntry,
+} from './timesheet';
+export {
   buildCommentHtml,
   markdownToHtml,
   workItemLongTexts,

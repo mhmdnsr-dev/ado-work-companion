@@ -24,4 +24,4 @@ Anyone who attends a daily standup.
 ## Open questions
 
 - Which field or tag means "blocked" varies by team. Make it a setting?
-- Could share the revision-reading logic with the Today timesheet; build that first.
+- The Today timesheet has shipped: reuse `hoursLoggedSince` and `useTimesheet`'s revision reading.
