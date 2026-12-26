@@ -91,6 +91,16 @@ export interface WorkItemType {
   url?: string;
 }
 
+export type CommentReactionType =
+  'like' | 'dislike' | 'heart' | 'hooray' | 'smile' | 'confused';
+
+export interface CommentReaction {
+  type?: CommentReactionType;
+  count?: number;
+  isCurrentUserEngaged?: boolean;
+  commentId?: number;
+}
+
 export interface WorkItemComment {
   id?: number;
   workItemId?: number;
@@ -103,6 +113,8 @@ export interface WorkItemComment {
   createdBy?: IdentityRef;
   modifiedBy?: IdentityRef;
   isDeleted?: boolean;
+  /** Left out when nobody reacted. */
+  reactions?: CommentReaction[];
   url?: string;
   mentions?: Array<{
     artifactId?: string;

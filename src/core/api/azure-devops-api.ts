@@ -5,6 +5,10 @@ import {
   uploadAttachment as uploadAttachmentRequest,
 } from './resources/attachments';
 import {
+  listCommentReactionUsers as listCommentReactionUsersRequest,
+  setCommentReaction as setCommentReactionRequest,
+} from './resources/comment-reactions';
+import {
   addWorkItemComment as addWorkItemCommentRequest,
   deleteWorkItemComment as deleteWorkItemCommentRequest,
   listWorkItemComments as listWorkItemCommentsRequest,
@@ -344,6 +348,16 @@ export class AzureDevOpsApi {
     signal?: AbortSignal;
   }) {
     return addWorkItemCommentRequest(this.transport, options);
+  }
+
+  setCommentReaction(options: Parameters<typeof setCommentReactionRequest>[1]) {
+    return setCommentReactionRequest(this.transport, options);
+  }
+
+  listCommentReactionUsers(
+    options: Parameters<typeof listCommentReactionUsersRequest>[1],
+  ) {
+    return listCommentReactionUsersRequest(this.transport, options);
   }
 
   // --- Analytics ---

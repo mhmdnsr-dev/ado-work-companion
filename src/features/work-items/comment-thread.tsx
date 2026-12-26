@@ -9,6 +9,7 @@ import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AddReaction, CommentReactions } from '@/features/work-items/comment-reactions';
 import { RichText } from '@/features/work-items/rich-text';
 import { useCurrentUser } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -128,31 +129,47 @@ export function CommentThread({
                 </span>
               )}
               <div
-                className={cn(
-                  'max-w-[85%] min-w-0 rounded-lg px-3.5 py-2.5 text-[0.9375rem] leading-5.5',
-                  !mine && 'bg-card',
-                  mine && tone === 'task' && 'bg-primary text-primary-foreground',
-                  mine && tone === 'story' && 'bg-story text-story-foreground',
-                  // Code and quotes on my bubbles: darker blue, or a tint of the ink.
-                  mine &&
-                    tone === 'task' &&
-                    '[&_blockquote]:bg-black/25 [&_code]:bg-black/25 [&_pre]:bg-black/25',
-                  mine &&
-                    tone === 'story' &&
-                    '[&_blockquote]:bg-current/15 [&_code]:bg-current/15 [&_pre]:bg-current/15',
-                )}
+                className={cn('flex max-w-[85%] min-w-0 flex-col', mine && 'items-end')}
               >
-                <p className="text-[0.8125rem] leading-5">
-                  <strong>{mine ? 'You' : who}</strong>{' '}
-                  <span className={mine ? undefined : 'text-muted-foreground'}>
-                    {formatWhen(comment.createdDate)}
-                  </span>
-                </p>
-                <RichText
-                  html={comment.renderedText || comment.text || ''}
-                  organization={settings.organization}
-                  clampClassName="max-h-60"
-                />
+                <div
+                  className={cn(
+                    'max-w-full min-w-0 rounded-lg px-3.5 py-2.5 text-[0.9375rem] leading-5.5',
+                    !mine && 'bg-card',
+                    mine && tone === 'task' && 'bg-primary text-primary-foreground',
+                    mine && tone === 'story' && 'bg-story text-story-foreground',
+                    // Code and quotes on my bubbles: darker blue, or a tint of the ink.
+                    mine &&
+                      tone === 'task' &&
+                      '[&_blockquote]:bg-black/25 [&_code]:bg-black/25 [&_pre]:bg-black/25',
+                    mine &&
+                      tone === 'story' &&
+                      '[&_blockquote]:bg-current/15 [&_code]:bg-current/15 [&_pre]:bg-current/15',
+                  )}
+                >
+                  <div className="flex items-start gap-1">
+                    <p className="min-w-0 flex-1 text-[0.8125rem] leading-5">
+                      <strong>{mine ? 'You' : who}</strong>{' '}
+                      <span className={mine ? undefined : 'text-muted-foreground'}>
+                        {formatWhen(comment.createdDate)}
+                      </span>
+                    </p>
+                    {comment.id ? (
+                      <AddReaction
+                        id={id}
+                        comment={comment}
+                        project={project}
+                        who={mine ? 'You' : who}
+                        className={cn('-my-3 -me-3', !mine && 'text-muted-foreground')}
+                      />
+                    ) : null}
+                  </div>
+                  <RichText
+                    html={comment.renderedText || comment.text || ''}
+                    organization={settings.organization}
+                    clampClassName="max-h-60"
+                  />
+                </div>
+                <CommentReactions id={id} comment={comment} project={project} />
               </div>
             </li>
           );

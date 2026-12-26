@@ -193,3 +193,4 @@ export {
 } from './sprint-board';
 
 export { buildNewTaskPatches, findTaskType, takesTasks } from './new-task';
+export { COMMENT_REACTIONS, givenReactions, setMyReaction } from './comment-reactions';
