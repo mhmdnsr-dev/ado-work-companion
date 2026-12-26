@@ -4,7 +4,7 @@ Size: M · Impact: medium
 
 ## Problem
 
-The dashboard shows burndown and state, but not whether my remaining hours fit in the days left. People find out they're over capacity at the end of the sprint.
+The Sprint tab shows the board and burndown, but not whether my remaining hours fit in the days left. People find out they're over capacity at the end of the sprint.
 
 ## Who it helps
 
@@ -15,7 +15,7 @@ Developers planning their own sprint, and leads checking the team.
 - Read the team's capacity per person (hours per day, days off) for the current iteration.
 - Show "My capacity": remaining hours on my tasks against my available hours left in the sprint, with a simple over/under meter.
 - A team view at `md` and up (a table of people, capacity, assigned remaining); on phones, a list of people with one meter each.
-- Follow the `dataviz` skill for the meter, consistent with the dashboard charts.
+- Follow the `dataviz` skill for the meter, consistent with the Sprint charts.
 
 ## ADO APIs
 

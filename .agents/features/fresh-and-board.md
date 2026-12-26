@@ -22,7 +22,7 @@ None.
 ## Progress log (dated)
 
 - 2026-12-26: Code structure done. Removed the unused `features/projects` screens, `ui/checkbox`, unused barrel files, the `cmdk` dependency, and an old screenshot in `public/docs`.
-- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done (#58). Quick add done (#59). App shortcuts done (#60). README done.
+- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done (#58). Quick add done (#59). App shortcuts done (#60). README done (#61). Ideas sorted, release checks done.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -68,3 +68,10 @@ None.
 
 - Pictures come from `npm run docs:screenshots` with a fixed clock, so a rerun only changes what really changed. All were looked at one by one: made-up data only, apart from the app's own public author credit in the footer.
 - Token, hosting and environment details moved to `docs/security.md` and `docs/hosting.md`.
+
+### Release checks (2026-12-26)
+
+- Lighthouse mobile on 9 screens with mocked data (My Work, task, timesheet, board, progress, Inbox, Search, Settings, Help): Accessibility 100 and Best Practices 100 on each. This is the first run on signed-in screens.
+- A `reading 'waiting'` console error shows up only when Playwright blocks service workers. Allow them when running Lighthouse.
+- Known and left: `label-content-name-mismatch` (scored 0 weight). Some buttons' spoken names word the visible text differently, such as "0 of 8 hours" for "0 of 8 h".
+- Cloudflare build from a clean clone, served with `wrangler dev`: pages 200, old routes redirect with the query kept, dev sign-in 404, proxy without a token 401, CSP present.

@@ -189,3 +189,15 @@ One PR per slice. Tick each when it merges to `main`. The first redesign (Boards
 - [x] 6. Today timesheet
 - [x] 7. Inbox and Search
 - [x] 8. Sprint and remaining screens
+
+Next phase, "fresh and board" (2026-12):
+
+- [x] 1. 500-line limit and code structure (#55)
+- [x] 2. Accent colours with one job each (#56)
+- [x] 3. New brand from one SVG (#57)
+- [x] 4. Sprint board (#58)
+- [x] 5. Quick add (#59)
+- [x] 6. App icon shortcuts (#60)
+- [x] 7. README with generated screenshots (#61)
+
+Ideas for what comes after are in `next-features-can-we-add/README.md`.
