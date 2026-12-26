@@ -22,6 +22,8 @@ export async function listTeams(
   options: {
     project: string;
     top?: number;
+    /** Only the teams I'm a member of. */
+    mine?: boolean;
     signal?: AbortSignal;
   },
 ): Promise<AdoRequestResult<WebApiTeam[]>> {
@@ -30,7 +32,7 @@ export async function listTeams(
     method: 'GET',
     path: `_apis/projects/${encodeURIComponent(project)}/teams`,
     project: null,
-    query: { $top: options.top ?? 100 },
+    query: { $top: options.top ?? 100, $mine: options.mine || undefined },
     signal: options.signal,
     retry: true,
   });

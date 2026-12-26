@@ -7,12 +7,13 @@ import { adoQueryKeys } from '@core/constants';
 import type { IdentityRef } from '@core/types';
 import { useConnection } from '@/components/providers';
 import {
+  readChosenTeam,
   readStoredMember,
-  readStoredTeam,
   TEAM_OVERVIEW,
+  writeChosenTeam,
   writeStoredMember,
-  writeStoredTeam,
 } from '@/features/sprint/sprint-scope-storage';
+import { useDefaultTeam } from '@/features/sprint/use-default-team';
 import { useCurrentUser } from '@/hooks';
 
 /** Whose sprint is shown: a team, and one member or everyone. Remembered per project. */
@@ -23,8 +24,8 @@ export function useSprintScope() {
 
   const [teamName, setTeamName] = useState('');
   const [memberId, setMemberId] = useState('');
-  const storedTeam = useMemo(
-    () => readStoredTeam(organization, project),
+  const chosenTeam = useMemo(
+    () => readChosenTeam(organization, project),
     [organization, project],
   );
 
@@ -38,14 +39,17 @@ export function useSprintScope() {
   });
 
   const teams = useMemo(() => teamsQuery.data?.data ?? [], [teamsQuery.data?.data]);
-  const preferredTeam = teamName || storedTeam;
+  const preferredTeam = teamName || chosenTeam;
   const validPreferredTeam =
     preferredTeam && teams.some((team) => team.name === preferredTeam)
       ? preferredTeam
       : '';
-  // Default to the first team once teams load so sprint charts appear without
-  // an extra manual step.
-  const resolvedTeam = validPreferredTeam || teams[0]?.name || '';
+  const needsDefault = teams.length > 1 && !validPreferredTeam;
+  const defaultTeamQuery = useDefaultTeam(organization, project, needsDefault);
+  const findingTeam = needsDefault && defaultTeamQuery.isPending;
+  const defaultTeam = teams.find((team) => team.name === defaultTeamQuery.data);
+  const resolvedTeam =
+    validPreferredTeam || (findingTeam ? '' : (defaultTeam ?? teams[0])?.name) || '';
 
   const storedMember = useMemo(
     () => (resolvedTeam ? readStoredMember(organization, project, resolvedTeam) : null),
@@ -98,12 +102,6 @@ export function useSprintScope() {
       : (members.find((member) => member.id === effectiveMemberKey) ?? null);
   const isMemberView = Boolean(selectedMember?.id);
 
-  // Remember the automatic first-team default for the next visit.
-  useEffect(() => {
-    if (!hydrated || !project || !resolvedTeam) return;
-    writeStoredTeam(organization, project, resolvedTeam);
-  }, [hydrated, organization, project, resolvedTeam]);
-
   // Persist the automatic "Me" (or manually picked member) selection.
   useEffect(() => {
     if (!resolvedTeam || effectiveMemberKey === TEAM_OVERVIEW) return;
@@ -138,7 +136,7 @@ export function useSprintScope() {
   function changeTeam(value: string) {
     setTeamName(value);
     setMemberId('');
-    writeStoredTeam(organization, project, value);
+    writeChosenTeam(organization, project, value);
   }
 
   function changeMember(value: string) {
@@ -153,6 +151,8 @@ export function useSprintScope() {
     membersQuery,
     teams,
     team: resolvedTeam,
+    /** Working out which team to open first. */
+    findingTeam,
     teamOptions,
     changeTeam,
     memberKey: effectiveMemberKey,

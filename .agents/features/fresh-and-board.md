@@ -1,6 +1,6 @@
 # fresh-and-board
 
-Branch: one per step · Started: 2026-12-26 · Status: in progress
+Branch: one per step · Started: 2026-12-26 · Status: shipped (2026-12-26)
 
 ## Goal
 
@@ -75,3 +75,11 @@ None.
 - A `reading 'waiting'` console error shows up only when Playwright blocks service workers. Allow them when running Lighthouse.
 - Known and left: `label-content-name-mismatch` (scored 0 weight). Some buttons' spoken names word the visible text differently, such as "0 of 8 hours" for "0 of 8 h".
 - Cloudflare build from a clean clone, served with `wrangler dev`: pages 200, old routes redirect with the query kept, dev sign-in 404, proxy without a token 401, CSP present.
+
+### After the release (2026-12-26)
+
+- Live site checked: new icon, sharing image and shortcuts are up, old routes redirect, dev sign-in 404, proxy without a token 401.
+- The board was opened on a real project, read-only. It started on the first team in the list, which the person wasn't on, so it showed someone else's sprint. It now starts on the team whose sprint holds most of their recent work (`pickDefaultTeam`).
+- ADO still calls a team's last sprint "current" after it ends, so the choice goes by dates.
+- Only a team the person picks is remembered. Older versions saved the automatic one the same way, so that saved value is ignored once.
+- Still not tried: a real move, creating a real task, and swipes or icon shortcuts on a physical phone.
