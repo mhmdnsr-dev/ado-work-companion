@@ -5,7 +5,7 @@ test.describe('configuration gate', () => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/settings$/, { timeout: 30_000 });
     await expect(
-      page.getByText('Connect so you can work on your tasks', { exact: true }),
+      page.getByRole('heading', { name: 'Connect so you can work on your tasks' }),
     ).toBeVisible();
     await expect(page.getByRole('textbox', { name: /^Organization$/i })).toBeVisible();
   });
@@ -14,7 +14,7 @@ test.describe('configuration gate', () => {
     await page.goto('/my-work');
     await expect(page).toHaveURL(/\/settings$/, { timeout: 30_000 });
     await expect(
-      page.getByText('Connect so you can work on your tasks', { exact: true }),
+      page.getByRole('heading', { name: 'Connect so you can work on your tasks' }),
     ).toBeVisible();
   });
 
@@ -107,7 +107,7 @@ test.describe('focused product routes', () => {
     await page.getByRole('button', { name: 'Reset', exact: true }).click();
     await expect(page).toHaveURL(/\/settings$/);
     await expect(
-      page.getByText('Connect so you can work on your tasks', { exact: true }),
+      page.getByRole('heading', { name: 'Connect so you can work on your tasks' }),
     ).toBeVisible();
     await expect(page.getByRole('complementary', { name: 'Primary' })).toHaveCount(0);
   });

@@ -26,11 +26,6 @@ test.describe('sprint defaults and layout', () => {
     await expect(page.getByText('Quick Actions', { exact: true })).toHaveCount(0);
     await expect(page.getByText(/api version/i)).toHaveCount(0);
     await expect(page.getByText(/personal access token/i)).toHaveCount(0);
-
-    const favorites = page.locator('details').filter({ hasText: 'Manage favorites' });
-    await expect(favorites).not.toHaveAttribute('open', '');
-    await page.getByText('Manage favorites', { exact: true }).click();
-    await expect(favorites).toHaveAttribute('open', '');
   });
 
   test('leads with your sprint numbers and opens your work for quick updates', async ({
@@ -43,15 +38,15 @@ test.describe('sprint defaults and layout', () => {
     await expect(summary).toBeVisible({ timeout: 20_000 });
     // Alex owns Implement search (4h) and Fix login (2h) in the sprint.
     await expect(summary).toContainText('6h');
-    await expect(summary).toContainText('Open items2');
+    await expect(summary).toContainText('Open2');
     await expect(page.getByRole('meter', { name: 'Sprint time elapsed' })).toBeVisible();
 
     const open = page.getByRole('region', { name: /Your open work/ });
-    await expect(open.getByRole('treeitem')).toHaveCount(2);
+    await expect(open.getByRole('listitem').getByRole('button')).toHaveCount(2);
     // In-progress work comes first.
-    await expect(open.getByRole('treeitem').first()).toHaveAccessibleName(
-      /^Task 101: Implement search/,
-    );
+    await expect(
+      open.getByRole('listitem').getByRole('button').first(),
+    ).toHaveAccessibleName(/^Open Task 101: Implement search/);
 
     await expect(
       page.getByRole('img', { name: 'Not started 1, In progress 1' }),
@@ -63,9 +58,33 @@ test.describe('sprint defaults and layout', () => {
       page.getByRole('table', { name: 'Remaining and ideal work per day' }),
     ).toBeVisible();
 
-    await open.getByRole('treeitem').first().click();
+    await open.getByRole('listitem').getByRole('button').first().click();
     await expect(page).toHaveURL(/item=101/);
     await expect(page.getByRole('form', { name: 'Log time' })).toBeVisible();
+  });
+
+  test('draws the team burndown itself without Analytics access or a picture', async ({
+    page,
+  }) => {
+    await page.route('**/api/analytics/**', (route) =>
+      route.fulfill({ status: 403, json: { message: 'Analytics scope missing' } }),
+    );
+    await page.route('**/chartimages/burndown**', (route) =>
+      route.fulfill({ status: 404, json: { message: 'Not found' } }),
+    );
+    await configureMockConnection(page);
+    await page.goto('/sprint');
+    await page
+      .getByRole('button', { name: /^Change team and member/ })
+      .click({ timeout: 20_000 });
+    await page.locator('#dashboard-member').click();
+    await page.getByRole('button', { name: /^Team overview/ }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
+
+    const burndown = page.getByRole('region', { name: 'Burndown' });
+    await expect(burndown.getByText(/Estimated from the sprint’s current/)).toBeVisible();
+    await burndown.getByText('Show data', { exact: true }).click();
+    await expect(burndown.getByRole('table')).toBeVisible();
   });
 
   test('settings selects the first project when none is saved', async ({ page }) => {

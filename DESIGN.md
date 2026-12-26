@@ -132,12 +132,12 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 How the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 
 - **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, the sprint name and dates.
-- **Summary**: a **hero figure** (remaining hours, 48px sans, proportional digits), a **days-left meter** ("Day 11 of 14", counting both ends; the track is a lighter step of the fill's hue), and four stat tiles (Done %, Completed h, Open items, Closed items).
+- **Summary**: a blue card like the current task. A **hero figure** (hours left), a **days-left meter** ("Day 11 of 14", counting both ends), and four figures: Done, Logged, Open, Closed.
 - **One counted set**: every number (hero, tiles, burndown end, state bar, open-work list) is computed over **leaf** sprint work (no child links, not Removed), with "done" from the process state categories (`summarizeSprintWork`, `isCountedSprintWork`). Never mix sources on one screen.
-- **Open work**: leaf items not done, in progress first, as tree rows (max 20, then a link to Work Items). A tap opens the work item sheet with Quick update. On phones it sits right after the summary; from `lg` it's the left column.
-- **Burndown**: emphasis form. Remaining is the accent 2px line with a 10% wash, the end dot (r4, 2px surface ring) and the one direct label; ideal is a grey 2px context line. Two series, so there's a line-key legend. Hairline solid gridlines on round ticks. A crosshair tooltip works with pointer and ←/→/Home/End, and **Show data** opens a table, so no value is hover-only. Rendered at measured pixel width (`useElementWidth`), not a scaled viewBox.
+- **Open work**: leaf items not done, in progress first, as standard rows (max 20, then a link to Search). On phones it sits right after the summary; from `lg` it's the left column.
+- **Burndown**: emphasis form. Remaining is the `--action` 2px line with a 10% wash, the end dot (r4, 2px surface ring) and the one direct label; ideal is a grey 2px context line. Two series, so there's a line-key legend. Hairline solid gridlines on round ticks. A crosshair tooltip works with pointer and ←/→/Home/End, and **Show data** opens a table, so no value is hover-only. Rendered at measured pixel width (`useElementWidth`), not a scaled viewBox.
 - **By state**: part-to-whole as one stacked bar (12px, 2px surface gaps, 4px outer radius) with a counted legend. States are ordered by progress, so they use an **ordinal blue ramp** (`--progress-*`, validated with `validate_palette.js --ordinal` in light and dark). Categorical state colours failed the CVD check (Resolved vs Done under protan, ΔE 2.3).
-- **Responsive by container**: tree columns use container queries (`@container` with `@2xl:`), so a half-width column keeps the phone row layout.
+- **Sprint details**: a disclosure with the estimate, average burndown, and item counts.
 
 ### States (`src/components/shared/states.tsx`)
 
@@ -145,11 +145,13 @@ How the sprint is going, built with the `dataviz` method (form first, colour las
 - **ErrorState**: a destructive alert with the message, ADO's suggestions when it returns any, and **Retry** (44px, shows progress).
 - **RowsSkeleton**: placeholder rows shaped like tree rows, so a list doesn't jump when it loads. Use it for every list load; refetches keep the old render dimmed instead.
 
-### Queries, Settings, Help
+### Queries, Settings, setup, Help, offline
 
-- **Queries**: phones show the library _or_ the open query; `lg` shows both. The library is a searchable folder tree of 44px rows; each row is one button, with an icon for the query type (flat, tree, direct links). Search results show each query's path. **Opening a query runs it**; results are tree rows, WIQL sits behind "Show WIQL", and Refresh re-runs.
-- **Settings**: grouped sections (a small uppercase heading above one card). Theme is a one-row segmented radio group. In the connection form: the token field's show, copy, and clear actions sit inside the field (copy and clear only appear once there's a token), Test Connection and Save share one row, and Reset is a quiet destructive button below them. Its footer is sticky only in first-run setup, where there's no bottom nav.
-- **Help**: a smaller logo on phones; sticky, horizontally scrolling pill tabs with an edge fade; headings use `scroll-mt-20` so the tabs never cover them.
+- **Queries**: phones show the library _or_ the open query; `lg` shows both. The library is a searchable folder tree of 52px rows. **Opening a query runs it**; results are standard rows with Show more, and WIQL sits in a disclosure.
+- **Settings**: one card per topic: a bold title, a line on what it does, then the control. Connection shows its health beside the title. Theme is a one-row segmented radio group.
+- **First-run setup**: a centred logo and page title above one card, without the app's navigation. API version sits in a disclosure, and Reset appears only when there is something to clear.
+- **Help**: public, so it works without the app shell. Sticky pill tabs, one card per section; headings use `scroll-mt-24` so the tabs never cover them.
+- **Offline**: one icon, one sentence, Try again.
 
 ## Redesign Roadmap
 
@@ -161,7 +163,5 @@ One PR per slice. Tick each when it merges to `main`. The first redesign (Boards
 - [x] 4. Task screen: story band, log time, comments on the task or its story
 - [ ] 5. Row quick actions (merged to `development`)
 - [ ] 6. Today timesheet (merged to `development`)
-- [ ] 7. Inbox and Search
+- [ ] 7. Inbox and Search (merged to `development`)
 - [ ] 8. Sprint and remaining screens
-
-Until a slice ships, its screen has the new tokens but its old layout; the patterns above describe that layout.

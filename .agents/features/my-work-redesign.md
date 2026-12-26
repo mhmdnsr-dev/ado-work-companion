@@ -1,6 +1,6 @@
 # my-work-redesign
 
-Branch: one per slice (now feat/inbox-search) · Started: 2026-12-26 · Status: in progress
+Branch: one per slice (now feat/sprint-and-rest) · Started: 2026-12-26 · Status: in progress
 
 ## Goal
 
@@ -26,10 +26,11 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - **Inbox shows the comment that names me, not the latest** (slice 7). On real data, 2 of 5 mentions had newer comments on top.
 - **Search matches words, not the phrase.** On real data, "test api" found 0 titles as a phrase and 73 by word.
 - **Search starts with my recent items** instead of the project's latest 100, which were mostly other people's.
+- **Proxy limit per person** (slice 8): 240 requests a minute per token, plus 1,200 per IP address. It was 120 per address, which an office shares. The token is hashed before it's used as a key.
+- **Favorites removed** (slice 8): the desktop-only panel linked to the same pages as the sidebar next to it.
 
 ## Open questions
 
-- Our ADO proxy allows 120 requests a minute per IP address. One person is far below that (My Work 7, first task opened 12), but an office sharing one address could reach it. Consider limiting per session instead.
 - Next.js has no fallback metrics for Atkinson Hyperlegible Next, so text can shift slightly on the very first load.
 
 ## Progress log
@@ -40,6 +41,7 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - 2026-12-26: Slice 4 merged (#47). Release PR from `development` to `main` opened. Slice 5 built: row menu and swipes in My Work. Lists in Search, Inbox, and Sprint still use the tree, which slices 7 and 8 rebuild.
 - 2026-12-26: Slices 1 to 4 released to `main` (#48); the live site answers and redirects correctly. Slice 5 merged to `development` (#49). Slice 6 built: hours ring, Today sheet, daily target.
 - 2026-12-26: Slice 6 merged (#50). Slice 7 built: Inbox, Search, shared `WorkItemRow`. The old `work-items-view.tsx` (1,200 lines) is gone.
+- 2026-12-26: Slice 7 merged (#51). Slice 8 built: Sprint, Queries, Settings, setup, Help, offline, and the per-person proxy limit.
 
 ## Verification evidence
 
@@ -90,3 +92,9 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - `npm run verify` (139 unit tests); `npm run test:e2e`: 69/69, including 3 for Inbox and 2 new ones for Search.
 - axe on 8 views, light and dark: 0 violations.
 - Real data, read-only: 5 mentions, each with the comment that names me, 2 marked as answered, 0 falsely new; the empty Following tab; "test api" finds 22 open items; an ID comes first. My Work now makes 22 requests on opening (mentions included).
+
+### Slice 8 (2026-12-26)
+
+- `npm run verify` (140 unit tests); `npm run test:e2e`: 70/70.
+- axe on 10 views, light and dark: 0 violations. Lighthouse mobile, Accessibility/Best Practices: help 100/100, settings 100/100, offline 100/100.
+- Real data, read-only: Sprint, four saved queries, and the connection test work. Sprint's Burndown card used to be empty for a token without Analytics access when ADO had no picture either; it now draws its own chart.
