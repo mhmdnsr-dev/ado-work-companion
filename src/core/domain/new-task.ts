@@ -23,6 +23,13 @@ export function takesTasks(item: WorkItem): boolean {
   return !NEVER_TAKE_TASKS.has(type) && getWorkItemChildIds(item).length > 0;
 }
 
+/** The project's types that are broken down into tasks. */
+export function storyTypeNames(types: readonly WorkItemType[]): string[] {
+  return types
+    .map((type) => type.name)
+    .filter((name) => STORY_TYPES.has(name.trim().toLowerCase()));
+}
+
 /** The project's Task type, or null when the process has none. */
 export function findTaskType(types: readonly WorkItemType[]): WorkItemType | null {
   return types.find((type) => type.name.trim().toLowerCase() === TASK) ?? null;
@@ -36,6 +43,7 @@ export function buildNewTaskPatches({
   title,
   hours,
   assignee,
+  sprint,
 }: {
   organization: string;
   story: WorkItem;
@@ -44,6 +52,8 @@ export function buildNewTaskPatches({
   /** Null when not estimated. */
   hours: number | null;
   assignee: string;
+  /** An iteration path. The story's own when left out. */
+  sprint?: string;
 }): JsonPatchOperation[] {
   // Scrum tasks have no Original Estimate, and ADO refuses fields a type lacks.
   const has = (field: string) =>
@@ -51,7 +61,7 @@ export function buildNewTaskPatches({
   const values: [field: string, value: string | number | null][] = [
     ['System.Title', title.trim()],
     ['System.AssignedTo', assignee.trim()],
-    ['System.IterationPath', fieldString(story, 'System.IterationPath')],
+    ['System.IterationPath', sprint || fieldString(story, 'System.IterationPath')],
     ['System.AreaPath', fieldString(story, 'System.AreaPath')],
     ['Microsoft.VSTS.Scheduling.OriginalEstimate', hours],
     ['Microsoft.VSTS.Scheduling.RemainingWork', hours],

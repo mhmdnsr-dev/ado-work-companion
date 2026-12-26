@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WorkItem } from '../types/work-items';
-import { buildNewTaskPatches, findTaskType, takesTasks } from './new-task';
+import {
+  buildNewTaskPatches,
+  findTaskType,
+  storyTypeNames,
+  takesTasks,
+} from './new-task';
 import { HIERARCHY_CHILD_REL } from './work-item-hierarchy';
 
 const item = (type: string, children = 0): WorkItem =>
@@ -40,7 +45,25 @@ describe('takesTasks', () => {
   });
 });
 
+describe('storyTypeNames', () => {
+  it('finds what tasks go under, in any process', () => {
+    const types = ['Epic', 'User Story', 'Task', 'Product Backlog Item'];
+    expect(storyTypeNames(types.map((name) => ({ name })))).toEqual([
+      'User Story',
+      'Product Backlog Item',
+    ]);
+  });
+});
+
 describe('buildNewTaskPatches', () => {
+  it('can go into another sprint than its story', () => {
+    expect(build({ sprint: 'Shop\\Sprint 9' })).toContainEqual({
+      op: 'add',
+      path: '/fields/System.IterationPath',
+      value: 'Shop\\Sprint 9',
+    });
+  });
+
   it('takes sprint and area from the story, and links to it', () => {
     const patches = build();
     expect(patches).toContainEqual({

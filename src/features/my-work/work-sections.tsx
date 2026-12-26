@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ListChecks } from 'lucide-react';
 
 import {
   getWorkItemParentId,
@@ -10,6 +10,7 @@ import {
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { Button } from '@/components/ui/button';
 import { FocusCard } from '@/features/my-work/focus-card';
 import { StoryGroup } from '@/features/my-work/story-group';
 import type { TaskRowActions } from '@/features/my-work/task-row';
@@ -34,6 +35,7 @@ export function WorkSections({
   work,
   parents,
   onCommentStory,
+  onTemplates,
   ...groupProps
 }: {
   work: MyWork;
@@ -43,6 +45,8 @@ export function WorkSections({
   stateLookup?: WorkItemStateLookup;
   /** Opens the task with the comment box on its User Story. */
   onCommentStory: (id: number) => void;
+  /** Fills the sprint from a task template. */
+  onTemplates: () => void;
 } & TaskRowActions) {
   /** Null until the person decides; until then it opens when nothing is next. */
   const [laterOpen, setLaterOpen] = useState<boolean | null>(null);
@@ -118,11 +122,22 @@ export function WorkSections({
             ))}
           </div>
         ) : (
-          <EmptySection>
-            {laterCount > 0
-              ? 'Nothing left to start in this sprint. Your other tasks are below.'
-              : 'Nothing left to start. New tasks assigned to you show up here.'}
-          </EmptySection>
+          <>
+            <EmptySection>
+              {laterCount > 0
+                ? 'Nothing left to start in this sprint. Your other tasks are below.'
+                : 'Nothing left to start. New tasks assigned to you show up here.'}
+            </EmptySection>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 w-full md:w-auto md:px-6"
+              onClick={onTemplates}
+            >
+              <ListChecks className="size-4.5" aria-hidden />
+              Add tasks from a template
+            </Button>
+          </>
         )}
       </section>
 

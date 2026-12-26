@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Loader2 } from 'lucide-react';
+import { ListChecks, Loader2 } from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
 import {
@@ -17,6 +17,7 @@ import { useConnection } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { TemplateSheet } from '@/features/templates';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { StateDot } from '@/features/work-items/state-dot';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
@@ -54,6 +55,7 @@ export function QuickAddSheet({
   const [error, setError] = useState('');
   const [added, setAdded] = useState<AddedTask[]>([]);
   const [fullForm, setFullForm] = useState(false);
+  const [fromTemplate, setFromTemplate] = useState(false);
   const options = useProjectOptions({ organization, project, loadPeople: fullForm });
 
   const taskType = findTaskType(options.workItemTypes);
@@ -98,6 +100,9 @@ export function QuickAddSheet({
       titleRef.current?.focus();
     }
   }
+
+  if (fromTemplate)
+    return <TemplateSheet story={story} project={project} onClose={onClose} />;
 
   if (fullForm)
     return (
@@ -212,6 +217,17 @@ export function QuickAddSheet({
           </Button>
         </div>
       </form>
+
+      <Button
+        type="button"
+        variant="outline"
+        className="mt-3 h-12 w-full"
+        disabled={saving}
+        onClick={() => setFromTemplate(true)}
+      >
+        <ListChecks className="size-4.5" aria-hidden />
+        Use a template
+      </Button>
 
       <div aria-live="polite">
         {added.length > 0 ? (
