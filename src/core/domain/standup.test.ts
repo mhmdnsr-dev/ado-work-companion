@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WorkItem } from '../types/work-items';
-import { buildStandupText, lastActiveDay } from './standup';
+import {
+  buildStandupText,
+  isPlannedToday,
+  lastActiveDay,
+  setPlannedToday,
+} from './standup';
 
 const COMPLETED = 'Microsoft.VSTS.Scheduling.CompletedWork';
 const REMAINING = 'Microsoft.VSTS.Scheduling.RemainingWork';
@@ -128,5 +133,44 @@ describe('buildStandupText', () => {
     expect(buildStandupText({ last: null, today: [], open: [], now: NOW })).toBe(
       'Yesterday\n- Nothing recorded\n\nToday\n- Nothing started yet\n\nBlocked\n- None',
     );
+  });
+});
+
+describe('setPlannedToday', () => {
+  const item = (id: number): WorkItem => ({
+    id,
+    fields: { 'System.Title': `Task ${id}`, [REMAINING]: 2 },
+  });
+  const START =
+    'Yesterday\n- #1 Task 1\n\nToday\n- #1 Task 1: my words\n\nBlocked\n- None';
+
+  it('adds and removes one line, and keeps what was typed', () => {
+    const added = setPlannedToday(START, item(12), true);
+    expect(added).toBe(
+      'Yesterday\n- #1 Task 1\n\nToday\n- #1 Task 1: my words\n- #12 Task 12: 2 h left\n\nBlocked\n- None',
+    );
+    expect(setPlannedToday(added, item(12), true)).toBe(added);
+    expect(setPlannedToday(added, item(12), false)).toBe(START);
+    // #1 is not #12, and yesterday's line stays.
+    expect(setPlannedToday(added, item(1), false)).toBe(
+      'Yesterday\n- #1 Task 1\n\nToday\n- #12 Task 12: 2 h left\n\nBlocked\n- None',
+    );
+  });
+
+  it('says when nothing is left, and drops that again', () => {
+    const none = setPlannedToday(START, item(1), false);
+    expect(none).toContain('Today\n- Nothing started yet\n\nBlocked');
+    expect(isPlannedToday(none, item(1))).toBe(false);
+    expect(setPlannedToday(none, item(2), true)).toContain(
+      'Today\n- #2 Task 2: 2 h left\n\nBlocked',
+    );
+  });
+
+  it('puts Today back when it was deleted', () => {
+    expect(isPlannedToday('My words', item(2))).toBe(false);
+    expect(setPlannedToday('My words', item(2), true)).toBe(
+      'My words\n\nToday\n- #2 Task 2: 2 h left',
+    );
+    expect(setPlannedToday('', item(2), true)).toBe('Today\n- #2 Task 2: 2 h left');
   });
 });
