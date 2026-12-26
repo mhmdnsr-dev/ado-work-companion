@@ -11,48 +11,54 @@ import {
   buildSprintBurndownApply,
   buildSprintBurndownFromWorkItems,
   buildSprintBurndownModel,
-  buildSprintSnapshotFromWorkItems,
   buildSprintStateBreakdown,
   filterWorkItemsByAssignee,
+  getWorkItemParentId,
   isCountedSprintWork,
+  isLeafWork,
   isSprintWorkDone,
   selectOpenSprintWork,
   summarizeSprintWork,
   type AnalyticsODataResponse,
-  type SprintChartsResult,
+  type SprintBurndownModel,
   type WorkItemSnapshotBurndownRow,
 } from '@core/domain';
 import { AdoClientError, type WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import type { SprintScope } from '@/features/sprint/use-sprint-scope';
+import { fetchWorkItemsByIds } from '@/features/work-items/fetch-work-items';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 
+/** Everything in the sprint, plus the parents of its tasks that are planned elsewhere. */
 async function loadSprintWorkItems(
   api: AzureDevOpsApi,
   params: { project: string; team: string; iterationId: string; signal?: AbortSignal },
-): Promise<WorkItem[]> {
-  const links = await api.getIterationWorkItems({
-    project: params.project,
-    team: params.team,
-    iterationId: params.iterationId,
-    signal: params.signal,
-  });
+): Promise<{ items: WorkItem[]; parents: WorkItem[] }> {
+  const { project, signal } = params;
+  const links = await api.getIterationWorkItems(params);
   const ids = (links.data.workItemRelations ?? [])
     .map((relation) => relation.target?.id)
     .filter((id): id is number => typeof id === 'number' && id > 0);
-  if (ids.length === 0) return [];
+  if (ids.length === 0) return { items: [], parents: [] };
   // Relations tell leaf work (tasks) apart from containers (stories with tasks).
-  const items = await api.getWorkItems({
-    ids,
-    project: params.project,
-    expand: 'Relations',
-    signal: params.signal,
-  });
-  return items.data;
+  const items = await fetchWorkItemsByIds(api, project, ids, signal);
+  const missing = items
+    .filter(isLeafWork)
+    .map(getWorkItemParentId)
+    .filter((id): id is number => id != null && !ids.includes(id));
+  // Only headings on the board, so the sprint still shows without them.
+  const parents = await fetchWorkItemsByIds(api, project, missing, signal).catch(
+    () => [],
+  );
+  return { items, parents };
 }
 
-/** The team's current sprint, its items, and the numbers for the chosen scope. */
-export function useSprintData(scope: SprintScope) {
+/**
+ * The team's current sprint, its items, and the numbers for the chosen scope.
+ * The burndown history loads only when it's on screen, so the board never waits
+ * for it, or fails with it.
+ */
+export function useSprintData(scope: SprintScope, withBurndown: boolean) {
   const { api, settings } = useConnection();
   const { organization, project, team, selectedMember, isMemberView } = scope;
   const { stateLookup, typeLookup } = useProjectOptions({
@@ -84,90 +90,93 @@ export function useSprintData(scope: SprintScope) {
   const currentSprint = sprintQuery.data?.current ?? null;
   const areaPath = sprintQuery.data?.areaPath ?? null;
 
-  const chartsQuery = useQuery({
-    queryKey: adoQueryKeys.dashboard.burndown(organization, project, team),
-    enabled: Boolean(
-      api &&
-      project &&
-      team &&
-      currentSprint?.path &&
-      currentSprint.attributes?.startDate &&
-      currentSprint.attributes?.finishDate,
-    ),
-    staleTime: 60_000,
-    queryFn: async ({ signal }): Promise<SprintChartsResult> => {
+  const itemsQuery = useQuery({
+    queryKey: adoQueryKeys.dashboard.sprintItems(organization, project, team),
+    enabled: Boolean(api && project && team && currentSprint?.id),
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) => {
       if (!api || !currentSprint) throw new Error('Connection is not ready.');
-      const sprintStart = currentSprint.attributes!.startDate!;
-      const sprintEnd = currentSprint.attributes!.finishDate!;
-
-      const items = await loadSprintWorkItems(api, {
+      return loadSprintWorkItems(api, {
         project,
         team,
         iterationId: currentSprint.id,
         signal,
       });
+    },
+  });
 
-      const restBase = {
-        items,
-        snapshot: buildSprintSnapshotFromWorkItems(items),
-        nativeChartPath: buildIterationBurndownChartPath({
-          organization,
-          project,
-          team,
-          iterationId: currentSprint.id,
-          apiVersion: settings.apiVersion,
-        }),
-      };
+  const sprintStart = currentSprint?.attributes?.startDate;
+  const sprintEnd = currentSprint?.attributes?.finishDate;
 
+  /** Remaining work per day from Analytics, or null without permission for it. */
+  const burndownQuery = useQuery({
+    queryKey: adoQueryKeys.dashboard.burndown(organization, project, team),
+    enabled: Boolean(
+      withBurndown &&
+      api &&
+      project &&
+      team &&
+      currentSprint?.path &&
+      sprintStart &&
+      sprintEnd,
+    ),
+    staleTime: 60_000,
+    queryFn: async ({ signal }): Promise<SprintBurndownModel | null> => {
+      if (!api || !currentSprint) throw new Error('Connection is not ready.');
       try {
-        const apply = buildSprintBurndownApply({
-          teamName: team,
-          areaPath,
-          iterationPath: currentSprint.path,
-        });
         const result = await api.queryAnalytics<
           AnalyticsODataResponse<WorkItemSnapshotBurndownRow>
         >({
           project,
           entity: 'WorkItemSnapshot',
-          apply,
+          apply: buildSprintBurndownApply({
+            teamName: team,
+            areaPath,
+            iterationPath: currentSprint.path,
+          }),
           orderby: 'DateValue',
           signal,
         });
-        return {
-          ...restBase,
-          model: buildSprintBurndownModel({
-            rows: result.data.value,
-            sprintStart,
-            sprintEnd,
-          }),
-        };
+        return buildSprintBurndownModel({
+          rows: result.data.value,
+          sprintStart: sprintStart!,
+          sprintEnd: sprintEnd!,
+        });
       } catch (error) {
         if (
           error instanceof AdoClientError &&
           (error.statusCode === 401 || error.statusCode === 403)
-        ) {
-          return {
-            ...restBase,
-            model: buildSprintBurndownFromWorkItems({
-              items,
-              sprintStart,
-              sprintEnd,
-            }),
-          };
-        }
+        )
+          return null;
         throw error;
       }
     },
   });
 
-  const teamModel = chartsQuery.data?.model ?? null;
-  const teamSnapshot = chartsQuery.data?.snapshot ?? null;
-  const nativeChartPath = chartsQuery.data?.nativeChartPath;
   const sprintItems = useMemo(
-    () => chartsQuery.data?.items ?? [],
-    [chartsQuery.data?.items],
+    () => itemsQuery.data?.items ?? [],
+    [itemsQuery.data?.items],
   );
+  const parents = useMemo(
+    () => itemsQuery.data?.parents ?? [],
+    [itemsQuery.data?.parents],
+  );
+
+  const teamModel = useMemo(() => {
+    if (!itemsQuery.data || !burndownQuery.isSuccess || !sprintStart || !sprintEnd)
+      return null;
+    return (
+      burndownQuery.data ??
+      buildSprintBurndownFromWorkItems({ items: sprintItems, sprintStart, sprintEnd })
+    );
+  }, [
+    itemsQuery.data,
+    burndownQuery.isSuccess,
+    burndownQuery.data,
+    sprintItems,
+    sprintStart,
+    sprintEnd,
+  ]);
 
   const memberItems = useMemo(
     () =>
@@ -181,22 +190,16 @@ export function useSprintData(scope: SprintScope) {
   );
 
   const memberModel = useMemo(() => {
-    if (
-      !isMemberView ||
-      !currentSprint?.attributes?.startDate ||
-      !currentSprint.attributes.finishDate
-    ) {
-      return null;
-    }
+    if (!isMemberView || !itemsQuery.data || !sprintStart || !sprintEnd) return null;
     // Same set and "done" rule as the summary, so the chart's end equals the hero.
     return buildSprintBurndownFromWorkItems({
       items: memberItems,
-      sprintStart: currentSprint.attributes.startDate,
-      sprintEnd: currentSprint.attributes.finishDate,
+      sprintStart,
+      sprintEnd,
       include: (item) => isCountedSprintWork(item, stateLookup),
       isCompleted: (item) => isSprintWorkDone(item, stateLookup),
     });
-  }, [isMemberView, memberItems, currentSprint, stateLookup]);
+  }, [isMemberView, itemsQuery.data, memberItems, sprintStart, sprintEnd, stateLookup]);
 
   const scopedItems = isMemberView ? memberItems : sprintItems;
   const openWork = useMemo(
@@ -214,17 +217,28 @@ export function useSprintData(scope: SprintScope) {
 
   return {
     sprintQuery,
-    chartsQuery,
+    itemsQuery,
+    burndownQuery,
     currentSprint,
     typeLookup,
     stateLookup,
     model: isMemberView ? memberModel : teamModel,
-    snapshot: isMemberView ? memberStats : teamSnapshot,
     memberStats,
     memberModel,
     /** Set when the team chart is an estimate and ADO may have a picture instead. */
     nativeChartPath:
-      !isMemberView && teamModel?.source === 'rest' ? nativeChartPath : undefined,
+      !isMemberView && teamModel?.source === 'rest' && currentSprint
+        ? buildIterationBurndownChartPath({
+            organization,
+            project,
+            team,
+            iterationId: currentSprint.id,
+            apiVersion: settings.apiVersion,
+          })
+        : undefined,
+    items: sprintItems,
+    scopedItems,
+    parents,
     openWork,
     breakdown,
     workSummary,

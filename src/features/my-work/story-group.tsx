@@ -1,14 +1,13 @@
 'use client';
 
 import {
-  fieldNumber,
   fieldString,
   type MyWorkGroup,
   type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
-import { CommentIcon, StoryIcon } from '@/components/icons';
 import { TaskRow, type TaskRowActions } from '@/features/my-work/task-row';
+import { StoryHeading } from '@/features/work-items/story-heading';
 
 /** One User Story with my not-started tasks under it. */
 export function StoryGroup({
@@ -26,7 +25,6 @@ export function StoryGroup({
 } & TaskRowActions) {
   const { story, items } = group;
   const title = story ? fieldString(story, 'System.Title') || 'Untitled' : '';
-  const comments = story ? (fieldNumber(story, 'System.CommentCount') ?? 0) : 0;
 
   return (
     <section
@@ -34,23 +32,7 @@ export function StoryGroup({
       className="overflow-hidden rounded-xl bg-card"
     >
       {story?.id != null ? (
-        <button
-          type="button"
-          onClick={() => actions.onComment(story.id!)}
-          aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
-          className="flex min-h-12 w-full items-center gap-2.5 px-4 text-left text-sm font-bold focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
-        >
-          <span className="grid size-8 shrink-0 place-items-center rounded-md bg-secondary">
-            <StoryIcon className="size-4" />
-          </span>
-          <span dir="auto" className="min-w-0 flex-1 truncate">
-            {title}
-          </span>
-          <span className="flex shrink-0 items-center gap-1.5 text-action tabular-nums">
-            <CommentIcon className="size-5" />
-            {comments}
-          </span>
-        </button>
+        <StoryHeading story={story} onOpen={actions.onComment} />
       ) : null}
       <ul
         className={

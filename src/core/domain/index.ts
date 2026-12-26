@@ -144,7 +144,6 @@ export {
   type MemberSprintTaskRow,
   type SprintBurndownMetrics,
   type SprintBurndownModel,
-  type SprintChartsResult,
   type SprintSnapshotModel,
   type WorkItemSnapshotBurndownRow,
 } from './sprint-burndown';
@@ -159,6 +158,7 @@ export {
   SPRINT_PROGRESS_ORDER,
   buildSprintStateBreakdown,
   isCountedSprintWork,
+  isLeafWork,
   isSprintWorkDone,
   selectOpenSprintWork,
   summarizeSprintWork,
@@ -166,3 +166,11 @@ export {
   type SprintProgressCategory,
   type SprintStateSlice,
 } from './sprint-dashboard';
+
+export {
+  buildSprintBoard,
+  limitBoardStories,
+  type BoardCells,
+  type BoardStory,
+  type SprintBoard,
+} from './sprint-board';

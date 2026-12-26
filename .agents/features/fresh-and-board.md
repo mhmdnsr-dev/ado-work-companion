@@ -22,7 +22,7 @@ None.
 ## Progress log (dated)
 
 - 2026-12-26: Code structure done. Removed the unused `features/projects` screens, `ui/checkbox`, unused barrel files, the `cmdk` dependency, and an old screenshot in `public/docs`.
-- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done: icon C, one SVG source.
+- 2026-12-26: Structure merged (#55). Fresh colours done (#56). Brand done (#57): icon C, one SVG source. Sprint board done.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -41,3 +41,11 @@ None.
 
 - Rendered with Playwright's Chromium instead of `sharp`: the name needs the app's typeface, and it saves a dependency. The font file in `brand/` is used only by that script.
 - Viewed at 16, 32, 48, 96 and 120px, on white and black, in round and square masks.
+
+### Sprint board (2026-12-26)
+
+- The items and the burndown history are now separate requests, so a chart failure no longer hides the sprint.
+- Sprints over 200 items were asked for in one request, past the ADO limit. They now load in batches.
+- Side-by-side columns start at 1280px: below that, five columns next to the sidebar leave under 150px per card.
+- axe on the board (me, everyone, move sheet), phone and desktop, light and dark: 0 violations.
+- Not tried yet: a real sprint, a real move, and swipes on a physical phone.

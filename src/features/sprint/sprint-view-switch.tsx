@@ -1,0 +1,61 @@
+import type { SprintScope } from '@/features/sprint/use-sprint-scope';
+import { TEAM_OVERVIEW } from '@/features/sprint/sprint-scope-storage';
+import { cn } from '@/lib/utils';
+
+export type SprintViewName = 'board' | 'progress';
+
+const VIEWS: { id: SprintViewName; label: string }[] = [
+  { id: 'board', label: 'Board' },
+  { id: 'progress', label: 'Progress' },
+];
+
+/** Board or numbers, and one tap between me and everyone. */
+export function SprintViewSwitch({
+  view,
+  onChange,
+  scope,
+}: {
+  view: SprintViewName;
+  onChange: (view: SprintViewName) => void;
+  scope: SprintScope;
+}) {
+  const { isMemberView, myKey } = scope;
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <div
+        role="group"
+        aria-label="View"
+        className="flex rounded-full bg-secondary p-0.5"
+      >
+        {VIEWS.map(({ id, label }) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={view === id}
+            onClick={() => onChange(id)}
+            className={cn(
+              'h-11 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:rounded-full',
+              view === id && 'bg-story text-story-foreground',
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {myKey || isMemberView ? (
+        <button
+          type="button"
+          aria-pressed={!isMemberView}
+          disabled={!myKey && !isMemberView}
+          onClick={() => scope.changeMember(isMemberView ? TEAM_OVERVIEW : myKey)}
+          className={cn(
+            'h-11 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:rounded-full',
+            isMemberView ? 'bg-card hover:bg-muted' : 'bg-story text-story-foreground',
+          )}
+        >
+          Everyone
+        </button>
+      ) : null}
+    </div>
+  );
+}

@@ -88,6 +88,10 @@ export function useSprintScope() {
     return TEAM_OVERVIEW;
   }, [memberId, storedMember, currentUserId, members]);
 
+  /** Me, if I'm on this team. */
+  const myKey = members.some((member) => member.id === currentUserId)
+    ? (currentUserId ?? '')
+    : '';
   const selectedMember =
     effectiveMemberKey === TEAM_OVERVIEW
       ? null
@@ -115,7 +119,7 @@ export function useSprintScope() {
   const memberOptions = [
     {
       value: TEAM_OVERVIEW,
-      label: 'Team overview',
+      label: 'Everyone',
       description: 'Sprint summary for the whole team',
     },
     ...members.map((member) => ({
@@ -129,7 +133,7 @@ export function useSprintScope() {
   ];
   const memberLabel =
     memberOptions.find((option) => option.value === effectiveMemberKey)?.label ??
-    'Team overview';
+    'Everyone';
 
   function changeTeam(value: string) {
     setTeamName(value);
@@ -155,6 +159,7 @@ export function useSprintScope() {
     memberLabel,
     memberOptions,
     changeMember,
+    myKey,
     /** Null for the whole team. */
     selectedMember,
     isMemberView,

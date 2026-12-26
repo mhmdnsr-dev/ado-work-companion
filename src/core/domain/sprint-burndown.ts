@@ -64,13 +64,6 @@ export interface MemberSprintStatsModel extends SprintSnapshotModel {
   tasks: MemberSprintTaskRow[];
 }
 
-export interface SprintChartsResult {
-  model: SprintBurndownModel;
-  items: WorkItem[];
-  snapshot?: SprintSnapshotModel;
-  nativeChartPath?: string;
-}
-
 function escapeODataString(value: string): string {
   return value.replace(/'/g, "''");
 }

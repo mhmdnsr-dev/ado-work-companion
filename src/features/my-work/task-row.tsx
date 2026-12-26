@@ -16,7 +16,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { SwipeRow, type SwipeAction } from '@/features/my-work/swipe-row';
+import { SwipeRow, type SwipeAction } from '@/features/work-items/swipe-row';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
 

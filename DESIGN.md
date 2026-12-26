@@ -140,7 +140,17 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 
 ### Sprint (`src/features/sprint`)
 
-How the sprint is going, built with the `dataviz` method (form first, colour last, validated):
+Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share the scope row and an **Everyone** button that switches between me and the whole team.
+
+**Board**
+
+- **Phones: one column at a time.** Four equal-weight buttons show each column's count: To do, In progress, Resolved (only when the sprint uses it), Done. It opens on In progress. Cards sit under their User Story, whose heading opens its comments.
+- **From `xl`: every column side by side**, one row per User Story with its hours finished. Narrower screens keep the phone layout, because the cards need the width.
+- **Cards**: type, title, hours bar, exact state, hours left, and the owner's initials when several people are shown. **Move** (or a right swipe) opens the usual "Move to" sheet with Undo; a left swipe logs time. No dragging: it fights with scrolling on phones.
+- **Columns are state categories**, so any process works. Cards are the same counted work as Progress. Big sprints draw 30 cards (60 on wide screens), then "Show more".
+- The board never waits for the burndown, or fails with it.
+
+**Progress**: how the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 
 - **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, the sprint name and dates.
 - **Summary**: a blue card like the current task. A **hero figure** (hours left), a **days-left meter** ("Day 11 of 14", counting both ends), and four figures: Done, Logged, Open, Closed.
