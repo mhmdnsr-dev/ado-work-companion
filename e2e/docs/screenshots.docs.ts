@@ -128,7 +128,7 @@ const DESKTOP: Shot[] = [
     ready: 'Burndown',
     before: async (page) => {
       await press(page, /^Everyone$/);
-      await expect(page.getByText('Team remaining work')).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Team sprint' })).toBeVisible();
     },
   },
   {

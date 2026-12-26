@@ -65,7 +65,7 @@ export function ConnectionFields({
                 aria-invalid={fieldState.invalid}
                 className="touch-target h-11"
               />
-              <FieldDescription>
+              <FieldDescription className="wrap-anywhere">
                 {`The name in https://dev.azure.com/{organization}`}
               </FieldDescription>
               {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}

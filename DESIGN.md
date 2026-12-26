@@ -78,6 +78,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### Today timesheet (`src/features/timesheet`)
 
+- **The phone app bar fits 125% text at 360px**: its title, ring and menu button stop growing there, so the title isn't cut.
 - **Hours ring** in the My Work header: "5.5 of 8 h", always in view, opens the sheet. Pages add their own control to the phone app bar with `AppBarActions`.
 - **Today sheet**: the total and what's to go, a bar with one block per task (what you're adding shows lighter), the tasks logged today, then every open task with its own stepper. One button saves them all and says how much on how many tasks. Tasks from other sprints sit behind "Show N from other sprints".
 - **Partial failures**: what saved is cleared, what failed keeps its hours and shows ADO's reason, and Undo covers only what saved.
@@ -164,15 +165,14 @@ Two views in one tab, **Board** (first) and **Progress**, kept in the address (`
 
 **Progress**: how the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 
-- **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, the sprint name and dates.
-- **Summary**: a blue card like the current task. A **hero figure** (hours left), a **days-left meter** ("Day 11 of 14", counting both ends), and four figures: Done, Logged, Open, Closed.
-- **One counted set**: every number (hero, tiles, burndown end, state bar, open-work list) is computed over **leaf** sprint work (no child links, not Removed), with "done" from the process state categories (`summarizeSprintWork`, `isCountedSprintWork`). Never mix sources on one screen.
-- **Your hours** (`SprintHours`): does the work left fit the time left? A verdict (icon and words, never colour alone), four figures, and three bars on one hour scale: estimated, completed + remaining, completed + time left. The last two start with the same completed part, so their ends compare. Remaining work that doesn't fit turns `--alert`. The figures' swatches are the legend, and every value is written out.
-- **Time left** (`sprintTimeLeft`) is the team's working days through the last day, less my and the team's days off in ADO, times the daily target, less what I logged today. It's only known for me, so a teammate gets the hours without a verdict. Everyone doesn't get the card: the team's numbers come from Analytics and can differ from the items.
-- **Open work**: leaf items not done, in progress first, as standard rows (max 20, then a link to Search). On phones it sits right after the summary; from `lg` it's the left column.
-- **Burndown**: emphasis form. Remaining is the `--action` 2px line with a 10% wash, the end dot (r4, 2px surface ring) and the one direct label; ideal is a grey 2px context line. Two series, so there's a line-key legend. Hairline solid gridlines on round ticks. A crosshair tooltip works with pointer and ←/→/Home/End, and **Show data** opens a table, so no value is hover-only. Rendered at measured pixel width (`useElementWidth`), not a scaled viewBox.
-- **By state**: part-to-whole as one stacked bar (12px, 2px surface gaps, 4px outer radius) with a counted legend. It uses the same state colours as the dots. Checked for colour-blind viewers (OKLab ΔE ×100): with red or green blindness every pair is at least 10 apart, and the legend always names each state. Check again before changing one.
-- **Sprint details**: a disclosure with the average burndown and item counts.
+- **Each number shows once.** The answer first, then the reasons, then the work. Before adding a figure, check that no other card already has it.
+- **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, "Sprint 3 · day 8 of 14 · ends Dec 22".
+- **Hero** (`sprint-hero.tsx`), on blue: will I finish in time? "On track" or "8 h too much", then one bar and two numbers. The track is my time, white is the work left, and coral is what doesn't fit. A teammate or the whole team gets only the hours left, because their time isn't known.
+- **Time left** (`sprintTimeLeft`) is the team's working days through the last day, less my and the team's days off in ADO, times the daily target, less what I logged today. **How your time is worked out** opens the sum.
+- **Against the estimate** (`sprint-estimate.tsx`): completed as part of the likely total, with a mark at the original estimate. Not for Everyone: the team's hours come from Analytics and can differ from the items.
+- **Items** (`sprint-items.tsx`): "3 of 7 done", a thin stacked bar in the state colours, then the open ones, in progress first (max 20, then a link to Search). Each row names its state beside the same coloured dot. From `lg` it's the left column.
+- **One counted set**: every number is computed over **leaf** sprint work (no child links, not Removed), with "done" from the process state categories (`summarizeSprintWork`, `isCountedSprintWork`). Never mix sources on one screen.
+- **Burndown**: closed under a line that says how it's going ("6 h ahead of the ideal line"); open for Everyone. Emphasis form. Remaining is the `--action` 2px line with a 10% wash, the end dot (r4, 2px surface ring) and the one direct label; ideal is a grey 2px context line. Two series, so there's a line-key legend. Hairline solid gridlines on round ticks. A crosshair tooltip works with pointer and ←/→/Home/End, and **Show data** opens a table, so no value is hover-only. Rendered at measured pixel width (`useElementWidth`), not a scaled viewBox.
 
 ### States (`src/components/shared/states.tsx`)
 

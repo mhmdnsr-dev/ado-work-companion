@@ -37,7 +37,7 @@ export function HoursTodayButton({
         viewBox="0 0 32 32"
         fill="none"
         strokeWidth={5}
-        className="size-8 shrink-0"
+        className="size-[min(2rem,9vw)] shrink-0"
       >
         <circle cx={16} cy={16} r={RADIUS} className="stroke-track" />
         {share > 0 ? (
