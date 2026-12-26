@@ -14,6 +14,7 @@ export const STORAGE_KEYS = {
   CONNECTION_STATUS: 'ado.connectionStatus',
   WORK_ITEM_FILTERS: 'ado.workItemFilters',
   WORK_ITEM_TREE_COLLAPSED: 'ado.workItemTreeCollapsed',
+  INBOX_SEEN: 'ado.inboxSeen',
   DAILY_TARGET: 'ado.dailyTarget',
   DASHBOARD_TEAM: 'ado.dashboardTeam',
   DASHBOARD_MEMBER: 'ado.dashboardMember',

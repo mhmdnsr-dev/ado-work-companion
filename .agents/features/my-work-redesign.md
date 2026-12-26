@@ -1,6 +1,6 @@
 # my-work-redesign
 
-Branch: one per slice (now feat/today-timesheet) · Started: 2026-12-26 · Status: in progress
+Branch: one per slice (now feat/inbox-search) · Started: 2026-12-26 · Status: in progress
 
 ## Goal
 
@@ -23,6 +23,9 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - **Swiping opens a sheet, never saves** (slice 5). Custom workflows have no obvious next state, and a stray swipe must not change anything.
 - **Hours today come from revisions, not a new `updates` call** (slice 6). The plan named the updates API, but its length can't be known up front (link changes add entries without a revision), so reading backwards from the end is unreliable. Revisions can be, and the app already uses them.
 - **`EVER [System.ChangedBy] = @Me` works on real ADO**, so items someone else touched after me still count.
+- **Inbox shows the comment that names me, not the latest** (slice 7). On real data, 2 of 5 mentions had newer comments on top.
+- **Search matches words, not the phrase.** On real data, "test api" found 0 titles as a phrase and 73 by word.
+- **Search starts with my recent items** instead of the project's latest 100, which were mostly other people's.
 
 ## Open questions
 
@@ -36,6 +39,7 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - 2026-12-26: Slice 3 merged (#46). Slice 4 built: the task screen replaces the old sheet, quick update card, and comments panel.
 - 2026-12-26: Slice 4 merged (#47). Release PR from `development` to `main` opened. Slice 5 built: row menu and swipes in My Work. Lists in Search, Inbox, and Sprint still use the tree, which slices 7 and 8 rebuild.
 - 2026-12-26: Slices 1 to 4 released to `main` (#48); the live site answers and redirects correctly. Slice 5 merged to `development` (#49). Slice 6 built: hours ring, Today sheet, daily target.
+- 2026-12-26: Slice 6 merged (#50). Slice 7 built: Inbox, Search, shared `WorkItemRow`. The old `work-items-view.tsx` (1,200 lines) is gone.
 
 ## Verification evidence
 
@@ -80,3 +84,9 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 - `npm run verify` (127 unit tests); `npm run test:e2e`: 65/65, 4 of them new (`e2e/timesheet.spec.ts`): batch save and undo, partial failure and retry without logging twice, impossible hours, target from Settings.
 - axe on 6 views, light and dark: 0 violations.
 - Real data, read-only: shows 0 of 8 h on a day whose only logs were undone, and lists all 9 open tasks. A real day with hours still needs a look.
+
+### Slice 7 (2026-12-26)
+
+- `npm run verify` (139 unit tests); `npm run test:e2e`: 69/69, including 3 for Inbox and 2 new ones for Search.
+- axe on 8 views, light and dark: 0 violations.
+- Real data, read-only: 5 mentions, each with the comment that names me, 2 marked as answered, 0 falsely new; the empty Following tab; "test api" finds 22 open items; an ID comes first. My Work now makes 22 requests on opening (mentions included).

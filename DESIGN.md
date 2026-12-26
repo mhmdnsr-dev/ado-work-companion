@@ -84,14 +84,20 @@ Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. 
 - **Indent**: `--tree-indent` is 14px on phones and 20px from `md` up, so deep Epic → Task chains keep room for titles.
 - **Tree is the default view.** Flat list mode reuses the same rows at level 1, so the two modes look the same.
 
-### Lists: Inbox, Search (`work-items-view.tsx`, `work-item-filters-sheet.tsx`)
+### Inbox (`src/features/inbox`)
 
-- **One engine, two views**: `WorkItemsView view="inbox" | "search"`. Only Search has the search row and filters, and only Search remembers saved filters.
-- **One search row**: a `type="search"` field (the keyboard's search key submits it; an in-field clear button) plus a **Filters** button with a count badge. A separate Search button appears only from `md` up.
-- **Pivots** (`WorkItemQuickViews`): pill tabs, the active one in `--story`. Inbox has Mentions and Following; Search has Everyone, Assigned to me, and My activity. They're backed by the `@Me`, `@Follows`, `@RecentMentions`, and `@MyRecentActivity` WIQL macros.
-- **Active filter chips**: every non-default filter (search, type, status, team, sprint, a specific assignee, "Matching children only") is a removable chip, plus "Clear all" when there are two or more. Chips are 36px tall with a 44px hit area (`::before`).
-- **Filters sheet**: a bottom sheet on phones (grab handle, max 88dvh, safe-area padding) and a right sheet from `md` up. Filters apply live. The footer has Reset and Save in one row and a full-width "Show work items".
-- **Toolbar**: one row with the count (short on phones), List/Tree (icon-only on phones), a single Expand/Collapse toggle, and Refresh.
+- **Mentions** shows, for each item, the newest comment that names me, even if others wrote after it: that's the one waiting for an answer. **Following** shows the latest comment or change.
+- **You replied** marks an item I already answered.
+- **New** is a blue dot, a count on the Inbox tab, and "New" for screen readers. ADO keeps no read state, so it's remembered per device. Opening an item marks it read. My own changes, and items I answered, are never new. On first use only the last 3 days count.
+- Tapping an entry opens the task screen at its comment box.
+
+### Search (`src/features/search`)
+
+- **Empty box**: "Your recent items", the ones I changed lately. Typing or filtering searches the whole project.
+- **Searches while typing**, after a 400ms pause. Every word must be in the title, in any order; "quoted text" matches exactly. An ID (`4120` or `#4120`) finds its item first, whatever the filters say.
+- **Results**: standard rows (`WorkItemRow`) by default, or the tree. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
+- **No results** offers the likely fix: clear the filters, or include done items.
+- **Active filters** are removable chips. **Filters sheet**: a bottom sheet on phones and a right sheet from `md` up. Filters apply live. The footer has Reset and Save in one row and a full-width "Show work items". Saved filters are remembered per project.
 
 ### Task screen (`src/features/work-items/task-screen.tsx`)
 
@@ -153,8 +159,8 @@ One PR per slice. Tick each when it merges to `main`. The first redesign (Boards
 - [x] 2. New look and shell: tokens, typeface, tab bar, menu, routes
 - [x] 3. My Work: current-task cards, Up next grouped by User Story
 - [x] 4. Task screen: story band, log time, comments on the task or its story
-- [ ] 5. Row quick actions
-- [ ] 6. Today timesheet
+- [ ] 5. Row quick actions (merged to `development`)
+- [ ] 6. Today timesheet (merged to `development`)
 - [ ] 7. Inbox and Search
 - [ ] 8. Sprint and remaining screens
 

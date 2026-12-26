@@ -30,9 +30,9 @@ export function emptyWorkItemFilters(
     stateFilter: 'open',
     teamId: '',
     sprintPath: '',
-    assignedTo: '@Me',
+    assignedTo: '',
     search: '',
-    displayMode: 'hierarchy',
+    displayMode: 'list',
     scope: 'all',
     includeChildren: true,
   };

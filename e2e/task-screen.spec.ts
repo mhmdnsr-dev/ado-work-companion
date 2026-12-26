@@ -76,7 +76,7 @@ test.describe('task screen', () => {
 
     await sheet.getByRole('button', { name: 'Close work item' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByRole('treeitem', { name: /^Task 101/ }).click();
+    await page.getByRole('button', { name: /^Open Task 101/ }).click();
     await expect(page.getByLabel('Comment on this task')).toHaveValue('Half a thought');
   });
 

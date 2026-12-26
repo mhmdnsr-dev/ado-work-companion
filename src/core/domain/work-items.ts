@@ -150,6 +150,17 @@ const SCOPE_CLAUSES: Record<Exclude<WorkItemScope, 'all'>, string> = {
   activity: '[System.Id] IN (@MyRecentActivity)',
 };
 
+/**
+ * Every typed word must be in the title, in any order. "Quoted text" must
+ * match exactly.
+ */
+function titleClauses(search: string | undefined): string[] {
+  const parts = search?.match(/"[^"]+"|[^\s"]+/g) ?? [];
+  return parts.map(
+    (part) => `[System.Title] CONTAINS '${escapeWiqlString(part.replace(/^"|"$/g, ''))}'`,
+  );
+}
+
 export function buildWorkItemsListWiql(params: {
   project: string;
   scope?: WorkItemScope;
@@ -182,10 +193,7 @@ export function buildWorkItemsListWiql(params: {
     );
   }
 
-  const title = params.titleContains?.trim();
-  if (title) {
-    clauses.push(`[System.Title] CONTAINS '${escapeWiqlString(title)}'`);
-  }
+  clauses.push(...titleClauses(params.titleContains));
 
   const assignedTo = params.assignedTo?.trim();
   if (assignedTo === '@Me') {
@@ -239,7 +247,7 @@ export function buildWorkItemLinkCandidatesWiql(params: {
     if (/^\d+$/.test(search)) {
       clauses.push(`[System.Id] = ${Number(search)}`);
     } else {
-      clauses.push(`[System.Title] CONTAINS '${escapeWiqlString(search)}'`);
+      clauses.push(...titleClauses(search));
     }
   }
 

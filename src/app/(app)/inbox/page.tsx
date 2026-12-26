@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { WorkItemsView } from '@/features/work-items';
+import { InboxView } from '@/features/inbox';
 
 export const metadata: Metadata = {
   title: 'Inbox',
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function InboxPage() {
-  return <WorkItemsView view="inbox" />;
+  return <InboxView />;
 }

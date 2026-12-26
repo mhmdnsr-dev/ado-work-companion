@@ -32,14 +32,14 @@ test.describe('My Work navigation', () => {
       .toBe(true);
 
     await tabs.getByRole('link', { name: 'Inbox' }).click();
-    await expect.poll(latest).toContain('@RecentMentions');
-    expect(latest()).not.toContain('@Me');
+    await expect(page.getByRole('button', { name: 'Mentions' })).toBeVisible();
+    expect(queries.some((query) => query.includes('@RecentMentions'))).toBe(true);
     await page.getByRole('button', { name: 'Following' }).click();
     await expect.poll(latest).toContain('@Follows');
 
     await tabs.getByRole('link', { name: 'Search' }).click();
     await expect(page.getByRole('searchbox')).toBeVisible();
-    await expect.poll(latest).not.toMatch(/@Me|@Follows|@RecentMentions/);
+    await expect.poll(latest).toContain('@MyRecentActivity');
   });
 
   test('saved search filters never narrow My Work', async ({ page }) => {
