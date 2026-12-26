@@ -196,7 +196,12 @@ export {
   type SprintBoard,
 } from './sprint-board';
 
-export { buildNewTaskPatches, findTaskType, takesTasks } from './new-task';
+export {
+  buildNewTaskPatches,
+  findTaskType,
+  storyTypeNames,
+  takesTasks,
+} from './new-task';
 export {
   markItemOpened,
   MAX_PINS,
@@ -218,3 +223,23 @@ export {
   type DayRange,
   type WorkDayChoices,
 } from './work-days';
+export {
+  buildBulkUndoPatches,
+  commonStates,
+  mapLimited,
+  planBulkChange,
+  type BulkChange,
+  type BulkStep,
+} from './bulk-change';
+export {
+  formatTaskLines,
+  MAX_TEMPLATE_TASKS,
+  parseTaskLines,
+  parseTaskTemplates,
+  sameTitle,
+  sprintsToPlan,
+  taskHours,
+  tasksFromItems,
+  type TaskTemplate,
+  type TemplateTask,
+} from './task-templates';

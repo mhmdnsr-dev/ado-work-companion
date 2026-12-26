@@ -149,6 +149,8 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 
 - **Navigation model** (`src/core/constants/navigation.ts`): four tabs (My Work, Inbox, Search, Sprint) and a menu (Queries, Settings, Help). Old routes redirect and keep their query string.
 - **Phone tab bar**: a floating `--sidebar` pill, 64px tall and 12px from the edges, with the active tab filled blue. **New** sits in the middle, white, so it's in reach on every screen and never covers a row. Nothing else floats above the bar.
+- **Changing several items** (`useSelection`, `SelectButton`, `SelectionBar`): a visible Select button on a list's heading, in My Work and in Search results (not the tree). Tick boxes take the type icon's place, so titles don't move, and the bar takes the tab bar's place. Pick a value, check what changes from what, save. What fails stays ticked with its reason; one Undo covers what was saved.
+- **Task templates** (`TemplateSheet`), from the board, from My Work when nothing is up next, and from a story's Add tasks. A template is written as text, one task per line with its hours at the end, so pasting shares it. Adding shows the story, the sprint (running or next), ticks, and the hours against my time left. Titles the story already has start unticked.
 - **Creating** (`useCreateItem`): one form in the shell, opened from the tab bar or a desktop page header. The new item opens on the screen you're on.
 - **Phone header**: the page title is the phone `<h1>` (page headers are `hidden` below `md`, so each breakpoint has exactly one visible `<h1>`). The profile button shows initials, opens the menu sheet, and gets a red dot when the connection fails.
 - **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.

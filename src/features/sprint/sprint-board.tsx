@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CircleCheck } from 'lucide-react';
+import { CircleCheck, ListChecks } from 'lucide-react';
 
 import {
   buildSprintBoard,
@@ -16,6 +16,7 @@ import { BoardLanes } from '@/features/sprint/board-lanes';
 import { boardStoryName, StoryHours } from '@/features/sprint/board-story';
 import type { SprintData } from '@/features/sprint/use-sprint-data';
 import type { SprintScope } from '@/features/sprint/use-sprint-scope';
+import { TemplateSheet } from '@/features/templates';
 import { LogTimeSheet } from '@/features/work-items/log-time-sheet';
 import { StateSheet } from '@/features/work-items/state-sheet';
 import { StoryHeading } from '@/features/work-items/story-heading';
@@ -38,6 +39,7 @@ export function SprintBoardView({
   const lanes = useMediaQuery('(min-width: 1280px)');
   const [picked, setPicked] = useState<SprintProgressCategory | null>(null);
   const [pages, setPages] = useState(1);
+  const [templates, setTemplates] = useState(false);
   const [action, setAction] = useState<{ kind: 'state' | 'log'; id: number } | null>(
     null,
   );
@@ -171,6 +173,21 @@ export function SprintBoardView({
         </section>
       ) : null}
 
+      {scope.isMe ? (
+        <Button
+          type="button"
+          variant="outline"
+          className="h-12 w-full md:w-auto md:self-center md:px-6"
+          onClick={() => setTemplates(true)}
+        >
+          <ListChecks className="size-4.5" aria-hidden />
+          Add tasks from a template
+        </Button>
+      ) : null}
+
+      {templates ? (
+        <TemplateSheet project={scope.project} onClose={() => setTemplates(false)} />
+      ) : null}
       {action && actionItem ? (
         action.kind === 'state' ? (
           <StateSheet

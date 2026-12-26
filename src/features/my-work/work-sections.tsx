@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ListChecks } from 'lucide-react';
 
 import {
   getWorkItemParentId,
@@ -10,9 +10,11 @@ import {
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { Button } from '@/components/ui/button';
 import { FocusCard } from '@/features/my-work/focus-card';
 import { StoryGroup } from '@/features/my-work/story-group';
 import type { TaskRowActions } from '@/features/my-work/task-row';
+import { SelectButton } from '@/features/work-items/select-button';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +35,7 @@ export function WorkSections({
   work,
   parents,
   onCommentStory,
+  onTemplates,
   ...groupProps
 }: {
   work: MyWork;
@@ -42,12 +45,16 @@ export function WorkSections({
   stateLookup?: WorkItemStateLookup;
   /** Opens the task with the comment box on its User Story. */
   onCommentStory: (id: number) => void;
+  /** Fills the sprint from a task template. */
+  onTemplates: () => void;
 } & TaskRowActions) {
   /** Null until the person decides; until then it opens when nothing is next. */
   const [laterOpen, setLaterOpen] = useState<boolean | null>(null);
   const story = (item: WorkItem) => parents.get(getWorkItemParentId(item) ?? 0);
   const laterCount = count(work.later);
   const showLater = laterOpen ?? work.next.length === 0;
+  const idsOf = (groups: MyWork['next']) =>
+    groups.flatMap((group) => group.items.map((item) => item.id!));
 
   return (
     <>
@@ -85,15 +92,22 @@ export function WorkSections({
       </section>
 
       <section aria-labelledby="next-heading" className="space-y-2">
-        <div className="flex items-baseline justify-between gap-3 px-1.5">
+        <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 px-1.5">
           <h2 id="next-heading" className="text-lg font-bold">
             Up next
           </h2>
           {work.next.length > 0 ? (
-            <p className="text-sm text-muted-foreground tabular-nums">
-              {count(work.next)} item{count(work.next) === 1 ? '' : 's'}
-              {work.nextHours > 0 ? `, ${formatHours(work.nextHours)} h left` : ''}
-            </p>
+            <div className="flex items-center gap-1">
+              <p className="text-sm text-muted-foreground tabular-nums">
+                {count(work.next)} item{count(work.next) === 1 ? '' : 's'}
+                {work.nextHours > 0 ? `, ${formatHours(work.nextHours)} h left` : ''}
+              </p>
+              <SelectButton
+                selection={groupProps.selection}
+                ids={idsOf(work.next)}
+                list="Up next"
+              />
+            </div>
           ) : null}
         </div>
         {work.next.length > 0 ? (
@@ -108,11 +122,22 @@ export function WorkSections({
             ))}
           </div>
         ) : (
-          <EmptySection>
-            {laterCount > 0
-              ? 'Nothing left to start in this sprint. Your other tasks are below.'
-              : 'Nothing left to start. New tasks assigned to you show up here.'}
-          </EmptySection>
+          <>
+            <EmptySection>
+              {laterCount > 0
+                ? 'Nothing left to start in this sprint. Your other tasks are below.'
+                : 'Nothing left to start. New tasks assigned to you show up here.'}
+            </EmptySection>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 w-full md:w-auto md:px-6"
+              onClick={onTemplates}
+            >
+              <ListChecks className="size-4.5" aria-hidden />
+              Add tasks from a template
+            </Button>
+          </>
         )}
       </section>
 
@@ -147,6 +172,13 @@ export function WorkSections({
               showLater && 'grid',
             )}
           >
+            <div className="-my-1 flex justify-end px-1.5 md:col-span-2">
+              <SelectButton
+                selection={groupProps.selection}
+                ids={idsOf(work.later)}
+                list="Other sprints"
+              />
+            </div>
             {work.later.map((group) => (
               <StoryGroup
                 key={group.story?.id ?? 0}

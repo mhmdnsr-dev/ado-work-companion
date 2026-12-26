@@ -22,13 +22,15 @@ import { LogTimeSheet } from '@/features/work-items/log-time-sheet';
 import { StateSheet } from '@/features/work-items/state-sheet';
 import { useMyWork } from '@/features/my-work/use-my-work';
 import { WorkSections } from '@/features/my-work/work-sections';
+import { TemplateSheet } from '@/features/templates';
 import { StandupSheet } from '@/features/standup';
 import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/timesheet';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { useCreateItem } from '@/features/work-items/create-item-provider';
+import { SelectionBar } from '@/features/work-items/selection-bar';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
-import { useLaunchAction, useOpenItem } from '@/hooks';
+import { useLaunchAction, useOpenItem, useSelection } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 export function MyWorkView() {
@@ -110,6 +112,8 @@ function MyWorkContent({
     if (launch === 'new-task') create();
   }, [launch, create]);
   const [timesheetOpen, setTimesheetOpen] = useState(launch === 'log-time');
+  const selection = useSelection();
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const [standupOpen, setStandupOpen] = useState(false);
   const timesheet = useTimesheet(project);
 
@@ -155,6 +159,7 @@ function MyWorkContent({
     onComment: (id: number) => open(id, 'comments'),
     onChangeState: (id: number) => setAction({ kind: 'state', id }),
     onLogTime: (id: number) => setAction({ kind: 'log', id }),
+    selection,
   };
 
   // Sections depend on sprint dates and process states, so wait for all three
@@ -189,9 +194,14 @@ function MyWorkContent({
         title="Nothing assigned to you"
         description="New tasks show up here. You can also look for one in Search."
         action={
-          <Button asChild variant="outline" className="touch-target h-11">
-            <Link href="/search">Open Search</Link>
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button type="button" className="h-11" onClick={() => setTemplatesOpen(true)}>
+              Add tasks from a template
+            </Button>
+            <Button asChild variant="outline" className="touch-target h-11">
+              <Link href="/search">Open Search</Link>
+            </Button>
+          </div>
         }
       />
     );
@@ -205,6 +215,7 @@ function MyWorkContent({
           typeLookup={options.typeLookup}
           stateLookup={stateLookup}
           onCommentStory={(id) => open(id, 'story')}
+          onTemplates={() => setTemplatesOpen(true)}
           {...rowActions}
         />
 
@@ -285,6 +296,19 @@ function MyWorkContent({
           onClose={() => setStandupOpen(false)}
         />
       ) : null}
+
+      {templatesOpen ? (
+        <TemplateSheet project={project} onClose={() => setTemplatesOpen(false)} />
+      ) : null}
+
+      <SelectionBar
+        selection={selection}
+        items={[...(work?.next ?? []), ...(work?.later ?? [])].flatMap(
+          (group) => group.items,
+        )}
+        project={project}
+        onUpdated={refresh}
+      />
 
       <OpenItemSheet project={project} onChanged={() => void refresh()} />
     </>
