@@ -1,4 +1,9 @@
-import type { BoardStory, SprintBoard, WorkItemTypeLookup } from '@core/domain';
+import type {
+  BoardStory,
+  SprintBoard,
+  WorkItemStateLookup,
+  WorkItemTypeLookup,
+} from '@core/domain';
 import { BoardCard, type BoardCardActions } from '@/features/sprint/board-card';
 import { COLUMN_LABELS } from '@/features/sprint/board-columns';
 import { boardStoryName, StoryHours } from '@/features/sprint/board-story';
@@ -12,7 +17,9 @@ export function BoardLanes({
   stories,
   project,
   typeLookup,
+  stateLookup,
   showOwner,
+  mine,
   actions,
   onOpenStory,
 }: {
@@ -20,7 +27,9 @@ export function BoardLanes({
   stories: BoardStory[];
   project: string;
   typeLookup: WorkItemTypeLookup;
+  stateLookup?: WorkItemStateLookup;
   showOwner: boolean;
+  mine: boolean;
   actions: BoardCardActions;
   onOpenStory: (id: number) => void;
 }) {
@@ -79,7 +88,9 @@ export function BoardLanes({
                     <BoardCard
                       item={item}
                       typeLookup={typeLookup}
+                      stateLookup={stateLookup}
                       showOwner={showOwner}
+                      mine={mine}
                       {...actions}
                     />
                   </li>

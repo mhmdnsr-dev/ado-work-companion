@@ -56,14 +56,17 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 **Shape**: buttons, inputs, and pivots are pills. Radii: `sm` 8, `md` 14, `lg` 18, `xl` 24 (cards and lists), bottom sheets 28. Cards have no border or shadow; the ground separates them. Only floating things cast a shadow.
 
+**Cursor**: everything clickable shows the hand, from one rule in `globals.css`. Don't set `cursor-default` on something that can be clicked.
+
 **Icons** (`src/components/icons.tsx`): solid shapes with details cut out in `--icon-cut`, used for the daily screens and work item types. Lucide outlines are for utility actions (refresh, close, chevrons).
 
 ## Patterns
 
 ### My Work (`src/features/my-work`)
 
-- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint; **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next, so the screen never looks empty while someone has work.
+- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint; **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next. An empty section keeps its heading and says why it's empty; it never just disappears.
 - **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the state, hours left, title (3 lines), Log time, and Comment. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid. A mint bar shows hours done against hours left once something is logged (`HoursMeter`, also on the task screen).
+- **Nudge** (`Nudge`, rules in `workItemNudge`): one coral line on a started card when it's tagged Blocked, has no hours left, or hasn't changed for 4 days, in that order. Tapping it opens the matching sheet, so nothing changes by itself. Dismissing hides it on this device until the item changes. On the board, only my own cards get one.
 - **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.
 - **Row actions** (`TaskRow`): every row has a ⋯ menu with Log time, Move to, and Comment. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
 - **Menus that open sheets are not modal** (`modal={false}`), so they never hide the page from screen readers.

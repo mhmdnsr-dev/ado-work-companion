@@ -11,7 +11,6 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | Idea                                                  | Size | Impact | Summary                                                                          |
 | ----------------------------------------------------- | ---- | ------ | -------------------------------------------------------------------------------- |
 | [Standup summary](standup-summary.md)                 | M    | medium | Yesterday and today from my activity, ready to paste. Reuses the timesheet logic |
-| [Blocked and overdue nudges](nudges.md)               | S    | medium | Point out stuck work on the card, with the action beside it                      |
 | [Pinned items and recents](pinned-items.md)           | S    | medium | Get back to the same few items without searching                                 |
 | [Pull requests on a task](pull-requests-on-a-task.md) | M    | high   | Review and build status on the task screen                                       |
 | [AI chat assistant](ai-chat-assistant.md)             | L    | high   | Ask about your work in plain language, and confirm every change                  |
@@ -41,6 +40,7 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 
 ## Shipped
 
+- Nudges for stuck work (2026-12): blocked, no hours left, or quiet for 4 days. Due dates and a blocked setting per team were left out.
 - Sprint board (2026-12), in the Sprint tab. Moving is a sheet, not dragging.
 - Quick add (2026-12): tasks on a User Story, one after another.
 - App icon shortcuts (2026-12): Log time, New task, Sprint board, My Work.

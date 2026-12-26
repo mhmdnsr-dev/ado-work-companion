@@ -3,12 +3,14 @@ import {
   fieldString,
   identityDisplayName,
   nameInitials,
+  type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon, MoveIcon } from '@/components/icons';
 import { SwipeRow } from '@/features/work-items/swipe-row';
 import { HoursMeter } from '@/features/work-items/hours-meter';
+import { Nudge } from '@/features/work-items/nudge';
 import { TypeChip } from '@/features/work-items/type-chip';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { formatHours } from '@/features/work-items/work-item-visuals';
@@ -24,7 +26,9 @@ export interface BoardCardActions {
 export function BoardCard({
   item,
   typeLookup,
+  stateLookup,
   showOwner,
+  mine,
   onOpen,
   onComment,
   onMove,
@@ -32,8 +36,11 @@ export function BoardCard({
 }: {
   item: WorkItem;
   typeLookup: WorkItemTypeLookup;
+  stateLookup?: WorkItemStateLookup;
   /** Whose it is, when several people are on the board. */
   showOwner: boolean;
+  /** Only my own cards get nudges: the rest aren't mine to chase. */
+  mine: boolean;
 } & BoardCardActions) {
   const id = item.id!;
   const type = fieldString(item, 'System.WorkItemType');
@@ -74,6 +81,16 @@ export function BoardCard({
           <HoursMeter item={item} />
         </span>
       </button>
+      {mine ? (
+        <Nudge
+          item={item}
+          stateLookup={stateLookup}
+          onMove={() => onMove(id)}
+          onLogTime={() => onLogTime(id)}
+          onComment={() => onComment(id)}
+          className="mx-3 mt-1.5 mb-1"
+        />
+      ) : null}
       <div className="flex items-center gap-2 ps-4 pe-2 pb-1.5 text-[0.8125rem]">
         <span className="min-w-0 flex-1 break-words text-muted-foreground">{state}</span>
         {left == null ? null : (

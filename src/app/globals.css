@@ -257,6 +257,23 @@
     @apply rounded-sm ring-2 ring-ring ring-offset-2 ring-offset-background outline-none;
   }
 
+  /* Tailwind 4 leaves buttons with the arrow. Everything clickable gets the hand. */
+  button:not(:disabled),
+  summary,
+  label:has(input[type='checkbox'], input[type='radio'], input[type='file']),
+  input:is([type='checkbox'], [type='radio'], [type='file']):not(:disabled),
+  [role='button'],
+  [role^='menuitem'],
+  [role='option'],
+  [role='treeitem'] {
+    cursor: pointer;
+  }
+
+  [aria-disabled='true'],
+  [data-disabled] {
+    cursor: default;
+  }
+
   ::selection {
     @apply bg-primary/25;
   }
