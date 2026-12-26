@@ -25,8 +25,6 @@ import { toast } from 'sonner';
 import { adoQueryKeys, STORAGE_KEYS } from '@core/constants';
 import {
   buildWorkItemHierarchy,
-  buildWorkItemStateLookup,
-  buildWorkItemTypeLookup,
   buildWorkItemsListWiql,
   clearCollapsedTreeIds,
   clearWorkItemFilters,
@@ -34,7 +32,6 @@ import {
   emptyWorkItemFilters,
   fieldString,
   findCurrentIterationPath,
-  flattenClassificationPaths,
   getWorkItemChildIds,
   getWorkItemParentId,
   identityUniqueName,
@@ -43,10 +40,9 @@ import {
   parseWorkItemFilters,
   saveCollapsedTreeIds,
   saveWorkItemFilters,
-  type IterationCandidate,
   type WorkItemFiltersState,
 } from '@core/domain';
-import type { IdentityRef, WorkItem } from '@core/types';
+import type { WorkItem } from '@core/types';
 import type { AzureDevOpsApi } from '@core/api/azure-devops-api';
 import { useConnection } from '@/components/providers';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -64,7 +60,12 @@ import {
   WorkItemFiltersSheet,
   type WorkItemFiltersPatch,
 } from '@/features/work-items/work-item-filters-sheet';
-import { WorkItemQuickViews } from '@/features/work-items/work-item-quick-views';
+import {
+  WorkItemQuickViews,
+  type WorkItemPivot,
+} from '@/features/work-items/work-item-quick-views';
+import { fetchWorkItemsByIds } from '@/features/work-items/fetch-work-items';
+import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { WorkItemTree, toFlatNodes } from '@/features/work-items/work-item-tree';
 import { cn } from '@/lib/utils';
 
@@ -82,6 +83,42 @@ const MAX_HIERARCHY_ITEMS = 300;
 /** Ancestor levels fetched above the matches (Story → Feature → Epic → …). */
 const MAX_ANCESTOR_ROUNDS = 4;
 
+/**
+ * One list engine, two screens. Inbox is a fixed view with no filters to
+ * manage; Search has them all and remembers saved ones.
+ */
+export type WorkItemsViewId = 'inbox' | 'search';
+
+const VIEWS: Record<
+  WorkItemsViewId,
+  {
+    title: string;
+    description: string;
+    defaults: Pick<WorkItemFiltersState, 'scope' | 'assignedTo'>;
+    pivots: WorkItemPivot[];
+  }
+> = {
+  inbox: {
+    title: 'Inbox',
+    description: 'Work items that mention you or that you follow.',
+    defaults: { scope: 'mentioned', assignedTo: '' },
+    pivots: [
+      { id: 'mentioned', label: 'Mentions', scope: 'mentioned', assignedTo: '' },
+      { id: 'following', label: 'Following', scope: 'following', assignedTo: '' },
+    ],
+  },
+  search: {
+    title: 'Search',
+    description: 'Find any work item in the project.',
+    defaults: { scope: 'all', assignedTo: '' },
+    pivots: [
+      { id: 'everyone', label: 'Everyone', scope: 'all', assignedTo: '' },
+      { id: 'mine', label: 'Assigned to me', scope: 'all', assignedTo: '@Me' },
+      { id: 'activity', label: 'My activity', scope: 'activity', assignedTo: '' },
+    ],
+  },
+};
+
 type StateFilter = 'open' | 'all' | 'closed';
 type DisplayMode = WorkItemFiltersState['displayMode'];
 
@@ -91,26 +128,6 @@ function sortByChangedDate(items: WorkItem[]): WorkItem[] {
     const bDate = fieldString(b, 'System.ChangedDate');
     return bDate.localeCompare(aDate);
   });
-}
-
-async function fetchWorkItemsByIds(
-  api: AzureDevOpsApi,
-  project: string,
-  ids: number[],
-  signal?: AbortSignal,
-): Promise<WorkItem[]> {
-  const unique = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))];
-  const items: WorkItem[] = [];
-  for (let index = 0; index < unique.length; index += 200) {
-    const batch = await api.getWorkItems({
-      ids: unique.slice(index, index + 200),
-      project,
-      signal,
-      expand: 'Relations',
-    });
-    items.push(...batch.data);
-  }
-  return items;
 }
 
 interface WorkItemsListResult {
@@ -254,20 +271,33 @@ function initialCollapsedIds(organization: string, project: string): Set<number>
   );
 }
 
-function initialFiltersFor(organization: string, project: string): WorkItemFiltersState {
-  if (typeof window === 'undefined' || !organization || !project) {
-    return emptyWorkItemFilters(organization, project);
+function defaultFiltersFor(
+  view: WorkItemsViewId,
+  organization: string,
+  project: string,
+): WorkItemFiltersState {
+  return { ...emptyWorkItemFilters(organization, project), ...VIEWS[view].defaults };
+}
+
+function initialFiltersFor(
+  view: WorkItemsViewId,
+  organization: string,
+  project: string,
+): WorkItemFiltersState {
+  const defaults = defaultFiltersFor(view, organization, project);
+  if (view !== 'search' || typeof window === 'undefined' || !organization || !project) {
+    return defaults;
   }
   return (
     parseWorkItemFilters(
       window.localStorage.getItem(STORAGE_KEYS.WORK_ITEM_FILTERS),
       organization,
       project,
-    ) ?? emptyWorkItemFilters(organization, project)
+    ) ?? defaults
   );
 }
 
-export function WorkItemsView() {
+export function WorkItemsView({ view }: { view: WorkItemsViewId }) {
   const { settings, hydrated } = useConnection();
   const organization = settings.organization;
   const project = settings.project?.trim() ?? '';
@@ -284,7 +314,8 @@ export function WorkItemsView() {
 
   return (
     <WorkItemsViewContent
-      key={`${organization}::${project}`}
+      key={`${view}::${organization}::${project}`}
+      view={view}
       organization={organization}
       project={project}
     />
@@ -292,9 +323,11 @@ export function WorkItemsView() {
 }
 
 function WorkItemsViewContent({
+  view,
   organization,
   project,
 }: {
+  view: WorkItemsViewId;
   organization: string;
   project: string;
 }) {
@@ -305,8 +338,8 @@ function WorkItemsViewContent({
   const queryClient = useQueryClient();
   const storage = useMemo(() => createLocalStorageAdapter(), []);
   const initial = useMemo(
-    () => initialFiltersFor(organization, project),
-    [organization, project],
+    () => initialFiltersFor(view, organization, project),
+    [view, organization, project],
   );
 
   const [filters, setFilters] = useState<WorkItemFiltersState>(initial);
@@ -333,112 +366,8 @@ function WorkItemsViewContent({
   const selectedId = itemParam && /^\d+$/.test(itemParam) ? Number(itemParam) : null;
   const detailOpen = selectedId !== null;
 
-  const teamsQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.teams(organization, project),
-    enabled: Boolean(api && project),
-    queryFn: async ({ signal }) => {
-      if (!api) throw new Error('Connection is not ready.');
-      return api.listTeams({ project, signal });
-    },
-  });
-
-  const typesQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.types(organization, project),
-    enabled: Boolean(api && project),
-    queryFn: async ({ signal }) => {
-      if (!api) throw new Error('Connection is not ready.');
-      return api.listWorkItemTypes({ project, signal });
-    },
-  });
-
-  const teams = teamsQuery.data?.data ?? [];
-  const workItemTypes = useMemo(
-    () => typesQuery.data?.data ?? [],
-    [typesQuery.data?.data],
-  );
-  const stateLookup = useMemo(
-    () => buildWorkItemStateLookup(workItemTypes),
-    [workItemTypes],
-  );
-  const typeLookup = useMemo(
-    () => buildWorkItemTypeLookup(workItemTypes),
-    [workItemTypes],
-  );
-  const selectedTeam = teams.find((team) => team.id === teamId || team.name === teamId);
-  const teamName = selectedTeam?.name ?? '';
-
-  const membersQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.members(
-      organization,
-      project,
-      teamName || '__all__',
-    ),
-    enabled: Boolean(api && project && teams.length > 0),
-    queryFn: async ({ signal }) => {
-      if (!api) throw new Error('Connection is not ready.');
-      const targetTeams = teamName
-        ? teams.filter((team) => team.name === teamName)
-        : teams.slice(0, 8);
-      const collected: IdentityRef[] = [];
-      for (const team of targetTeams) {
-        const result = await api.listTeamMembers({
-          project,
-          team: team.name,
-          signal,
-        });
-        for (const member of result.data) {
-          if (member.identity) collected.push(member.identity);
-        }
-      }
-      return {
-        data: collected.map((identity) => ({ identity })),
-        inspection: undefined,
-      };
-    },
-  });
-
-  const iterationsQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.iterations(
-      organization,
-      project,
-      teamName || 'project',
-    ),
-    enabled: Boolean(api && project),
-    queryFn: async ({ signal }) => {
-      if (!api) throw new Error('Connection is not ready.');
-      if (teamName) {
-        return api.listTeamIterations({ project, team: teamName, signal });
-      }
-      const tree = await api.getClassificationNode({
-        project,
-        structureGroup: 'iterations',
-        depth: 5,
-        signal,
-      });
-      const paths = flattenClassificationPaths(tree.data);
-      return {
-        data: paths.map((item) => ({
-          id: item.path,
-          name: item.name.split('\\').pop() ?? item.name,
-          path: item.path,
-          attributes: item.attributes,
-        })),
-        inspection: tree.inspection,
-      };
-    },
-  });
-
-  const people = useMemo(() => {
-    const map = new Map<string, IdentityRef>();
-    for (const member of membersQuery.data?.data ?? []) {
-      const identity = member.identity;
-      if (!identity?.id) continue;
-      map.set(identity.id, identity);
-    }
-    return [...map.values()].sort((a, b) =>
-      (a.displayName ?? '').localeCompare(b.displayName ?? ''),
-    );
-  }, [membersQuery.data?.data]);
+  const options = useProjectOptions({ organization, project, teamId });
+  const { teams, teamName, workItemTypes, stateLookup, typeLookup, people } = options;
 
   const filterKey = {
     scope,
@@ -584,41 +513,13 @@ function WorkItemsViewContent({
     description: type.description,
   }));
 
-  const iterationCandidates: IterationCandidate[] = (
-    iterationsQuery.data?.data ?? []
-  ).map((iteration) => {
-    const rawAttributes: Record<string, unknown> | undefined =
-      'attributes' in iteration && iteration.attributes
-        ? (iteration.attributes as Record<string, unknown>)
-        : undefined;
-    const attributes = rawAttributes
-      ? {
-          startDate:
-            typeof rawAttributes.startDate === 'string' ? rawAttributes.startDate : null,
-          finishDate:
-            typeof rawAttributes.finishDate === 'string'
-              ? rawAttributes.finishDate
-              : null,
-          timeFrame:
-            typeof rawAttributes.timeFrame === 'string'
-              ? rawAttributes.timeFrame
-              : undefined,
-        }
-      : undefined;
-    return {
-      name: iteration.name,
-      path: iteration.path || iteration.name,
-      attributes,
-    };
-  });
-
-  const sprintOptions = iterationCandidates.map((iteration) => ({
+  const sprintOptions = options.iterations.map((iteration) => ({
     value: iteration.path || iteration.name,
     label: iteration.name,
     description: iteration.path,
   }));
 
-  const currentSprintPath = findCurrentIterationPath(iterationCandidates);
+  const currentSprintPath = findCurrentIterationPath(options.iterations);
 
   const assigneeOptions = [
     { value: '@Me', label: 'Assigned to me' },
@@ -676,7 +577,7 @@ function WorkItemsViewContent({
   }
 
   async function onResetFilters() {
-    const empty = emptyWorkItemFilters(organization, project);
+    const empty = defaultFiltersFor(view, organization, project);
     setFilters(empty);
     setSearch(empty.search);
     setCollapsedIds(new Set());
@@ -778,7 +679,7 @@ function WorkItemsViewContent({
       stateFilter: 'open',
       teamId: '',
       sprintPath: '',
-      assignedTo: scope === 'all' ? '@Me' : '',
+      assignedTo: VIEWS[view].defaults.assignedTo,
       includeChildren: true,
     });
   }
@@ -804,10 +705,10 @@ function WorkItemsViewContent({
       <div className="flex flex-col gap-6">
         <header className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Work Items
+            {VIEWS[view].title}
           </h1>
           <p className="text-sm text-muted-foreground md:text-base">
-            Organize tasks, bugs, and user stories in a project.
+            {VIEWS[view].description}
           </p>
         </header>
         <Alert>
@@ -832,11 +733,10 @@ function WorkItemsViewContent({
       <header className="hidden flex-col gap-3 md:flex md:flex-row md:items-end md:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Work Items
+            {VIEWS[view].title}
           </h1>
           <p className="text-sm text-muted-foreground md:text-base">
-            Track and update work in{' '}
-            <span className="font-medium text-foreground">{project}</span>.
+            {VIEWS[view].description}
           </p>
         </div>
         <Button
@@ -850,76 +750,84 @@ function WorkItemsViewContent({
       </header>
 
       <div className="flex flex-col gap-3">
-        <form
-          role="search"
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            applySearch();
-            // Dismiss the phone keyboard so the results are visible.
-            if (document.activeElement instanceof HTMLElement)
-              document.activeElement.blur();
-          }}
-        >
-          <div className="relative min-w-0 flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              type="search"
-              enterKeyHint="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              aria-label="Search work items"
-              placeholder="Search title or ID"
-              className="touch-target h-11 ps-9 pe-11 [&::-webkit-search-cancel-button]:hidden"
-            />
-            {search ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="absolute top-1/2 right-0.5 size-10 -translate-y-1/2 text-muted-foreground"
-                aria-label="Clear search"
-                onClick={clearSearch}
-              >
-                <X className="size-4" />
-              </Button>
-            ) : null}
-          </div>
-          <Button
-            type="submit"
-            variant="secondary"
-            className="touch-target hidden h-11 md:inline-flex"
+        {view === 'search' ? (
+          <form
+            role="search"
+            className="flex gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              applySearch();
+              // Dismiss the phone keyboard so the results are visible.
+              if (document.activeElement instanceof HTMLElement)
+                document.activeElement.blur();
+            }}
           >
-            Search
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="touch-target relative h-11 w-11 shrink-0 gap-2 md:w-auto md:px-4"
-            onClick={() => setFilterOpen(true)}
-            aria-label={
-              activeFilterCount > 0
-                ? `Open filters, ${activeFilterCount} active`
-                : 'Open filters'
-            }
-          >
-            <SlidersHorizontal className="size-5 md:size-4" />
-            <span className="hidden md:inline">Filters</span>
-            {activeFilterCount > 0 ? (
-              <span
+            <div className="relative min-w-0 flex-1">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                 aria-hidden
-                className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-primary font-mono text-[11px] font-semibold text-primary-foreground tabular-nums md:static md:size-5"
-              >
-                {activeFilterCount}
-              </span>
-            ) : null}
-          </Button>
-        </form>
+              />
+              <Input
+                type="search"
+                enterKeyHint="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                aria-label="Search work items"
+                placeholder="Search title or ID"
+                className="touch-target h-11 ps-9 pe-11 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {search ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-1/2 right-0.5 size-10 -translate-y-1/2 text-muted-foreground"
+                  aria-label="Clear search"
+                  onClick={clearSearch}
+                >
+                  <X className="size-4" />
+                </Button>
+              ) : null}
+            </div>
+            <Button
+              type="submit"
+              variant="secondary"
+              className="touch-target hidden h-11 md:inline-flex"
+            >
+              Search
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="touch-target relative h-11 w-11 shrink-0 gap-2 md:w-auto md:px-4"
+              onClick={() => setFilterOpen(true)}
+              aria-label={
+                activeFilterCount > 0
+                  ? `Open filters, ${activeFilterCount} active`
+                  : 'Open filters'
+              }
+            >
+              <SlidersHorizontal className="size-5 md:size-4" />
+              <span className="hidden md:inline">Filters</span>
+              {activeFilterCount > 0 ? (
+                <span
+                  aria-hidden
+                  className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground tabular-nums md:static md:size-5"
+                >
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </Button>
+          </form>
+        ) : null}
 
-        <WorkItemQuickViews filters={filters} onSelect={patchFilters} />
+        {VIEWS[view].pivots.length > 0 ? (
+          <WorkItemQuickViews
+            pivots={VIEWS[view].pivots}
+            filters={filters}
+            onSelect={patchFilters}
+          />
+        ) : null}
         <WorkItemFilterChips chips={filterChips} onClearAll={clearAllChips} />
       </div>
 
@@ -954,7 +862,7 @@ function WorkItemsViewContent({
           <div
             role="group"
             aria-label="Display"
-            className="flex rounded-md border border-border bg-muted/40 p-0.5"
+            className="flex rounded-full bg-secondary p-0.5"
           >
             {(
               [
@@ -971,8 +879,7 @@ function WorkItemsViewContent({
                 title={label}
                 className={cn(
                   'h-9 w-9 gap-1.5 px-0 text-muted-foreground md:w-auto md:px-2.5',
-                  displayMode === mode &&
-                    'bg-background text-foreground shadow-xs hover:bg-background',
+                  displayMode === mode && 'bg-card text-foreground hover:bg-card',
                 )}
                 onClick={() => changeDisplayMode(mode)}
               >
@@ -1019,11 +926,13 @@ function WorkItemsViewContent({
           .length === 0 ? (
         <EmptyState
           icon={SearchX}
-          title="No work items match"
+          title={view === 'inbox' ? 'Nothing here yet' : 'No work items match'}
           description={
             filterChips.length > 0
               ? 'Try removing a filter, or pick another quick view.'
-              : 'Nothing here yet. Create a work item or pick another quick view.'
+              : view === 'inbox'
+                ? 'Items show up here when someone mentions you or you follow them.'
+                : 'Create a work item, or look for one in Search.'
           }
           action={
             filterChips.length > 0 ? (
@@ -1112,9 +1021,9 @@ function WorkItemsViewContent({
         teamOptions={teamOptions}
         sprintOptions={sprintOptions}
         assigneeOptions={assigneeOptions}
-        typesLoading={typesQuery.isLoading}
-        sprintsLoading={iterationsQuery.isLoading}
-        peopleLoading={membersQuery.isLoading}
+        typesLoading={options.typesLoading}
+        sprintsLoading={options.iterationsLoading}
+        peopleLoading={options.peopleLoading}
         showPeopleHint={!teamName && people.length === 0}
         onReset={() => void onResetFilters()}
         onSave={() => void onSaveFilters()}
@@ -1144,8 +1053,6 @@ function WorkItemsViewContent({
         }}
         workItemId={selectedId}
         project={project}
-        people={people}
-        iterations={sprintOptions}
         onChanged={() => void invalidateList()}
       />
       {/* Lets the last row and the pager scroll clear of the floating button. */}
@@ -1153,7 +1060,7 @@ function WorkItemsViewContent({
       <Button
         type="button"
         size="icon"
-        className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 size-14 rounded-full shadow-lg md:hidden"
+        className="above-tab-bar fixed right-4 z-30 size-14 rounded-full shadow-lg md:hidden"
         onClick={() => setCreateOpen(true)}
         aria-label="New work item"
       >

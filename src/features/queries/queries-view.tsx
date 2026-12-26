@@ -409,7 +409,7 @@ function QueriesViewContent({
               }
             />
           ) : (
-            <div className="-mx-4 overflow-hidden border-y border-border bg-card md:mx-0 md:rounded-lg md:border">
+            <div className="overflow-hidden rounded-xl bg-card">
               {showSearchResults ? (
                 <ul role="list" aria-label="Matching queries" className="flex flex-col">
                   {searchable.map(({ item }) => (
@@ -531,7 +531,7 @@ function QueriesViewContent({
                         >
                           <ChevronLeft className="size-4" />
                         </Button>
-                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                        <span className="text-xs text-muted-foreground tabular-nums">
                           {safePage + 1}/{pageCount}
                         </span>
                         <Button
@@ -600,8 +600,6 @@ function QueriesViewContent({
         }}
         workItemId={detailId}
         project={project}
-        people={[]}
-        iterations={[]}
         onChanged={() => {
           void queryClient.invalidateQueries({
             queryKey: adoQueryKeys.queries.run(organization, project, selectedId ?? ''),

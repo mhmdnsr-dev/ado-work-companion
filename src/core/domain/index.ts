@@ -16,6 +16,7 @@ export {
   type HoursInput,
   type LogWorkPlan,
   buildRemainingWorkPatch,
+  buildUndoLogPatches,
   buildWorkItemLinkCandidatesWiql,
   buildWorkItemLinkPatches,
   buildWorkItemLinkRemovePatches,
@@ -33,6 +34,7 @@ export {
   identityUniqueName,
   isWorkItemLinkRelation,
   listWorkItemAttachments,
+  nameInitials,
   parseAttachmentIdFromUrl,
   parseWorkItemIdFromRelationUrl,
   workItemLinkTypes,
@@ -41,6 +43,28 @@ export {
   type WorkItemScope,
   type WorkItemAttachment,
 } from './work-items';
+export {
+  buildCommentHtml,
+  markdownToHtml,
+  workItemLongTexts,
+  type CommentMention,
+} from './rich-text';
+export { describeHistory, type HistoryEntry } from './work-item-history';
+export {
+  buildMyWork,
+  currentIterationPaths,
+  iterationLabel,
+  type MyWork,
+  type MyWorkGroup,
+} from './my-work';
+export {
+  buildWorkItemEditPatches,
+  findPatchConflicts,
+  hasRichDescription,
+  htmlToPlainText,
+  workItemFormValues,
+  type WorkItemFormValues,
+} from './work-item-edit';
 export {
   HIERARCHY_CHILD_REL,
   HIERARCHY_PARENT_REL,

@@ -1,0 +1,62 @@
+# my-work-redesign
+
+Branch: one per slice (now feat/task-screen) · Started: 2026-12-26 · Status: in progress
+
+## Goal
+
+Put one person's day first: see my tasks, update hours and state, and comment on a task or its User Story. Replace a look the user found weak, especially in dark mode.
+
+## Decisions (with why)
+
+- **Tabs: My Work, Inbox, Search, Sprint**; Queries, Settings, and Help behind the profile button (user, 2026-12-26). Dashboard and Work Items both listed my tasks, and mentions were hidden in a tab.
+- **Direction D with E's typeface** (user, 2026-12-26), from five mockups: https://claude.ai/artifact/MCxD5e3QDyCpR93o5DVWRf
+- **This phase also adds** the Today timesheet and row quick actions. The other ideas stay in `next-features-can-we-add/`.
+- **Slice 2 reuses the existing list** for My Work, Inbox, and Search, so every tab is useful before slices 3 and 7 rebuild them. Saved filters apply to Search only, so they can't hide someone's own tasks.
+- **`--action` next to `--primary`**: the blue that works as a button on black is too dark as text.
+- **Redirects are temporary (307)**, like the hosting ones: browsers cache permanent ones, which makes a rollback hard.
+- **Started work from any sprint leads** (slice 3). On real data, 9 open items sat in no running sprint, so sorting by sprint alone would have hidden everything.
+- **Several sprints can run at once** (6 on real data, one per team), so "current" is a set of paths, and a sprint's last day counts in full.
+- **Log time has Undo**: it restores both hour fields, and clears one that was empty before.
+- **Formatted descriptions are read-only in the app**, with a link to Azure DevOps. Our editor is plain text and would flatten them.
+- **A small Markdown converter instead of a library**: 9 of 40 real long texts were Markdown, all simple. Its output goes through the same allowlist as HTML.
+- **Typed comments are escaped** before sending. Until now "a < b" was sent as raw HTML and could lose text.
+
+## Open questions
+
+- Our ADO proxy allows 120 requests a minute per IP address. One person is far below that (My Work 7, first task opened 12), but an office sharing one address could reach it. Consider limiting per session instead.
+- Next.js has no fallback metrics for Atkinson Hyperlegible Next, so text can shift slightly on the very first load.
+
+## Progress log
+
+- 2026-12-26: Slice 2 built: tokens, typeface, icons, tab bar, menu, sidebar, routes, redirects.
+- 2026-12-26: Slice 2 merged (#45). Slice 3 built: focus cards, story groups, state and log time sheets. Project data and saves moved into shared hooks (`useProjectOptions`, `useWorkItemUpdate`).
+- 2026-12-26: Slice 3 merged (#46). Slice 4 built: the task screen replaces the old sheet, quick update card, and comments panel.
+
+## Verification evidence
+
+### Slice 2 (2026-12-26)
+
+- `npm run verify` (93 unit tests); `npm run test:e2e`: 50/50, 4 of them new in `e2e/navigation.spec.ts`.
+- axe (WCAG 2.1 AA) on 12 screens, in light and dark: 0 violations.
+- Lighthouse mobile on /help and /settings: Accessibility 1.0, Best Practices 1.0. The signed-in screens were covered by axe only.
+- 360px with long titles: no horizontal overflow, with mocked and real data.
+- Real data, read-only: My Work, Inbox, Search, Sprint, and Queries load. Sprint got one 403, probably the optional Analytics permission, and still rendered.
+
+### Slice 3 (2026-12-26)
+
+- `npm run verify` (103 unit tests); `npm run test:e2e`: 56/56, 6 of them new in `e2e/my-work.spec.ts`.
+- axe on 9 views, both sheets included, in light and dark: 0 violations. All targets on the new screen are at least 44px.
+- 360px and 1280px with long, Arabic, and unestimated items: no overflow.
+- Real data, read-only at 360px: all 9 open items shown (1 card, 8 under Other sprints, opened by itself). Both sheets open; no page errors.
+
+### Real save test (2026-12-26, with the user's permission)
+
+- On one task: a 0.5 h log saved; a save based on old hours was refused and nothing was overwritten; a save where only the revision had moved went through quietly; Undo restored both hour fields. The final values match the starting ones.
+- ADO answers a failed `test /rev` with 412 (`TestPatchOperationFailedException`, VS403351).
+
+### Slice 4 (2026-12-26)
+
+- `npm run verify` (113 unit tests); `npm run test:e2e`: 57/57, including 7 for the task screen (one checks that scripts, handlers, and `javascript:` links in a description never run).
+- axe on 7 views in light and dark: 0 violations. 360px and 1280px: no overflow.
+- Real data, read-only: tasks, bugs, meetings, stories, and Markdown items open without errors.
+- Not tested on real data: sending a comment, because it can notify people.

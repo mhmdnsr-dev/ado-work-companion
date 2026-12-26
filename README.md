@@ -17,7 +17,7 @@ Built with Next.js (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/u
 - **Test Connection / Load Projects** use live form values
 - **Searchable project combobox** with manual entry fallback
 - **Proxied ADO calls** (`/api/ado/...`) — PAT decrypted from the cookie on the server
-- **Dashboard**, **Work Items**, and **Queries** focused on daily work
+- **My Work**, **Inbox**, **Search**, and **Sprint** focused on daily work
 - **Comments and attachments** managed inside each work item
 - **Project selection** managed in the Settings connection form
 - **PWA** — installable offline shell
@@ -37,16 +37,17 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-| Script               | Description                                     |
-| -------------------- | ----------------------------------------------- |
-| `npm run dev`        | Dev server (Turbopack)                          |
-| `npm run build`      | Production build (webpack/PWA)                  |
-| `npm run start`      | Serve production build                          |
-| `npm run test`       | Vitest unit tests (core helpers)                |
-| `npm run test:e2e`   | Playwright smoke (Chromium)                     |
-| `npm run verify`     | typecheck + lint + format + unit tests          |
-| `npm run cf:build`   | Build the Cloudflare Worker into `.open-next/`  |
-| `npm run cf:preview` | Serve that build locally in the Workers runtime |
+| Script               | Description                                                   |
+| -------------------- | ------------------------------------------------------------- |
+| `npm run dev`        | Dev server (Turbopack)                                        |
+| `npm run dev:local`  | Dev server on this computer only, signed in from `.env.local` |
+| `npm run build`      | Production build (webpack/PWA)                                |
+| `npm run start`      | Serve production build                                        |
+| `npm run test`       | Vitest unit tests (core helpers)                              |
+| `npm run test:e2e`   | Playwright smoke (Chromium)                                   |
+| `npm run verify`     | typecheck + lint + format + unit tests                        |
+| `npm run cf:build`   | Build the Cloudflare Worker into `.open-next/`                |
+| `npm run cf:preview` | Serve that build locally in the Workers runtime               |
 
 ---
 
@@ -115,7 +116,9 @@ Copy `.env.example` → `.env.local` and set a real secret before running. There
 
 Same-origin Next.js does not need CORS. Client fetches use `credentials: 'include'`.
 
-> We do **not** write the PAT into a `.env` file or a server session database. The browser holds the encrypted cookie; the API encrypts/decrypts it with `ADO_SESSION_SECRET`.
+> The app does **not** write the PAT into a `.env` file or a server session database. The browser holds the encrypted cookie; the API encrypts/decrypts it with `ADO_SESSION_SECRET`.
+
+**Local sign-in (optional).** Put `PAT_TOKEN`, `ORGANIZATION` and `PROJECT` in `.env.local` and run `npm run dev:local`. A browser with no saved connection is then signed in for you. It listens on `127.0.0.1` only, and `npm run dev` and production ignore it. On Windows, use WSL or Git Bash.
 
 ---
 
@@ -141,7 +144,7 @@ openssl rand -base64 32 | npx wrangler secret put ADO_SESSION_SECRET --name ado-
 
 The old Vercel address (<https://ado-work-companion.vercel.app>) only redirects here, through `vercel.json`. `/api/` is left out so sessions already open there can finish. It also serves `hosting/vercel/retired-sw.js` as `/sw.js`, which clears old installs so they reach the redirect. Once the Vercel project is deleted, delete `vercel.json`, `hosting/vercel/`, and the `VERCEL` check in `next.config.ts`.
 
-**Deploy only from Git.** A local build copies values from `.env.local` into the Worker bundle.
+**Deploy only from Git.** A local build copies values from `.env.local` into the Worker bundle. `cf:build` and `cf:preview` stop if `PAT_TOKEN` is set there.
 
 ---
 
@@ -149,7 +152,7 @@ The old Vercel address (<https://ado-work-companion.vercel.app>) only redirects 
 
 | Route       | Behavior                                                                    |
 | ----------- | --------------------------------------------------------------------------- |
-| `/`         | → `/dashboard` if configured; otherwise `/settings`                         |
+| `/`         | → `/my-work` if configured; otherwise `/settings`                           |
 | `/settings` | Connection setup before configuration; full preferences after configuration |
 | `/help`     | Public Help & About page (PAT setup, workflow, installation, contact)       |
 | App routes  | Require org + PAT cookie                                                    |

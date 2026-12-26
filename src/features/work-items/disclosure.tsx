@@ -1,0 +1,54 @@
+'use client';
+
+import { useId, useState, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
+
+import { cn } from '@/lib/utils';
+
+/** A section that stays out of the way until asked for. Loads its content on open. */
+export function Disclosure({
+  title,
+  hint,
+  children,
+}: {
+  title: string;
+  /** A count or short status next to the title. */
+  hint?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  // Once opened it stays mounted, so half-typed edits survive closing it.
+  const [opened, setOpened] = useState(false);
+  const id = useId();
+  return (
+    <section className="rounded-xl bg-card">
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={() => {
+            setOpen(!open);
+            setOpened(true);
+          }}
+          className="flex min-h-13 w-full items-center gap-3 px-4 text-left font-bold focus-visible:rounded-xl"
+        >
+          <span className="flex-1">{title}</span>
+          {hint ? (
+            <span className="text-sm font-normal text-muted-foreground">{hint}</span>
+          ) : null}
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              'size-5 text-muted-foreground transition-transform duration-(--duration-quick)',
+              open && 'rotate-180',
+            )}
+          />
+        </button>
+      </h3>
+      <div id={id} hidden={!open} className="px-4 pt-1 pb-4">
+        {opened ? children : null}
+      </div>
+    </section>
+  );
+}

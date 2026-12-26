@@ -42,6 +42,17 @@ export function identityDisplayName(value: unknown): string {
   return '';
 }
 
+/** "Alex Doe" → "AD", for avatars. Empty when there is no name. */
+export function nameInitials(name: string): string {
+  // Company directories add suffixes such as "Alex Doe (Contoso)".
+  const words = name
+    .replace(/\(.*?\)/g, ' ')
+    .split(/[\s.,_-]+/)
+    .filter(Boolean);
+  const picked = words.length > 1 ? [words[0]!, words[words.length - 1]!] : words;
+  return picked.map((word) => [...word][0]!.toUpperCase()).join('');
+}
+
 export function identityUniqueName(identity: IdentityRef | undefined): string {
   if (!identity) return '';
   return identity.uniqueName?.trim() || identity.displayName?.trim() || identity.id || '';
@@ -582,6 +593,16 @@ export function planLogWork(
       { op: 'add', path: `/fields/${COMPLETED_WORK}`, value: completed },
     ],
   };
+}
+
+/** Puts both hour fields back to what `before` held, to undo one log. */
+export function buildUndoLogPatches(before: WorkItem): JsonPatchOperation[] {
+  return [REMAINING_WORK, COMPLETED_WORK].map((field) => {
+    const value = fieldNumber(before, field);
+    return value == null
+      ? { op: 'remove', path: `/fields/${field}` }
+      : { op: 'add', path: `/fields/${field}`, value };
+  });
 }
 
 /** Sets Remaining Work directly (negative values clamp to zero). */

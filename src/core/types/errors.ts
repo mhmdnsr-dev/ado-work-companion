@@ -13,6 +13,14 @@ export interface AdoErrorPayload {
   innerException?: unknown;
 }
 
+/** Someone else changed the same fields after the person opened the item. */
+export class WorkItemConflictError extends Error {
+  constructor(readonly fields: readonly string[]) {
+    super('Someone else changed this work item while you had it open.');
+    this.name = 'WorkItemConflictError';
+  }
+}
+
 export class AdoClientError extends Error {
   readonly kind: AdoErrorKind;
   readonly statusCode: number | null;

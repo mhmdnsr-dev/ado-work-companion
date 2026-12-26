@@ -12,8 +12,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: ['/', '/help', '/llms.txt'],
         disallow: [
           '/api/',
-          '/dashboard',
-          '/work-items',
+          '/my-work',
+          '/inbox',
+          '/search',
+          '/sprint',
           '/queries',
           '/settings',
           '/offline',

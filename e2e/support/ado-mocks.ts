@@ -110,8 +110,15 @@ const TEAM_SETTINGS = {
 
 interface MockWorkItem {
   id: number;
+  rev: number;
   fields: Record<string, unknown>;
-  relations: Array<{ rel: string; url: string }>;
+  relations: Array<{ rel: string; url: string; attributes?: Record<string, unknown> }>;
+  comments?: Array<{
+    id: number;
+    text: string;
+    createdBy: { id: string; displayName: string };
+    createdDate: string;
+  }>;
 }
 
 function relationUrl(id: number): string {
@@ -160,6 +167,7 @@ function fields(params: {
 const WORK_ITEMS: Record<number, MockWorkItem> = {
   101: {
     id: 101,
+    rev: 1,
     fields: fields({
       id: 101,
       title: 'Implement search',
@@ -173,6 +181,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   },
   102: {
     id: 102,
+    rev: 1,
     fields: fields({
       id: 102,
       title: 'Fix login',
@@ -186,6 +195,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   },
   201: {
     id: 201,
+    rev: 1,
     fields: fields({
       id: 201,
       title: 'Search experience',
@@ -206,6 +216,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   },
   202: {
     id: 202,
+    rev: 1,
     fields: fields({
       id: 202,
       title: 'Authentication',
@@ -225,6 +236,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   // Ancestors above "Authentication": loaded only as context rows.
   401: {
     id: 401,
+    rev: 1,
     fields: fields({
       id: 401,
       title: 'Sign-in revamp',
@@ -238,6 +250,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   },
   501: {
     id: 501,
+    rev: 1,
     fields: fields({
       id: 501,
       title: 'Customer portal',
@@ -251,6 +264,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   },
   301: {
     id: 301,
+    rev: 1,
     fields: fields({
       id: 301,
       title: 'QA search',
@@ -264,6 +278,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   },
   304: {
     id: 304,
+    rev: 1,
     fields: fields({
       id: 304,
       title: 'Search sync meeting',
@@ -277,6 +292,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   },
   302: {
     id: 302,
+    rev: 1,
     fields: fields({
       id: 302,
       title: 'Write auth tests',
@@ -290,6 +306,7 @@ const WORK_ITEMS: Record<number, MockWorkItem> = {
   },
   303: {
     id: 303,
+    rev: 1,
     fields: fields({
       id: 303,
       title: 'Token refresh',
@@ -384,6 +401,7 @@ function json(route: Route, body: unknown, status = 200) {
 /**
  * Routes every Azure DevOps request made by the app through deterministic mock
  * data. The tests never need a real PAT or network access to Azure DevOps.
+ * Returns the page's items, so a test can change one as if someone else did.
  */
 export async function installAdoMocks(page: Page) {
   // Per-page copy so PATCHes made by one test never leak into another.
@@ -394,7 +412,9 @@ export async function installAdoMocks(page: Page) {
     const path = decodeURIComponent(url.pathname);
 
     if (path.includes('/_apis/connectiondata')) {
-      return json(route, { authenticatedUser: ALEX });
+      return json(route, {
+        authenticatedUser: { ...ALEX, providerDisplayName: ALEX.displayName },
+      });
     }
 
     if (path.includes('/_apis/wit/workitemtypes/') && path.endsWith('/states')) {
@@ -453,6 +473,45 @@ export async function installAdoMocks(page: Page) {
       return json(route, WIQL_RESULT);
     }
 
+    const comments = /\/workitems\/(\d+)\/comments(?:\/(\d+))?$/i.exec(path);
+    if (comments) {
+      const item = store[Number(comments[1])];
+      if (!item) return json(route, { message: 'Work item not found' }, 404);
+      item.comments ??= [];
+      const method = route.request().method();
+      if (method === 'POST') {
+        const comment = {
+          id: item.comments.length + 1,
+          text: (route.request().postDataJSON() as { text: string }).text,
+          createdBy: ALEX,
+          createdDate: new Date().toISOString(),
+        };
+        item.comments.push(comment);
+        item.rev += 1;
+        return json(route, comment);
+      }
+      if (method === 'DELETE') {
+        item.comments = item.comments.filter(({ id }) => id !== Number(comments[2]));
+        return route.fulfill({ status: 204 });
+      }
+      // Newest first, as the app asks for.
+      return json(route, { comments: [...item.comments].reverse() });
+    }
+
+    const revisions = /\/workitems\/(\d+)\/revisions$/i.exec(path);
+    if (revisions) {
+      // Oldest first, like ADO.
+      const item = store[Number(revisions[1])];
+      const skip = Number(url.searchParams.get('$skip') ?? 0);
+      const top = Number(url.searchParams.get('$top') ?? 200);
+      const all = Array.from({ length: item?.rev ?? 0 }, (_, index) => ({
+        id: item?.id,
+        rev: index + 1,
+        fields: item?.fields,
+      }));
+      return json(route, { value: all.slice(skip, skip + top) });
+    }
+
     if (path.includes('/_apis/wit/workitems')) {
       const idsParam = url.searchParams.get('ids');
       if (idsParam) {
@@ -475,17 +534,29 @@ export async function installAdoMocks(page: Page) {
           path: string;
           value?: unknown;
         }>;
+        const expected = operations.find(
+          (operation) => operation.op === 'test' && operation.path === '/rev',
+        );
+        if (expected && expected.value !== singleItem.rev) {
+          return json(
+            route,
+            {
+              message: 'TF26071: This work item has been changed by someone else.',
+              typeKey: 'WorkItemRevisionMismatchException',
+            },
+            412,
+          );
+        }
         for (const operation of operations) {
+          const position = /^\/relations\/(\d+)$/.exec(operation.path);
+          if (operation.op === 'remove' && position)
+            singleItem.relations.splice(Number(position[1]), 1);
           if (!operation.path.startsWith('/fields/')) continue;
           const field = operation.path.slice('/fields/'.length);
           if (operation.op === 'remove') delete singleItem.fields[field];
           else singleItem.fields[field] = operation.value;
         }
-        singleItem.fields['System.Rev'] =
-          Number(singleItem.fields['System.Rev'] ?? 1) + 1;
-        (singleItem as MockWorkItem & { rev?: number }).rev = Number(
-          singleItem.fields['System.Rev'],
-        );
+        singleItem.rev += 1;
         return json(route, singleItem);
       }
       if (singleItem) return json(route, singleItem);
@@ -514,6 +585,8 @@ export async function installAdoMocks(page: Page) {
   await page.route('**/api/analytics/**', async (route) => {
     return json(route, { count: 0, value: [] });
   });
+
+  return store;
 }
 
 /**

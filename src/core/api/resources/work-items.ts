@@ -1,4 +1,5 @@
-import { AdoClientError } from '../../types/errors';
+import { findPatchConflicts } from '../../domain/work-item-edit';
+import { AdoClientError, WorkItemConflictError } from '../../types/errors';
 import type { AdoListResponse } from '../../types/projects';
 import type {
   JsonPatchOperation,
@@ -176,6 +177,68 @@ export async function updateWorkItem(
     signal: options.signal,
     retry: false,
   });
+}
+
+/** ADO answers a failed `test /rev` with 412 (409 on some versions). */
+function isRevisionMismatch(error: unknown): boolean {
+  return (
+    error instanceof AdoClientError &&
+    (error.statusCode === 412 ||
+      error.statusCode === 409 ||
+      /RevisionMismatch|TF26071/i.test(`${error.ado?.typeKey ?? ''} ${error.message}`))
+  );
+}
+
+/**
+ * Updates a work item only if the fields being written still hold what the
+ * person saw (`base`). Other changes, such as a new comment, also raise the
+ * revision; those are retried on the latest one instead of bothering anyone.
+ * @throws WorkItemConflictError when a written field changed in the meantime.
+ */
+export async function updateWorkItemFrom(
+  transport: AdoTransport,
+  options: {
+    base: WorkItem;
+    operations: JsonPatchOperation[];
+    project?: string | null;
+    signal?: AbortSignal;
+  },
+): Promise<AdoRequestResult<WorkItem>> {
+  const { base, operations, project, signal } = options;
+  if (base.id == null) {
+    throw new AdoClientError({
+      kind: 'validation',
+      message: 'A work item id is required.',
+      retryable: false,
+    });
+  }
+  const id = base.id;
+  const send = (rev: number | undefined) =>
+    updateWorkItem(transport, {
+      id,
+      project,
+      signal,
+      operations:
+        rev == null
+          ? operations
+          : [{ op: 'test', path: '/rev', value: rev }, ...operations],
+    });
+
+  try {
+    return await send(base.rev);
+  } catch (error) {
+    if (!isRevisionMismatch(error)) throw error;
+  }
+
+  const latest = await getWorkItem(transport, { id, project, signal });
+  const conflicts = findPatchConflicts(base, latest.data, operations);
+  if (conflicts.length > 0) throw new WorkItemConflictError(conflicts);
+  try {
+    return await send(latest.data.rev);
+  } catch (error) {
+    if (isRevisionMismatch(error)) throw new WorkItemConflictError([]);
+    throw error;
+  }
 }
 
 /**

@@ -1,0 +1,121 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { configureMockConnection, installAdoMocks } from './support/ado-mocks';
+
+const REMAINING = 'Microsoft.VSTS.Scheduling.RemainingWork';
+const COMPLETED = 'Microsoft.VSTS.Scheduling.CompletedWork';
+
+test.describe('My Work', () => {
+  test.use({ viewport: { width: 360, height: 800 } });
+
+  async function open(page: Page, change?: (store: Store) => void) {
+    const store = await installAdoMocks(page);
+    change?.(store);
+    await configureMockConnection(page);
+    await page.goto('/my-work');
+    await expect(page.getByRole('heading', { name: /^In progress/ })).toBeAttached({
+      timeout: 20_000,
+    });
+    return store;
+  }
+  type Store = Awaited<ReturnType<typeof installAdoMocks>>;
+
+  test('leads with started work and groups the rest by story', async ({ page }) => {
+    await open(page);
+    const card = page.getByRole('article', { name: 'Implement search' });
+    await expect(card).toContainText('Search experience');
+    await expect(card).toContainText('4h left');
+
+    const story = page.getByRole('region', { name: 'Authentication' });
+    await expect(story.getByRole('button', { name: /^Open Bug 102/ })).toBeVisible();
+    await expect(page.getByText('1 item, 2 h left')).toBeVisible();
+    // Other people's tasks under my stories stay out.
+    await expect(page.getByText('QA search')).toHaveCount(0);
+  });
+
+  test('logs time from the card and can undo it', async ({ page }) => {
+    const store = await open(page);
+    await page.getByRole('button', { name: 'Log time' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Log time' });
+    await sheet.getByRole('button', { name: 'Half an hour more' }).click();
+    await expect(sheet.getByText('hours, then 2.5 left')).toBeVisible();
+    await sheet.getByRole('button', { name: 'Log 1.5 hours' }).click();
+
+    await expect(sheet).toBeHidden();
+    await expect(page.getByText('Logged 1.5h on #101 · 2.5h remaining')).toBeVisible();
+    await expect(page.getByRole('article')).toContainText('2.5h left');
+
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('article')).toContainText('4h left');
+    expect(store[101]!.fields[REMAINING]).toBe(4);
+    expect(store[101]!.fields[COMPLETED]).toBeUndefined();
+  });
+
+  test('blocks impossible hours and explains an over-run', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'Log time' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Log time' });
+    const hours = sheet.getByLabel('Hours to log');
+    await hours.fill('abc');
+    await expect(sheet.getByText('Enter a number of hours.')).toBeVisible();
+    await expect(sheet.getByRole('button', { name: 'Log time' })).toBeDisabled();
+    await hours.fill('5');
+    await expect(sheet.getByText(/1h more than what was left/)).toBeVisible();
+    await sheet.getByLabel(/Still some work left/).fill('2');
+    await sheet.getByRole('button', { name: 'Log 5 hours' }).click();
+    await expect(page.getByText('Logged 5h on #101 · 2h remaining')).toBeVisible();
+  });
+
+  test('moves state from the card', async ({ page }) => {
+    await open(page);
+    await page.getByRole('button', { name: 'State: Active. Change' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Move to' });
+    await expect(sheet.getByRole('button', { name: 'Active' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(sheet.getByRole('button', { name: 'Removed' })).toHaveCount(0);
+    await sheet.getByRole('button', { name: 'Closed' }).click();
+    await expect(page.getByText('#101 moved to Closed')).toBeVisible();
+    await expect(page.getByText(/Nothing in progress/)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('article', { name: 'Implement search' })).toBeVisible();
+  });
+
+  test('opens the User Story ready to comment', async ({ page }) => {
+    await open(page);
+    await page
+      .getByRole('article')
+      .getByRole('button', { name: /^Comment on User Story: Search experience/ })
+      .click();
+    await expect(page).toHaveURL(/item=101&focus=story/);
+    const sheet = page.getByRole('dialog', { name: 'Implement search' });
+    await expect(sheet.getByLabel('Comment on the User Story')).toBeFocused();
+    await expect(
+      sheet.getByRole('heading', { name: 'Comments on the User Story' }),
+    ).toBeInViewport();
+  });
+
+  test('never looks empty when all my work is in other sprints', async ({ page }) => {
+    await open(page, (store) => {
+      for (const id of [101, 102]) {
+        store[id]!.fields['System.State'] = 'New';
+        store[id]!.fields['System.IterationPath'] = 'Mock Project\\Sprint Future';
+        delete store[id]!.fields[REMAINING];
+      }
+    });
+    await expect(page.getByRole('heading', { name: 'Up next' })).toHaveCount(0);
+    const toggle = page.getByRole('button', { name: /^Other sprints/ });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    // Named by sprint, and no made-up "0 hours" for items without an estimate.
+    await expect(
+      page.getByRole('button', {
+        name: 'Open Task 101: Implement search, New, Sprint Future',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await toggle.click();
+    await expect(page.getByRole('button', { name: /^Open Task 101/ })).toBeHidden();
+  });
+});

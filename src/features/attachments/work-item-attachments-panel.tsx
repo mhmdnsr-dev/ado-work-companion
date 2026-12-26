@@ -2,14 +2,15 @@
 
 import { useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Download, Loader2, Paperclip, Trash2, Upload } from 'lucide-react';
+import { Download, Loader2, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { ADO_MAX_SIMPLE_ATTACHMENT_BYTES, adoQueryKeys } from '@core/constants';
 import { listWorkItemAttachments, type WorkItemAttachment } from '@core/domain';
-import type { WorkItemRelation } from '@core/types';
+import { WorkItemConflictError, type WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -52,37 +53,36 @@ function triggerBrowserDownload(
 }
 
 export function WorkItemAttachmentsPanel({
-  workItemId,
+  item,
   project,
-  organization,
-  relations,
   onChanged,
 }: {
-  workItemId: number;
+  item: WorkItem;
   project: string;
-  organization: string;
-  relations?: WorkItemRelation[];
-  /** Called after upload/remove so the parent can refetch detail. */
-  onChanged?: () => void | Promise<void>;
+  /** Reloads the item after an upload or removal. */
+  onChanged: () => Promise<void>;
 }) {
-  const { api } = useConnection();
+  const { api, settings } = useConnection();
+  const organization = settings.organization;
+  const workItemId = item.id ?? 0;
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [comment, setComment] = useState('');
   const [uploading, setUploading] = useState(false);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [removingIndex, setRemovingIndex] = useState<number | null>(null);
+  const [confirming, setConfirming] = useState<WorkItemAttachment | null>(null);
 
-  const attachments = useMemo(() => listWorkItemAttachments(relations), [relations]);
+  const attachments = useMemo(
+    () => listWorkItemAttachments(item.relations),
+    [item.relations],
+  );
 
   async function invalidate() {
     await queryClient.invalidateQueries({
       queryKey: adoQueryKeys.attachments.workItem(organization, project, workItemId),
     });
-    await queryClient.invalidateQueries({
-      queryKey: adoQueryKeys.workItems.detail(organization, workItemId),
-    });
-    await onChanged?.();
+    await onChanged();
   }
 
   async function onUpload(fileList: FileList | null) {
@@ -145,19 +145,19 @@ export function WorkItemAttachmentsPanel({
 
   async function onRemove(attachment: WorkItemAttachment) {
     if (!api) return;
-    const confirmed = window.confirm(`Remove “${attachment.name}” from this work item?`);
-    if (!confirmed) return;
-
+    setConfirming(null);
     setRemovingIndex(attachment.relationIndex);
     try {
-      await api.detachWorkItemAttachment({
-        workItemId,
-        relationIndex: attachment.relationIndex,
+      // ADO removes links by position, so check that the list hasn't moved.
+      await api.updateWorkItemFrom({
+        base: item,
         project,
+        operations: [{ op: 'remove', path: `/relations/${attachment.relationIndex}` }],
       });
       toast.success('Attachment removed');
       await invalidate();
     } catch (error) {
+      if (error instanceof WorkItemConflictError) await invalidate();
       toast.error(error instanceof Error ? error.message : 'Could not remove attachment');
     } finally {
       setRemovingIndex(null);
@@ -166,32 +166,22 @@ export function WorkItemAttachmentsPanel({
 
   return (
     <section aria-label="Attachments" className="space-y-3">
-      <div className="flex items-end justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-medium">
-          <Paperclip className="size-4" aria-hidden />
-          Attachments
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {attachments.length} file{attachments.length === 1 ? '' : 's'}
-        </p>
-      </div>
-
-      <div className="space-y-3 rounded-lg border border-border p-3">
+      <div className="space-y-3">
         <div className="space-y-2">
-          <Label htmlFor={`wi-attachment-comment-${workItemId}`}>Optional comment</Label>
+          <Label htmlFor={`wi-attachment-comment-${workItemId}`}>Note, optional</Label>
           <Textarea
             id={`wi-attachment-comment-${workItemId}`}
             value={comment}
             onChange={(event) => setComment(event.target.value)}
             rows={2}
-            placeholder="Why this file is attached…"
+            placeholder="What is this file?"
           />
         </div>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Input
             ref={fileInputRef}
             type="file"
-            className="touch-target h-11"
+            className="hidden"
             disabled={uploading}
             onChange={(event) => void onUpload(event.target.files)}
             aria-label="Choose file to upload"
@@ -199,7 +189,7 @@ export function WorkItemAttachmentsPanel({
           <Button
             type="button"
             variant="secondary"
-            className="touch-target h-11 gap-2"
+            className="h-11 w-full gap-2"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
           >
@@ -216,14 +206,11 @@ export function WorkItemAttachmentsPanel({
         </p>
       </div>
 
-      {attachments.length === 0 ? (
-        <p className="rounded-md border border-dashed border-border px-3 py-6 text-center text-sm text-muted-foreground">
-          No attachments on this work item yet.
-        </p>
-      ) : (
+      {attachments.length === 0 ? null : (
         <ul className="space-y-2">
           {attachments.map((attachment) => {
-            const downloading = downloadingId === attachment.attachmentId;
+            const downloading =
+              downloadingId !== null && downloadingId === attachment.attachmentId;
             const removing = removingIndex === attachment.relationIndex;
             return (
               <li
@@ -271,7 +258,7 @@ export function WorkItemAttachmentsPanel({
                       size="sm"
                       className="touch-target h-11 gap-2 text-destructive hover:text-destructive"
                       disabled={removing || downloading}
-                      onClick={() => void onRemove(attachment)}
+                      onClick={() => setConfirming(attachment)}
                     >
                       {removing ? (
                         <Loader2 className="size-4 animate-spin" />
@@ -287,6 +274,15 @@ export function WorkItemAttachmentsPanel({
           })}
         </ul>
       )}
+      <ConfirmDialog
+        open={confirming !== null}
+        onOpenChange={(open) => !open && setConfirming(null)}
+        title="Remove this attachment?"
+        description={`${confirming?.name ?? ''} will be taken off this work item.`}
+        cancelLabel="Cancel"
+        confirmLabel="Remove"
+        onConfirm={() => confirming && void onRemove(confirming)}
+      />
     </section>
   );
 }

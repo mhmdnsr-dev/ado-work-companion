@@ -6,7 +6,7 @@ test.describe('work item hierarchy', () => {
   test.beforeEach(async ({ page }) => {
     await installAdoMocks(page);
     await configureMockConnection(page);
-    await page.goto('/work-items');
+    await page.goto('/search');
     await expect(page.getByText('8 work items in 2 groups', { exact: true })).toBeVisible(
       { timeout: 20_000 },
     );

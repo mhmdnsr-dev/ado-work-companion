@@ -109,8 +109,11 @@ export function SearchableMultiSelect({
             variant="outline"
             role="combobox"
             aria-expanded={open}
+            aria-label={
+              selected.length === 0 ? placeholder : `${selected.length} selected`
+            }
             disabled={disabled}
-            className="touch-target h-11 w-full justify-between font-normal"
+            className="touch-target h-11 w-full justify-between border-input px-4 font-normal"
           >
             <span
               className={cn('truncate', selected.length === 0 && 'text-muted-foreground')}
@@ -188,18 +191,22 @@ export function SearchableMultiSelect({
         <ul className="flex flex-wrap gap-2">
           {selected.map((option) => (
             <li key={option.value}>
-              <Badge variant="secondary" className="gap-1 pr-1" title={option.label}>
+              <Badge
+                variant="secondary"
+                className="h-9 gap-1 ps-3 pe-1"
+                title={option.label}
+              >
                 <span className="max-w-[14rem] truncate" title={option.label}>
                   {option.label}
                 </span>
                 <button
                   type="button"
-                  className="rounded-sm p-0.5 hover:bg-muted"
+                  className="relative grid size-7 place-items-center rounded-full before:absolute before:-inset-2 before:content-[''] hover:bg-card"
                   aria-label={`Remove ${option.label}`}
                   disabled={disabled}
                   onClick={() => toggle(option.value)}
                 >
-                  <X className="size-3" />
+                  <X className="size-3.5" aria-hidden />
                 </button>
               </Badge>
             </li>

@@ -1,3 +1,4 @@
+import type { ComponentType, SVGProps } from 'react';
 import {
   Asterisk,
   Award,
@@ -43,10 +44,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { BugIcon, StoryIcon, WorkIcon } from '@/components/icons';
 import type { WorkItemStateCategory, WorkItemTypeInfo } from '@core/domain';
 
 export interface WorkItemTypeVisual {
-  icon: LucideIcon;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
   /** Text colour class for the glyph (DESIGN.md `--wit-*` tokens). */
   className: string;
   /** Process colour for custom types; pair with `.wit-custom-glyph`. */
@@ -98,7 +100,7 @@ const ADO_ICONS: Record<string, LucideIcon> = {
   icon_traffic_cone: TrafficCone,
 };
 
-const STORY: WorkItemTypeVisual = { icon: BookOpen, className: 'text-wit-story' };
+const STORY: WorkItemTypeVisual = { icon: StoryIcon, className: 'text-wit-story' };
 const OTHER: WorkItemTypeVisual = { icon: FileText, className: 'text-wit-other' };
 
 const TYPE_VISUALS: Record<string, WorkItemTypeVisual> = {
@@ -107,8 +109,8 @@ const TYPE_VISUALS: Record<string, WorkItemTypeVisual> = {
   'user story': STORY,
   'product backlog item': STORY,
   requirement: STORY,
-  task: { icon: ClipboardCheck, className: 'text-wit-task' },
-  bug: { icon: Bug, className: 'text-wit-bug' },
+  task: { icon: WorkIcon, className: 'text-wit-task' },
+  bug: { icon: BugIcon, className: 'text-wit-bug' },
   issue: { icon: TriangleAlert, className: 'text-wit-other' },
   impediment: { icon: TriangleAlert, className: 'text-wit-other' },
   'test case': { icon: FlaskConical, className: 'text-wit-other' },

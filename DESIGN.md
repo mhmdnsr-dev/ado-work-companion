@@ -2,44 +2,63 @@
 
 The design north star for ADO Work Companion. Every UI change follows this file, even when neighbouring legacy screens do not yet. Update it in the same PR when a token or pattern changes.
 
-## Direction: "Boards+ structure, Ledger dark"
+## Direction: "Focus and stories"
 
-Chosen 2026-10-23 from three mock directions:
+Chosen 2026-12-26 from five mock directions ([mockups](https://claude.ai/artifact/MCxD5e3QDyCpR93o5DVWRf), direction D with E's typeface). It replaces "Boards+ structure, Ledger dark", which felt flat and, in dark mode, had surfaces too close to tell apart.
 
-- **Structure (from Boards+)**: feels like a refined Azure Boards. People already know ADO, so we keep its mental model (type colours, tree rows, state dots, Remaining column) and remove its clutter. Work is shown as **rows in a tree-table**, not stacked cards.
-- **Dark mode (from Ledger)**: a deep blue-black ground, quiet borders, luminous but desaturated type/state colours, monospace IDs and numbers. Dense, calm, keyboard-friendly.
+The app serves one person's day. The task you are on comes first and large, with its actions one tap away. Every task shows its User Story, because the story is where people talk.
 
 ### Principles
 
-1. **Hierarchy is visible at a glance.** Parents and children never look the same. A parent row is a shaded band with a bold title and a progress rollup. A child row is plain, with its owner. Guide rails connect children to their parent.
-2. **Colour carries meaning, never decoration.** Hue is reserved for work item _type_ (glyph) and _state_ (dot). Everything else is neutral. State is always shown with a text label too, never colour alone.
-3. **Numbers are data.** IDs, hours, and counts use the mono font with tabular figures, right-aligned in columns.
-4. **Phone first, always.** Users are mainly on phones (see AGENTS.md › Mobile-first). Design at 360px first. On a phone a row is a two-line title, a wrapping meta line (state, type/ID, rollup, owner), and a single Rem. column. Wider screens add columns (Assigned to, State) rather than stretching things.
-5. **Motion explains state changes only.** The chevron rotates, revealed rows fade and slide in about 4px. Nothing loops. The global reduced-motion rule applies.
+1. **Me first.** My Work is home, and everything tied to `@me` leads. Other people's work is one tab away in Search, never mixed in.
+2. **Simple first, advanced on request.** A screen opens with what most people need. Filters, tree, links, and estimates sit one level down and are never removed.
+3. **One blue acts.** Blue marks the current task and the main action. Ink (`--story`) belongs to the User Story. Because each owns a colour, people can see where a comment will go before they send it.
+4. **State is never colour alone.** A dot or tint always comes with the state's name.
+5. **Numbers are data.** Hours and counts are large, bold, and aligned (`tabular-nums`).
+6. **Phone first, always.** Design at 360px (see AGENTS.md › Mobile-first), with actions in reach of the thumb.
+7. **Dark is its own design.** True black ground, neutral raised surfaces, a lighter blue for text. Never an inverted light theme, never blue-tinted greys.
+8. **Motion explains state changes only.** Nothing loops. The global reduced-motion rule applies.
 
 ## Tokens (`src/app/globals.css`)
 
-Existing shadcn tokens (`--background`, `--muted`, `--border`, `--primary`, …) stay the base. Added for work items:
+Stored as oklch; hex here for reference. Use tokens, never raw values.
 
-| Token                 | Use                             | Light (Boards+) | Dark (Ledger) |
-| --------------------- | ------------------------------- | --------------- | ------------- |
-| `--wit-epic`          | Epic glyph                      | `#C25E00`       | `#F5A25D`     |
-| `--wit-feature`       | Feature glyph                   | `#773B93`       | `#C4A1F5`     |
-| `--wit-story`         | User Story / PBI / Requirement  | `#0078A8`       | `#6CC4EE`     |
-| `--wit-task`          | Task                            | `#9A7A00`       | `#E9C46A`     |
-| `--wit-bug`           | Bug                             | `#CC293D`       | `#F2858B`     |
-| `--wit-other`         | Any other type                  | `#5D6673`       | `#9AA1AE`     |
-| `--state-proposed`    | New, To Do, Proposed…           | `#8A919B`       | `#8B93A1`     |
-| `--state-in-progress` | Active, Committed, In Progress… | `#007ACC`       | `#6F9BF2`     |
-| `--state-resolved`    | Resolved                        | `#D17F00`       | `#E8B65A`     |
-| `--state-completed`   | Done, Closed                    | `#2F8F2F`       | `#62CF8E`     |
-| `--state-removed`     | Removed, Cut                    | `#A0A6AE`       | `#5C6370`     |
+| Token                | Use                                           | Light     | Dark      |
+| -------------------- | --------------------------------------------- | --------- | --------- |
+| `--background`       | Ground                                        | `#F1F2F5` | `#000000` |
+| `--card`             | Cards, lists, inputs, bottom sheets           | `#FFFFFF` | `#17191F` |
+| `--popover`          | Menus above cards                             | `#FFFFFF` | `#1F222A` |
+| `--foreground`       | Text                                          | `#101223` | `#F4F5FA` |
+| `--muted-foreground` | Secondary text                                | `#5A5F70` | `#A7ACBD` |
+| `--primary`          | Blue **fills**: main action, current task     | `#1F3DFF` | `#3650FF` |
+| `--primary-soft`     | A control on a blue fill                      | `#4159FF` | `#4A62FF` |
+| `--action`           | Blue **text and icons** on ground or cards    | `#1F3DFF` | `#93A3FF` |
+| `--accent`           | Blue tint behind icons, hover                 | `#E4E8FF` | `#262B45` |
+| `--story`            | User Story band, story comments, active pivot | `#101223` | `#E6E8F2` |
+| `--sidebar`          | Phone tab bar and desktop sidebar             | `#101223` | `#1D2028` |
 
-State dots use the project's own process colours from `workitemtypes` when ADO provides them (near-white ones fall back to the category token); the `--state-*` tokens are the fallback. Light `--primary` is L 0.54 (`#1d6ec6`): 4.9:1 under button text and 5.1:1 as text, after axe flagged the original at 4.44:1. Values are stored as oklch, and Tailwind exposes them as `text-wit-*`, `bg-state-*`, and so on. Glyph colours meet 3:1 against `--background` (non-text). State labels use `--foreground`; only the dot is coloured.
+`--primary` is too dark for text on black, so blue text always uses `text-action`, never `text-primary`.
 
-Type: IBM Plex Sans (UI) and IBM Plex Mono (IDs, hours, counts) via `next/font`, falling back to Segoe UI, the font ADO itself uses. Sizes: row title 14px (`text-sm`), meta 12px (`text-xs`), column headers 11px uppercase with tracking.
+Work item types (`--wit-*`) and state categories (`--state-*`) keep their hues. State dots use the project's own process colours from `workitemtypes` when ADO provides them (near-white ones fall back to the category token).
+
+**Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Page title 26px/800, card title 20px/700, body 14 to 16px, nothing below 12px.
+
+**Shape**: buttons, inputs, and pivots are pills. Radii: `sm` 8, `md` 14, `lg` 18, `xl` 24 (cards and lists), bottom sheets 28. Cards have no border or shadow; the ground separates them. Only floating things cast a shadow.
+
+**Icons** (`src/components/icons.tsx`): solid shapes with details cut out in `--icon-cut`, used for the daily screens and work item types. Lucide outlines are for utility actions (refresh, close, chevrons).
 
 ## Patterns
+
+### My Work (`src/features/my-work`)
+
+- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint; **Other sprints**, everything else, collapsed. Other sprints opens by itself when nothing is up next, so the screen never looks empty while someone has work.
+- **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the state, hours left, title (3 lines), Log time, and Comment. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid.
+- **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.
+- **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
+- **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
+  - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
+  - **Log time**: half-hour steps or typing, with the effect shown before saving. Over-runs are explained, not blocked.
+- **Undo** is on every quick save (`useWorkItemUpdate`).
 
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
 
@@ -51,43 +70,50 @@ Type: IBM Plex Sans (UI) and IBM Plex Mono (IDs, hours, counts) via `next/font`,
 - **Custom types**: standard types use the `--wit-*` tokens. Custom process types (for example "Meetings") use their ADO icon (mapped to a matching Lucide icon) and their ADO colour, with lightness clamped per theme (`.wit-custom-glyph`) so pale or deep process colours stay legible.
 - **Rails**: a 1px `--border` line per ancestor level, with an elbow into each child.
 - **Selected (open) row**: `bg-primary/10` plus a 3px inset primary bar on the leading edge.
-- **Columns**: phones have Title (flex, 2-line clamp) and Rem. (mono, right-aligned); the state dot and label lead the meta line. From `md` up: Title (1 line), Assigned to, State, Rem. The column header is decorative (`aria-hidden`).
+- **Columns**: phones have Title (flex, 2-line clamp) and Rem. (right-aligned); the state dot and label lead the meta line. From `md` up: Title (1 line), Assigned to, State, Rem. The column header is decorative (`aria-hidden`).
 - **Indent**: `--tree-indent` is 14px on phones and 20px from `md` up, so deep Epic → Task chains keep room for titles.
 - **Tree is the default view.** Flat list mode reuses the same rows at level 1, so the two modes look the same.
 
-### Work Items header and filters (`work-items-view.tsx`, `work-item-filters-sheet.tsx`)
+### Lists: Inbox, Search (`work-items-view.tsx`, `work-item-filters-sheet.tsx`)
 
+- **One engine, two views**: `WorkItemsView view="inbox" | "search"`. Only Search has the search row and filters, and only Search remembers saved filters.
 - **One search row**: a `type="search"` field (the keyboard's search key submits it; an in-field clear button) plus a **Filters** button with a count badge. A separate Search button appears only from `md` up.
-- **Quick views**: underline tabs (Assigned to me, Following, Mentioned, My activity) mirroring the ADO Work Items hub. They're backed by the `@Me`, `@Follows`, `@RecentMentions`, and `@MyRecentActivity` WIQL macros. On phones they scroll sideways with an edge fade.
+- **Pivots** (`WorkItemQuickViews`): pill tabs, the active one in `--story`. Inbox has Mentions and Following; Search has Everyone, Assigned to me, and My activity. They're backed by the `@Me`, `@Follows`, `@RecentMentions`, and `@MyRecentActivity` WIQL macros.
 - **Active filter chips**: every non-default filter (search, type, status, team, sprint, a specific assignee, "Matching children only") is a removable chip, plus "Clear all" when there are two or more. Chips are 36px tall with a 44px hit area (`::before`).
 - **Filters sheet**: a bottom sheet on phones (grab handle, max 88dvh, safe-area padding) and a right sheet from `md` up. Filters apply live. The footer has Reset and Save in one row and a full-width "Show work items".
 - **Toolbar**: one row with the count (short on phones), List/Tree (icon-only on phones), a single Expand/Collapse toggle, and Refresh.
 
-### Work item detail sheet (`work-item-detail-sheet.tsx`, `work-item-quick-update.tsx`)
+### Task screen (`src/features/work-items/task-screen.tsx`)
 
-- **Header**: the type and mono `#id` on a small line, then the work item title (2-line clamp) as the sheet title, and a 44px close button.
-- **Quick update card** (first thing in the sheet). These are the daily actions, one tap each:
-  - **State chips**: the type's process states with ADO colours. A tap saves the state immediately, and the toast offers **Undo**. "Removed" is never a chip.
-  - **Log work composer**: the +0.5h / +1h / +2h / +4h chips and the −/+ stepper only **build an amount** (or type one, e.g. 2.5). A live preview shows both effects ("Remaining 4 → 1.5h · Completed 0 → 2.5h"), and one **Log 2.5h** button saves it in a single PATCH (`buildLogWorkPatches`; Remaining never goes below 0).
-  - **Validation**: block only impossible input (not a number, ≤ 0, more than 40h in one log). Show the reason under the field and disable Log. Hours round to 2 decimals.
-  - **Over-runs are allowed, and explained**: estimates are guesses. The preview notes "1h more than the remaining estimate." and "Completed goes 1h past the original 8h estimate." in muted text with an info icon, not as errors.
-  - **Remaining after**: when a log would clear Remaining, a field asks how much is still left (default 0), saved in the same PATCH (`planLogWork`).
-  - **Close nudge**: when Remaining reaches 0 on open work, the success toast offers "Mark as <process done state>" (Undo follows from the state change).
-  - **Adjust remaining only**: a disclosure for re-estimates ("Set remaining to …h"), labelled so it's clear Completed doesn't change. Save is enabled only for a valid, changed number.
-- **Full form** below, unchanged. **Footer**: one row on phones (delete icon, Close, Save changes) with safe-area padding.
+Full screen on phones, a side sheet from `md`. One item, in the order people need it:
+
+1. **Header band** (`--story`): back, the User Story (tap to open it) with its comment count, and a menu (open in Azure DevOps, copy link, delete).
+2. **Blue block**: the full title, type, ID and owner, the state (opens **Move to**), and hours left of the estimate.
+3. **Log time panel**, overlapping the blue. The same `LogTimeForm` as the My Work sheet.
+4. **Long texts**: Description, Repro steps, Acceptance criteria. Each is clamped with Show more, and skipped when empty.
+5. **Child items**, when there are any.
+6. **Comments** for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones.
+7. **Disclosures**: Details (the full form), Attachments, Linked items, History. Closed at first; their data loads on opening.
+
+- **The dock** is always at the bottom. Normally it's the comment box; with unsaved details it becomes Discard / Save changes. Never both.
+- **Comment target**: a switch between this item and its User Story. The active tab, the box's border, the send button, and my bubbles all take the target's colour (blue or ink). Each target keeps its own draft, even after closing the screen.
+- **Edits survive**: the form holds only changed fields (`useWorkItemForm`), so a quick update can reload the item without losing typed text. Closing with unsaved details asks first.
+- **Rich text** (`RichText`): rebuilt from an allowlist, never inserted as HTML. Pasted ADO images load through the proxy. Markdown goes through `markdownToHtml`, then the same allowlist. A formatted description is edited in Azure DevOps, because the app would flatten it.
+- **History says what changed** ("Logged 1.5 h", "Moved to Done"), not revision numbers.
+- **Undo or confirm, not both**: quick saves and comments offer Undo. Only delete, removing an attachment, and discarding edits ask first (`ConfirmDialog`).
 - **Toasts over modals**: `[data-sonner-toaster]` keeps pointer events, and Sheet/Dialog ignore outside-interactions on toasts, so toast actions work while a sheet is open.
 
 ### App shell (`src/components/layout`)
 
-- **Dark ground (Ledger)**: background `#0E1014`, cards `#14171D`, borders `#232833`, text `#E7E9EE`, muted text `#9AA1AE` (7.3:1), primary `#5B8DEF` (5.9:1). Values are stored as oklch in `.dark`. Light keeps the Boards+ white and ADO blue.
-- **Phone app bar**: one 56px row. The page title is the phone `<h1>` (page headers are `hidden` below `md`, so each breakpoint has exactly one visible `<h1>`). A project pill on the right shows the project and a connection-health dot, and links to Settings. It uses translucent `bg-background/85` with `backdrop-blur`.
-- **Bottom nav**: the active tab gets a `bg-primary/15` pill behind its icon and a semibold label; the bar uses the same translucent blur.
-- **Sidebar (md+)**: the active item gets a 3px leading accent bar instead of a ring.
+- **Navigation model** (`src/core/constants/navigation.ts`): four tabs (My Work, Inbox, Search, Sprint) and a menu (Queries, Settings, Help). Old routes redirect and keep their query string.
+- **Phone tab bar**: a floating `--sidebar` pill, 64px tall and 12px from the edges, with the active tab filled blue. Anything fixed above it uses `.above-tab-bar`.
+- **Phone header**: the page title is the phone `<h1>` (page headers are `hidden` below `md`, so each breakpoint has exactly one visible `<h1>`). The profile button shows initials, opens the menu sheet, and gets a red dot when the connection fails.
+- **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.
 - **Motion tokens** (`@theme`): `--ease-standard`, `--ease-emphasized`, `--duration-quick` (150ms), `--duration-moderate` (220ms). Use them as `duration-(--duration-moderate) ease-(--ease-standard)`.
 
-### Dashboard (`src/features/dashboard`)
+### Sprint (`src/features/dashboard`)
 
-A daily start screen, built with the `dataviz` method (form first, colour last, validated):
+How the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 
 - **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, the sprint name and dates.
 - **Summary**: a **hero figure** (remaining hours, 48px sans, proportional digits), a **days-left meter** ("Day 11 of 14", counting both ends; the track is a lighter step of the fill's hue), and four stat tiles (Done %, Completed h, Open items, Closed items).
@@ -111,11 +137,15 @@ A daily start screen, built with the `dataviz` method (form first, colour last, 
 
 ## Redesign Roadmap
 
-One PR per slice, ordered by phone impact (see AGENTS.md › Mobile-first). Tick each when it merges to `main`.
+One PR per slice. Tick each when it merges to `main`. The first redesign (Boards+ / Ledger, six slices) shipped 2026-10-23.
 
-- [x] 1. Work Items tree-table and rows (#16, #17)
-- [x] 2. Work Items phone header and filters: one-row search, filter chip bar, a proper `Sheet` bottom sheet, ADO-style quick views (Assigned to me / Following / Recently updated)
-- [x] 3. Work item detail sheet: quick updates (one-tap state, remaining-hours stepper) above the full form
-- [x] 4. App-wide shell: adopt the Ledger dark ground, phone app bar and bottom nav, page `<h1>`, motion tokens
-- [x] 5. Dashboard: daily start screen with validated charts (#25, #26)
-- [x] 6. Queries, Settings, Help; empty, loading, and error states (#28)
+- [ ] 1. Groundwork: safe saves (#43) and local sign-in (#44)
+- [ ] 2. New look and shell: tokens, typeface, tab bar, menu, routes
+- [ ] 3. My Work: current-task cards, Up next grouped by User Story
+- [ ] 4. Task screen: story band, log time, comments on the task or its story
+- [ ] 5. Row quick actions
+- [ ] 6. Today timesheet
+- [ ] 7. Inbox and Search
+- [ ] 8. Sprint and remaining screens
+
+Until a slice ships, its screen has the new tokens but its old layout; the patterns above describe that layout.

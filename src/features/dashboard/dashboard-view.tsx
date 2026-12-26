@@ -20,9 +20,9 @@ export function DashboardView() {
   return (
     <div className="flex flex-col gap-4 md:gap-6">
       <header className="hidden space-y-1 md:block">
-        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Dashboard</h1>
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Sprint</h1>
         <p className="text-sm text-muted-foreground md:text-base">
-          Your sprint at a glance, and the work to update today.
+          How the sprint is going, for you or the whole team.
         </p>
       </header>
 

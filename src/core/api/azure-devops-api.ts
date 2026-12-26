@@ -1,12 +1,12 @@
 import { queryAnalytics as queryAnalyticsRequest } from './resources/analytics';
 import {
   attachFileToWorkItem as attachFileToWorkItemRequest,
-  detachWorkItemAttachment as detachWorkItemAttachmentRequest,
   downloadAttachment as downloadAttachmentRequest,
   uploadAttachment as uploadAttachmentRequest,
 } from './resources/attachments';
 import {
   addWorkItemComment as addWorkItemCommentRequest,
+  deleteWorkItemComment as deleteWorkItemCommentRequest,
   listWorkItemComments as listWorkItemCommentsRequest,
 } from './resources/comments';
 import {
@@ -39,11 +39,12 @@ import {
   listWorkItemRevisions as listWorkItemRevisionsRequest,
   queryByWiql as queryByWiqlRequest,
   updateWorkItem as updateWorkItemRequest,
+  updateWorkItemFrom as updateWorkItemFromRequest,
 } from './resources/work-items';
 import { AdoTransport } from './transport';
 import type { AdoRequestOptions, AdoRequestResult, AzureDevOpsApiOptions } from './types';
 import type { QueryExpand } from '../types/queries';
-import type { JsonPatchOperation, WorkItemExpand } from '../types/work-items';
+import type { JsonPatchOperation, WorkItem, WorkItemExpand } from '../types/work-items';
 
 export type { AdoRequestOptions, AdoRequestResult, AzureDevOpsApiOptions } from './types';
 
@@ -157,6 +158,16 @@ export class AzureDevOpsApi {
     return updateWorkItemRequest(this.transport, options);
   }
 
+  /** Like `updateWorkItem`, but never overwrites a newer change to the same fields. */
+  updateWorkItemFrom(options: {
+    base: WorkItem;
+    operations: JsonPatchOperation[];
+    project?: string | null;
+    signal?: AbortSignal;
+  }) {
+    return updateWorkItemFromRequest(this.transport, options);
+  }
+
   deleteWorkItem(options: {
     id: number;
     destroy?: boolean;
@@ -239,15 +250,6 @@ export class AzureDevOpsApi {
     return attachFileToWorkItemRequest(this.transport, options);
   }
 
-  detachWorkItemAttachment(options: {
-    workItemId: number;
-    relationIndex: number;
-    project?: string | null;
-    signal?: AbortSignal;
-  }) {
-    return detachWorkItemAttachmentRequest(this.transport, options);
-  }
-
   // --- Metadata ---
 
   listTeams(options: { project: string; top?: number; signal?: AbortSignal }) {
@@ -319,6 +321,15 @@ export class AzureDevOpsApi {
     signal?: AbortSignal;
   }) {
     return listWorkItemCommentsRequest(this.transport, options);
+  }
+
+  deleteWorkItemComment(options: {
+    id: number;
+    commentId: number;
+    project: string;
+    signal?: AbortSignal;
+  }) {
+    return deleteWorkItemCommentRequest(this.transport, options);
   }
 
   addWorkItemComment(options: {

@@ -2,71 +2,40 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Ellipsis, LayoutDashboard, ListTodo, Search } from 'lucide-react';
+import { createElement } from 'react';
 
+import { TAB_ITEMS } from '@core/constants';
+import { getNavIcon } from '@/components/layout/nav-icons';
 import { cn } from '@/lib/utils';
 
-const MOBILE_TABS = [
-  { href: '/dashboard', label: 'Dashboard', Icon: LayoutDashboard },
-  { href: '/work-items', label: 'Work Items', Icon: ListTodo },
-  { href: '/queries', label: 'Queries', Icon: Search },
-] as const;
-
-export function MobileBottomNav({ onOpenMore }: { onOpenMore: () => void }) {
+/** The four daily screens, floating within thumb reach. */
+export function MobileBottomNav() {
   const pathname = usePathname();
-  const moreActive = pathname === '/settings' || pathname === '/help';
-
-  const tabClass =
-    'group flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-medium text-muted-foreground';
-  // Active tab: a pill behind the icon, readable at a glance on any ground.
-  const iconClass = (active: boolean) =>
-    cn(
-      'flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-(--duration-moderate) ease-(--ease-standard)',
-      active ? 'bg-primary/15 text-primary' : 'group-active:bg-muted',
-    );
 
   return (
     <nav
       aria-label="Primary"
-      className="mobile-safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/85 backdrop-blur-md md:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto grid h-16 max-w-md grid-cols-4 rounded-[1.75rem] bg-sidebar p-[5px] text-sidebar-foreground shadow-lg md:hidden"
     >
-      <div className="grid h-16 grid-cols-4">
-        {MOBILE_TABS.map(({ href, label, Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? 'page' : undefined}
-              className={tabClass}
-            >
-              <span className={iconClass(active)}>
-                <Icon className="size-5" strokeWidth={active ? 2.4 : 2} aria-hidden />
-              </span>
-              <span
-                className={cn(
-                  'max-w-full truncate',
-                  active && 'font-semibold text-foreground',
-                )}
-              >
-                {label}
-              </span>
-            </Link>
-          );
-        })}
-        <button
-          type="button"
-          aria-label="Open more navigation"
-          aria-current={moreActive ? 'page' : undefined}
-          className={tabClass}
-          onClick={onOpenMore}
-        >
-          <span className={iconClass(moreActive)}>
-            <Ellipsis className="size-5" strokeWidth={moreActive ? 2.4 : 2} aria-hidden />
-          </span>
-          <span className={cn(moreActive && 'font-semibold text-foreground')}>More</span>
-        </button>
-      </div>
+      {TAB_ITEMS.map((item) => {
+        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        return (
+          <Link
+            key={item.id}
+            href={item.href}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+              'flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] text-xs leading-4 font-semibold transition-colors duration-(--duration-moderate) ease-(--ease-standard) focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar',
+              active
+                ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'
+                : '[--icon-cut:var(--sidebar)] active:bg-sidebar-accent',
+            )}
+          >
+            {createElement(getNavIcon(item.icon), { className: 'size-[21px]' })}
+            <span className="max-w-full truncate">{item.label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }

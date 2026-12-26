@@ -159,12 +159,7 @@ export function WorkItemTree({
   }
 
   return (
-    <div
-      className={cn(
-        '@container -mx-4 overflow-hidden border-y border-border bg-card md:mx-0 md:rounded-lg md:border',
-        className,
-      )}
-    >
+    <div className={cn('@container overflow-hidden rounded-xl bg-card', className)}>
       <div
         aria-hidden
         className="flex items-center gap-2 border-b border-border px-4 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
@@ -290,7 +285,7 @@ function WorkItemTreeRow({
       onKeyDown={onKeyDown}
       onClick={onOpen}
       className={cn(
-        'relative cursor-pointer border-b border-border/70 transition-colors outline-none last:border-b-0 hover:bg-accent/60 focus-visible:rounded-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 focus-visible:ring-inset',
+        'relative cursor-pointer border-b border-border/70 transition-colors outline-none last:border-b-0 hover:bg-accent/60 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 focus-visible:ring-inset',
         isParent && !isContext && 'bg-muted/50',
         selected &&
           'bg-primary/10 shadow-[inset_3px_0_0_var(--color-primary)] hover:bg-primary/15',
@@ -367,7 +362,7 @@ function WorkItemTreeRow({
             {isParent && !row.expanded ? (
               <span
                 aria-hidden
-                className="mt-0.5 shrink-0 rounded-full bg-secondary px-1.5 font-mono text-[11px] leading-4 font-semibold text-secondary-foreground tabular-nums"
+                className="mt-0.5 shrink-0 rounded-full bg-secondary px-1.5 text-[11px] leading-4 font-semibold text-secondary-foreground tabular-nums"
               >
                 {childCount}
               </span>
@@ -380,8 +375,7 @@ function WorkItemTreeRow({
               <span className="truncate">{state}</span>
             </span>
             <span className="shrink-0">
-              {type.replace(/^User /, '')}{' '}
-              <span className="font-mono tabular-nums">{id}</span>
+              {type.replace(/^User /, '')} <span className="tabular-nums">{id}</span>
             </span>
             {summary ? (
               <span className="flex shrink-0 items-center gap-1.5">
@@ -394,7 +388,7 @@ function WorkItemTreeRow({
                     style={{ width: `${Math.round(progress * 100)}%` }}
                   />
                 </span>
-                <span className="font-mono tabular-nums">
+                <span className="tabular-nums">
                   {summary.completed}/{summary.total}
                 </span>
               </span>
@@ -419,7 +413,7 @@ function WorkItemTreeRow({
             {state}
           </span>
         </span>
-        <span className="w-10 pt-2.5 text-right font-mono text-sm leading-5 text-foreground tabular-nums">
+        <span className="w-10 pt-2.5 text-right text-sm leading-5 text-foreground tabular-nums">
           {remaining == null ? (
             <span className="text-muted-foreground">–</span>
           ) : (

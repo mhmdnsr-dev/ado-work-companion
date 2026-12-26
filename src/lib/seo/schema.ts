@@ -102,7 +102,7 @@ export function buildHelpPageSchema(): JsonLdObject {
           {
             '@type': 'HowToStep',
             name: 'Manage daily work',
-            text: 'Use Dashboard, Work Items, and Queries. Comments and attachments are available inside each work item.',
+            text: 'Start in My Work, and use Inbox, Search, and Sprint for the rest. Comments and attachments are available inside each work item.',
           },
         ],
       },

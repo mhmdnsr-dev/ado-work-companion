@@ -9,6 +9,8 @@ import {
   flattenClassificationPaths,
   parseHoursInput,
   planLogWork,
+  buildUndoLogPatches,
+  nameInitials,
 } from './work-items';
 
 describe('flattenClassificationPaths', () => {
@@ -258,5 +260,30 @@ describe('log work validation and planning', () => {
 
   it('reports no estimate over-run without an original estimate', () => {
     expect(planLogWork(task({ remaining: 1, completed: 50 }), 1).overEstimate).toBe(0);
+  });
+});
+
+describe('nameInitials', () => {
+  it.each([
+    ['Alex Doe', 'AD'],
+    ['Alex van der Doe (Contoso)', 'AD'],
+    ['alex', 'A'],
+    ['محمد نصر', 'من'],
+    ['', ''],
+  ])('%s → %s', (name, initials) => {
+    expect(nameInitials(name)).toBe(initials);
+  });
+});
+
+describe('buildUndoLogPatches', () => {
+  it('restores the old hours and clears a field that was empty', () => {
+    const before = {
+      id: 1,
+      fields: { 'Microsoft.VSTS.Scheduling.RemainingWork': 4 },
+    };
+    expect(buildUndoLogPatches(before)).toEqual([
+      { op: 'add', path: '/fields/Microsoft.VSTS.Scheduling.RemainingWork', value: 4 },
+      { op: 'remove', path: '/fields/Microsoft.VSTS.Scheduling.CompletedWork' },
+    ]);
   });
 });
