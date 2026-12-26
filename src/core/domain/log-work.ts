@@ -51,7 +51,7 @@ export function parseHoursInput(text: string): HoursInput {
   if (value > MAX_LOG_HOURS) {
     return {
       kind: 'invalid',
-      message: `That’s more than ${MAX_LOG_HOURS}h in one log. Check the amount.`,
+      message: `That’s more than ${MAX_LOG_HOURS}h. Check the amount.`,
     };
   }
   return { kind: 'valid', hours: roundHours(value) };

@@ -26,18 +26,24 @@ export function useCurrentUser() {
 
   const currentUser = query.data?.data ?? null;
 
+  const currentUserName =
+    currentUser?.providerDisplayName?.trim() ||
+    currentUser?.customDisplayName?.trim() ||
+    '';
+
   return {
     currentUser,
     currentUserId: currentUser?.id ?? null,
-    currentUserName:
-      currentUser?.providerDisplayName?.trim() ||
-      currentUser?.customDisplayName?.trim() ||
-      '',
+    currentUserName,
+    /** For assigning work: two people can share a name, but not an account. */
+    currentUserAccount:
+      currentUser?.properties?.Account?.$value?.trim() || currentUserName,
     isLoading: query.isLoading,
   } satisfies {
     currentUser: AuthenticatedUser | null;
     currentUserId: string | null;
     currentUserName: string;
+    currentUserAccount: string;
     isLoading: boolean;
   };
 }

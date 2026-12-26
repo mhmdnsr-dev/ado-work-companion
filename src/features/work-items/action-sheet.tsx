@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -18,12 +18,15 @@ export function ActionSheet({
   title,
   subject,
   onClose,
+  initialFocus,
   children,
 }: {
   title: string;
   /** The work item's title, so it's clear what is about to change. */
   subject: string;
   onClose: () => void;
+  /** Focused on opening. `autoFocus` fails here when another sheet is underneath. */
+  initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
   const wide = useMediaQuery('(min-width: 768px)');
@@ -32,6 +35,11 @@ export function ActionSheet({
       <SheetContent
         side={wide ? 'right' : 'bottom'}
         showCloseButton={false}
+        onOpenAutoFocus={(event) => {
+          if (!initialFocus?.current) return;
+          event.preventDefault();
+          initialFocus.current.focus();
+        }}
         className="mobile-safe-bottom max-h-[94dvh] gap-0 overflow-y-auto bg-card p-0 md:max-h-dvh"
       >
         <div className="sticky top-0 z-10 flex items-start gap-2 bg-card px-5 pt-4 pb-1">

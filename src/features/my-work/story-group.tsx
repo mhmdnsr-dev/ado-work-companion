@@ -12,12 +12,14 @@ import { StoryHeading } from '@/features/work-items/story-heading';
 /** One User Story with my not-started tasks under it. */
 export function StoryGroup({
   group,
+  project,
   typeLookup,
   stateLookup,
   showSprint = false,
   ...actions
 }: {
   group: MyWorkGroup;
+  project: string;
   typeLookup: WorkItemTypeLookup;
   stateLookup?: WorkItemStateLookup;
   /** Names each item's sprint, for lists that mix several. */
@@ -32,7 +34,7 @@ export function StoryGroup({
       className="overflow-hidden rounded-xl bg-card"
     >
       {story?.id != null ? (
-        <StoryHeading story={story} onOpen={actions.onComment} />
+        <StoryHeading story={story} project={project} onOpen={actions.onComment} />
       ) : null}
       <ul
         className={

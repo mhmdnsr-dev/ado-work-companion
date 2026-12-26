@@ -28,6 +28,7 @@ export function WorkSections({
 }: {
   work: MyWork;
   parents: ReadonlyMap<number, WorkItem>;
+  project: string;
   typeLookup: WorkItemTypeLookup;
   stateLookup?: WorkItemStateLookup;
   /** Opens the task with the comment box on its User Story. */

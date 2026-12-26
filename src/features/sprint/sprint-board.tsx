@@ -89,6 +89,7 @@ export function SprintBoardView({
         <BoardLanes
           board={board}
           stories={stories}
+          project={scope.project}
           typeLookup={typeLookup}
           showOwner={showOwner}
           actions={actions}
@@ -116,7 +117,11 @@ export function SprintBoardView({
               className="overflow-hidden rounded-xl bg-card"
             >
               {group.story ? (
-                <StoryHeading story={group.story} onOpen={onOpenStory} />
+                <StoryHeading
+                  story={group.story}
+                  project={scope.project}
+                  onOpen={onOpenStory}
+                />
               ) : (
                 <p className="flex min-h-12 items-center px-4 text-sm font-bold">
                   {boardStoryName(group)}

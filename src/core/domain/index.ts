@@ -174,3 +174,5 @@ export {
   type BoardStory,
   type SprintBoard,
 } from './sprint-board';
+
+export { buildNewTaskPatches, findTaskType, takesTasks } from './new-task';
