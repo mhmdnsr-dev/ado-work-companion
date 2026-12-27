@@ -18,6 +18,8 @@ export interface BackEntry {
   itemFromPage?: boolean;
   /** `sheets` when the item opened. */
   itemSheets?: number;
+  /** Steps back to My Work. Missing when it isn't there, after opening a link. */
+  fromHome?: number;
 }
 
 interface Layer {
@@ -33,9 +35,32 @@ let movingTimer: ReturnType<typeof setTimeout> | undefined;
 let planned = false;
 
 export function currentEntry(): BackEntry {
-  const { sheets, sheet, itemDepth, itemFromPage, itemSheets } = (window.history.state ??
-    {}) as BackEntry;
-  return { sheets, sheet, itemDepth, itemFromPage, itemSheets };
+  const { sheets, sheet, itemDepth, itemFromPage, itemSheets, fromHome } = (window.history
+    .state ?? {}) as BackEntry;
+  return { sheets, sheet, itemDepth, itemFromPage, itemSheets, fromHome };
+}
+
+/** `fromHome` for a step added on top of this one. */
+export function oneFurther() {
+  const { fromHome } = currentEntry();
+  return fromHome === undefined ? undefined : fromHome + 1;
+}
+
+let expected: { path: string; fromHome: number | undefined } | null = null;
+
+/** Next.js writes a new page's entry itself, so its place is noted when it shows. */
+export function expectPage(path: string, fromHome: number | undefined) {
+  expected = { path, fromHome };
+}
+
+export function markPage(path: string) {
+  const entry = currentEntry();
+  if (entry.fromHome === undefined) {
+    const fromHome =
+      path === '/my-work' ? 0 : expected?.path === path ? expected.fromHome : undefined;
+    if (fromHome !== undefined) window.history.replaceState({ ...entry, fromHome }, '');
+  }
+  expected = null;
 }
 
 /** After React is done, so one sheet replacing another changes nothing. */
@@ -69,7 +94,10 @@ function settle() {
   if (sheets > layers.length)
     window.history.replaceState({ ...currentEntry(), sheets: layers.length }, '');
   for (let count = sheets + 1; count <= layers.length; count += 1)
-    window.history.pushState({ ...currentEntry(), sheets: count, sheet: true }, '');
+    window.history.pushState(
+      { ...currentEntry(), sheets: count, sheet: true, fromHome: oneFurther() },
+      '',
+    );
   for (const next of waiting.splice(0)) next();
 }
 
@@ -81,7 +109,8 @@ function onPopState() {
     const gone = layers.slice(currentEntry().sheets ?? 0).reverse();
     if (gone.length > 0) flushSync(() => gone.forEach((layer) => layer.close()));
   }
-  plan();
+  // Next.js listens too. A page change before its turn would be undone by it.
+  setTimeout(plan);
 }
 
 /** Starts listening. A reload on an open sheet's step also goes back to its page. */
@@ -119,10 +148,8 @@ export function afterClosing(next: () => void) {
   });
 }
 
-/** Goes back over work items, with anything open on top of them. */
-export function travelBack(steps: number) {
+/** Goes back over work items or pages, with anything open on top of them. */
+export function travelBack(steps: number, then?: () => void) {
+  if (then) waiting.push(then);
   move('travel', steps);
 }
-
-/** A tap on this link must wait for something that is closing. */
-export const mustWait = busy;

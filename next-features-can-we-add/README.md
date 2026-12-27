@@ -11,7 +11,6 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | Idea                                                  | Size | Impact | Summary                                                         |
 | ----------------------------------------------------- | ---- | ------ | --------------------------------------------------------------- |
 | [Pull requests on a task](pull-requests-on-a-task.md) | M    | high   | Review and build status on the task screen                      |
-| [Back button like a phone app](back-button.md)        | M    | high   | Back closes sheets first, and leaves the app from My Work       |
 | [Copy a branch name](copy-branch-name.md)             | S    | medium | From a task’s number and title, in your own pattern             |
 | [Drag and drop on the board](board-drag-and-drop.md)  | M    | medium | Drag a card to another column. Computers first                  |
 | [AI chat assistant](ai-chat-assistant.md)             | L    | high   | Ask about your work in plain language, and confirm every change |
@@ -41,6 +40,7 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 
 ## Shipped
 
+- Back button like a phone app (2026-12): Back closes what opened last, then goes to My Work, then leaves the app. On computers every page stays a step.
 - Task timer (2026-12): start and stop on a task, then check and log. Not covered: a reminder while the app is closed.
 - What changed since you last looked (2026-12): on my own tasks in My Work. Not covered: tasks that left my list, because they were closed or given to someone else.
 - Working offline (2026-12): read tasks, comments and the sprint; hours, states and comments are sent later. Off by default. Not covered: files, new items, and sending in the background.

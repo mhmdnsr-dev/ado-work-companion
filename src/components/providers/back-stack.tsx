@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useEffectEvent, useLayoutEffect } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 
-import { afterClosing, mustWait, startBackStack } from '@/lib/back-stack';
+import { useGoTo } from '@/hooks/use-go-to';
+import { markPage, startBackStack } from '@/lib/back-stack';
 
-/** Keeps Back and what is open in step, and makes links wait for a closing sheet. */
+/** Keeps Back in step with what is open and where the person is. See `DESIGN.md`. */
 export function BackStack() {
-  const router = useRouter();
+  const goTo = useGoTo();
+  const follow = useEffectEvent(goTo);
   useEffect(() => startBackStack(), []);
   useEffect(() => {
     function onClick(event: MouseEvent) {
@@ -17,13 +19,25 @@ export function BackStack() {
       if (!link?.href || link.target === '_blank' || link.hasAttribute('download'))
         return;
       const url = new URL(link.href);
-      if (url.origin !== window.location.origin || url.hash || !mustWait()) return;
+      if (url.origin !== window.location.origin || url.hash) return;
       // `Link` leaves it to us, and still runs its own `onClick`.
       event.preventDefault();
-      afterClosing(() => router.push(url.pathname + url.search));
+      follow(url.pathname + url.search);
     }
     document.addEventListener('click', onClick, true);
     return () => document.removeEventListener('click', onClick, true);
-  }, [router]);
+  }, []);
+  return (
+    <Suspense>
+      <PageMarks />
+    </Suspense>
+  );
+}
+
+function PageMarks() {
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  // Before anything on the new page can add a step of its own.
+  useLayoutEffect(() => markPage(pathname), [pathname, search]);
   return null;
 }

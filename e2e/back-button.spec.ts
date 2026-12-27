@@ -6,14 +6,15 @@ test.use({ viewport: { width: 360, height: 800 }, locale: 'en-US' });
 
 const sheet = (page: Page, name: string | RegExp) => page.getByRole('dialog', { name });
 
-/** Inbox first, so one step too many shows. */
+/** From another app, so one step too many shows. */
 async function openMyWork(page: Page) {
   await installAdoMocks(page);
   await configureMockConnection(page);
-  await page.goto('/inbox');
-  await tab(page, 'My Work').click({ timeout: 20_000 });
-  await expect(page).toHaveURL(/\/my-work$/);
-  await expect(page.getByRole('button', { name: /^Open Task 101/ })).toBeVisible();
+  await page.goto('about:blank');
+  await page.goto('/my-work');
+  await expect(page.getByRole('button', { name: /^Open Task 101/ })).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 const tab = (page: Page, name: string) =>
@@ -33,9 +34,7 @@ const nothingOpen = async (page: Page) => {
 };
 
 for (const name of ['Standup', 'My week']) {
-  test(`goes back from ${name} to Today, to My Work, to the page before`, async ({
-    page,
-  }) => {
+  test(`goes back from ${name} to Today, to My Work, then leaves`, async ({ page }) => {
     await openMyWork(page);
     await openToday(page);
     await sheet(page, 'Today').getByRole('button', { name }).click();
@@ -46,7 +45,7 @@ for (const name of ['Standup', 'My week']) {
     await page.goBack();
     await nothingOpen(page);
     await page.goBack();
-    await expect(page).toHaveURL(/\/inbox$/);
+    await expect(page).toHaveURL('about:blank');
   });
 }
 
@@ -59,7 +58,7 @@ test('closing with the button leaves no extra step', async ({ page }) => {
   await page.keyboard.press('Escape');
   await nothingOpen(page);
   await page.goBack();
-  await expect(page).toHaveURL(/\/inbox$/);
+  await expect(page).toHaveURL('about:blank');
   // Forward doesn't open an empty step.
   await page.goForward();
   await nothingOpen(page);
@@ -90,7 +89,7 @@ test('asks before typed hours or an edited standup are lost', async ({ page }) =
   await page.getByRole('button', { name: 'Discard' }).click();
   await nothingOpen(page);
   await page.goBack();
-  await expect(page).toHaveURL(/\/inbox$/);
+  await expect(page).toHaveURL('about:blank');
 });
 
 test('an item opened from Today goes back to it', async ({ page }) => {
@@ -126,7 +125,7 @@ test('edited details ask on Back too', async ({ page }) => {
   await page.getByRole('button', { name: 'Discard' }).click();
   await nothingOpen(page);
   await page.goBack();
-  await expect(page).toHaveURL(/\/inbox$/);
+  await expect(page).toHaveURL('about:blank');
 });
 
 test('jumping past an edited item leaves no question behind', async ({ page }) => {
@@ -183,7 +182,7 @@ test('a menu closes first, and a link in a sheet still works', async ({ page }) 
   await page.goBack();
   await nothingOpen(page);
   await page.goBack();
-  await expect(page).toHaveURL(/\/inbox$/);
+  await expect(page).toHaveURL('about:blank');
 });
 
 test('a tab works while a menu is open', async ({ page }) => {
@@ -198,7 +197,7 @@ test('a tab works while a menu is open', async ({ page }) => {
   await page.goBack();
   await nothingOpen(page);
   await page.goBack();
-  await expect(page).toHaveURL(/\/inbox$/);
+  await expect(page).toHaveURL('about:blank');
 });
 
 test('a reload on an open sheet leaves no empty step', async ({ page }) => {
@@ -210,5 +209,5 @@ test('a reload on an open sheet leaves no empty step', async ({ page }) => {
   });
   await nothingOpen(page);
   await page.goBack();
-  await expect(page).toHaveURL(/\/inbox$/);
+  await expect(page).toHaveURL('about:blank');
 });

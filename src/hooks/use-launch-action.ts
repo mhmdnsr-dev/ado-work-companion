@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
+import { currentEntry } from '@/lib/back-stack';
+
 /** What a link can open: the app icon's shortcuts (`public/manifest.json`), and days off. */
 export type LaunchAction = 'log-time' | 'new-task' | 'days-off';
 
@@ -20,7 +22,7 @@ export function useLaunchAction(): LaunchAction | null {
     const url = new URL(window.location.href);
     if (!url.searchParams.has('open')) return;
     url.searchParams.delete('open');
-    window.history.replaceState(null, '', url);
+    window.history.replaceState(currentEntry(), '', url);
   }, []);
 
   return action;

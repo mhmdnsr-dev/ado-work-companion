@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Timer } from 'lucide-react';
 
@@ -9,7 +9,7 @@ import { useConnection } from '@/components/providers';
 import { useElapsed, useTaskTimers } from '@/features/timer/use-task-timers';
 import { workItemQuery } from '@/features/work-items/item-queries';
 import { useOpenItem } from '@/hooks';
-import { afterClosing } from '@/lib/back-stack';
+import { useGoTo } from '@/hooks/use-go-to';
 import { cn } from '@/lib/utils';
 
 /** Pages that show the task screen over themselves. */
@@ -19,13 +19,13 @@ const LIST_PAGES = ['/my-work', '/inbox', '/sprint', '/search', '/queries'];
 export function TimerLine({ className }: { className?: string }) {
   const { timers, stop } = useTaskTimers();
   const pathname = usePathname();
-  const router = useRouter();
+  const goTo = useGoTo();
   const { open } = useOpenItem();
   if (timers.length === 0) return null;
 
   function openTask(id: number) {
     if (LIST_PAGES.includes(pathname)) open(id);
-    else afterClosing(() => router.push(`/my-work?item=${id}`));
+    else goTo(`/my-work?item=${id}`);
   }
   return (
     <ul

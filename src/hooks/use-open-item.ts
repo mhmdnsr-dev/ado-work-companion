@@ -3,7 +3,13 @@
 import { useSyncExternalStore } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
-import { afterClosing, currentEntry, travelBack, type BackEntry } from '@/lib/back-stack';
+import {
+  afterClosing,
+  currentEntry,
+  oneFurther,
+  travelBack,
+  type BackEntry,
+} from '@/lib/back-stack';
 
 /** Where the task screen starts: its own comments, or its User Story's. */
 export type ItemFocus = 'comments' | 'story';
@@ -46,7 +52,7 @@ export function useOpenItem() {
         ? { itemDepth: itemDepth + 1, itemFromPage }
         : { itemDepth: 1, itemFromPage: true };
       window.history.pushState(
-        { ...state, sheets, itemSheets: sheets },
+        { ...state, sheets, itemSheets: sheets, fromHome: oneFurther() },
         '',
         `${pathname}?${next.toString()}`,
       );
@@ -59,7 +65,7 @@ export function useOpenItem() {
   }
 
   function leaveItems() {
-    const { itemDepth, itemFromPage } = currentEntry();
+    const { itemDepth, itemFromPage, fromHome } = currentEntry();
     if (itemDepth && itemFromPage) {
       travelBack(itemDepth + stepsOnTop());
       return;
@@ -69,7 +75,11 @@ export function useOpenItem() {
     next.delete('item');
     next.delete('focus');
     const query = next.toString();
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
+    window.history.replaceState(
+      { fromHome },
+      '',
+      query ? `${pathname}?${query}` : pathname,
+    );
   }
 
   return {
