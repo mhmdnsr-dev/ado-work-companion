@@ -1,8 +1,9 @@
 'use client';
 
-import { ChevronRight, Folder, Link2, List, ListTree, Loader2 } from 'lucide-react';
+import { ChevronRight, Link2, List, ListTree, Loader2 } from 'lucide-react';
 
 import type { QueryHierarchyItem } from '@core/types';
+import { FolderIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 /** Flat, tree, and direct-links queries read differently, so their glyphs differ. */
@@ -128,7 +129,7 @@ export function QueryRow({
         ) : null}
       </span>
       {isFolder ? (
-        <Folder className="size-5 shrink-0 text-action" aria-hidden />
+        <FolderIcon className="size-5 shrink-0 text-action" />
       ) : (
         <QueryTypeGlyph
           type={item.queryType}

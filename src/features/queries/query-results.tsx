@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { QueryTypeGlyph } from '@/features/queries/query-tree';
 import { RUN_TOP, useQueryRun } from '@/features/queries/use-query-run';
 import { Disclosure } from '@/features/work-items/disclosure';
+import { useStories } from '@/features/work-items/use-stories';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
 import { cn } from '@/lib/utils';
 
@@ -44,6 +45,7 @@ export function QueryResults({
   const [shown, setShown] = useState(PAGE_SIZE);
   const selectedQuery = detailQuery.data?.data;
   const results = runQuery.data?.items ?? [];
+  const { storyLine } = useStories(results.slice(0, shown), project);
 
   function onRerun() {
     if (!canRun) return;
@@ -145,6 +147,8 @@ export function QueryResults({
                 {results.slice(0, shown).map((item) => (
                   <li key={item.id} className="flex">
                     <WorkItemRow
+                      plain
+                      story={storyLine(item)}
                       item={item}
                       typeLookup={typeLookup}
                       stateLookup={stateLookup}

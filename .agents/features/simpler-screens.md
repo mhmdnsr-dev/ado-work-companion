@@ -8,7 +8,7 @@ Keep the look, show less at once. Nothing is removed without a new place for it.
 
 ## Decisions (with why)
 
-- **New in the middle of the tab bar.** The floating button covered the hours of a row. The user chose this over a button in the page header, from a [mockup](https://claude.ai/artifact/Tm3QX4dNMzhDVCtvcWLAzQ): it's in reach of the thumb and on every screen. The form now lives in the shell (`CreateItemProvider`). From Settings, which shows no items, the new one opens in My Work.
+- **New in the middle of the tab bar.** The floating button covered the hours of a row. The user chose this over a button in the page header, from a mockup: it's in reach of the thumb and on every screen. The form now lives in the shell (`CreateItemProvider`). From Settings, which shows no items, the new one opens in My Work.
 - **Logging time on the task screen is one row**, not a form that opens on tap: that saves the same room without adding a tap.
 - **Comment choices wait until you write.** Commenting on the User Story still takes two taps: the box, then the switch.
 - **Desktop Search keeps its buttons.** There's room, so a menu would only hide them.

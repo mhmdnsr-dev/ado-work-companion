@@ -27,6 +27,7 @@ test('chooses several items to link with the keyboard', async ({ page }) => {
     }),
   );
   const form = await openCreateForm(page);
+  await form.getByRole('button', { name: /^More options/ }).click();
   await form.getByRole('combobox', { name: 'Link type: No link' }).click();
   await page.getByRole('option', { name: 'Related' }).click();
 
@@ -48,6 +49,7 @@ test('chooses several items to link with the keyboard', async ({ page }) => {
 test('says so when there is nothing to choose', async ({ page }) => {
   await installAdoMocks(page);
   const form = await openCreateForm(page);
+  await form.getByRole('button', { name: /^More options/ }).click();
   await form.getByRole('combobox', { name: 'Link type: No link' }).click();
   await expect(page.getByRole('status').getByText('No link types')).toBeVisible();
 });

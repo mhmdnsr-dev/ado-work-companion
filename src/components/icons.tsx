@@ -46,6 +46,11 @@ export const SprintIcon = icon(<path d="M5 20v-8M12 20V4M19 20v-5" />);
 
 export const StoryIcon = icon(<path d="M5 4h14v16l-7-4-7 4z" />);
 
+export const FolderIcon = icon(
+  <path d="M3.5 5.5H10l2 2.5h8.5v11h-17z" />,
+  <path d="M7.5 12h9" />,
+);
+
 export const BugIcon = icon(
   <>
     <rect x="8" y="7.5" width="8" height="11.5" rx="4" />

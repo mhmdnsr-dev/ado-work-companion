@@ -19,6 +19,9 @@ New layouts on the same brand (logo, blue, ink, typeface): disciplined type, col
 - **The slider replaced the − and + in the Log time sheet too**, so one job has one control. It stops at 8 hours, where half hours are still about 20px apart on a 360px phone; longer logs are typed. The Today sheet keeps its steppers, because it logs on many tasks at once.
 - **The map replaces the one-column phone board, and Board / Progress both stay** (chosen from a working preview). It trades titles for seeing every state at once, because My Work already lists my tasks by title. Moving is still two taps; logging from the board takes one more than the old swipe.
 - **Search isn't grouped by story**: results are ordered by match and date, and folders would hide that. A coloured line in each row says the story instead.
+- **Setup is two steps with one button each.** Before, Save said "saved" even when Azure DevOps refused the token, and Continue dropped a project picked but not saved.
+- **Settings starts with a closed Connection card**: it's set once, and its form pushed the daily settings two screens down.
+- **New work item shows five fields; the rest is one tap away.** Setting another sprint or priority takes one more tap than before, because the defaults usually fit.
 - No daily job may take more taps than before.
 
 ## Open questions
@@ -31,6 +34,7 @@ New layouts on the same brand (logo, blue, ink, typeface): disciplined type, col
 - 2026-12-27: My Work in story folders, story and person colours, state labels (#103).
 - 2026-12-27: task screen in the story's colour, rising with the hours; hours slider (#104).
 - 2026-12-27: sprint map as the phone board; Progress tasks in story folders; story colours on the desktop board (#105).
-- 2026-12-27: Inbox in story folders; Search rows name their story in its colour.
+- 2026-12-27: Inbox in story folders; Search rows name their story in its colour (#106).
+- 2026-12-27: sheets, New work item, Queries, Settings, setup, Help, empty and error states; README pictures remade.
 
 ## Verification evidence (commands run, scores, screenshots)
