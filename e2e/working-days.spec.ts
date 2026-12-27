@@ -76,28 +76,50 @@ test('takes out the leave I add, and puts it back', async ({ page }) => {
       );
   });
   await expectSum(page, '3 working days × 8 h + 8 h today.');
-  const days = page.getByRole('list', { name: 'Your days off' });
-  await expect(days).toHaveCount(0);
 
-  const open = page.getByRole('button', { name: 'I’m off on…' });
-  await open.click();
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(open).toBeFocused();
-  await open.click();
-  await page.getByLabel('First day').fill('2026-12-21');
-  await page.getByLabel('Last day, if longer').fill('2026-12-22');
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  // Azure DevOps' own day off, the weekend and the past can't be changed here.
+  await page.getByRole('button', { name: /^Days off this sprint/ }).click();
+  const days = page.getByRole('group', { name: 'Days off this sprint' });
+  await expect(
+    days.getByRole('button', { name: 'Friday, December 18, off in Azure DevOps' }),
+  ).toBeDisabled();
+  for (const name of ['Saturday, December 19', 'Tuesday, December 15'])
+    await expect(days.getByRole('button', { name })).toBeDisabled();
+
+  const monday = days.getByRole('button', { name: 'Monday, December 21' });
+  await expect(monday).toHaveAttribute('aria-pressed', 'false');
+  await monday.click();
+  await days.getByRole('button', { name: 'Tuesday, December 22' }).click();
   await expect(page.getByText('1 working day × 8 h + 8 h today.')).toBeVisible();
   await expect(page.getByText(/3 days off not counted/)).toBeVisible();
+  await expect(page.getByText('16 h left for you in this sprint')).toBeVisible();
 
   // It stays, and can go back.
   await expectSum(page, '1 working day × 8 h + 8 h today.');
-  await expect(days.getByRole('listitem')).toHaveCount(1);
-  const remove = days.getByRole('button', { name: /^Remove: Dec 21/ });
-  await remove.click();
-  await expect(page.getByText('3 working days × 8 h + 8 h today.')).toBeVisible();
-  await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(remove).toBeVisible();
+  await page.getByRole('button', { name: /^Days off this sprint/ }).click();
+  await expect(monday).toHaveAttribute('aria-pressed', 'true');
+  await monday.click();
+  await expect(page.getByText('2 working days × 8 h + 8 h today.')).toBeVisible();
+});
+
+test('Settings leads to my days off, whoever the sprint showed last', async ({
+  page,
+}) => {
+  await page.goto('/sprint?view=progress');
+  await page.getByRole('button', { name: /^Days off this sprint/ }).waitFor();
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage))
+      if (localStorage.getItem(key)!.includes('user-1'))
+        localStorage.setItem(
+          key,
+          localStorage.getItem(key)!.replaceAll('user-1', '__team__'),
+        );
+  });
+  const section = await openSettings(page);
+  await section.getByRole('link', { name: 'days off this sprint' }).click();
+  const days = page.getByRole('group', { name: 'Days off this sprint' });
+  await expect(days).toBeInViewport({ timeout: 20_000 });
+  await expect(page).toHaveURL(/\/sprint\?view=progress$/);
 });
 
 test('starts from Azure DevOps, and my changes reach the sprint', async ({ page }) => {
@@ -112,7 +134,6 @@ test('starts from Azure DevOps, and my changes reach the sprint', async ({ page 
     'aria-pressed',
     'false',
   );
-  await expect(section.getByText('Days off')).toHaveCount(0);
 
   await section.getByRole('button', { name: 'Saturday' }).click();
   await expect(section.getByText('Set by you.')).toBeVisible();

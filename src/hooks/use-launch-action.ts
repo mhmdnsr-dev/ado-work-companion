@@ -3,17 +3,17 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
-/** What the app icon's shortcuts can open. Links are in `public/manifest.json`. */
-export type LaunchAction = 'log-time' | 'new-task';
+/** What a link can open: the app icon's shortcuts (`public/manifest.json`), and days off. */
+export type LaunchAction = 'log-time' | 'new-task' | 'days-off';
 
 /**
- * The sheet a shortcut asked for (`/my-work?open=log-time`), read once. The
+ * What the link asked for (`/my-work?open=log-time`), read once. The
  * link is then cleaned, so refreshing or going back doesn't open it again.
  */
 export function useLaunchAction(): LaunchAction | null {
   const param = useSearchParams().get('open');
   const [action] = useState<LaunchAction | null>(() =>
-    param === 'log-time' || param === 'new-task' ? param : null,
+    param === 'log-time' || param === 'new-task' || param === 'days-off' ? param : null,
   );
 
   useEffect(() => {

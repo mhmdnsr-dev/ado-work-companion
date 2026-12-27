@@ -69,7 +69,7 @@ test.describe('task screen', () => {
       ];
     });
     const fill = sheet.locator('[data-slot=hours-fill]');
-    await expect(fill).toHaveAttribute('style', /height: 50%/);
+    await expect(fill).toHaveAttribute('style', /width: 50%/);
     await expect(sheet.getByText('Waiting for your reply')).toBeVisible();
 
     await sheet.getByLabel('Comment on this task').fill('The first one');

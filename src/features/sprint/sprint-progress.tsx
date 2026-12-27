@@ -3,6 +3,7 @@ import type { SprintScope } from '@/features/sprint/use-sprint-scope';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SprintBurndown } from '@/features/sprint/sprint-burndown';
+import { SprintDaysOff } from '@/features/sprint/sprint-days-off';
 import { SprintEstimate } from '@/features/sprint/sprint-estimate';
 import { MySprintHero, OthersSprintHero } from '@/features/sprint/sprint-hero';
 import { SprintItems } from '@/features/sprint/sprint-items';
@@ -16,10 +17,15 @@ export function SprintProgress({
   data,
   scope,
   onOpen,
+  showDaysOff,
+  onDaysOffShown,
 }: {
   data: SprintData;
   scope: SprintScope;
   onOpen: (id: number, focus?: ItemFocus) => void;
+  /** Asked for by a link. */
+  showDaysOff: boolean;
+  onDaysOffShown: () => void;
 }) {
   const { selectedMember, isMemberView, isMe } = scope;
   const { burndownQuery, model, workSummary } = data;
@@ -80,7 +86,15 @@ export function SprintProgress({
           defaultOpen={!isMemberView}
         />
         {time && !time.ended ? (
-          <SprintTimeDetails time={time} capacity={capacity} />
+          <>
+            <SprintDaysOff
+              days={capacity.days}
+              time={time}
+              startOpen={showDaysOff}
+              onShown={onDaysOffShown}
+            />
+            <SprintTimeDetails time={time} capacity={capacity} />
+          </>
         ) : null}
       </div>
     </div>

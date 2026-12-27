@@ -35,6 +35,7 @@ import { FollowButton } from '@/features/work-items/follow-button';
 import { StateDot } from '@/features/work-items/state-dot';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
+import { doneShare } from '@/features/work-items/hours-meter';
 import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
 
 /** Back, the User Story the item belongs to, and rare actions. */
@@ -160,6 +161,7 @@ export function TaskSummary({
   const remaining = remainingHours(item);
   const estimate = fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate');
   const logsHours = hasHourFields(item);
+  const share = logsHours ? doneShare(item) : null;
   return (
     <div className="space-y-2.5">
       <div className="space-y-1">
@@ -198,6 +200,15 @@ export function TaskSummary({
           </p>
         ) : null}
       </div>
+      {share != null ? (
+        <div aria-hidden className="h-2 overflow-hidden rounded-full bg-card">
+          <div
+            data-slot="hours-fill"
+            className="h-full rounded-full bg-tone-deep transition-[width] duration-500 ease-(--ease-emphasized) dark:bg-foreground/60"
+            style={{ width: `${share}%` }}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
