@@ -18,6 +18,7 @@ import {
   fieldString,
   parseHoursInput,
   planLogWork,
+  type TaskTimer,
   timesheetTotal,
   type SaveAttempt,
 } from '@core/domain';
@@ -35,9 +36,18 @@ import { hoursSourceText, useHoursPerDay } from '@/features/timesheet/use-hours-
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { toastWhile } from '@/lib/toast-while';
+import { useTaskTimers } from '@/features/timer/use-task-timers';
 import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
 
 const STEP = 0.5;
+
+interface Logged {
+  before: WorkItem;
+  after: WorkItem;
+  hours: number;
+  /** The timer these hours replace, for Undo. */
+  timer: TaskTimer | null;
+}
 
 /** Today's hours, and one place to log the rest of the day on several tasks. */
 export function TimesheetSheet({
@@ -65,6 +75,7 @@ export function TimesheetSheet({
 }) {
   const { api } = useConnection();
   const queue = useOfflineQueue();
+  const timers = useTaskTimers();
   const { hours: target, source, loading: targetLoading } = useHoursPerDay();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [errors, setErrors] = useState<Record<number, string>>({});
@@ -96,7 +107,7 @@ export function TimesheetSheet({
   async function save() {
     if (!api || saving || ready.length === 0 || invalid) return;
     setSaving(true);
-    const saved: { before: WorkItem; after: WorkItem; hours: number }[] = [];
+    const saved: Logged[] = [];
     const failed: Record<number, string> = {};
     let waiting = 0;
     // One at a time, so a failure is easy to tie to its task.
@@ -111,13 +122,21 @@ export function TimesheetSheet({
           hours,
           attempts,
         });
-        if (added != null) waiting += hours;
+        if (added != null) {
+          waiting += hours;
+          timers.takeStopped(item.id!);
+        }
         return added != null;
       };
       try {
         if (queue.mustQueue(item.id!) && (await sendLater([]))) continue;
         const result = await api.updateWorkItemFrom({ base: item, project, operations });
-        saved.push({ before: item, after: result.data, hours });
+        saved.push({
+          before: item,
+          after: result.data,
+          hours,
+          timer: timers.takeStopped(item.id!),
+        });
       } catch (error) {
         if (
           queue.canQueue &&
@@ -159,19 +178,22 @@ export function TimesheetSheet({
       );
   }
 
-  async function undo(saved: { before: WorkItem; after: WorkItem }[]) {
+  async function undo(saved: Logged[]) {
     if (!api) return;
     let failures = 0;
-    for (const { before, after } of saved) {
+    for (const { before, after, timer } of saved) {
       await api
         .updateWorkItemFrom({
           base: after,
           project,
           operations: buildUndoLogPatches(before, after),
         })
-        .catch(() => {
-          failures += 1;
-        });
+        .then(
+          () => timer && timers.restore(timer),
+          () => {
+            failures += 1;
+          },
+        );
     }
     await onUpdated();
     if (failures > 0)

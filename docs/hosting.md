@@ -40,6 +40,4 @@ Add runtime secrets under the Worker's **Settings → Variables and Secrets**, n
 openssl rand -base64 32 | npx wrangler secret put ADO_SESSION_SECRET --name ado-work-companion
 ```
 
-The old Vercel address (<https://ado-work-companion.vercel.app>) only redirects here, through `vercel.json`. `/api/` is left out so sessions already open there can finish. It also serves `hosting/vercel/retired-sw.js` as `/sw.js`, which clears old installs so they reach the redirect. Once the Vercel project is deleted, delete `vercel.json`, `hosting/vercel/`, and the `VERCEL` check in `next.config.ts`.
-
 **Deploy only from Git.** A local build copies values from `.env.local` into the Worker bundle. `cf:build` and `cf:preview` stop if `PAT_TOKEN` is set there.

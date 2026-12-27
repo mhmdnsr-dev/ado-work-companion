@@ -96,6 +96,7 @@ export async function clearConnectionLocalState(
     storage.removeItem(STORAGE_KEYS.REMEMBER_PAT),
     storage.removeItem(STORAGE_KEYS.PAT),
     storage.removeItem(STORAGE_KEYS.CONNECTION_STATUS),
+    storage.removeItem(STORAGE_KEYS.TIMERS),
   ]);
   if (theme) {
     await storage.setItem(STORAGE_KEYS.THEME, theme);

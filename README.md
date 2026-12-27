@@ -59,6 +59,7 @@
 ### Also included
 
 - **Works like an app.** Install it on your phone. On Android, press and hold the icon for Log time, New task, Sprint board or My Work.
+- **Timer:** start it on a task, stop when you're done, then check the hours it filled in and log them.
 - **Standup summary:** your last active day, today and what's blocked, ready to paste into a chat.
 - **My week:** this week or last, your hours by day and by User Story, and a report to edit, copy or share.
 - **What changed:** tasks someone else changed since you last opened them say who did what.
