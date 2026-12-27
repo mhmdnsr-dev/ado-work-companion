@@ -79,6 +79,7 @@ Branch: feat/<feature-name> · Started: YYYY-MM-DD · Status: in progress
 3. Lighthouse (mobile, navigation) on touched routes: **Accessibility ≥ 0.9, Best Practices ≥ 0.9**. Fix all Critical/Serious a11y failures. Write reports to `.lighthouse/` (gitignored); do not commit them.
 4. Respect `prefers-reduced-motion` (a global rule in `globals.css` already shortens animations; don't fight it).
 5. Keyboard accessible: visible focus, correct ARIA roles (e.g. tree pattern for hierarchies), no keyboard traps.
+6. Page weight: `e2e/page-size.spec.ts` limits the scripts of each page. When it fails, find what an import or package brought along before raising a number.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
