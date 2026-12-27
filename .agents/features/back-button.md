@@ -26,6 +26,7 @@ One rule for the whole app: Back closes what opened last. Before, Back skipped e
 - 2026-12-27: Built the sheets part.
 
 ## Verification evidence
+
 - `npm run verify`: 304 unit tests. `npx playwright test`: 183 of 183, 11 of them in `e2e/back-button.spec.ts`. Those and `browse-items` repeated 6 times: 90 of 90.
 - Found on the way: creating an item on Settings stayed on Settings in 8 of 24 runs, because the form closed after the app moved on. 24 of 24 after closing it first.
 - Standup over Today and the question, at 360px light, dark and 125% text, and 1280px: no sideways scroll, no cut text, no axe violations.
