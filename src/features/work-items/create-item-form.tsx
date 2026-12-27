@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
@@ -10,7 +10,7 @@ import { useConnection } from '@/components/providers';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { WorkItemCreateDialog } from '@/features/work-items/work-item-create-dialog';
 import { useOpenItem } from '@/hooks';
-import { afterClosing } from '@/lib/back-stack';
+import { useGoTo } from '@/hooks/use-go-to';
 
 /** The create form, on whichever screen is showing. The new item opens there if it can. */
 export function CreateItemForm({
@@ -24,7 +24,7 @@ export function CreateItemForm({
   const project = settings.project?.trim() ?? '';
   const queryClient = useQueryClient();
   const openItem = useOpenItem();
-  const router = useRouter();
+  const goTo = useGoTo();
   const pathname = usePathname();
   const options = useProjectOptions({
     organization: settings.organization,
@@ -46,8 +46,7 @@ export function CreateItemForm({
         if (!item.id) return;
         toast.success(`Created #${item.id}`);
         // Settings has the tab bar too, but nowhere to show an item.
-        if (pathname.startsWith('/settings'))
-          afterClosing(() => router.push(`/my-work?item=${item.id}`));
+        if (pathname.startsWith('/settings')) goTo(`/my-work?item=${item.id}`);
         else openItem.open(item.id);
       }}
     />

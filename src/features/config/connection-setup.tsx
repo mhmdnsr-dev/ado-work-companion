@@ -1,8 +1,8 @@
-import { useRouter } from 'next/navigation';
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 import { BrandMark } from '@/components/brand';
+import { useGoTo } from '@/hooks/use-go-to';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { ResetButton } from '@/features/config/connection-actions';
@@ -94,15 +94,13 @@ function ContinueButton({
   connection: ConnectionForm;
   variant?: 'outline';
 }) {
-  const router = useRouter();
+  const goTo = useGoTo();
   return (
     <Button
       type="button"
       variant={variant}
       className="h-13 w-full text-item"
-      onClick={() =>
-        void connection.saveChosenProject().then(() => router.push('/my-work'))
-      }
+      onClick={() => void connection.saveChosenProject().then(() => goTo('/my-work'))}
     >
       Continue to My Work
       <ArrowRight className="size-5" aria-hidden />

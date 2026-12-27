@@ -207,6 +207,13 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Typed text that isn't saved asks first**, however it is closed (`unsaved` on `ActionSheet`, else `useDiscardGuard`). Drafts that are kept don't ask.
 - To change the address from something that is closing, wrap it in `afterClosing`.
 
+**Between pages, on phones** (`useGoTo`): there is never more than one tab on top of My Work.
+
+- Back from Inbox, Search or Sprint goes to My Work, and Back from My Work leaves the app. Tapping My Work goes back to it instead of adding a step.
+- Queries, Settings and Help go on top of the page they were opened from, and Back returns there.
+- From `md` up every page is a step, as on a website.
+- Links are handled for you. In code, use `useGoTo` instead of `router.push`.
+
 ### Sprint (`src/features/sprint`)
 
 Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share one row of controls, where **Everyone** switches between me and the whole team.
