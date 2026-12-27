@@ -52,7 +52,7 @@ test('knows that closing a task empties its hours', async ({ page }) => {
     [ESTIMATE]: 4,
   });
   await expect(form.getByText('This task is Closed')).toBeVisible();
-  await expect(form.getByLabel(/Still some work left/)).toHaveCount(0);
+  await expect(form.getByLabel(/Hours left after logging/)).toHaveCount(0);
   await form.getByRole('button', { name: 'Log 1 hour' }).click();
   await expect(page.getByText('Logged 1h on #101 · 1h over')).toBeVisible();
   expect(store[101]!.fields[COMPLETED]).toBe(5);

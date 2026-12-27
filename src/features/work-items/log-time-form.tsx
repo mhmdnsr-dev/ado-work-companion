@@ -74,6 +74,8 @@ export function LogTimeForm({
   const effect =
     input.kind === 'invalid' ? (
       <span className="font-semibold text-destructive">{input.message}</span>
+    ) : plan && asksLeft && left && leftValid ? (
+      `leaves ${formatHours(plan.remaining)} h`
     ) : over > 0 ? (
       <span className="font-semibold">{formatHours(over)} h over</span>
     ) : plan && (estimated || plan.remaining > 0) ? (
@@ -119,19 +121,22 @@ export function LogTimeForm({
         {asksLeft ? (
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="log-time-left" className="min-w-0 text-meta">
-              <span className="block font-semibold">Still some work left?</span>
-              <span className="block">Hours to go, optional</span>
+              <span className="block font-semibold">Hours left after logging</span>
+              <span className="block">Empty means 0 h left</span>
             </label>
-            <Input
-              id="log-time-left"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0"
-              value={leftDraft}
-              aria-invalid={!leftValid}
-              onChange={(event) => setLeftDraft(event.target.value)}
-              className="h-12 w-24 shrink-0 text-center text-heading tabular-nums"
-            />
+            <div className="flex shrink-0 items-center gap-2 text-heading">
+              <Input
+                id="log-time-left"
+                inputMode="decimal"
+                autoComplete="off"
+                placeholder="0"
+                value={leftDraft}
+                aria-invalid={!leftValid}
+                onChange={(event) => setLeftDraft(event.target.value)}
+                className="h-12 w-24 text-center text-heading tabular-nums"
+              />
+              h
+            </div>
           </div>
         ) : null}
       </>

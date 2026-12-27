@@ -61,9 +61,9 @@ test('logs time from one row, and asks about work left only when needed', async 
   await expect(form.getByRole('button', { name: 'Log 1 hour' })).toBeVisible({
     timeout: 20_000,
   });
-  await expect(form.getByLabel('Still some work left?')).toHaveCount(0);
+  await expect(form.getByLabel(/Hours left after logging/)).toHaveCount(0);
   await form.getByLabel('Hours to log').fill('4');
-  await expect(form.getByLabel(/Still some work left/)).toBeVisible();
+  await expect(form.getByLabel(/Hours left after logging/)).toBeVisible();
   await form.getByLabel('Hours to log').fill('1');
   await form.getByRole('button', { name: 'Log 1 hour' }).click();
   await expect(page.getByText(/^Logged/)).toBeVisible();
