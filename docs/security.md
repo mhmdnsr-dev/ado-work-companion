@@ -33,6 +33,7 @@ Browser                         Next.js API                      Azure DevOps
 | ------------------------------------------------------------------------- | ------------------------------------- | --------------- |
 | Organization, project, API version, theme, PAT cookie lifetime preference | `localStorage`                        | Yes             |
 | PAT                                                                       | HttpOnly cookie `ado_pat` (encrypted) | **No**          |
+| Your work, to read offline (off by default, see below)                    | IndexedDB                             | Yes             |
 | Connection health (UI banner)                                             | `localStorage`                        | Yes             |
 
 ## PAT cookie lifetime
@@ -51,7 +52,7 @@ Preference is stored in `localStorage` so Settings restores your last choice. Sa
 
 ## Reset
 
-**Reset** clears connection keys in `localStorage` and expires the `ado_pat` cookie (`DELETE /api/config`). Settings returns to focused connection setup.
+**Reset** deletes the offline copy, clears connection keys in `localStorage` and expires the `ado_pat` cookie (`DELETE /api/config`). Settings returns to focused connection setup.
 
 > The app does **not** write the PAT into a `.env` file or a server session database. The browser holds the encrypted cookie; the API encrypts and decrypts it with `ADO_SESSION_SECRET`.
 
@@ -61,4 +62,17 @@ The server limits how many requests one person and one network address can send,
 
 ## Caching
 
-Responses from `/api/` are sent with `no-store`, and the service worker never caches them.
+Responses from `/api/` are sent with `no-store`, and the service worker never caches them. It does keep the app's own pages, which hold no work data.
+
+## Offline copy
+
+**Settings › Offline › Keep my work on this device** is off until you turn it on. When on, the app saves what Azure DevOps answered in IndexedDB, so you can read it without a connection:
+
+- your open tasks with their User Stories and comments, tasks you opened, the Inbox, the sprint, and names of teams, people, states and sprints
+- never the token, searches, saved queries, reports or attachments
+
+The copy is **not encrypted**: anyone who can use this browser profile can read it. Check that your company allows it, and keep a screen lock on the device.
+
+Each part is deleted 14 days after it was last loaded, the next time the app opens. **Changes waiting to be sent** (hours, states and comments made offline) are kept there too, with who made them. Only that person's token sends them, only while the app is open, and they are deleted once sent. They don't expire, and an expired token or another organization doesn't delete them. Turning the setting off or Reset does, after asking.
+
+The rest is deleted when you turn the setting off, reset the connection, change the organization, or when the app finds your token has expired.

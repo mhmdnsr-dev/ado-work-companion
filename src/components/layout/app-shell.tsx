@@ -8,6 +8,7 @@ import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { MobileAppBar } from '@/components/layout/mobile-app-bar';
 import { MobileMenuSheet } from '@/components/layout/mobile-menu-sheet';
 import { useNewMentions } from '@/features/inbox/use-inbox';
+import { OfflineLine, QueueSender, WorkKeeper } from '@/features/offline';
 import { CreateItemProvider } from '@/features/work-items/create-item-provider';
 import { AppFooter } from '@/components/shared/app-footer';
 
@@ -17,6 +18,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <CreateItemProvider>
+      <WorkKeeper />
+      <QueueSender />
       <div className="flex min-h-dvh w-full overflow-x-clip bg-background">
         <AppSidebar
           className="fixed inset-y-0 left-0 z-40 hidden md:flex"
@@ -29,6 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <main id="main-content" className="flex min-h-0 flex-1 flex-col">
             <div className="mx-auto w-full max-w-7xl flex-1 px-3.5 pt-1 pb-28 md:px-6 md:py-6 md:pb-6">
+              <OfflineLine queue className="mb-3" />
               {children}
             </div>
             <div className="hidden md:block">

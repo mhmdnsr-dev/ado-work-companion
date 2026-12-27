@@ -2,6 +2,8 @@
  * Web-only React hooks live under `src/hooks`.
  * Shared business logic stays in `src/core`.
  */
+export { keepsOffline, setKeepOffline, useKeepOffline } from './use-keep-offline';
+export { useOnline } from './use-online';
 export { useCurrentUser } from './use-current-user';
 export { useMediaQuery } from './use-media-query';
 export { useElementWidth } from './use-element-width';

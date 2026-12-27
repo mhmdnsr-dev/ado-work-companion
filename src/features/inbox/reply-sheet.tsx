@@ -5,7 +5,7 @@ import type { WorkItemComment } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { CommentBox } from '@/features/work-items/comment-box';
-import { formatWhen } from '@/features/work-items/comment-thread';
+import { formatWhen } from '@/components/shared/format-when';
 import { RichText } from '@/features/work-items/rich-text';
 import {
   dropDraft,

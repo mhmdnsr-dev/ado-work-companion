@@ -1,5 +1,9 @@
 import { findPatchConflicts } from '../../domain/work-item-edit';
-import { AdoClientError, WorkItemConflictError } from '../../types/errors';
+import {
+  AdoClientError,
+  isRevisionMismatch,
+  WorkItemConflictError,
+} from '../../types/errors';
 import type { AdoListResponse } from '../../types/projects';
 import type {
   JsonPatchOperation,
@@ -177,16 +181,6 @@ export async function updateWorkItem(
     signal: options.signal,
     retry: false,
   });
-}
-
-/** ADO answers a failed `test /rev` with 412 (409 on some versions). */
-function isRevisionMismatch(error: unknown): boolean {
-  return (
-    error instanceof AdoClientError &&
-    (error.statusCode === 412 ||
-      error.statusCode === 409 ||
-      /RevisionMismatch|TF26071/i.test(`${error.ado?.typeKey ?? ''} ${error.message}`))
-  );
 }
 
 /**

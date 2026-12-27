@@ -6,10 +6,19 @@ import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
 import { adoQueryKeys } from '@core/constants';
-import { buildCommentHtml, identityDisplayName, type CommentMention } from '@core/domain';
+import {
+  buildCommentHtml,
+  fieldString,
+  identityDisplayName,
+  type CommentAttempt,
+  type CommentMention,
+} from '@core/domain';
 import type { IdentityRef } from '@core/types';
 import { useConnection } from '@/components/providers';
+import { toastWaiting } from '@/features/offline/toast-waiting';
+import { gotNoAnswer, useOfflineQueue } from '@/features/offline/use-offline-queue';
 import { useComments } from '@/features/work-items/comment-thread';
+import { workItemQuery } from '@/features/work-items/item-queries';
 import { useCurrentUser } from '@/hooks';
 
 interface Draft {
@@ -67,6 +76,7 @@ export function useCommentDraft({
   onChanged: () => void;
 }) {
   const { api, settings } = useConnection();
+  const queue = useOfflineQueue();
   const queryClient = useQueryClient();
   const { currentUserId } = useCurrentUser();
   const boxRef = useRef<HTMLTextAreaElement>(null);
@@ -129,17 +139,33 @@ export function useCommentDraft({
     onChanged();
   }
 
+  /** Keeps it on this device until there is a connection. */
+  async function sendLater(html: string, attempts: CommentAttempt[]): Promise<boolean> {
+    const scope = { api, organization: settings.organization, project };
+    const item = queryClient.getQueryData(workItemQuery(scope, id).queryKey)?.data;
+    const added = await queue.add({
+      kind: 'comment',
+      project,
+      itemId: id,
+      itemTitle: (item && fieldString(item, 'System.Title')) || `#${id}`,
+      html,
+      attempts,
+    });
+    if (added == null) return false;
+    setDraft(EMPTY);
+    toastWaiting(added);
+    return true;
+  }
+
   /** False when nothing was sent. What was typed is still there then. */
   async function send(): Promise<boolean> {
     const text = draft.text.trim();
     if (!api || !text || sending) return false;
     setSending(true);
+    const html = buildCommentHtml(text, draft.mentions);
     try {
-      const saved = await api.addWorkItemComment({
-        id,
-        project,
-        text: buildCommentHtml(text, draft.mentions),
-      });
+      if (queue.mustQueue(id) && (await sendLater(html, []))) return true;
+      const saved = await api.addWorkItemComment({ id, project, text: html });
       setDraft(EMPTY);
       await refresh();
       const commentId = saved.data.id;
@@ -161,6 +187,11 @@ export function useCommentDraft({
       });
       return true;
     } catch (error) {
+      if (queue.canQueue && gotNoAnswer(error)) {
+        const newest = thread.data?.map((comment) => comment.id ?? 0);
+        const after = newest ? Math.max(0, ...newest) : null;
+        if (await sendLater(html, [{ at: Date.now(), after }])) return true;
+      }
       toast.error(error instanceof Error ? error.message : 'Could not add the comment');
       return false;
     } finally {

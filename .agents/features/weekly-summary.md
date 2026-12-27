@@ -1,6 +1,6 @@
 # weekly-summary
 
-Branch: feat/weekly-summary · Started: 2026-12-27 · Status: in progress
+Branch: feat/weekly-summary · Started: 2026-12-27 · Status: shipped (2026-12-27, → main via #110)
 
 ## Goal
 

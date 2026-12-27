@@ -13,6 +13,7 @@ import { usePwaInstall } from '@/components/pwa/pwa-install-provider';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfigurationForm } from '@/features/config';
+import { OfflineSection } from '@/features/offline';
 import { SettingsSection } from '@/features/settings/settings-section';
 import { TimesheetSection } from '@/features/settings/timesheet-section';
 import { useDailyTarget, useWorkDayChoices } from '@/hooks';
@@ -99,6 +100,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_MEMBER);
       await storage.removeItem(STORAGE_KEYS.NUDGES_DISMISSED);
       await storage.removeItem(STORAGE_KEYS.STORY_COLORS);
+      await storage.removeItem(STORAGE_KEYS.OFFLINE_OFFER);
       setDailyTarget(null);
       saveWorkDays(null);
       toast.success('Local preferences cleared');
@@ -132,6 +134,8 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       <ConfigurationForm mode="settings" onResetComplete={onConnectionReset} />
 
       <TimesheetSection />
+
+      <OfflineSection />
 
       <SettingsSection icon={Palette} title="Appearance" labelledBy="settings-appearance">
         {/* One row on phones: a segmented control instead of three tall cards. */}
@@ -198,7 +202,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       <SettingsSection
         icon={Eraser}
         title="Local data"
-        description="Clears what this device remembers: filters, sprint picks, story colours, your daily target, working days and days off. Your connection, theme and task templates stay."
+        description="Clears what this device remembers: filters, sprint picks, story colours, your daily target, working days and days off. Your connection, theme, task templates and offline copy stay."
         labelledBy="settings-local-data"
       >
         <Button

@@ -8,7 +8,7 @@ import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatWhen } from '@/features/work-items/comment-thread';
+import { formatWhen } from '@/components/shared/format-when';
 
 const SHOWN = 10;
 

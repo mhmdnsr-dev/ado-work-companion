@@ -1,6 +1,6 @@
 # new-layouts
 
-Branch: feat/new-layouts (parts merge there first) · Started: 2026-12-27 · Status: in progress
+Branch: feat/new-layouts (parts merge there first) · Started: 2026-12-27 · Status: shipped (2026-12-27, → main via #110)
 
 ## Goal
 

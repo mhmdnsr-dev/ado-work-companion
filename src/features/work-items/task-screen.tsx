@@ -16,6 +16,7 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import type { SearchableSelectOption } from '@/components/shared/searchable-select';
 import { Button } from '@/components/ui/button';
 import { WorkItemAttachmentsPanel } from '@/features/attachments';
+import { OfflineLine, WaitingChanges } from '@/features/offline';
 import { AddTask } from '@/features/work-items/add-task';
 import {
   CommentComposer,
@@ -144,6 +145,8 @@ export function TaskScreen({
         </div>
 
         <div className="relative -mt-6 space-y-4 rounded-t-[1.625rem] bg-background px-3.5 pt-4 pb-5">
+          <OfflineLine />
+          <WaitingChanges itemId={id} kinds={['state', 'hours']} />
           {longTexts.map(({ label, html }) => (
             <section
               key={label}
@@ -203,6 +206,7 @@ export function TaskScreen({
               project={project}
               tone={toStory ? 'story' : 'task'}
             />
+            <WaitingChanges itemId={threadId} kinds={['comment']} />
           </section>
 
           <div className="space-y-2">

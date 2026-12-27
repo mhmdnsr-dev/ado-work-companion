@@ -92,7 +92,8 @@ export function LinkedItems({
           <li key={`${label}-${id}`}>
             <button
               type="button"
-              disabled={!item}
+              // Not loaded isn't the same as not allowed.
+              disabled={!item && Boolean(query.data)}
               onClick={() => onOpen(id)}
               className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left focus-visible:rounded-lg enabled:hover:bg-muted/60"
             >
@@ -108,7 +109,7 @@ export function LinkedItems({
                     ? [label, type, fieldString(item, 'System.State')]
                         .filter(Boolean)
                         .join(' · ')
-                    : `${label} · can’t be opened with your access`}
+                    : `${label} · ${query.data ? 'can’t be opened with your access' : 'could not be loaded'}`}
                 </span>
               </span>
             </button>

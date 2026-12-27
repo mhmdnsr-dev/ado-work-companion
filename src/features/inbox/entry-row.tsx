@@ -7,7 +7,7 @@ import {
 import { ReplyIcon } from '@/components/icons';
 import { PersonAvatar } from '@/components/shared/person-avatar';
 import type { InboxKind } from '@/features/inbox/use-inbox';
-import { formatWhen } from '@/features/work-items/comment-thread';
+import { formatWhen } from '@/components/shared/format-when';
 
 /** One item: who wrote, what they said, and what it's about. */
 export function EntryRow({

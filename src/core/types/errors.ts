@@ -52,3 +52,13 @@ export class AdoClientError extends Error {
     this.retryable = params.retryable ?? false;
   }
 }
+
+/** ADO answers a failed `test /rev` with 412 (409 on some versions). */
+export function isRevisionMismatch(error: unknown): boolean {
+  return (
+    error instanceof AdoClientError &&
+    (error.statusCode === 412 ||
+      error.statusCode === 409 ||
+      /RevisionMismatch|TF26071/i.test(`${error.ado?.typeKey ?? ''} ${error.message}`))
+  );
+}
