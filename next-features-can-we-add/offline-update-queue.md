@@ -12,7 +12,7 @@ Phone users of the installed PWA with patchy connectivity.
 
 ## Rough scope
 
-- Persist the TanStack Query cache (IndexedDB) so the last-seen work items, sprint, and details open offline in read-only mode, with a clear "offline · last updated 10:42" banner.
+- **Done (2026-12):** opening and reading offline. See `.agents/features/offline.md`.
 - Queue mutations (state, remaining or completed hours, comments) while offline and replay them in order when back online, using background sync where the browser supports it.
 - Detect conflicts with the work item `rev`: if the item changed on the server, show the person what changed and let them re-apply or drop their edit, never overwrite silently.
 - Show queued edits as "pending" on the row and in the detail sheet.

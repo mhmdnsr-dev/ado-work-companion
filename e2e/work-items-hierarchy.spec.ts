@@ -122,6 +122,7 @@ test.describe('work item hierarchy', () => {
 
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/item=201/);
+    await expect(page.getByRole('dialog')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page).not.toHaveURL(/item=201/);
 

@@ -262,3 +262,9 @@ export {
   type TaskTemplate,
   type TemplateTask,
 } from './task-templates';
+export {
+  isKeptOffline,
+  isUsableOffline,
+  OFFLINE_DAYS,
+  type OfflineEntry,
+} from './offline-data';

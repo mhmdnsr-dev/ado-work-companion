@@ -61,6 +61,7 @@
 - **Works like an app.** Install it on your phone. On Android, press and hold the icon for Log time, New task, Sprint board or My Work.
 - **Standup summary:** your last active day, today and what's blocked, ready to paste into a chat.
 - **My week:** this week or last, your hours by day and by User Story, and a report to edit, copy or share.
+- **Without a connection:** the app opens and, if you turn it on in Settings, shows your tasks, comments and sprint as last loaded.
 - **Follow** any task or User Story, as on the Azure DevOps site, and see its news in the Inbox.
 - **Your hours and days** come from Azure DevOps: daily target, working days and days off. Change any of them on your device.
 - **Change several items at once:** move, reschedule or assign a selection, with a preview and one Undo.

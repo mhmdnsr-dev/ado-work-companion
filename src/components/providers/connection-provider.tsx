@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 
+import { onlineManager, useQueryClient } from '@tanstack/react-query';
+
 import { AzureDevOpsApi } from '@core/api';
 import {
   ADO_API,
@@ -38,6 +40,9 @@ import {
   savePatCookie,
   signInFromLocalEnv,
 } from '@/lib/config-api';
+import { keepsOffline, setKeepOffline } from '@/hooks/use-keep-offline';
+import { checkConnection } from '@/lib/connectivity';
+import { forgetWork, restoreWork } from '@/lib/offline-work';
 
 /** Live form values — org prefs → localStorage; PAT → HttpOnly cookie via /api/config. */
 export interface LiveConnectionCredentials {
@@ -93,6 +98,7 @@ function createApi(params: {
 }
 
 export function ConnectionProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const storage = useMemo(() => createLocalStorageAdapter(), []);
   const [hydrated, setHydrated] = useState(false);
   const [settings, setSettings] = useState<AdoPersistedSettings>(emptyClientSettings());
@@ -131,11 +137,15 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
       await storage.removeItem(STORAGE_KEYS.PAT);
       await storage.removeItem(STORAGE_KEYS.REMEMBER_PAT);
 
-      let patStatus = { hasPat: false };
-      try {
-        patStatus = await fetchPatStatus();
-      } catch {
-        patStatus = { hasPat: false };
+      // No answer isn't "no token": without a connection, someone who set up
+      // the app before still gets it. Asked again when the connection returns.
+      let patStatus = { hasPat: Boolean(persisted.organization) };
+      if (onlineManager.isOnline()) {
+        try {
+          patStatus = await fetchPatStatus();
+        } catch {
+          await checkConnection();
+        }
       }
 
       // Next.js drops this branch from production builds.
@@ -151,6 +161,10 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
           patStatus = { hasPat: true };
         }
       }
+
+      if (persisted.organization && patStatus.hasPat && keepsOffline())
+        await restoreWork(queryClient, persisted.organization);
+      else if (!patStatus.hasPat) await forgetWork();
 
       if (cancelled) return;
 
@@ -182,7 +196,22 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [rebuildApi, storage]);
+  }, [queryClient, rebuildApi, storage]);
+
+  // The token may have expired while there was no connection.
+  useEffect(
+    () =>
+      onlineManager.subscribe((online) => {
+        if (!online) return;
+        void fetchPatStatus()
+          .then(async ({ hasPat }) => {
+            setHasServerPat(hasPat);
+            if (!hasPat) await forgetWork();
+          })
+          .catch(() => undefined);
+      }),
+    [],
+  );
 
   const saveConfiguration = useCallback(
     async (input: LiveConnectionCredentials) => {
@@ -199,6 +228,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
         patCookieLifetime,
       };
 
+      if (nextSettings.organization !== settings.organization) await forgetWork();
       await savePersistedSettings(storage, nextSettings);
       setSettings(nextSettings);
 
@@ -221,11 +251,22 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
         apiVersion: nextSettings.apiVersion,
       });
     },
-    [health.status, rebuildApi, settings.patCookieLifetime, settings.theme, storage],
+    [
+      health.status,
+      rebuildApi,
+      settings.organization,
+      settings.patCookieLifetime,
+      settings.theme,
+      storage,
+    ],
   );
 
   const resetConfiguration = useCallback(async () => {
+    // First, so it is gone even if the server can't be reached.
+    setKeepOffline(false);
+    await forgetWork();
     await clearPatCookie();
+    queryClient.clear();
     await clearConnectionLocalState(storage, { keepTheme: true });
     setSettings(emptyClientSettings(settings.theme));
     setHasServerPat(false);
@@ -233,7 +274,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     setProjects([]);
     setProjectsError(null);
     setApi(null);
-  }, [settings.theme, storage]);
+  }, [queryClient, settings.theme, storage]);
 
   const resolveApi = useCallback(
     async (credentials?: LiveConnectionCredentials): Promise<AzureDevOpsApi> => {
