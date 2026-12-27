@@ -11,6 +11,8 @@ import {
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { StoryIcon } from '@/components/icons';
+import { useItemWaiting } from '@/features/offline/use-offline-queue';
+import { WaitingMark } from '@/features/offline/waiting-changes';
 import { StateLabel } from '@/features/work-items/state-label';
 import { TypeChip, TypeGlyph } from '@/features/work-items/type-chip';
 import { formatHours } from '@/features/work-items/work-item-visuals';
@@ -55,6 +57,7 @@ export function WorkItemRow({
     remaining != null &&
     (remaining > 0 || category === 'proposed' || category === 'inProgress');
   const selecting = selected !== undefined;
+  const waiting = useItemWaiting(id);
 
   return (
     <button
@@ -67,6 +70,7 @@ export function WorkItemRow({
         ...facts,
         story ? `in ${story.title}` : null,
         remaining == null ? null : `${formatHours(remaining)} hours left`,
+        waiting,
       ]
         .filter(Boolean)
         .join(', ')}
@@ -103,6 +107,7 @@ export function WorkItemRow({
             <StateLabel state={state} category={category} />
           ) : null}
           {others ? <span className="min-w-0 break-words">{others}</span> : null}
+          <WaitingMark itemId={id} />
         </span>
         {story ? (
           <span

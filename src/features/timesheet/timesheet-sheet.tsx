@@ -12,12 +12,18 @@ import {
   parseHoursInput,
   planLogWork,
   timesheetTotal,
+  type SaveAttempt,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  gotNoAnswer,
+  saveAttempt,
+  useOfflineQueue,
+} from '@/features/offline/use-offline-queue';
 import { hoursSourceText, useHoursPerDay } from '@/features/timesheet/use-hours-per-day';
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { ActionSheet } from '@/features/work-items/action-sheet';
@@ -50,6 +56,7 @@ export function TimesheetSheet({
   onClose: () => void;
 }) {
   const { api } = useConnection();
+  const queue = useOfflineQueue();
   const { hours: target, source, loading: targetLoading } = useHoursPerDay();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [errors, setErrors] = useState<Record<number, string>>({});
@@ -83,16 +90,33 @@ export function TimesheetSheet({
     setSaving(true);
     const saved: { before: WorkItem; after: WorkItem; hours: number }[] = [];
     const failed: Record<number, string> = {};
+    let waiting = 0;
     // One at a time, so a failure is easy to tie to its task.
     for (const { item, hours } of ready) {
-      try {
-        const result = await api.updateWorkItemFrom({
-          base: item,
+      const { operations } = planLogWork(item, hours);
+      const sendLater = async (attempts: SaveAttempt[]) => {
+        const added = await queue.add({
+          kind: 'hours',
           project,
-          operations: planLogWork(item, hours).operations,
+          itemId: item.id!,
+          itemTitle: fieldString(item, 'System.Title'),
+          hours,
+          attempts,
         });
+        if (added != null) waiting += hours;
+        return added != null;
+      };
+      try {
+        if (queue.mustQueue(item.id!) && (await sendLater([]))) continue;
+        const result = await api.updateWorkItemFrom({ base: item, project, operations });
         saved.push({ before: item, after: result.data, hours });
       } catch (error) {
+        if (
+          queue.canQueue &&
+          gotNoAnswer(error) &&
+          (await sendLater([saveAttempt(item, operations)]))
+        )
+          continue;
         failed[item.id!] =
           error instanceof Error ? error.message : 'Could not log time here.';
       }
@@ -112,6 +136,10 @@ export function TimesheetSheet({
         { action: { label: 'Undo', onClick: () => void undo(saved) } },
       );
     }
+    if (waiting > 0)
+      toast(`${formatHours(waiting)}h waiting to be sent`, {
+        description: 'They go out when there is a connection and the app is open.',
+      });
     if (failures > 0)
       toast.error(
         `${failures} task${failures === 1 ? ' was' : 's were'} not saved. Your hours are still filled in.`,

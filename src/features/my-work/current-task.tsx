@@ -12,6 +12,7 @@ import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { TaskRowActions } from '@/features/my-work/task-row';
+import { WaitingMark } from '@/features/offline/waiting-changes';
 import { HoursMeter } from '@/features/work-items/hours-meter';
 import { Nudge } from '@/features/work-items/nudge';
 import { StateDot } from '@/features/work-items/state-dot';
@@ -85,6 +86,8 @@ export function CurrentTask({
           </p>
         )}
       </div>
+
+      <WaitingMark itemId={id} />
 
       {logsHours ? <HoursMeter item={item} /> : null}
 

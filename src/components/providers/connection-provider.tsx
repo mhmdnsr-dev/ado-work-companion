@@ -42,6 +42,7 @@ import {
 } from '@/lib/config-api';
 import { keepsOffline, setKeepOffline } from '@/hooks/use-keep-offline';
 import { checkConnection } from '@/lib/connectivity';
+import { forgetQueue } from '@/lib/offline-queue';
 import { forgetWork, restoreWork } from '@/lib/offline-work';
 
 /** Live form values — org prefs → localStorage; PAT → HttpOnly cookie via /api/config. */
@@ -265,6 +266,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     // First, so it is gone even if the server can't be reached.
     setKeepOffline(false);
     await forgetWork();
+    await forgetQueue().catch(() => undefined);
     await clearPatCookie();
     queryClient.clear();
     await clearConnectionLocalState(storage, { keepTheme: true });

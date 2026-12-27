@@ -10,6 +10,7 @@ import {
   fieldString,
   workItemStateCategory,
   type LogWorkPlan,
+  type NewOfflineChange,
 } from '@core/domain';
 import {
   WorkItemConflictError,
@@ -18,6 +19,12 @@ import {
   type WorkItemStateColor,
 } from '@core/types';
 import { useConnection } from '@/components/providers';
+import {
+  gotNoAnswer,
+  saveAttempt,
+  useOfflineQueue,
+} from '@/features/offline/use-offline-queue';
+import { toastWaiting } from '@/features/offline/toast-waiting';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
 /** Whether logging time makes sense: always for tasks and bugs, else if ADO sent hours. */
@@ -34,6 +41,7 @@ export function hasHourFields(item: WorkItem): boolean {
 /**
  * The daily saves, with their toasts: change state and log time, both with
  * Undo. Each saves against the version on screen, never over a newer one.
+ * Without a connection they join the queue and are sent later.
  */
 export function useWorkItemUpdate({
   item,
@@ -49,15 +57,27 @@ export function useWorkItemUpdate({
   onUpdated: () => Promise<void>;
 }) {
   const { api } = useConnection();
+  const queue = useOfflineQueue();
   const [pending, setPending] = useState<string | null>(null);
   const id = item.id;
 
-  /** Returns the saved item. Follow-ups such as Undo start from that one. */
+  async function sendLater(change: NewOfflineChange): Promise<boolean> {
+    const added = await queue.add(change);
+    if (added == null) return false;
+    toastWaiting(added);
+    return true;
+  }
+
+  /**
+   * Returns the saved item. Follow-ups such as Undo start from that one. With
+   * `change`, a save that gets no answer is looked for and sent later.
+   */
   async function patch(
     key: string,
     operations: JsonPatchOperation[],
     base: WorkItem = item,
-  ): Promise<WorkItem | null> {
+    change?: NewOfflineChange,
+  ): Promise<WorkItem | 'waiting' | null> {
     if (!api || id == null) return null;
     setPending(key);
     try {
@@ -72,6 +92,10 @@ export function useWorkItemUpdate({
         });
         return null;
       }
+      if (change && queue.canQueue && gotNoAnswer(error)) {
+        const tried = { ...change, attempts: [saveAttempt(base, operations)] };
+        if (await sendLater(tried as NewOfflineChange)) return 'waiting';
+      }
       toast.error(error instanceof Error ? error.message : 'Could not update work item');
       return null;
     } finally {
@@ -81,13 +105,24 @@ export function useWorkItemUpdate({
 
   async function changeState(next: string, base: WorkItem = item): Promise<boolean> {
     const previous = fieldString(base, 'System.State');
-    if (next === previous) return true;
+    if (next === previous || id == null) return true;
+    const change: NewOfflineChange = {
+      kind: 'state',
+      project,
+      itemId: id,
+      itemTitle: fieldString(item, 'System.Title'),
+      from: previous,
+      to: next,
+      attempts: [],
+    };
+    if (queue.mustQueue(id)) return sendLater(change);
     const saved = await patch(
       `state:${next}`,
       [{ op: 'add', path: '/fields/System.State', value: next }],
       base,
+      change,
     );
-    if (!saved) return false;
+    if (!saved || saved === 'waiting') return saved === 'waiting';
     toast.success(`#${id} moved to ${next}`, {
       action: {
         label: 'Undo',
@@ -104,8 +139,25 @@ export function useWorkItemUpdate({
 
   async function logWork(plan: LogWorkPlan, amount: number): Promise<boolean> {
     const before = item;
-    const saved = await patch('log', plan.operations);
-    if (!saved) return false;
+    if (id == null) return false;
+    const change: NewOfflineChange = {
+      kind: 'hours',
+      project,
+      itemId: id,
+      itemTitle: fieldString(item, 'System.Title'),
+      hours: amount,
+      // More than zero only when the person said how much is still left.
+      ...(plan.clearsRemaining && plan.remaining > 0
+        ? {
+            left: plan.remaining,
+            leftSeen: fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork'),
+          }
+        : {}),
+      attempts: [],
+    };
+    if (queue.mustQueue(id)) return sendLater(change);
+    const saved = await patch('log', plan.operations, item, change);
+    if (!saved || saved === 'waiting') return saved === 'waiting';
     const lookup = buildWorkItemStateLookup([
       { name: fieldString(item, 'System.WorkItemType'), states },
     ]);

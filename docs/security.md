@@ -73,4 +73,6 @@ Responses from `/api/` are sent with `no-store`, and the service worker never ca
 
 The copy is **not encrypted**: anyone who can use this browser profile can read it. Check that your company allows it, and keep a screen lock on the device.
 
-Each part is deleted 14 days after it was last loaded, the next time the app opens. All of it is deleted when you turn the setting off, reset the connection, change the organization, or when the app finds your token has expired.
+Each part is deleted 14 days after it was last loaded, the next time the app opens. **Changes waiting to be sent** (hours, states and comments made offline) are kept there too, with who made them. Only that person's token sends them, only while the app is open, and they are deleted once sent. They don't expire, and an expired token or another organization doesn't delete them. Turning the setting off or Reset does, after asking.
+
+The rest is deleted when you turn the setting off, reset the connection, change the organization, or when the app finds your token has expired.

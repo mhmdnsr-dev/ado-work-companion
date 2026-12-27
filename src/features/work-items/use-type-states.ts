@@ -2,19 +2,13 @@
 
 import { useQueries, useQuery } from '@tanstack/react-query';
 
-import { adoQueryKeys } from '@core/constants';
 import { useConnection } from '@/components/providers';
+import { typeStatesQuery } from '@/features/work-items/item-queries';
 
 function useStatesQuery(project: string) {
   const { api, settings } = useConnection();
-  return (type: string) => ({
-    queryKey: adoQueryKeys.workItems.meta.states(settings.organization, project, type),
-    enabled: Boolean(api && type),
-    queryFn: async ({ signal }: { signal: AbortSignal }) => {
-      if (!api) throw new Error('Connection is not ready.');
-      return api.listWorkItemTypeStates({ project, type, signal });
-    },
-  });
+  const { organization } = settings;
+  return (type: string) => typeStatesQuery({ api, organization, project }, type);
 }
 
 /** The states a work item type can be in, in workflow order. */

@@ -19,15 +19,25 @@ Open the app and read my work without a connection (8a), then change state, log 
 - **`reloadOnOnline` is off.** It reloaded the page when the connection returned and dropped typed text.
 - **My first 25 tasks are saved ahead**, two at a time and only when changed, so they open without having been opened before.
 
+- **The queue stores what was meant** ("log 1.5 h"), so hours add to the latest numbers.
+- **Never twice.** Every save asks for an exact revision, so it either made the next one or changed nothing, and the item's history tells which. The try is stored before it is sent, because the app can be closed at any moment. Comments have no revision check: after a drop the app waits a minute, compares my newer comments, and asks when it can't tell.
+- **A direct save that gets no answer joins the queue** with its try, so a drop halfway is checked too.
+- **One sender at a time**, across tabs (Web Locks).
+- **No sending in the background:** iPhones don't support it.
+- **Only with the setting on**, because the queue also keeps work text on the device.
+
 ## Open questions
 
 - iPhones may delete a web app's storage when space is short or it isn't used. The app then says it is offline and has nothing to show.
 
 ## Progress log (dated)
 
-- 2026-12-27: 8a built.
+- 2026-12-27: 8a built, merged as #111.
+- 2026-12-27: 8b built.
 
 ## Verification evidence (commands run, scores, screenshots)
 
 - `e2e/offline.spec.ts`: restart while unreachable, refresh on return, nothing saved by default, typed comment kept, deletion, and a cold start through the real service worker.
-- Not done: a real phone in airplane mode, Lighthouse.
+- `offline-sender.test.ts`: 300 runs with random drops before and after arrival, each change lands exactly once.
+- `e2e/offline-queue.spec.ts`: restart with waiting changes, cancel, conflict, lost answer, deletion.
+- Not done: sending to a real project (needs permission each time), a real phone in airplane mode, Lighthouse.
