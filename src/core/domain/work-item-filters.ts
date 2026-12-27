@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../zod';
 
 import type { StorageAdapter } from '../ports/storage';
 import { STORAGE_KEYS } from '../constants/storage-keys';

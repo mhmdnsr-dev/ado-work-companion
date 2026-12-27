@@ -61,6 +61,10 @@ Preference is stored in `localStorage` so Settings restores your last choice. Sa
 
 The server limits how many requests one person and one network address can send, with a stricter limit on saving a token and on the contact form.
 
+## Script rules
+
+Each page runs only the app's own script files and the inline scripts it was built with, listed by hash in a Content-Security-Policy tag. `scripts/lock-inline-scripts.mjs` writes it after `next build`. Creating code from text (`eval`) is not allowed outside development.
+
 ## Caching
 
 Responses from `/api/` are sent with `no-store`, and the service worker never caches them. It does keep the app's own pages, which hold no work data.
