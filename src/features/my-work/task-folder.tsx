@@ -41,10 +41,14 @@ export function TaskFolder({
   const { story, items, current, hours } = folder;
   // While selecting, every task is a row to tick.
   const expanded = actions.selection.active ? null : current;
-  const started = (item: WorkItem) => {
-    const category = workItemStateCategory(item, stateLookup);
-    return category === 'inProgress' || category === 'resolved';
-  };
+  const categoryOf = (item: WorkItem) => workItemStateCategory(item, stateLookup);
+  const started = (item: WorkItem) => categoryOf(item) !== 'proposed';
+  // In the order `buildMyWork` gives them. Work in progress needs no heading.
+  const parts = [
+    { title: '', items: items.filter((item) => categoryOf(item) === 'inProgress') },
+    { title: 'Up next', items: items.filter((item) => !started(item)) },
+    { title: 'Resolved', items: items.filter((item) => categoryOf(item) === 'resolved') },
+  ].filter((part) => part.items.length > 0);
 
   return (
     <StoryFolder
@@ -56,41 +60,48 @@ export function TaskFolder({
         current ? onCommentStory(current.id!) : actions.onComment(story!.id!)
       }
     >
-      <ul className="divide-y divide-border">
-        {items.map((item) => (
-          <li key={item.id}>
-            {item === expanded ? (
-              <CurrentTask item={item} stateLookup={stateLookup} {...actions} />
-            ) : (
-              <>
-                <TaskRow
-                  item={item}
-                  typeLookup={typeLookup}
-                  stateLookup={stateLookup}
-                  sprint={
-                    showSprint
-                      ? iterationLabel(item)
-                      : leftover?.has(item.id!)
-                        ? `From ${iterationLabel(item)}`
-                        : ''
-                  }
-                  {...actions}
-                />
-                {started(item) && !actions.selection.active ? (
-                  <Nudge
-                    item={item}
-                    stateLookup={stateLookup}
-                    onMove={() => actions.onChangeState(item.id!)}
-                    onLogTime={() => actions.onLogTime(item.id!)}
-                    onComment={() => actions.onComment(item.id!)}
-                    className="mx-3 mb-3"
-                  />
-                ) : null}
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+      {parts.map((part) => (
+        <div key={part.title} className="border-border not-first:border-t">
+          {part.title && !showSprint ? (
+            <h3 className="px-4 pt-3 text-label text-muted-foreground">{part.title}</h3>
+          ) : null}
+          <ul aria-label={part.title || 'In progress'} className="divide-y divide-border">
+            {part.items.map((item) => (
+              <li key={item.id}>
+                {item === expanded ? (
+                  <CurrentTask item={item} stateLookup={stateLookup} {...actions} />
+                ) : (
+                  <>
+                    <TaskRow
+                      item={item}
+                      typeLookup={typeLookup}
+                      stateLookup={stateLookup}
+                      sprint={
+                        showSprint
+                          ? iterationLabel(item)
+                          : leftover?.has(item.id!)
+                            ? `From ${iterationLabel(item)}`
+                            : ''
+                      }
+                      {...actions}
+                    />
+                    {started(item) && !actions.selection.active ? (
+                      <Nudge
+                        item={item}
+                        stateLookup={stateLookup}
+                        onMove={() => actions.onChangeState(item.id!)}
+                        onLogTime={() => actions.onLogTime(item.id!)}
+                        onComment={() => actions.onComment(item.id!)}
+                        className="mx-3 mb-3"
+                      />
+                    ) : null}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </StoryFolder>
   );
 }

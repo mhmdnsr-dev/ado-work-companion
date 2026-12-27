@@ -76,7 +76,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 ### My Work (`src/features/my-work`)
 
 - **One folder per User Story** (`StoryFolder`): a pale panel in the story's colour that frames its tasks, with a dark tile, the name (2 lines), "3 tasks, 6.5 h left", the story's comments, and a + to add tasks. Stories I'm working on come first; items without a story go last, on a plain card.
-- **Inside a folder** (`buildMyWork`, `TaskFolder`): the latest task in progress in full (`CurrentTask`: title, state, hours, Log time, Comment), then the rest as rows: others in progress, not started, and last the resolved ones, which wait for someone else. A mint bar shows hours done against hours left once something is logged (`HoursMeter`).
+- **Inside a folder** (`buildMyWork`, `TaskFolder`): the latest task in progress in full (`CurrentTask`: title, state, hours, Log time, Comment), then the rest as rows: others in progress, then **Up next** with what isn't started, and last **Resolved**, which waits for someone else. The headings are there because a second task in progress is also a row, and only its small state label told it from a new one. A mint bar shows hours done against hours left once something is logged (`HoursMeter`).
 - **What counts as now**: started work from any sprint, plus what isn't started in a running sprint, or left from the sprint that just ended (within 14 days, marked "From Sprint 3"). **Other sprints** holds everything else, collapsed into one line; it opens by itself when nothing is left to start. An empty section says why; it never just disappears.
 - **Selecting** turns every task into a row to tick, the current one included.
 - **Saving is always visible.** A button that waits for Azure DevOps shows a spinner in place of its icon and can't be tapped twice. When the button is gone, as in a menu or a message's Undo, `toastWhile` shows a message until it's done, and another says how it ended. Reactions are the exception: they show at once and go back if saving fails.
@@ -89,7 +89,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
   - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
-  - **Log time**: a slider or typing, with the effect shown before saving. Over-runs are explained, not blocked.
+  - **Log time**: a slider or typing, with the effect shown before saving. Over-runs are explained, not blocked. When a log uses up the hours, **Hours left after logging** can say how much is still to do; empty means 0, and the line beside the hours shows the result.
 - **Timer** (`src/features/timer`, `task-timer.ts`): start it on a task's card, in its row menu or in Log time; Stop fills in the hours, to the nearest quarter, and nothing is saved without a tap on Log.
   - One runs at a time. Starting another stops it, and it keeps its time until that is logged or discarded. A break is Stop, then Continue, so there is no Pause.
   - While it runs, Stop takes the place of Log time on the card, and of the hours in the form, so time is never counted twice. `TimerLine` shows it on every page, with any time not logged yet.

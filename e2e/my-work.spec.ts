@@ -30,6 +30,14 @@ test.describe('My Work', () => {
 
     const story = page.getByRole('region', { name: 'Authentication' });
     await expect(story.getByRole('button', { name: /^Open Bug 102/ })).toBeVisible();
+    // What isn't started says so, and what is started needs no heading.
+    await expect(
+      story
+        .getByRole('list', { name: 'Up next' })
+        .getByRole('button', { name: /^Open Bug 102/ }),
+    ).toBeVisible();
+    await expect(story.getByRole('heading', { name: 'Up next' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Up next' })).toHaveCount(1);
     await expect(page.getByText('2 tasks, 6 h left')).toBeVisible();
     // Other people's tasks under my stories stay out.
     await expect(page.getByText('QA search')).toHaveCount(0);
@@ -77,7 +85,9 @@ test.describe('My Work', () => {
     await expect(sheet.getByRole('button', { name: 'Log time' })).toBeDisabled();
     await hours.fill('5');
     await expect(sheet.getByText('Only 4 h left on this task')).toBeVisible();
-    await sheet.getByLabel(/Still some work left/).fill('2');
+    await expect(sheet.getByText('1 h over', { exact: true })).toBeVisible();
+    await sheet.getByLabel(/Hours left after logging/).fill('2');
+    await expect(sheet.getByText('leaves 2 h', { exact: true })).toBeVisible();
     await sheet.getByRole('button', { name: 'Log 5 hours' }).click();
     await expect(page.getByText('Logged 5h on #101 · 2h remaining')).toBeVisible();
   });
