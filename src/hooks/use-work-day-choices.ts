@@ -36,7 +36,7 @@ function save(choices: WorkDayChoices | null): boolean {
   return true;
 }
 
-/** Working days and days off this person changed on this device. */
+/** Working days and days off this person set on this device. */
 export function useWorkDayChoices(): [WorkDayChoices, typeof save] {
   const raw = useSyncExternalStore(subscribe, readRaw, () => null);
   return [useMemo(() => parseWorkDayChoices(raw), [raw]), save];

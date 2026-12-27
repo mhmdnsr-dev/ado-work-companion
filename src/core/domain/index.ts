@@ -234,11 +234,9 @@ export {
 } from './saved-items';
 export {
   dayRangeKey,
-  listDaysOff,
   parseWorkDayChoices,
   WEEKDAYS,
   workingDaysFor,
-  type DayOff,
   type DayRange,
   type WorkDayChoices,
 } from './work-days';

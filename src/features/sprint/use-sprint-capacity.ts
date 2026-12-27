@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  listDaysOff,
   sprintTimeLeft,
   workingDaysFor,
   type HoursSource,
@@ -37,11 +36,6 @@ export function useSprintCapacity(data: SprintData, scope: SprintScope): SprintC
   const timesheet = useTimesheet(isMe ? project : '');
 
   const daysOffQuery = useDaysOff({ project, team, sprintId: sprint?.id, enabled: isMe });
-  const daysOff = listDaysOff({
-    mine: daysOffQuery.data?.mine ?? [],
-    team: daysOffQuery.data?.team ?? [],
-    choices,
-  });
 
   const loading = hoursLoading || daysOffQuery.isPending || timesheet.isPending;
   return {
@@ -55,7 +49,11 @@ export function useSprintCapacity(data: SprintData, scope: SprintScope): SprintC
               data.sprintQuery.data?.teamSettings.workingDays,
               choices,
             ),
-            daysOff: daysOff.filter(({ working }) => !working),
+            daysOff: [
+              ...(daysOffQuery.data?.mine ?? []),
+              ...(daysOffQuery.data?.team ?? []),
+              ...choices.added,
+            ],
             hoursPerDay,
             loggedToday: (timesheet.data ?? []).reduce(
               (sum, { hours }) => sum + hours,
