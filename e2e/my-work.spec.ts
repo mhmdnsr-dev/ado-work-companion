@@ -53,8 +53,8 @@ test.describe('My Work', () => {
     const store = await open(page);
     await page.getByRole('button', { name: 'Log time', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Log time' });
-    await sheet.getByRole('button', { name: 'Half an hour more' }).click();
-    await expect(sheet.getByText('hours, then 2.5 left')).toBeVisible();
+    await sheet.getByRole('slider', { name: 'Choose hours' }).press('ArrowRight');
+    await expect(sheet.getByText('leaves 2.5 h')).toBeVisible();
     await sheet.getByRole('button', { name: 'Log 1.5 hours' }).click();
 
     await expect(sheet).toBeHidden();

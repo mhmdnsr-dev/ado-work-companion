@@ -16,6 +16,7 @@ New layouts on the same brand (logo, blue, ink, typeface): disciplined type, col
 - **Five story colours, not six**: a sixth was too close to another for colour-blind people. The story's name is always beside its colour, because colours repeat after five.
 - **Eight type styles, three weights**, enforced by ESLint, because the app had grown to 18 sizes and 5 weights.
 - **My Work has one list, by story**, instead of a card row, Up next and headings: the task I'm on sits with the others of its story, so nothing is hidden to the side. Only the latest task in progress per story is shown in full, or a long list would push the rest away; the others keep their swipe, menu and nudge.
+- **The slider replaced the − and + in the Log time sheet too**, so one job has one control. It stops at 8 hours, where half hours are still about 20px apart on a 360px phone; longer logs are typed. The Today sheet keeps its steppers, because it logs on many tasks at once.
 - No daily job may take more taps than before.
 
 ## Open questions
@@ -25,6 +26,7 @@ New layouts on the same brand (logo, blue, ink, typeface): disciplined type, col
 ## Progress log (dated)
 
 - 2026-12-27: mockups chosen; type scale built (#102).
-- 2026-12-27: My Work in story folders, story and person colours, state labels.
+- 2026-12-27: My Work in story folders, story and person colours, state labels (#103).
+- 2026-12-27: task screen in the story's colour, rising with the hours; hours slider.
 
 ## Verification evidence (commands run, scores, screenshots)

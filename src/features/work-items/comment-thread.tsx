@@ -130,8 +130,8 @@ export function CommentThread({
                     'max-w-full min-w-0 rounded-lg px-3.5 py-2.5 text-body',
                     !mine && 'bg-card',
                     mine && tone === 'task' && 'bg-primary text-primary-foreground',
-                    mine && tone === 'story' && 'bg-story text-story-foreground',
-                    // Code and quotes on my bubbles: darker blue, or a tint of the ink.
+                    mine && tone === 'story' && 'bg-tone-deep text-white',
+                    // Code and quotes on my bubbles: darker blue, or a tint of the white.
                     mine &&
                       tone === 'task' &&
                       '[&_blockquote]:bg-black/25 [&_code]:bg-black/25 [&_pre]:bg-black/25',

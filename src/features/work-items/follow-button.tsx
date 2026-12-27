@@ -2,7 +2,7 @@ import { FollowIcon } from '@/components/icons';
 import { useFollow } from '@/features/work-items/use-follow';
 import { cn } from '@/lib/utils';
 
-/** Follow, on the task screen's blue. Filled white while I follow the item. */
+/** Follow, on the task screen. Filled blue while I follow the item. */
 export function FollowButton({ id, className }: { id: number; className?: string }) {
   const { following, saving, setFollowing } = useFollow(id);
   return (
@@ -14,7 +14,7 @@ export function FollowButton({ id, className }: { id: number; className?: string
       onClick={() => setFollowing(!following)}
       className={cn(
         'flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3 pe-4 text-label transition-colors focus-visible:rounded-full',
-        following ? 'bg-primary-foreground text-primary' : 'bg-primary-soft',
+        following ? 'bg-primary text-primary-foreground' : 'bg-card text-action',
         className,
       )}
     >
