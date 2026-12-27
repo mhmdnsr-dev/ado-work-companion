@@ -7,8 +7,10 @@ import { defineCloudflareConfig } from '@opennextjs/cloudflare';
  */
 const SITE_URL = 'https://ado-work-companion.mhmdnsr.workers.dev';
 
-export default {
+const config = {
   // No incremental cache override: every page is static and nothing uses ISR.
   ...defineCloudflareConfig(),
   buildCommand: `NEXT_PUBLIC_SITE_URL=${SITE_URL} npm run build`,
 };
+
+export default config;
