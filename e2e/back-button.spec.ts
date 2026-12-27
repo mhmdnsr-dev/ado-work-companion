@@ -78,6 +78,8 @@ test('asks before typed hours or an edited standup are lost', async ({ page }) =
   // Back on the question means "keep editing".
   await page.goBack();
   await expect(sheet(page, 'Discard your changes?')).toBeVisible();
+  // The refused Back has returned to its step: Today, then Standup.
+  await page.waitForFunction(() => window.history.state.sheets === 2);
   await page.goBack();
   await expect(sheet(page, 'Discard your changes?')).toHaveCount(0);
   await expect(text).toHaveValue('My own words');

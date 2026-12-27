@@ -28,6 +28,8 @@ export const STORAGE_KEYS = {
   TASK_TEMPLATES: 'ado.taskTemplates',
   DASHBOARD_TEAM: 'ado.dashboardTeam',
   DASHBOARD_MEMBER: 'ado.dashboardMember',
+  /** The team the app worked out, so it needn't on every visit. */
+  LIKELY_TEAM: 'ado.likelyTeam',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

@@ -98,6 +98,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       await storage.removeItem(STORAGE_KEYS.FAVORITES);
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_TEAM);
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_MEMBER);
+      await storage.removeItem(STORAGE_KEYS.LIKELY_TEAM);
       await storage.removeItem(STORAGE_KEYS.NUDGES_DISMISSED);
       await storage.removeItem(STORAGE_KEYS.STORY_COLORS);
       await storage.removeItem(STORAGE_KEYS.SEEN_ITEMS);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import {
@@ -87,7 +87,8 @@ export function TaskScreen({
   const { form, busy, refresh, saveDetails, deleteItem } = edits;
 
   const dirty = form.dirty;
-  useEffect(() => {
+  // Before anything else can happen: Back right after typing must ask.
+  useLayoutEffect(() => {
     onDirtyChange(dirty);
     return () => onDirtyChange(false);
   }, [dirty, onDirtyChange]);

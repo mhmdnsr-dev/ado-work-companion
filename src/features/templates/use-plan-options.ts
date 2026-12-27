@@ -26,11 +26,7 @@ export function usePlanSprints(project: string) {
   const { team, weekLoading } = useTeamDays();
   const query = useQuery({
     // The same data as `useProjectOptions` keeps for a team.
-    queryKey: adoQueryKeys.workItems.meta.iterations(
-      settings.organization,
-      project,
-      team,
-    ),
+    queryKey: adoQueryKeys.projectFacts.iterations(settings.organization, project, team),
     enabled: Boolean(api && project && team),
     queryFn: async ({ signal }) => {
       if (!api) throw new Error('Connection is not ready.');

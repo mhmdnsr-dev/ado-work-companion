@@ -38,6 +38,38 @@ export function writeChosenTeam(organization: string, project: string, team: str
   );
 }
 
+interface LikelyTeam {
+  organization: string;
+  project: string;
+  team: string;
+  /** When it was worked out. */
+  at: number;
+}
+
+export function readLikelyTeam(organization: string, project: string): LikelyTeam | null {
+  try {
+    const saved = JSON.parse(
+      window.localStorage.getItem(STORAGE_KEYS.LIKELY_TEAM) ?? 'null',
+    ) as Partial<LikelyTeam> | null;
+    return saved?.organization === organization &&
+      saved.project === project &&
+      typeof saved.at === 'number' &&
+      saved.team
+      ? (saved as LikelyTeam)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLikelyTeam(likely: LikelyTeam) {
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.LIKELY_TEAM, JSON.stringify(likely));
+  } catch {
+    // Without storage it is worked out on each visit.
+  }
+}
+
 export function readStoredMember(
   organization: string,
   project: string,
