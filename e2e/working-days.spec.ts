@@ -62,6 +62,20 @@ async function expectSum(page: Page, sum: string) {
   await expect(page.getByText(sum)).toBeVisible();
 }
 
+test('days off added in older versions no longer count', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'ado.workDays',
+      JSON.stringify({
+        workingDays: null,
+        added: [{ start: '2026-12-21', end: '2026-12-22' }],
+        worked: ['2026-12-18/2026-12-18'],
+      }),
+    ),
+  );
+  await expectSum(page, '3 working days × 8 h + 8 h today.');
+});
+
 test('starts from Azure DevOps, and my changes reach the sprint', async ({ page }) => {
   await expectSum(page, '3 working days × 8 h + 8 h today.');
 
@@ -74,35 +88,21 @@ test('starts from Azure DevOps, and my changes reach the sprint', async ({ page 
     'aria-pressed',
     'false',
   );
-  // The team's day on the 10th is over.
-  const days = section.getByRole('group', { name: 'Days off' });
-  await expect(days.getByRole('listitem')).toHaveCount(1);
-  await expect(days.getByText('Yours, from Azure DevOps')).toBeVisible();
+  await expect(section.getByText('Days off')).toHaveCount(0);
 
-  await days.getByRole('button', { name: 'I’ll work: Fri, Dec 18' }).click();
-  await expect(days.getByText('You work then')).toBeVisible();
-  await days.getByRole('button', { name: 'Add days off' }).click();
-  await days.getByLabel('First day').fill('2026-12-21');
-  await days.getByLabel('Last day, if longer').fill('2026-12-22');
-  await days.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(days.getByText('Added by you')).toBeVisible();
   await section.getByRole('button', { name: 'Saturday' }).click();
   await expect(section.getByText('Set by you.')).toBeVisible();
 
-  // Thursday, Friday and Saturday. Monday and Tuesday are off.
-  await expectSum(page, '3 working days × 8 h + 8 h today.');
+  // Thursday, Saturday, Monday and Tuesday. Friday is still off in Azure DevOps.
+  await expectSum(page, '4 working days × 8 h + 8 h today.');
   await expect(page.getByText(/Only the working days you set/)).toContainText(
-    '2 days off not counted',
+    '1 day off not counted',
   );
 
-  // All of it can go back.
+  // It can go back.
   section = await openSettings(page);
   await section.getByRole('button', { name: 'Use my team’s days' }).click();
-  await section.getByRole('button', { name: /^Remove: Dec 21/ }).click();
-  await page.getByRole('button', { name: 'Undo' }).click();
-  await section.getByRole('button', { name: /^Remove: Dec 21/ }).click();
-  await expect(section.getByText('Added by you')).toHaveCount(0);
-  await expectSum(page, '4 working days × 8 h + 8 h today.');
+  await expectSum(page, '3 working days × 8 h + 8 h today.');
 });
 
 test('keeps one working day, and clears with the other local data', async ({ page }) => {

@@ -1,6 +1,6 @@
 # offline
 
-Branch: feat/offline-read (8a), then feat/offline-queue (8b) · Started: 2026-12-27 · Status: in `development` (#111, #112), waiting for the release
+Branch: feat/offline-read (8a), then feat/offline-queue (8b) · Started: 2026-12-27 · Status: shipped (2026-12-27, → main via #114)
 
 ## Goal
 

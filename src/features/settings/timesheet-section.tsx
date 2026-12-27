@@ -3,7 +3,6 @@
 import { Clock, Minus, Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
-import { DaysOff } from '@/features/settings/days-off';
 import { SettingsSection } from '@/features/settings/settings-section';
 import { useTeamDays } from '@/features/settings/use-team-days';
 import { WorkingDays } from '@/features/settings/working-days';
@@ -23,7 +22,6 @@ export function TimesheetSection() {
       <div className="space-y-5 divide-y divide-border [&>*:not(:last-child)]:pb-5">
         <DailyTarget />
         <WorkingDays teamDays={teamDays} />
-        <DaysOff teamDays={teamDays} />
       </div>
     </SettingsSection>
   );
