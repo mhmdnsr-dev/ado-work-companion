@@ -1,23 +1,25 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect } from 'react';
 
 import { useConnection } from '@/components/providers';
 
 /**
- * `/` gate after hydration:
- * - configured (org + PAT in session) → `/my-work`
- * - otherwise → `/settings`
+ * Sends someone who is set up from `/` to My Work. Until then the page shows
+ * what `returning:` chose, and this corrects it when the device was reset.
  */
-export function HomeGate({ fallback }: { fallback: ReactNode }) {
+export function HomeGate() {
   const router = useRouter();
   const { hydrated, isConfigured } = useConnection();
 
   useEffect(() => {
     if (!hydrated) return;
-    router.replace(isConfigured ? '/my-work' : '/settings');
+    if (isConfigured) {
+      document.documentElement.dataset.returning = '';
+      router.replace('/my-work');
+    } else delete document.documentElement.dataset.returning;
   }, [hydrated, isConfigured, router]);
 
-  return fallback;
+  return null;
 }
