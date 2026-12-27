@@ -26,13 +26,13 @@ Put `PAT_TOKEN`, `ORGANIZATION` and `PROJECT` in `.env.local` and run `npm run d
 
 Cloudflare Workers Builds settings:
 
-| Setting           | Value                                                                                                                                        |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Production branch | `main`                                                                                                                                       |
-| Build command     | `npx opennextjs-cloudflare build`                                                                                                            |
-| Deploy command    | `npx opennextjs-cloudflare deploy -- --keep-vars`                                                                                            |
-| Build variable    | `NEXT_PUBLIC_SITE_URL=https://ado-work-companion.mhmdnsr.workers.dev` (inlined at build time, so the copy in `wrangler.jsonc` is not enough) |
-| Runtime secrets   | `ADO_SESSION_SECRET`, and `RESEND_API_KEY` plus the contact variables for the contact form                                                   |
+| Setting           | Value                                                                                                                        |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Production branch | `main`                                                                                                                       |
+| Build command     | `npx opennextjs-cloudflare build`                                                                                            |
+| Deploy command    | `npx opennextjs-cloudflare deploy -- --keep-vars`                                                                            |
+| Build variable    | None. The site address is set in `open-next.config.ts` and wins over a `NEXT_PUBLIC_SITE_URL` in Cloudflare's build settings |
+| Runtime secrets   | `ADO_SESSION_SECRET`, and `RESEND_API_KEY` plus the contact variables for the contact form                                   |
 
 Add runtime secrets under the Worker's **Settings → Variables and Secrets**, not under **Build**: build variables never reach the running site. If `ADO_SESSION_SECRET` is missing at runtime, pages load but saving a token returns a 500. To set it without displaying the value (this replaces any existing secret, which signs everyone out):
 
