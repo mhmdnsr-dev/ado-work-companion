@@ -30,6 +30,14 @@ test.describe('My Work', () => {
 
     const story = page.getByRole('region', { name: 'Authentication' });
     await expect(story.getByRole('button', { name: /^Open Bug 102/ })).toBeVisible();
+    // What isn't started says so, and what is started needs no heading.
+    await expect(
+      story
+        .getByRole('list', { name: 'Up next' })
+        .getByRole('button', { name: /^Open Bug 102/ }),
+    ).toBeVisible();
+    await expect(story.getByRole('heading', { name: 'Up next' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Up next' })).toHaveCount(1);
     await expect(page.getByText('2 tasks, 6 h left')).toBeVisible();
     // Other people's tasks under my stories stay out.
     await expect(page.getByText('QA search')).toHaveCount(0);
