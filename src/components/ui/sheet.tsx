@@ -5,6 +5,11 @@ import { XIcon } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 
 import { useBackCloses } from '@/hooks/use-back-layer';
+import {
+  ReturnFocusProvider,
+  useOpeners,
+  useReturnFocus,
+} from '@/hooks/use-return-focus';
 import { cn, ignoreToastInteractions } from '@/lib/utils';
 
 function Sheet({
@@ -15,7 +20,12 @@ function Sheet({
   inUrl?: boolean;
 }) {
   const state = useBackCloses({ ...props, enabled: !inUrl });
-  return <SheetPrimitive.Root data-slot="sheet" {...props} {...state} />;
+  const openers = useOpeners(state.open);
+  return (
+    <ReturnFocusProvider value={openers}>
+      <SheetPrimitive.Root data-slot="sheet" {...props} {...state} />
+    </ReturnFocusProvider>
+  );
 }
 
 function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {
@@ -52,11 +62,14 @@ function SheetContent({
   side = 'right',
   showCloseButton = true,
   onInteractOutside,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: 'top' | 'right' | 'bottom' | 'left';
   showCloseButton?: boolean;
 }) {
+  const focus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -79,6 +92,7 @@ function SheetContent({
           ignoreToastInteractions(event);
           onInteractOutside?.(event);
         }}
+        {...focus}
         {...props}
       >
         {children}

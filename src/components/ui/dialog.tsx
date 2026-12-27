@@ -5,12 +5,22 @@ import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 
 import { useBackCloses } from '@/hooks/use-back-layer';
+import {
+  ReturnFocusProvider,
+  useOpeners,
+  useReturnFocus,
+} from '@/hooks/use-return-focus';
 import { cn, ignoreToastInteractions } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   const state = useBackCloses(props);
-  return <DialogPrimitive.Root data-slot="dialog" {...props} {...state} />;
+  const openers = useOpeners(state.open);
+  return (
+    <ReturnFocusProvider value={openers}>
+      <DialogPrimitive.Root data-slot="dialog" {...props} {...state} />
+    </ReturnFocusProvider>
+  );
 }
 
 function DialogTrigger({
@@ -48,10 +58,13 @@ function DialogContent({
   children,
   showCloseButton = true,
   onInteractOutside,
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const focus = useReturnFocus({ onOpenAutoFocus, onCloseAutoFocus });
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
@@ -65,6 +78,7 @@ function DialogContent({
           ignoreToastInteractions(event);
           onInteractOutside?.(event);
         }}
+        {...focus}
         {...props}
       >
         {children}

@@ -306,6 +306,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
+    /* Keeps what has the focus clear of the app bar and the tab bar. */
+    scroll-padding-block: calc(4.5rem + env(safe-area-inset-top))
+      calc(6rem + env(safe-area-inset-bottom));
   }
 
   body {
@@ -331,6 +334,11 @@
   /* Visible, high-contrast focus ring for keyboard users on every interactive node. */
   :focus-visible {
     @apply rounded-sm ring-2 ring-ring ring-offset-2 ring-offset-background outline-none;
+  }
+
+  /* Takes the focus from code, and is too large for a ring. */
+  #main-content:focus-visible {
+    @apply ring-0 ring-offset-0;
   }
 
   /* Tailwind 4 leaves buttons with the arrow. Everything clickable gets the hand. */
@@ -494,4 +502,12 @@
  */
 html [data-sonner-toaster][data-sonner-theme='light'] {
   --success-text: oklch(0.45 0.13 150);
+}
+
+/* Windows high contrast removes shadows, and our focus ring is one. */
+@media (forced-colors: active) {
+  :focus-visible:not(#main-content, [role='dialog']) {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
 }

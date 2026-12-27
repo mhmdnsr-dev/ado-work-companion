@@ -54,7 +54,7 @@ export function PatInput({
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled}
         aria-invalid={ariaInvalid}
-        aria-describedby={`${id}-hint`}
+        aria-describedby={`${id}-hint ${id}-error`}
         placeholder="Personal Access Token"
         className={cn(
           'touch-target h-11 font-mono text-meta',
