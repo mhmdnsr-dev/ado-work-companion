@@ -23,6 +23,20 @@ function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, json: body });
 }
 
+/** A new revision by `who`, which keeps the old one in the item's history. */
+export function changeItem(
+  item: MockWorkItem,
+  who: { id: string; displayName: string },
+  fields: Record<string, unknown>,
+) {
+  item.history = { ...item.history, [item.rev]: { ...item.fields } };
+  Object.assign(item.fields, fields, {
+    'System.ChangedBy': who,
+    'System.ChangedDate': new Date().toISOString(),
+  });
+  item.rev += 1;
+}
+
 /**
  * Routes every Azure DevOps request made by the app through deterministic mock
  * data. The tests never need a real PAT or network access to Azure DevOps.
@@ -147,7 +161,7 @@ export async function installAdoMocks(page: Page) {
           createdDate: new Date().toISOString(),
         };
         item.comments.push(comment);
-        item.rev += 1;
+        changeItem(item, ALEX, { 'System.CommentCount': item.comments.length });
         return json(route, comment);
       }
       if (method === 'DELETE') {
@@ -211,6 +225,7 @@ export async function installAdoMocks(page: Page) {
           'System.State': 'New',
           'System.TeamProject': MOCK_PROJECT,
           'System.ChangedDate': new Date().toISOString(),
+          'System.ChangedBy': ALEX,
         },
         relations: [],
       };

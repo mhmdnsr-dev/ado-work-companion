@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  fieldNumber,
-  fieldString,
-  listDaysOff,
-  sprintTimeLeft,
-  workingDaysFor,
-} from '@core/domain';
+import { fieldNumber, fieldString, sprintTimeLeft, workingDaysFor } from '@core/domain';
 import type { TeamSettingsIteration } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { useMyWork } from '@/features/my-work/use-my-work';
@@ -52,7 +46,7 @@ export function useSprintRoom(
     now: upcoming ? start : now,
     finishDate: sprint.attributes?.finishDate,
     workingDays: workingDaysFor(workingDays, choices),
-    daysOff: listDaysOff({ ...daysOff.data, choices }).filter(({ working }) => !working),
+    daysOff: [...daysOff.data.mine, ...daysOff.data.team, ...choices.added],
     hoursPerDay,
     loggedToday: upcoming
       ? 0

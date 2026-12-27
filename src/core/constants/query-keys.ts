@@ -4,6 +4,11 @@
 export const adoQueryKeys = {
   /** Everything I follow in the organization. */
   follows: (organization: string) => ['ado', 'follows', organization] as const,
+  /** Not under `workItems`: past revisions never change, so nothing refreshes them. */
+  changes: (organization: string, id: number, from: number, rev: number) =>
+    ['ado', 'changes', organization, id, from, rev] as const,
+  changedItems: (organization: string, items: string) =>
+    ['ado', 'changed-items', organization, items] as const,
   projects: {
     all: ['ado', 'projects'] as const,
     list: (organization: string, stateFilter: string) =>

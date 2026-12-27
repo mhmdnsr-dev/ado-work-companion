@@ -22,6 +22,7 @@ import {
   CommentComposer,
   type CommentTarget,
 } from '@/features/work-items/comment-composer';
+import { SinceLastLook } from '@/features/work-items/changed-since';
 import { CommentThread, WaitingForMe } from '@/features/work-items/comment-thread';
 import { DetailsForm } from '@/features/work-items/details-form';
 import { Disclosure } from '@/features/work-items/disclosure';
@@ -147,6 +148,7 @@ export function TaskScreen({
         <div className="relative -mt-6 space-y-4 rounded-t-[1.625rem] bg-background px-3.5 pt-4 pb-5">
           <OfflineLine />
           <WaitingChanges itemId={id} kinds={['state', 'hours']} />
+          <SinceLastLook item={item} project={project} />
           {longTexts.map(({ label, html }) => (
             <section
               key={label}

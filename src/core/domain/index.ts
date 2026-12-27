@@ -233,12 +233,24 @@ export {
   type SavedItems,
 } from './saved-items';
 export {
+  changesByOthers,
+  changeSummary,
+  isAssignedTo,
+  markItemsSeen,
+  parseSeenItems,
+  seenRev,
+  startSeenItems,
+  unseenItems,
+  unseenPage,
+  writeSeenItems,
+  type SeenItems,
+  type UnseenItem,
+} from './seen-items';
+export {
   dayRangeKey,
-  listDaysOff,
   parseWorkDayChoices,
   WEEKDAYS,
   workingDaysFor,
-  type DayOff,
   type DayRange,
   type WorkDayChoices,
 } from './work-days';

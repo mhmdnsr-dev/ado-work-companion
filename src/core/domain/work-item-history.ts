@@ -9,6 +9,9 @@ export interface HistoryEntry {
   changes: string[];
 }
 
+/** A revision that changed nothing worth naming. */
+export const OTHER_CHANGE = 'Updated links or other fields';
+
 const TEXT_FIELDS: Record<string, string> = {
   'System.Title': 'Changed the title',
   'System.Description': 'Edited the description',
@@ -60,7 +63,7 @@ function describe(before: WorkItem | undefined, after: WorkItem): string[] {
     const [old, current] = text(field);
     if (old !== current) changes.push(label);
   }
-  return changes.length > 0 ? changes : ['Updated links or other fields'];
+  return changes.length > 0 ? changes : [OTHER_CHANGE];
 }
 
 /**

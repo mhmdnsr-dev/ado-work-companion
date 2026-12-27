@@ -19,6 +19,7 @@ export const STORAGE_KEYS = {
   NUDGES_DISMISSED: 'ado.nudgesDismissed',
   STORY_COLORS: 'ado.storyColors',
   SAVED_ITEMS: 'ado.savedItems',
+  SEEN_ITEMS: 'ado.seenItems',
   DAILY_TARGET: 'ado.dailyTarget',
   WORK_DAYS: 'ado.workDays',
   KEEP_OFFLINE: 'ado.keepOffline',
