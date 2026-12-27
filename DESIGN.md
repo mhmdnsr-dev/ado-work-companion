@@ -124,6 +124,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### Inbox (`src/features/inbox`)
 
+- **One folder per User Story** (`StoryFolder`, `groupInboxByStory`), the story with the newest entry first, saying how many wait for me. A row is the person, what they said, then the task's title: the message matters most here.
 - **Mentions** shows, for each item, the newest comment that names me, even if others wrote after it: that's the one waiting for an answer. **Following** shows the latest comment or change.
 - **You replied** marks an item I already answered.
 - **New** is a coral dot, a count on the Inbox tab, and "New" for screen readers. ADO keeps no read state, so it's remembered per device. Opening an item marks it read. My own changes, and items I answered, are never new. On first use only the last 3 days count.
@@ -134,7 +135,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Empty box**: **Pinned** (only once something is), then **Opened in this app** (the last 5), then **Recent activity** (what ADO says I viewed or changed). An item shows in the first list it fits. Typing or filtering searches the whole project instead.
 - **Pins** are set in an item's menu, up to 20. Pins and opened items are kept as IDs on the device, per organization and project (`src/core/domain/saved-items.ts`); titles load fresh. A pin whose item is gone says so and offers to unpin it.
 - **Searches while typing**, after a 400ms pause. Every word must be in the title, in any order; "quoted text" matches exactly. An ID (`4120` or `#4120`) finds its item first, whatever the filters say.
-- **Results**: standard rows (`WorkItemRow`) by default, or the tree. On phones, list, tree, collapse and refresh share one "List options" menu; from `md` they are buttons. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
+- **Results**: standard rows (`WorkItemRow`) by default, or the tree. Rows stay in the order found, so each task names its User Story with its coloured icon (`useStories`, which loads after the list and never holds it up). On phones, list, tree, collapse and refresh share one "List options" menu; from `md` they are buttons. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
 - **No results** offers the likely fix: clear the filters, or include done items.
 - **Active filters** are removable chips. **Filters sheet**: a bottom sheet on phones and a right sheet from `md` up. Filters apply live. The footer has Reset and Save in one row and a full-width "Show work items". Saved filters are remembered per project.
 

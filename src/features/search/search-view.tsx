@@ -31,6 +31,7 @@ import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { WorkItemFilterChips } from '@/features/work-items/work-item-filter-chips';
 import { WorkItemFiltersSheet } from '@/features/work-items/work-item-filters-sheet';
+import { useStories } from '@/features/work-items/use-stories';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
 import { WorkItemTree } from '@/features/work-items/work-item-tree';
 import { useOpenItem, useSelection } from '@/hooks';
@@ -128,6 +129,8 @@ function SearchContent({
   const tree = displayMode === 'hierarchy';
   const shown = search.pages * PAGE[displayMode];
   const hidden = Math.max(0, (tree ? roots.length : rows.length) - shown);
+  const visible = tree ? [] : rows.slice(0, shown);
+  const { storyLine } = useStories(visible, project);
   const matched = items.filter((item) => !contextIds.has(item.id ?? 0)).length;
   const count = `${matched}${results.data?.capped ? '+' : ''} work item${matched === 1 ? '' : 's'}`;
 
@@ -190,7 +193,7 @@ function SearchContent({
           !tree && rows.length > 0 ? (
             <SelectButton
               selection={selection}
-              ids={rows.slice(0, shown).map((item) => item.id!)}
+              ids={visible.map((item) => item.id!)}
               list={recent ? 'Recent activity' : 'Work items'}
             />
           ) : null
@@ -277,9 +280,11 @@ function SearchContent({
               aria-label="Work items"
               className="divide-y divide-border overflow-hidden rounded-xl bg-card"
             >
-              {rows.slice(0, shown).map((item) => (
+              {visible.map((item) => (
                 <li key={item.id} className="flex">
                   <WorkItemRow
+                    plain
+                    story={storyLine(item)}
                     item={item}
                     typeLookup={typeLookup}
                     stateLookup={stateLookup}
@@ -337,7 +342,7 @@ function SearchContent({
 
       <SelectionBar
         selection={selection}
-        items={tree ? [] : rows.slice(0, shown)}
+        items={visible}
         project={project}
         onUpdated={refresh}
       />

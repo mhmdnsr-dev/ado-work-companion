@@ -13,6 +13,7 @@ export function StoryFolder({
   color,
   project,
   summary,
+  add = true,
   onOpenStory,
   children,
 }: {
@@ -22,6 +23,8 @@ export function StoryFolder({
   project: string;
   /** What's inside, under the name: "2 tasks, 6.5 h left". */
   summary: string;
+  /** The + for new tasks. */
+  add?: boolean;
   /** Opens the story's comments. */
   onOpenStory: () => void;
   children: ReactNode;
@@ -55,7 +58,7 @@ export function StoryFolder({
             <StoryIcon className="size-4" />
           </span>
           <span className="min-w-0 flex-1">
-            <span dir="auto" className="line-clamp-2 text-item break-words">
+            <span dir="auto" className="line-clamp-3 text-item break-words">
               {title}
             </span>
             <span className="block text-meta tabular-nums">{summary}</span>
@@ -65,7 +68,7 @@ export function StoryFolder({
             {comments}
           </span>
         </button>
-        <AddTask story={story} project={project} />
+        {add ? <AddTask story={story} project={project} /> : null}
       </div>
       <div className="overflow-hidden rounded-lg bg-card [--icon-cut:var(--card)]">
         {children}

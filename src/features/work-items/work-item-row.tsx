@@ -10,6 +10,7 @@ import {
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { StoryIcon } from '@/components/icons';
 import { StateLabel } from '@/features/work-items/state-label';
 import { TypeChip, TypeGlyph } from '@/features/work-items/type-chip';
 import { formatHours } from '@/features/work-items/work-item-visuals';
@@ -24,6 +25,7 @@ export function WorkItemRow({
   onOpen,
   selected,
   plain = false,
+  story,
   className,
 }: {
   item: WorkItem;
@@ -36,6 +38,8 @@ export function WorkItemRow({
   selected?: boolean;
   /** Leaves out the round type icon, where nearly every row is a task. */
   plain?: boolean;
+  /** Its User Story, where rows of different stories are mixed. */
+  story?: { title: string; color?: number } | null;
   className?: string;
 }) {
   const id = item.id!;
@@ -61,6 +65,7 @@ export function WorkItemRow({
       aria-label={[
         `${selecting ? '' : 'Open '}${type} ${id}: ${title}`,
         ...facts,
+        story ? `in ${story.title}` : null,
         remaining == null ? null : `${formatHours(remaining)} hours left`,
       ]
         .filter(Boolean)
@@ -99,6 +104,19 @@ export function WorkItemRow({
           ) : null}
           {others ? <span className="min-w-0 break-words">{others}</span> : null}
         </span>
+        {story ? (
+          <span
+            data-tone={story.color}
+            className="mt-1.5 flex items-center gap-1.5 text-meta text-muted-foreground"
+          >
+            <span className="grid size-5 shrink-0 place-items-center rounded-[0.35rem] bg-tone-deep text-white">
+              <StoryIcon className="size-3" />
+            </span>
+            <span dir="auto" className="min-w-0 truncate">
+              {story.title}
+            </span>
+          </span>
+        ) : null}
       </span>
       {!showHours ? null : (
         <span className="shrink-0 text-label text-muted-foreground">
