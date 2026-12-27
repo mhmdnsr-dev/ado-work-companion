@@ -64,7 +64,7 @@
 - **What changed:** tasks someone else changed since you last opened them say who did what.
 - **Without a connection:** turn it on in Settings, and the app shows your tasks, comments and sprint as last loaded. Log time, change states and comment; it is sent when you’re back.
 - **Follow** any task or User Story, as on the Azure DevOps site, and see its news in the Inbox.
-- **Your hours and days** come from Azure DevOps: daily target and working days, which you can change on your device, and days off, where you can add your own leave in Sprint › Progress.
+- **Your hours and days** come from Azure DevOps: daily target and working days, which you can change on your device, and days off, where you can tap your own leave on the sprint's calendar in Sprint › Progress.
 - **Change several items at once:** move, reschedule or assign a selection, with a preview and one Undo.
 - **Task templates:** add the tasks a User Story always needs in one go, and see whether they fit in your sprint.
 - **Pinned items** at the top of Search, with the ones you opened last.

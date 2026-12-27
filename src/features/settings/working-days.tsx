@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -83,6 +84,16 @@ export function WorkingDays({ teamDays }: { teamDays: ReturnType<typeof useTeamD
           Use my team’s days
         </Button>
       ) : null}
+      <p className="mt-2 text-meta text-muted-foreground">
+        On leave? Set your{' '}
+        <Link
+          href="/sprint?view=progress&open=days-off"
+          className="-my-3 inline-block py-3 font-semibold text-action underline"
+        >
+          days off this sprint
+        </Link>
+        .
+      </p>
     </div>
   );
 }

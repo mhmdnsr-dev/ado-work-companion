@@ -1,5 +1,6 @@
 'use client';
 
+import { useCallback, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,7 +24,7 @@ import {
 import { useSprintData } from '@/features/sprint/use-sprint-data';
 import { useSprintScope } from '@/features/sprint/use-sprint-scope';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
-import { useOpenItem } from '@/hooks';
+import { useLaunchAction, useOpenItem } from '@/hooks';
 
 /** "day 8 of 14 · ends Dec 22". ADO keeps a sprint "current" after it has ended. */
 function sprintDates({ attributes }: TeamSettingsIteration): string {
@@ -50,7 +51,10 @@ export function SprintPanel() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const openItem = useOpenItem();
-  const scope = useSprintScope();
+  const forDaysOff = useLaunchAction() === 'days-off';
+  const [showDaysOff, setShowDaysOff] = useState(forDaysOff);
+  const daysOffShown = useCallback(() => setShowDaysOff(false), []);
+  const scope = useSprintScope(forDaysOff);
   const { organization, project, team, teams, teamsQuery, findingTeam } = scope;
   const view: SprintViewName =
     searchParams.get('view') === 'progress' ? 'progress' : 'board';
@@ -175,7 +179,13 @@ export function SprintPanel() {
             onUpdated={refresh}
           />
         ) : (
-          <SprintProgress data={data} scope={scope} onOpen={openItem.open} />
+          <SprintProgress
+            data={data}
+            scope={scope}
+            onOpen={openItem.open}
+            showDaysOff={showDaysOff}
+            onDaysOffShown={daysOffShown}
+          />
         )
       ) : null}
 
