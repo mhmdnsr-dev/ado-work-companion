@@ -1,6 +1,6 @@
 import type { WorkItemType } from '../types/metadata';
 import type { WorkItem } from '../types/work-items';
-import { fieldNumber, fieldString } from './work-item-fields';
+import { fieldNumber, remainingHours, fieldString } from './work-item-fields';
 import { parseWorkItemIdFromRelationUrl } from './work-item-links';
 
 /** Parent relation points from a child to its parent. */
@@ -249,8 +249,7 @@ export function summarizeHierarchyNode(
       summary.total += 1;
       const category = workItemStateCategory(child.item, lookup);
       if (category === 'completed' || category === 'resolved') summary.completed += 1;
-      summary.remainingHours +=
-        fieldNumber(child.item, 'Microsoft.VSTS.Scheduling.RemainingWork') ?? 0;
+      summary.remainingHours += remainingHours(child.item) ?? 0;
     }
   };
   visit(node);

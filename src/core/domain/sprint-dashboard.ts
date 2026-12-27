@@ -1,5 +1,5 @@
 import type { WorkItem } from '../types/work-items';
-import { fieldNumber, fieldString } from './work-item-fields';
+import { fieldNumber, remainingHours, fieldString } from './work-item-fields';
 import {
   getWorkItemChildIds,
   workItemStateCategory,
@@ -100,7 +100,7 @@ export function summarizeSprintWork(
       summary.closedCount += 1;
     } else {
       summary.openCount += 1;
-      const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+      const left = remainingHours(item);
       if (left == null) summary.unplannedCount += 1;
       summary.remainingHours += left ?? 0;
     }

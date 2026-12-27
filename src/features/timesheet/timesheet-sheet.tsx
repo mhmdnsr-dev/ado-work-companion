@@ -14,7 +14,7 @@ import { toast } from 'sonner';
 import {
   MAX_LOG_HOURS,
   buildUndoLogPatches,
-  fieldNumber,
+  remainingHours,
   fieldString,
   parseHoursInput,
   planLogWork,
@@ -35,7 +35,7 @@ import { hoursSourceText, useHoursPerDay } from '@/features/timesheet/use-hours-
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { toastWhile } from '@/lib/toast-while';
-import { formatHours } from '@/features/work-items/work-item-visuals';
+import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
 
 const STEP = 0.5;
 
@@ -167,7 +167,7 @@ export function TimesheetSheet({
         .updateWorkItemFrom({
           base: after,
           project,
-          operations: buildUndoLogPatches(before),
+          operations: buildUndoLogPatches(before, after),
         })
         .catch(() => {
           failures += 1;
@@ -349,7 +349,7 @@ function TaskHours({
   onChange: (value: string) => void;
 }) {
   const title = fieldString(item, 'System.Title') || 'Untitled';
-  const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const left = remainingHours(item);
   const over = hours > 0 ? planLogWork(item, hours).over : 0;
   const errorId = `timesheet-error-${item.id}`;
   const step = (delta: number) => {
@@ -371,7 +371,7 @@ function TaskHours({
               {formatHours(over)} h over
             </span>
           ) : left == null ? (
-            'No estimate'
+            noHoursText(item)
           ) : hours > 0 ? (
             `${formatHours(left)} → ${formatHours(Math.max(0, left - hours))} h left`
           ) : (

@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 
 import {
-  fieldNumber,
+  remainingHours,
   fieldString,
   workItemNudge,
   type SprintProgressCategory,
@@ -50,7 +50,7 @@ export function MapBlock({
   const id = item.id!;
   const type = fieldString(item, 'System.WorkItemType');
   const title = fieldString(item, 'System.Title') || 'Untitled';
-  const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const left = remainingHours(item);
   const done = category === 'completed';
   const stuck = mine && workItemNudge(item, stateLookup) != null && !isDismissed(item);
 

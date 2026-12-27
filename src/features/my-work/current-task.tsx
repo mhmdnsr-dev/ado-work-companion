@@ -5,6 +5,7 @@ import { ChevronDown } from 'lucide-react';
 import {
   changeSummary,
   fieldNumber,
+  remainingHours,
   fieldString,
   workItemStateCategory,
   type WorkItemStateLookup,
@@ -21,7 +22,7 @@ import { StateDot } from '@/features/work-items/state-dot';
 import { STATE_TINT_CLASS } from '@/features/work-items/state-label';
 import { TypeGlyph } from '@/features/work-items/type-chip';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
-import { formatHours } from '@/features/work-items/work-item-visuals';
+import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
 /** The task in progress in a story, with its daily actions one tap away. */
@@ -42,7 +43,7 @@ export function CurrentTask({
   const type = fieldString(item, 'System.WorkItemType');
   const state = fieldString(item, 'System.State');
   const category = workItemStateCategory(item, stateLookup);
-  const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const remaining = remainingHours(item);
   const comments = fieldNumber(item, 'System.CommentCount') ?? 0;
   const logsHours = hasHourFields(item);
   const news = changeSummary(changed.get(id) ?? []);
@@ -79,7 +80,7 @@ export function CurrentTask({
         {!logsHours ? null : (
           <p className="ms-auto shrink-0 text-meta text-muted-foreground">
             {remaining == null ? (
-              'No estimate'
+              noHoursText(item)
             ) : (
               <>
                 <span className="text-heading text-foreground tabular-nums">

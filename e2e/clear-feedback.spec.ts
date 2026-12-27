@@ -44,15 +44,25 @@ test('says so before and after logging on a task with no hours left', async ({
   expect(store[101]!.fields[COMPLETED]).toBe(3);
 });
 
-test('says when the task is closed and its hours are empty', async ({ page }) => {
-  const { form } = await openTask(page, {
+test('knows that closing a task empties its hours', async ({ page }) => {
+  const { store, form } = await openTask(page, {
     'System.State': 'Closed',
     [REMAINING]: undefined,
-    [COMPLETED]: 1,
+    [COMPLETED]: 4,
     [ESTIMATE]: 4,
   });
   await expect(form.getByText('This task is Closed')).toBeVisible();
-  await form.getByLabel('Hours to log').fill('5');
+  await expect(form.getByLabel(/Still some work left/)).toHaveCount(0);
+  await form.getByRole('button', { name: 'Log 1 hour' }).click();
+  await expect(page.getByText('Logged 1h on #101 · 1h over')).toBeVisible();
+  expect(store[101]!.fields[COMPLETED]).toBe(5);
+  // Azure DevOps keeps it empty, so nothing is written there.
+  expect(store[101]!.fields[REMAINING]).toBeUndefined();
+
+  // Opened again: none left, not "No estimate".
+  store[101]!.fields['System.State'] = 'Active';
+  await page.reload();
+  await expect(page.getByText('0 h left of 4')).toBeVisible();
   await expect(form.getByText('No hours left on this task')).toBeVisible();
 });
 

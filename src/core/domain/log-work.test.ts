@@ -110,15 +110,15 @@ describe('log work validation and planning', () => {
     });
   });
 
-  it('warns past what was left, and past the estimate when that is empty', () => {
+  it('warns past what was left, also when closing emptied it', () => {
     const over = (fields: Parameters<typeof task>[0], hours: number) =>
       planLogWork(task(fields), hours).over;
     expect(over({ remaining: 0, completed: 2 }, 1)).toBe(1);
     expect(over({ remaining: 3 }, 1)).toBe(0);
-    expect(over({ completed: 4, original: 4 }, 1)).toBe(1);
-    expect(over({ completed: 1, original: 4 }, 1)).toBe(0);
-    // Nobody estimated it, so there is nothing to go over.
-    expect(over({ completed: 4 }, 1)).toBe(0);
+    // Closing emptied it, so none are left.
+    expect(over({ completed: 1, original: 4 }, 1)).toBe(1);
+    // Nobody planned hours, so there is nothing to go over.
+    expect(over({}, 1)).toBe(0);
   });
 
   it('reports no estimate over-run without an original estimate', () => {
@@ -132,9 +132,27 @@ describe('buildUndoLogPatches', () => {
       id: 1,
       fields: { 'Microsoft.VSTS.Scheduling.RemainingWork': 4 },
     };
-    expect(buildUndoLogPatches(before)).toEqual([
+    const after = {
+      id: 1,
+      fields: {
+        'Microsoft.VSTS.Scheduling.RemainingWork': 3,
+        'Microsoft.VSTS.Scheduling.CompletedWork': 1,
+      },
+    };
+    expect(buildUndoLogPatches(before, after)).toEqual([
       { op: 'add', path: '/fields/Microsoft.VSTS.Scheduling.RemainingWork', value: 4 },
       { op: 'remove', path: '/fields/Microsoft.VSTS.Scheduling.CompletedWork' },
+    ]);
+  });
+  it('leaves empty remaining hours empty, when logging and when undoing it', () => {
+    const field = '/fields/Microsoft.VSTS.Scheduling.CompletedWork';
+    const closed = { id: 1, fields: { 'Microsoft.VSTS.Scheduling.CompletedWork': 4 } };
+    expect(planLogWork(closed, 1).operations).toEqual([
+      { op: 'add', path: field, value: 5 },
+    ]);
+    const after = { id: 1, fields: { 'Microsoft.VSTS.Scheduling.CompletedWork': 5 } };
+    expect(buildUndoLogPatches(closed, after)).toEqual([
+      { op: 'add', path: field, value: 4 },
     ]);
   });
 });

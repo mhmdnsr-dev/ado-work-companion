@@ -1,5 +1,5 @@
 import {
-  fieldNumber,
+  remainingHours,
   fieldString,
   identityDisplayName,
   workItemStateCategory,
@@ -47,7 +47,7 @@ export function BoardCard({
   const type = fieldString(item, 'System.WorkItemType');
   const title = fieldString(item, 'System.Title') || 'Untitled';
   const state = fieldString(item, 'System.State');
-  const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const left = remainingHours(item);
   // Nothing is left to follow on finished work, so its card stays quiet.
   const done = workItemStateCategory(item, stateLookup) === 'completed';
   const owner = identityDisplayName(item.fields?.['System.AssignedTo']);

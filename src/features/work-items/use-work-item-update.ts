@@ -177,7 +177,12 @@ export function useWorkItemUpdate({
     const undoLog = {
       label: 'Undo',
       onClick: () =>
-        void undo('log', buildUndoLogPatches(before), saved, 'Logged hours removed'),
+        void undo(
+          'log',
+          buildUndoLogPatches(before, saved),
+          saved,
+          'Logged hours removed',
+        ),
     };
     // Nothing left on open work: closing it is usually the next tap.
     const offerDone =

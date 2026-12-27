@@ -5,9 +5,7 @@ import {
   type WorkItemStateLookup,
 } from './work-item-hierarchy';
 import { type IterationCandidate } from './iterations';
-import { fieldNumber, fieldString } from './work-item-fields';
-
-const REMAINING_WORK = 'Microsoft.VSTS.Scheduling.RemainingWork';
+import { fieldNumber, remainingHours, fieldString } from './work-item-fields';
 
 export interface MyWorkGroup {
   /** The direct parent, usually a User Story. Null when there is none to show. */
@@ -125,9 +123,8 @@ function groupByStory(
 }
 
 const hoursOf = (items: readonly WorkItem[]) =>
-  Math.round(
-    items.reduce((sum, item) => sum + (fieldNumber(item, REMAINING_WORK) ?? 0), 0) * 100,
-  ) / 100;
+  Math.round(items.reduce((sum, item) => sum + (remainingHours(item) ?? 0), 0) * 100) /
+  100;
 
 /** Tasks in progress lead, then what's next; resolved ones wait for someone else. */
 function toFolders(

@@ -5,7 +5,7 @@ import { Loader2, PencilLine, TriangleAlert } from 'lucide-react';
 
 import {
   buildWorkItemStateLookup,
-  fieldNumber,
+  remainingHours,
   fieldString,
   parseHoursInput,
   planLogWork,
@@ -52,13 +52,15 @@ export function LogTimeForm({
     amount > 0
       ? planLogWork(item, amount, left && leftValid ? Number(left) : undefined)
       : null;
-  const estimated = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') != null;
+  const estimated = remainingHours(item) != null;
   const canLog = plan != null && (!plan.clearsRemaining || leftValid);
 
   const over = plan?.over ?? 0;
   const closed =
     workItemStateCategory(item, buildWorkItemStateLookup([{ name: type, states }])) ===
     'completed';
+  // Closed work has none left, and Azure DevOps would empty it again.
+  const asksLeft = plan?.clearsRemaining && !closed;
   const effect =
     input.kind === 'invalid' ? (
       <span className="font-semibold text-destructive">{input.message}</span>
@@ -70,25 +72,23 @@ export function LogTimeForm({
   // Going over is allowed, because estimates are guesses. Say so, don't block.
   const warning = !plan
     ? null
-    : over > 0
+    : over > 0 || closed
       ? {
-          title:
-            plan.remainingBefore === 0
+          title: closed
+            ? `This task is ${fieldString(item, 'System.State')}`
+            : plan.remainingBefore === 0
               ? 'No hours left on this task'
               : `Only ${formatHours(plan.remainingBefore)} h left on this task`,
           text:
             plan.overEstimate > 0
               ? `You can still log this. It makes ${formatHours(plan.completed)} h of the ${formatHours(plan.originalEstimate!)} h estimated.`
-              : `You can still log this. It goes ${formatHours(over)} h over.`,
+              : closed
+                ? 'You can still log time on it.'
+                : `You can still log this. It goes ${formatHours(over)} h over.`,
         }
-      : closed
-        ? {
-            title: `This task is ${fieldString(item, 'System.State')}`,
-            text: 'You can still log time on it.',
-          }
-        : null;
+      : null;
   const extras =
-    warning || plan?.clearsRemaining || amount === SLIDER_MAX ? (
+    warning || asksLeft || amount === SLIDER_MAX ? (
       <>
         {amount === SLIDER_MAX ? (
           <p className="text-meta">More than {SLIDER_MAX} hours? Type them in the box.</p>
@@ -106,7 +106,7 @@ export function LogTimeForm({
           </div>
         ) : null}
 
-        {plan?.clearsRemaining ? (
+        {asksLeft ? (
           <div className="flex items-center justify-between gap-3">
             <label htmlFor="log-time-left" className="min-w-0 text-meta">
               <span className="block font-semibold">Still some work left?</span>
