@@ -138,7 +138,7 @@ function SearchContent({
   return (
     <div className="flex flex-col gap-3 md:gap-5">
       <header className="hidden items-center justify-between gap-4 md:flex">
-        <h1 className="text-3xl font-extrabold">Search</h1>
+        <h1 className="text-title">Search</h1>
         <Button type="button" className="h-11 px-5" onClick={create}>
           <Plus className="size-4" aria-hidden />
           New work item
@@ -269,7 +269,7 @@ function SearchContent({
               typeLookup={typeLookup}
             />
           ) : rows.length === 0 ? (
-            <p className="rounded-xl bg-card px-4 py-3.5 text-sm text-muted-foreground">
+            <p className="rounded-xl bg-card px-4 py-3.5 text-meta text-muted-foreground">
               Your other recent items are all listed above.
             </p>
           ) : (
@@ -302,7 +302,7 @@ function SearchContent({
               Show more ({hidden})
             </Button>
           ) : results.data?.capped ? (
-            <p className="text-center text-sm text-muted-foreground">
+            <p className="text-center text-meta text-muted-foreground">
               These are the latest 100. Add words or filters to narrow it down.
             </p>
           ) : null}

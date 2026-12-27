@@ -85,7 +85,7 @@ export function CommentReactions(props: ReactionProps & { className?: string }) 
         >
           <span
             className={cn(
-              'flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-sm font-bold tabular-nums transition-colors',
+              'flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-label tabular-nums transition-colors',
               mine
                 ? 'border-action bg-accent text-action'
                 : 'border-border bg-card text-foreground group-hover:border-action',
@@ -150,7 +150,7 @@ export function AddReaction({
                   setOpen(false);
                 }}
                 className={cn(
-                  'grid size-11 place-items-center rounded-full text-2xl transition-colors hover:bg-muted focus-visible:rounded-full focus-visible:ring-inset',
+                  'grid size-11 place-items-center rounded-full text-title transition-colors hover:bg-muted focus-visible:rounded-full focus-visible:ring-inset',
                   mine && 'bg-accent',
                 )}
               >
@@ -194,7 +194,7 @@ function WhoReacted({ id, comment, project }: ReactionProps) {
     },
   });
   return (
-    <div className="mt-1.5 max-h-48 max-w-66 overflow-y-auto border-t border-border px-2 pt-2 pb-1 text-sm">
+    <div className="mt-1.5 max-h-48 max-w-66 overflow-y-auto border-t border-border px-2 pt-2 pb-1 text-meta">
       {query.isError ? (
         <p className="text-muted-foreground">Could not load who reacted.</p>
       ) : !query.data ? (

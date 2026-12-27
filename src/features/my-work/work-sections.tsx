@@ -93,12 +93,12 @@ export function WorkSections({
 
       <section aria-labelledby="next-heading" className="space-y-2">
         <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 px-1.5">
-          <h2 id="next-heading" className="text-lg font-bold">
+          <h2 id="next-heading" className="text-heading">
             Up next
           </h2>
           {work.next.length > 0 ? (
             <div className="flex items-center gap-1">
-              <p className="text-sm text-muted-foreground tabular-nums">
+              <p className="text-meta text-muted-foreground tabular-nums">
                 {count(work.next)} item{count(work.next) === 1 ? '' : 's'}
                 {work.nextHours > 0 ? `, ${formatHours(work.nextHours)} h left` : ''}
               </p>
@@ -149,10 +149,10 @@ export function WorkSections({
               aria-expanded={showLater}
               aria-controls="later-list"
               onClick={() => setLaterOpen(!showLater)}
-              className="flex min-h-13 w-full items-center gap-2 rounded-xl bg-card px-4 text-left font-bold focus-visible:rounded-xl"
+              className="flex min-h-13 w-full items-center gap-2 rounded-xl bg-card px-4 text-left font-semibold focus-visible:rounded-xl"
             >
               Other sprints
-              <span className="ms-auto text-sm font-normal text-muted-foreground tabular-nums">
+              <span className="ms-auto text-meta text-muted-foreground tabular-nums">
                 {laterCount} item{laterCount === 1 ? '' : 's'}
               </span>
               <ChevronDown
@@ -194,10 +194,10 @@ export function WorkSections({
           aria-labelledby="later-heading"
           className="flex min-h-13 items-center justify-between gap-2 rounded-xl bg-card px-4"
         >
-          <h2 id="later-heading" className="font-bold">
+          <h2 id="later-heading" className="font-semibold">
             Other sprints
           </h2>
-          <p className="text-sm text-muted-foreground">No tasks</p>
+          <p className="text-meta text-muted-foreground">No tasks</p>
         </section>
       )}
     </>

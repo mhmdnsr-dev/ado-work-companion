@@ -127,7 +127,7 @@ export function TaskScreen({
             >
               <h3
                 className={cn(
-                  'mb-1 font-bold',
+                  'mb-1 font-semibold',
                   // On its own it's clear what the text is.
                   longTexts.length === 1 && label === 'Description' && 'sr-only',
                 )}
@@ -138,7 +138,7 @@ export function TaskScreen({
                 html={html}
                 organization={organization}
                 clampClassName="max-h-17"
-                className="text-[0.9375rem] leading-5.5"
+                className="text-body"
               />
             </section>
           ))}
@@ -149,7 +149,7 @@ export function TaskScreen({
               className="overflow-hidden rounded-xl bg-card px-4"
             >
               <div className="flex min-h-13 items-center justify-between gap-3">
-                <h3 className="font-bold">
+                <h3 className="font-semibold">
                   Child items{' '}
                   <span className="font-normal text-muted-foreground tabular-nums">
                     {links.children.length}
@@ -167,7 +167,7 @@ export function TaskScreen({
             className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
-              <h3 className="text-lg font-bold">
+              <h3 className="text-heading">
                 {toStory ? `Comments on the ${storyType}` : 'Comments'}
               </h3>
               <WaitingForMe item={toStory ? story : item} project={project} />
@@ -225,7 +225,7 @@ export function TaskScreen({
             <Button
               type="button"
               variant="outline"
-              className="h-12.5 flex-1 text-base"
+              className="h-12.5 flex-1 text-body"
               disabled={busy}
               onClick={form.discard}
             >
@@ -233,7 +233,7 @@ export function TaskScreen({
             </Button>
             <Button
               type="button"
-              className="h-12.5 flex-2 text-base font-bold"
+              className="h-12.5 flex-2 text-item"
               disabled={busy}
               onClick={() => void saveDetails()}
             >

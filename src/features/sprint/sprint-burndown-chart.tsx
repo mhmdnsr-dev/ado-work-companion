@@ -54,7 +54,7 @@ export function SprintBurndownChart({
 
   if (series.length === 0) {
     return (
-      <p className={cn('text-sm text-muted-foreground', className)}>
+      <p className={cn('text-meta text-muted-foreground', className)}>
         No burndown points yet.
       </p>
     );
@@ -125,7 +125,7 @@ export function SprintBurndownChart({
   return (
     <div className={cn('space-y-3', className)}>
       {/* Two series: a legend with line keys that mirror the marks. */}
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-muted-foreground">
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="h-0.5 w-4 rounded-full bg-action" />
           Remaining
@@ -174,7 +174,7 @@ export function SprintBurndownChart({
                   x={PADDING.left - 6}
                   y={yAt(tick) + 3.5}
                   textAnchor="end"
-                  className="fill-muted-foreground text-[10px] tabular-nums"
+                  className="fill-muted-foreground text-micro tabular-nums"
                 >
                   {formatHours(tick)}
                 </text>
@@ -212,7 +212,7 @@ export function SprintBurndownChart({
                 <text
                   x={xAt(lastActual) + 8}
                   y={yAt(endValue) + 3.5}
-                  className="fill-foreground text-[11px] font-semibold tabular-nums"
+                  className="fill-foreground text-micro tabular-nums"
                 >
                   {formatHours(endValue)}h
                 </text>
@@ -227,7 +227,7 @@ export function SprintBurndownChart({
                 textAnchor={
                   index === 0 ? 'start' : index === series.length - 1 ? 'end' : 'middle'
                 }
-                className="fill-muted-foreground text-[10px]"
+                className="fill-muted-foreground text-micro"
               >
                 {formatShortDate(series[index]!.date)}
               </text>
@@ -267,7 +267,7 @@ export function SprintBurndownChart({
         {active && focusIndex != null ? (
           <div
             aria-live="polite"
-            className="pointer-events-none absolute top-0 z-10 min-w-32 rounded-md border border-border bg-popover px-2.5 py-2 text-xs shadow-md"
+            className="pointer-events-none absolute top-0 z-10 min-w-32 rounded-md border border-border bg-popover px-2.5 py-2 text-meta shadow-md"
             style={
               xAt(focusIndex) > width / 2
                 ? { right: width - xAt(focusIndex) + 8 }
@@ -296,7 +296,7 @@ export function SprintBurndownChart({
         ) : null}
       </div>
 
-      <details className="group text-xs">
+      <details className="group text-meta">
         <summary className="touch-target flex cursor-pointer items-center text-muted-foreground hover:text-foreground">
           Show data
         </summary>
@@ -305,13 +305,13 @@ export function SprintBurndownChart({
             <caption className="sr-only">Remaining and ideal work per day</caption>
             <thead className="sticky top-0 bg-card text-muted-foreground">
               <tr>
-                <th scope="col" className="px-3 py-1.5 font-medium">
+                <th scope="col" className="px-3 py-1.5 font-semibold">
                   Day
                 </th>
-                <th scope="col" className="px-3 py-1.5 text-right font-medium">
+                <th scope="col" className="px-3 py-1.5 text-right font-semibold">
                   Remaining (h)
                 </th>
-                <th scope="col" className="px-3 py-1.5 text-right font-medium">
+                <th scope="col" className="px-3 py-1.5 text-right font-semibold">
                   Ideal (h)
                 </th>
               </tr>

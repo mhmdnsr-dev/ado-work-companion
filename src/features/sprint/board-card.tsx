@@ -75,10 +75,7 @@ export function BoardCard({
       >
         <TypeChip type={type} typeLookup={typeLookup} small />
         <span className="min-w-0 flex-1 space-y-1.5">
-          <span
-            dir="auto"
-            className="line-clamp-4 text-[0.9375rem] leading-5 font-semibold break-words"
-          >
+          <span dir="auto" className="line-clamp-4 text-item break-words">
             {title}
           </span>
           {done ? null : <HoursMeter item={item} />}
@@ -94,16 +91,18 @@ export function BoardCard({
           className="mx-3 mt-1.5 mb-1"
         />
       ) : null}
-      <div className="flex items-center gap-2 ps-4 pe-2 pb-1.5 text-[0.8125rem]">
+      <div className="flex items-center gap-2 ps-4 pe-2 pb-1.5 text-meta">
         <span className="min-w-0 flex-1 break-words text-muted-foreground">{state}</span>
         {left == null || (done && left === 0) ? null : (
-          <span className="shrink-0 font-bold tabular-nums">{formatHours(left)} h</span>
+          <span className="shrink-0 font-semibold tabular-nums">
+            {formatHours(left)} h
+          </span>
         )}
         {showOwner ? (
           <span
             aria-hidden
             title={owner || 'Unassigned'}
-            className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-[0.6875rem] font-bold"
+            className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-micro"
           >
             {owner ? nameInitials(owner) : '?'}
           </span>
@@ -113,7 +112,7 @@ export function BoardCard({
           onClick={() => onMove(id)}
           aria-label={`Move ${type} ${id}: ${title}`}
           title="Move to"
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 font-bold text-action hover:bg-accent focus-visible:rounded-full xl:text-muted-foreground xl:hover:text-action"
+          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 font-semibold text-action hover:bg-accent focus-visible:rounded-full xl:text-muted-foreground xl:hover:text-action"
         >
           <MoveIcon className="size-5" />
           {/* The columns of a wide board are too narrow for the word. */}

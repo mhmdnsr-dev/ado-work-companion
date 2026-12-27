@@ -119,7 +119,7 @@ export function SearchableList({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onPick(option.value)}
               className={cn(
-                'flex min-h-11 w-full items-center gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-muted',
+                'flex min-h-11 w-full items-center gap-2 rounded-md px-2 py-2 text-left text-meta hover:bg-muted',
                 index === current && 'bg-muted',
               )}
             >
@@ -128,10 +128,10 @@ export function SearchableList({
                 aria-hidden
               />
               <span className="min-w-0">
-                <span className="block truncate font-medium">{option.label}</span>
+                <span className="block truncate font-semibold">{option.label}</span>
                 {option.description ? (
                   <span
-                    className="block truncate text-xs text-muted-foreground"
+                    className="block truncate text-meta text-muted-foreground"
                     title={option.description}
                   >
                     {' '}
@@ -146,7 +146,7 @@ export function SearchableList({
       <p
         role="status"
         className={cn(
-          'flex items-center gap-2 text-sm text-muted-foreground',
+          'flex items-center gap-2 text-meta text-muted-foreground',
           nothing && 'px-2 py-3',
         )}
       >

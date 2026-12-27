@@ -107,8 +107,8 @@ export function QueryRow({
         isFolder ? `${expanded ? 'Collapse' : 'Expand'} ${item.name}` : undefined
       }
       className={cn(
-        'flex min-h-13 w-full items-center gap-2.5 pe-4 text-left text-[0.9375rem] transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
-        isFolder && 'font-bold',
+        'flex min-h-13 w-full items-center gap-2.5 pe-4 text-left text-body transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
+        isFolder && 'font-semibold',
         selected && 'bg-accent font-semibold',
       )}
       style={{ paddingInlineStart: 8 + depth * 16 }}
@@ -138,7 +138,7 @@ export function QueryRow({
       <span className="flex min-w-0 flex-1 flex-col py-2">
         <span className="truncate">{item.name}</span>
         {showPath && item.path ? (
-          <span className="truncate text-xs text-muted-foreground">{item.path}</span>
+          <span className="truncate text-meta text-muted-foreground">{item.path}</span>
         ) : null}
       </span>
     </button>

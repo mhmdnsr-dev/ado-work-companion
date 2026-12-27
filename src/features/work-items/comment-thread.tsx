@@ -56,7 +56,7 @@ export function WaitingForMe({ item, project }: { item: WorkItem; project: strin
   const { comment, replied } = mentionEntry(item, [...data].reverse(), currentUserId);
   if (!comment || replied) return null;
   return (
-    <span className="shrink-0 rounded-full bg-alert-soft px-3 py-1 text-[0.8125rem] leading-4.5 font-bold text-alert-text">
+    <span className="shrink-0 rounded-full bg-alert-soft px-3 py-1 text-label text-alert-text">
       Waiting for your reply
     </span>
   );
@@ -97,7 +97,7 @@ export function CommentThread({
   const comments = query.data ?? [];
   if (comments.length === 0)
     return (
-      <p className="px-1 text-sm text-muted-foreground">
+      <p className="px-1 text-meta text-muted-foreground">
         No comments yet. Write the first one below.
       </p>
     );
@@ -109,7 +109,7 @@ export function CommentThread({
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="min-h-11 px-1 text-sm font-bold text-action"
+          className="min-h-11 px-1 text-label text-action"
         >
           Show {hidden} earlier comment{hidden === 1 ? '' : 's'}
         </button>
@@ -123,7 +123,7 @@ export function CommentThread({
               {mine ? null : (
                 <span
                   aria-hidden
-                  className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-action"
+                  className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-accent text-micro text-action"
                 >
                   {nameInitials(who)}
                 </span>
@@ -133,7 +133,7 @@ export function CommentThread({
               >
                 <div
                   className={cn(
-                    'max-w-full min-w-0 rounded-lg px-3.5 py-2.5 text-[0.9375rem] leading-5.5',
+                    'max-w-full min-w-0 rounded-lg px-3.5 py-2.5 text-body',
                     !mine && 'bg-card',
                     mine && tone === 'task' && 'bg-primary text-primary-foreground',
                     mine && tone === 'story' && 'bg-story text-story-foreground',
@@ -147,7 +147,7 @@ export function CommentThread({
                   )}
                 >
                   <div className="flex items-start gap-1">
-                    <p className="min-w-0 flex-1 text-[0.8125rem] leading-5">
+                    <p className="min-w-0 flex-1 text-meta">
                       <strong>{mine ? 'You' : who}</strong>{' '}
                       <span className={mine ? undefined : 'text-muted-foreground'}>
                         {formatWhen(comment.createdDate)}

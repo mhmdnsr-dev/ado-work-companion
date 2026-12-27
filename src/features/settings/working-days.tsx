@@ -51,7 +51,7 @@ export function WorkingDays({ teamDays }: { teamDays: ReturnType<typeof useTeamD
                 )
               }
               className={cn(
-                'flex h-11 items-center justify-center gap-1 rounded-full text-sm font-semibold transition-colors focus-visible:rounded-full',
+                'flex h-11 items-center justify-center gap-1 rounded-full text-label transition-colors focus-visible:rounded-full',
                 on
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-secondary text-muted-foreground hover:text-foreground',
@@ -64,7 +64,7 @@ export function WorkingDays({ teamDays }: { teamDays: ReturnType<typeof useTeamD
           );
         })}
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 text-meta text-muted-foreground">
         {own
           ? 'Set by you.'
           : loading

@@ -57,7 +57,7 @@ export function PatInput({
         aria-describedby={`${id}-hint`}
         placeholder="Personal Access Token"
         className={cn(
-          'touch-target h-11 font-mono text-sm',
+          'touch-target h-11 font-mono text-meta',
           value ? 'pe-[8.75rem]' : 'pe-13',
         )}
       />

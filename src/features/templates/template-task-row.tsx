@@ -48,24 +48,21 @@ export function TemplateTaskRow({
           {ticked || id ? <Check className="size-4" strokeWidth={3.5} /> : null}
         </span>
         <span className="min-w-0 flex-1">
-          <span
-            dir="auto"
-            className="block text-[0.9375rem] leading-5 font-semibold break-words"
-          >
+          <span dir="auto" className="block text-item break-words">
             {title}
           </span>
           {id || exists ? (
-            <span className="block text-sm text-muted-foreground">
+            <span className="block text-meta text-muted-foreground">
               {' '}
               {id ? `Added as #${id}` : 'Already under this story'}
             </span>
           ) : null}
           {error ? (
-            <span className="block text-sm break-words text-destructive"> {error}</span>
+            <span className="block text-meta break-words text-destructive"> {error}</span>
           ) : null}
         </span>
         {hours === null ? null : (
-          <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+          <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
             {' '}
             {formatHours(hours)} h
           </span>

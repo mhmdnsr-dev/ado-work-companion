@@ -53,7 +53,7 @@ export function FocusCard({
           type="button"
           onClick={() => onCommentStory(id)}
           aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${storyTitle}. ${commentLabel(story)}`}
-          className="flex min-h-12.5 items-center gap-2.5 bg-story ps-4.5 pe-4 text-left text-sm font-bold text-story-foreground [--icon-cut:var(--story)] focus-visible:rounded-t-[1.75rem] focus-visible:rounded-b-none focus-visible:ring-offset-0 focus-visible:ring-inset"
+          className="flex min-h-12.5 items-center gap-2.5 bg-story ps-4.5 pe-4 text-left text-label text-story-foreground [--icon-cut:var(--story)] focus-visible:rounded-t-[1.75rem] focus-visible:rounded-b-none focus-visible:ring-offset-0 focus-visible:ring-inset"
         >
           <StoryIcon className="size-[18px] shrink-0" />
           <span className="min-w-0 flex-1 truncate">{storyTitle}</span>
@@ -71,10 +71,7 @@ export function FocusCard({
           aria-label={`Open ${fieldString(item, 'System.WorkItemType')} ${id}: ${title}`}
           className="flex min-h-11 flex-1 items-start text-left"
         >
-          <span
-            dir="auto"
-            className="line-clamp-3 text-xl leading-6.5 font-bold break-words"
-          >
+          <span dir="auto" className="line-clamp-3 text-heading break-words">
             {title}
           </span>
         </button>
@@ -84,19 +81,17 @@ export function FocusCard({
             type="button"
             onClick={() => onChangeState(item)}
             aria-label={`State: ${state}. Change`}
-            className="flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-primary-soft ps-4 pe-3 text-sm font-bold focus-visible:rounded-full"
+            className="flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-primary-soft ps-4 pe-3 text-label focus-visible:rounded-full"
           >
             <span className="truncate">{state}</span>
             <ChevronDown className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
           </button>
           {!logsHours ? null : remaining == null ? (
-            <p className="shrink-0 text-sm font-semibold">No estimate</p>
+            <p className="shrink-0 text-label">No estimate</p>
           ) : (
-            <p className="flex shrink-0 items-baseline gap-1.5 text-sm font-semibold">
-              <span className="text-[2.625rem] leading-10 font-extrabold tracking-tight tabular-nums">
-                {formatHours(remaining)}
-              </span>
-              h left
+            <p className="flex shrink-0 items-baseline gap-1.5 text-label">
+              <span className="text-display tabular-nums">{formatHours(remaining)}</span>h
+              left
             </p>
           )}
         </div>
@@ -116,7 +111,7 @@ export function FocusCard({
             <button
               type="button"
               onClick={() => onLogTime(item)}
-              className="flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-primary-foreground text-base font-bold text-primary [--icon-cut:var(--primary-foreground)] focus-visible:rounded-full"
+              className="flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-primary-foreground text-item text-primary [--icon-cut:var(--primary-foreground)] focus-visible:rounded-full"
             >
               <ClockIcon className="size-5" />
               Log time
@@ -126,7 +121,7 @@ export function FocusCard({
             type="button"
             onClick={() => onComment(id)}
             aria-label={`Comment on this item. ${commentLabel(item)}`}
-            className="flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-primary-soft text-base font-bold focus-visible:rounded-full"
+            className="flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-primary-soft text-item focus-visible:rounded-full"
           >
             <CommentIcon className="size-5" />
             Comment

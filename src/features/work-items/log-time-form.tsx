@@ -100,7 +100,7 @@ export function LogTimeForm({
       onFocus={(event) => event.target.select()}
       className={cn(
         'w-full min-w-0 rounded-lg bg-transparent text-center font-extrabold tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring',
-        compact ? 'h-11 flex-1 text-xl' : 'text-5xl leading-14',
+        compact ? 'h-11 flex-1 text-heading' : 'text-display',
       )}
     />
   );
@@ -118,7 +118,7 @@ export function LogTimeForm({
       <>
         {/* Over-runs are allowed: estimates are guesses. Say so, don't block. */}
         {overRun ? (
-          <p className="flex items-start gap-2 text-sm text-muted-foreground">
+          <p className="flex items-start gap-2 text-meta text-muted-foreground">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
             {formatHours(plan.overRemaining)}h more than what was left. That’s fine.
           </p>
@@ -126,7 +126,7 @@ export function LogTimeForm({
 
         {plan?.clearsRemaining ? (
           <div className="flex items-center justify-between gap-3">
-            <label htmlFor="log-time-left" className="min-w-0 text-sm">
+            <label htmlFor="log-time-left" className="min-w-0 text-meta">
               <span className="block font-semibold">Still some work left?</span>
               <span className="block text-muted-foreground">Hours to go, optional</span>
             </label>
@@ -138,7 +138,7 @@ export function LogTimeForm({
               value={leftDraft}
               aria-invalid={!leftValid}
               onChange={(event) => setLeftDraft(event.target.value)}
-              className="h-12 w-24 shrink-0 text-center text-lg font-bold tabular-nums md:text-lg"
+              className="h-12 w-24 shrink-0 text-center text-heading tabular-nums"
             />
           </div>
         ) : null}
@@ -147,7 +147,10 @@ export function LogTimeForm({
   const submit = (
     <Button
       type="submit"
-      className={cn('font-bold', compact ? 'h-11 flex-1 px-4' : 'h-13 w-full text-base')}
+      className={cn(
+        'font-semibold',
+        compact ? 'h-11 flex-1 px-4' : 'h-13 w-full text-body',
+      )}
       disabled={!canLog || pending != null}
     >
       {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
@@ -187,7 +190,7 @@ export function LogTimeForm({
           <p
             id="log-time-effect"
             aria-live="polite"
-            className={cn('px-3 pb-1 text-sm', input.kind !== 'invalid' && 'sr-only')}
+            className={cn('px-3 pb-1 text-meta', input.kind !== 'invalid' && 'sr-only')}
           >
             {effect}
           </p>
@@ -202,7 +205,7 @@ export function LogTimeForm({
               <p
                 id="log-time-effect"
                 aria-live="polite"
-                className="min-h-5 text-sm text-muted-foreground"
+                className="min-h-5 text-meta text-muted-foreground"
               >
                 {effect}
               </p>

@@ -40,7 +40,7 @@ export function BoardLanes({
     <div className="space-y-4">
       {/* Stays under the top bar, so every story's columns keep their names. */}
       <div
-        className="sticky top-14 z-20 grid gap-3 bg-background px-3 py-2 text-sm font-bold"
+        className="sticky top-14 z-20 grid gap-3 bg-background px-3 py-2 text-label"
         style={grid}
       >
         {board.columns.map((category) => (
@@ -70,7 +70,7 @@ export function BoardLanes({
                 className="min-w-0 flex-1"
               />
             ) : (
-              <p className="min-w-0 flex-1 px-4 font-bold">{boardStoryName(group)}</p>
+              <p className="min-w-0 flex-1 px-4 font-semibold">{boardStoryName(group)}</p>
             )}
             <StoryHours group={group} inline className="w-60 shrink-0" />
             {group.story ? <AddTask story={group.story} project={project} label /> : null}

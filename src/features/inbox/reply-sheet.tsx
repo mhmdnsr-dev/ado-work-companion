@@ -59,14 +59,14 @@ export function ReplySheet({
     >
       <div className="space-y-4">
         <blockquote className="rounded-lg bg-muted px-4 py-3">
-          <p className="mb-1 text-[0.8125rem] text-muted-foreground">
+          <p className="mb-1 text-meta text-muted-foreground">
             {formatWhen(asked.createdDate)}
           </p>
           <RichText
             html={asked.renderedText || asked.text || ''}
             organization={organization}
             clampClassName="max-h-44"
-            className="text-[0.9375rem] leading-5.5"
+            className="text-body"
           />
         </blockquote>
         <CommentBox

@@ -129,7 +129,7 @@ export function SprintBoardView({
                   className="bg-lane-head"
                 />
               ) : (
-                <p className="flex min-h-12 items-center bg-lane-head px-4 font-bold">
+                <p className="flex min-h-12 items-center bg-lane-head px-4 font-semibold">
                   {boardStoryName(group)}
                 </p>
               )}
@@ -168,7 +168,7 @@ export function SprintBoardView({
           aria-labelledby="so-far-heading"
           className="space-y-2.5 rounded-xl bg-card p-4"
         >
-          <h2 id="so-far-heading" className="font-bold">
+          <h2 id="so-far-heading" className="font-semibold">
             {scope.isMe ? 'Your sprint so far' : 'Sprint so far'}
           </h2>
           <StoryHours group={workSummary} />

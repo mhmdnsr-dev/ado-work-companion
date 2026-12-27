@@ -42,7 +42,7 @@ export function SprintBurndown({
             fallback={
               <>
                 {chart}
-                <p className="text-sm text-muted-foreground">
+                <p className="text-meta text-muted-foreground">
                   Estimated from the sprint’s current items. For the exact daily history,
                   give your token the Analytics (Read) permission.
                 </p>
@@ -53,7 +53,7 @@ export function SprintBurndown({
           chart
         )}
         {perDay > 0 ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             On average, {hoursText(perDay)} less each day.
           </p>
         ) : null}

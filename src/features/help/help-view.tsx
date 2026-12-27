@@ -138,9 +138,7 @@ export function HelpView() {
       <header className="space-y-4 pb-6 md:pb-10">
         <BrandLockup />
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-[1.75rem] leading-9 font-extrabold md:text-4xl">
-            Help & About
-          </h1>
+          <h1 className="text-title">Help & About</h1>
           <Badge variant="secondary">v{APP_INFO.version}</Badge>
         </div>
         <p className="max-w-2xl text-muted-foreground">
@@ -177,7 +175,7 @@ export function HelpView() {
           <a
             key={id}
             href={`#${id}`}
-            className="relative inline-flex h-9 shrink-0 items-center rounded-full bg-card px-4 text-sm font-semibold transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:bg-accent active:bg-muted"
+            className="relative inline-flex h-9 shrink-0 items-center rounded-full bg-card px-4 text-label transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:bg-accent active:bg-muted"
           >
             {label}
           </a>
@@ -189,16 +187,16 @@ export function HelpView() {
           className="space-y-4 rounded-xl bg-card p-5 md:p-7"
           aria-labelledby="connect-heading"
         >
-          <h2 id="connect-heading" className="scroll-mt-24 text-xl font-bold">
+          <h2 id="connect-heading" className="scroll-mt-24 text-heading">
             Connect Azure DevOps
           </h2>
-          <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+          <ol className="list-decimal space-y-2 pl-5 text-meta text-muted-foreground">
             <li>Create a Personal Access Token in Azure DevOps.</li>
             <li>Open Settings and enter your organization and token.</li>
             <li>Choose a project, save, and test the connection.</li>
           </ol>
-          <div className="space-y-2 text-sm">
-            <p className="font-bold">Recommended token permissions</p>
+          <div className="space-y-2 text-meta">
+            <p className="font-semibold">Recommended token permissions</p>
             <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
               {PAT_PERMISSIONS.map((permission) => (
                 <li key={permission}>{permission}</li>
@@ -216,7 +214,7 @@ export function HelpView() {
             href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-medium underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center gap-1 text-label underline-offset-4 hover:underline"
           >
             Microsoft PAT guide
             <ExternalLink className="size-3.5" aria-hidden />
@@ -227,37 +225,37 @@ export function HelpView() {
           className="space-y-4 rounded-xl bg-card p-5 md:p-7"
           aria-labelledby="workflow-heading"
         >
-          <h2 id="workflow-heading" className="scroll-mt-24 text-xl font-bold">
+          <h2 id="workflow-heading" className="scroll-mt-24 text-heading">
             Daily workflow
           </h2>
-          <dl className="space-y-4 text-sm">
+          <dl className="space-y-4 text-meta">
             <div>
-              <dt className="font-bold">My Work</dt>
+              <dt className="font-semibold">My Work</dt>
               <dd className="mt-1 text-muted-foreground">
                 Your open tasks. Open one to change its state, log hours, or comment.
               </dd>
             </div>
             <div>
-              <dt className="font-bold">Inbox</dt>
+              <dt className="font-semibold">Inbox</dt>
               <dd className="mt-1 text-muted-foreground">
                 Work items that mention you, and the ones you follow.
               </dd>
             </div>
             <div>
-              <dt className="font-bold">Search</dt>
+              <dt className="font-semibold">Search</dt>
               <dd className="mt-1 text-muted-foreground">
                 Find any work item in the project, by title, ID, or filter.
               </dd>
             </div>
             <div>
-              <dt className="font-bold">Sprint</dt>
+              <dt className="font-semibold">Sprint</dt>
               <dd className="mt-1 text-muted-foreground">
                 The sprint board, and its remaining work and burndown, for you or the
                 whole team.
               </dd>
             </div>
             <div>
-              <dt className="font-bold">Queries</dt>
+              <dt className="font-semibold">Queries</dt>
               <dd className="mt-1 text-muted-foreground">
                 Browse and run saved Azure DevOps queries for the selected project.
               </dd>
@@ -269,14 +267,14 @@ export function HelpView() {
           className="space-y-4 rounded-xl bg-card p-5 md:p-7"
           aria-labelledby="install-heading"
         >
-          <h2 id="install-heading" className="scroll-mt-24 text-xl font-bold">
+          <h2 id="install-heading" className="scroll-mt-24 text-heading">
             Install the app
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             Supported browsers show an install action in Settings. On iPhone, open the
             site in Safari, use Share, then choose Add to Home Screen and Open as Web App.
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             On Android, press and hold the app’s icon to go straight to Log time, New
             task, Sprint board, or My Work.
           </p>
@@ -286,16 +284,16 @@ export function HelpView() {
           className="space-y-4 rounded-xl bg-card p-5 md:p-7"
           aria-labelledby="about-heading"
         >
-          <h2 id="about-heading" className="scroll-mt-24 text-xl font-bold">
+          <h2 id="about-heading" className="scroll-mt-24 text-heading">
             About
           </h2>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             {APP_INFO.name} is built by {AUTHOR.name} for anyone managing daily work in
             Azure DevOps.
           </p>
           <nav
             aria-label="Author profiles"
-            className="flex flex-wrap gap-x-4 gap-y-2 text-sm"
+            className="flex flex-wrap gap-x-4 gap-y-2 text-meta"
           >
             <a
               href={`mailto:${AUTHOR.email}`}
@@ -339,10 +337,10 @@ export function HelpView() {
           aria-labelledby="contact-heading"
         >
           <div className="space-y-1">
-            <h2 id="contact-heading" className="scroll-mt-24 text-xl font-bold">
+            <h2 id="contact-heading" className="scroll-mt-24 text-heading">
               Contact
             </h2>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-meta text-muted-foreground">
               Send a question or report a problem. Replies go to your email.
             </p>
           </div>

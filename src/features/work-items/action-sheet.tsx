@@ -48,7 +48,7 @@ export function ActionSheet({
       >
         <div className="sticky top-0 z-10 flex items-start gap-2 bg-card px-5 pt-4 pb-1">
           <div className="min-w-0 flex-1">
-            <SheetTitle className="text-xl leading-8 font-bold">{title}</SheetTitle>
+            <SheetTitle className="text-heading">{title}</SheetTitle>
             <SheetDescription dir="auto" className="line-clamp-2 break-words">
               {subject}
             </SheetDescription>

@@ -169,9 +169,7 @@ export function TimesheetSheet({
         ) : (
           <section aria-label="Logged today" className="space-y-3">
             <p className="flex items-baseline gap-2">
-              <span className="text-5xl leading-12 font-extrabold tracking-tight tabular-nums">
-                {formatHours(total)}
-              </span>
+              <span className="text-display tabular-nums">{formatHours(total)}</span>
               <span className="text-muted-foreground">
                 of {formatHours(target)} hours
                 {total < target
@@ -212,12 +210,12 @@ export function TimesheetSheet({
                       type="button"
                       onClick={() => onOpenItem(item.id!)}
                       aria-label={`Open ${fieldString(item, 'System.Title')}, ${formatHours(hours)} hours today`}
-                      className="flex min-h-11 w-full items-center gap-3 text-left text-[0.9375rem]"
+                      className="flex min-h-11 w-full items-center gap-3 text-left text-body"
                     >
                       <span dir="auto" className="min-w-0 flex-1 truncate">
                         {fieldString(item, 'System.Title')}
                       </span>
-                      <span className="font-bold tabular-nums">
+                      <span className="font-semibold tabular-nums">
                         {formatHours(hours)} h
                       </span>
                     </button>
@@ -225,10 +223,10 @@ export function TimesheetSheet({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted-foreground">Nothing logged yet today.</p>
+              <p className="text-meta text-muted-foreground">Nothing logged yet today.</p>
             )}
             {source.kind === 'sprint' ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-meta text-muted-foreground">
                 {formatHours(target)} hours a day, {hoursSourceText(source)}.
               </p>
             ) : null}
@@ -238,16 +236,16 @@ export function TimesheetSheet({
         <Button
           type="button"
           variant="outline"
-          className="mt-3 h-11 w-full font-bold"
+          className="mt-3 h-11 w-full font-semibold"
           onClick={onStandup}
         >
           <Megaphone className="size-4" aria-hidden />
           Standup summary
         </Button>
 
-        <h3 className="mt-5 mb-1 text-lg font-bold">Log time</h3>
+        <h3 className="mt-5 mb-1 text-heading">Log time</h3>
         {listed.length === 0 && moreTasks.length === 0 ? (
-          <p className="pb-4 text-sm text-muted-foreground">
+          <p className="pb-4 text-meta text-muted-foreground">
             You have no open tasks to log time on.
           </p>
         ) : null}
@@ -268,7 +266,7 @@ export function TimesheetSheet({
           <button
             type="button"
             onClick={() => setShowMore(true)}
-            className="min-h-11 text-sm font-bold text-action"
+            className="min-h-11 text-label text-action"
           >
             Show {moreTasks.length} from other sprints
           </button>
@@ -277,7 +275,7 @@ export function TimesheetSheet({
         <div className="sticky bottom-0 -mx-5 mt-2 bg-card px-5 pt-3 pb-1">
           <Button
             type="submit"
-            className="h-13 w-full text-base font-bold"
+            className="h-13 w-full text-item"
             disabled={saving || invalid || ready.length === 0}
           >
             {saving ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
@@ -317,14 +315,11 @@ function TaskHours({
 
   return (
     <li className="py-3">
-      <p
-        dir="auto"
-        className="line-clamp-2 text-[0.9375rem] leading-5 font-semibold break-words"
-      >
+      <p dir="auto" className="line-clamp-2 text-item break-words">
         {title}
       </p>
       <div className="mt-1.5 flex items-center justify-between gap-3">
-        <p className="min-w-0 text-[0.8125rem] text-muted-foreground">
+        <p className="min-w-0 text-meta text-muted-foreground">
           {left == null
             ? 'No estimate'
             : hours > 0
@@ -354,7 +349,7 @@ function TaskHours({
             value={draft}
             onChange={(event) => onChange(event.target.value)}
             onFocus={(event) => event.target.select()}
-            className="h-11 w-14 rounded-md bg-transparent text-center text-xl font-bold tabular-nums outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:text-destructive"
+            className="h-11 w-14 rounded-md bg-transparent text-center text-heading tabular-nums outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:text-destructive"
           />
           <Button
             type="button"
@@ -370,7 +365,7 @@ function TaskHours({
         </div>
       </div>
       {error ? (
-        <p id={errorId} className="mt-1 text-sm font-semibold text-destructive">
+        <p id={errorId} className="mt-1 text-label text-destructive">
           {error}
         </p>
       ) : null}

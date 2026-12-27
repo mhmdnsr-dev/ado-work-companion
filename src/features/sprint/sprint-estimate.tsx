@@ -16,7 +16,7 @@ export function SprintEstimate({ summary }: { summary: SprintWorkSummary }) {
       aria-labelledby="sprint-estimate-heading"
       className="space-y-3 rounded-xl bg-card px-4 py-5"
     >
-      <h2 id="sprint-estimate-heading" className="text-lg font-bold">
+      <h2 id="sprint-estimate-heading" className="text-heading">
         Against the estimate
       </h2>
       <div aria-hidden className="relative py-1">
@@ -39,7 +39,7 @@ export function SprintEstimate({ summary }: { summary: SprintWorkSummary }) {
             : []),
         ]}
       />
-      <p className="text-sm text-muted-foreground">
+      <p className="text-meta text-muted-foreground">
         {estimatedHours === 0
           ? 'These items have no original estimate.'
           : Math.abs(difference) < 0.01

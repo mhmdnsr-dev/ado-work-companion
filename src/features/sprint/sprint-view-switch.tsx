@@ -34,7 +34,7 @@ export function SprintViewSwitch({
             aria-pressed={view === id}
             onClick={() => onChange(id)}
             className={cn(
-              'h-11 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:rounded-full',
+              'h-11 rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
               view === id && 'bg-story text-story-foreground',
             )}
           >
@@ -49,7 +49,7 @@ export function SprintViewSwitch({
           disabled={!myKey && !isMemberView}
           onClick={() => scope.changeMember(isMemberView ? TEAM_OVERVIEW : myKey)}
           className={cn(
-            'h-11 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:rounded-full',
+            'h-11 rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
             isMemberView ? 'bg-card hover:bg-muted' : 'bg-story text-story-foreground',
           )}
         >

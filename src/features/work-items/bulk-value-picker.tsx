@@ -78,7 +78,7 @@ function StateValues({
   return (
     <>
       {types.length > 1 ? (
-        <p className="mb-2 text-sm text-muted-foreground">
+        <p className="mb-2 text-meta text-muted-foreground">
           {states.length > 0
             ? `Only the states that ${types.join(', ')} have in common.`
             : `${types.join(', ')} have no state in common. Select one type at a time.`}
@@ -95,7 +95,7 @@ function StateValues({
               <button
                 type="button"
                 onClick={() => onPick({ value: name, label: name })}
-                className="flex min-h-13 w-full items-center gap-3 rounded-lg px-4 text-left text-base font-semibold transition-colors hover:bg-muted"
+                className="flex min-h-13 w-full items-center gap-3 rounded-lg px-4 text-left text-item transition-colors hover:bg-muted"
               >
                 <StateDot category={category} className="size-3" />
                 <span className="min-w-0 break-words">{name}</span>

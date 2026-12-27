@@ -75,7 +75,7 @@ export function TaskHeader({
             type="button"
             onClick={() => onOpenItem(story.id!)}
             aria-label={`Open ${storyType}: ${storyTitle}`}
-            className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left text-sm font-bold"
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left text-label"
           >
             <StoryIcon className="size-[18px] shrink-0" />
             <span dir="auto" className="min-w-0 flex-1 truncate">
@@ -87,7 +87,7 @@ export function TaskHeader({
             </span>
           </button>
         ) : (
-          <p className="flex-1 text-sm font-bold">
+          <p className="flex-1 text-label">
             {type} {item.id}
           </p>
         )}
@@ -150,13 +150,10 @@ export function TaskSummary({
   const logsHours = hasHourFields(item);
   return (
     <div className="space-y-3 bg-primary px-4 pt-3.5 pb-4 text-primary-foreground [&_:focus-visible]:ring-primary-foreground [&_:focus-visible]:ring-offset-primary">
-      <SheetTitle
-        dir="auto"
-        className="text-xl leading-6.5 font-bold break-words text-primary-foreground"
-      >
+      <SheetTitle dir="auto" className="text-heading break-words text-primary-foreground">
         {title}
       </SheetTitle>
-      <SheetDescription className="-mt-1.5 text-sm break-words text-primary-foreground">
+      <SheetDescription className="-mt-1.5 text-meta break-words text-primary-foreground">
         {type} {item.id}
         {owner ? `, ${owner}` : ', unassigned'}
       </SheetDescription>
@@ -165,21 +162,19 @@ export function TaskSummary({
           type="button"
           onClick={onChangeState}
           aria-label={`State: ${state}. Change`}
-          className="flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-primary-soft ps-4 pe-3 text-sm font-bold focus-visible:rounded-full"
+          className="flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-primary-soft ps-4 pe-3 text-label focus-visible:rounded-full"
         >
           <span className="truncate">{state}</span>
           <ChevronDown className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
         </button>
         <FollowButton id={item.id!} />
         {logsHours ? (
-          <p className="ms-auto shrink-0 text-sm font-semibold">
+          <p className="ms-auto shrink-0 text-label">
             {remaining == null ? (
               'No estimate'
             ) : (
               <>
-                <span className="text-2xl font-extrabold tabular-nums">
-                  {formatHours(remaining)}
-                </span>{' '}
+                <span className="text-title tabular-nums">{formatHours(remaining)}</span>{' '}
                 h left{estimate ? ` of ${formatHours(estimate)}` : ''}
               </>
             )}

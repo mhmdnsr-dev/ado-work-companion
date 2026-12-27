@@ -96,7 +96,7 @@ export function SavedSections({
             id="pinned-items"
             ref={pinnedHeading}
             tabIndex={-1}
-            className="px-1.5 text-lg font-bold outline-none"
+            className="px-1.5 text-heading outline-none"
           >
             Pinned
           </h2>
@@ -132,7 +132,7 @@ export function SavedSections({
                 </ul>
               ) : null}
               {missing.length > 0 ? (
-                <p className="px-1.5 text-sm text-muted-foreground">
+                <p className="px-1.5 text-meta text-muted-foreground">
                   {missing.length === 1
                     ? `Pinned item ${missing[0]} was deleted, or you can’t see it any more.`
                     : `${missing.length} pinned items were deleted, or you can’t see them any more.`}{' '}
@@ -142,7 +142,7 @@ export function SavedSections({
                       unpin(...missing);
                       focusAfterUnpin(missing.length);
                     }}
-                    className="min-h-11 px-1 font-bold text-action"
+                    className="min-h-11 px-1 font-semibold text-action"
                   >
                     Unpin
                   </button>
@@ -155,7 +155,7 @@ export function SavedSections({
 
       {openedItems.length > 0 ? (
         <section aria-labelledby="opened-items" className="space-y-2">
-          <h2 id="opened-items" className="px-1.5 text-lg font-bold">
+          <h2 id="opened-items" className="px-1.5 text-heading">
             Opened in this app
           </h2>
           <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">

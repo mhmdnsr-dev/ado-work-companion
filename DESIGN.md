@@ -54,7 +54,18 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 **States** use one set of dots everywhere (`StateDot`): grey not started, blue in progress, sun resolved, mint done. Custom states take the colour of their category, not their ADO colour, so a dot always means the same thing. **Types**: tasks blue, bugs coral, stories ink; epics and features keep a hue of their own.
 
-**Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Page title 26px/800, card title 20px/700, body 14 to 16px, nothing below 12px.
+**Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Eight styles and three weights (400, 600, 800), set in `globals.css`. Each sets size, line height and weight together; ESLint rejects any other size.
+
+| Style          | Size / line | Weight | For                              |
+| -------------- | ----------- | ------ | -------------------------------- |
+| `text-display` | 40 / 44     | 800    | The one big number               |
+| `text-title`   | 26 / 32     | 800    | Page title                       |
+| `text-heading` | 20 / 26     | 800    | Section, current task, sheet     |
+| `text-item`    | 16 / 22     | 600    | Task and story titles in lists   |
+| `text-body`    | 16 / 24     | 400    | Descriptions, comments, inputs   |
+| `text-label`   | 14 / 20     | 600    | Buttons, tabs, state             |
+| `text-meta`    | 14 / 20     | 400    | Secondary text                   |
+| `text-micro`   | 12 / 16     | 600    | Tab bar, badges. Nothing smaller |
 
 **Shape**: buttons, inputs, and pivots are pills. Radii: `sm` 8, `md` 14, `lg` 18, `xl` 24 (cards and lists), bottom sheets 28. Cards have no border or shadow; the ground separates them. Only floating things cast a shadow.
 
