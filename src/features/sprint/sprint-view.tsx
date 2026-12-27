@@ -1,19 +1,4 @@
-'use client';
-
-import dynamic from 'next/dynamic';
-
-import { Skeleton } from '@/components/ui/skeleton';
-
-const SprintPanel = dynamic(
-  () =>
-    import('@/features/sprint/sprint-panel').then((mod) => ({
-      default: mod.SprintPanel,
-    })),
-  {
-    loading: () => <Skeleton className="h-72 w-full rounded-xl" />,
-    ssr: false,
-  },
-);
+import { SprintPanel } from '@/features/sprint/sprint-panel';
 
 export function SprintView() {
   return (

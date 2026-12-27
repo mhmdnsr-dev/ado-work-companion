@@ -33,7 +33,7 @@ export function useSprintScope(startAsMe = false) {
   );
 
   const teamsQuery = useQuery({
-    queryKey: adoQueryKeys.dashboard.teams(organization, project),
+    queryKey: adoQueryKeys.projectFacts.teams(organization, project),
     enabled: Boolean(api && hydrated && project),
     queryFn: async ({ signal }) => {
       if (!api) throw new Error('Connection is not ready.');
@@ -42,17 +42,19 @@ export function useSprintScope(startAsMe = false) {
   });
 
   const teams = useMemo(() => teamsQuery.data?.data ?? [], [teamsQuery.data?.data]);
-  const preferredTeam = teamName || chosenTeam;
-  const validPreferredTeam =
-    preferredTeam && teams.some((team) => team.name === preferredTeam)
-      ? preferredTeam
-      : '';
-  const needsDefault = teams.length > 1 && !validPreferredTeam;
+  const listed = teamsQuery.data !== undefined;
+  // Trusted until the list says otherwise, so the sprint needn't wait for it.
+  const known = (name = '') =>
+    name && (!listed || teams.some((team) => team.name === name)) ? name : '';
+  const preferredTeam = known(teamName || chosenTeam);
+  const needsDefault = !preferredTeam && (!listed || teams.length > 1);
   const defaultTeamQuery = useDefaultTeam(organization, project, needsDefault);
-  const findingTeam = needsDefault && defaultTeamQuery.isPending;
-  const defaultTeam = teams.find((team) => team.name === defaultTeamQuery.data);
+  const looking = teamsQuery.isPending || (needsDefault && defaultTeamQuery.isPending);
   const resolvedTeam =
-    validPreferredTeam || (findingTeam ? '' : (defaultTeam ?? teams[0])?.name) || '';
+    preferredTeam ||
+    known(defaultTeamQuery.data) ||
+    (looking ? '' : (teams[0]?.name ?? ''));
+  const findingTeam = looking && !resolvedTeam;
 
   const storedMember = useMemo(
     () => (resolvedTeam ? readStoredMember(organization, project, resolvedTeam) : null),

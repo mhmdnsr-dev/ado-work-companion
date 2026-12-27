@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { adoQueryKeys } from '../constants/query-keys';
 import { isKeptOffline, isUsableOffline, OFFLINE_DAYS } from './offline-data';
 
-const { workItems, dashboard, queries, attachments, follows } = adoQueryKeys;
+const { workItems, projectFacts, dashboard, queries, attachments, follows } =
+  adoQueryKeys;
 
 describe('isKeptOffline', () => {
   it.each([
@@ -11,7 +12,7 @@ describe('isKeptOffline', () => {
     workItems.list('org', 'proj', { view: 'inbox', kind: 'mentioned' }),
     workItems.detail('org', 101),
     workItems.comments('org', 101),
-    workItems.meta.states('org', 'proj', 'Task'),
+    projectFacts.states('org', 'proj', 'Task'),
     dashboard.sprintItems('org', 'proj', 'Team'),
     dashboard.currentUser('org'),
     follows('org'),
@@ -23,7 +24,7 @@ describe('isKeptOffline', () => {
     workItems.list('org', 'proj', { view: 'search', text: 'x' }),
     workItems.list('org', 'proj', { view: 'week' }),
     workItems.revisions('org', 101),
-    workItems.meta.linkCandidates('org', 'proj', 'x'),
+    workItems.linkCandidates('org', 'proj', 'x'),
     queries.run('org', 'proj', 'q'),
     attachments.workItem('org', 'proj', 101),
     ['something', 'else'],

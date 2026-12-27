@@ -150,7 +150,8 @@ export function SprintPanel() {
         />
       ) : null}
 
-      {team && !sprintQuery.isLoading && !currentSprint ? (
+      {/* Without the list, the team may be one that is gone. */}
+      {team && !teamsQuery.isPending && !sprintQuery.isLoading && !currentSprint ? (
         <Alert>
           <AlertTitle>No current sprint</AlertTitle>
           <AlertDescription>

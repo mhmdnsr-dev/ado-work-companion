@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState, useLayoutEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -93,7 +93,8 @@ export function CreateWorkItemForm({
   const [submitting, setSubmitting] = useState(false);
 
   const unsaved = !submitting && [title, description, tags].some((text) => text.trim());
-  useEffect(() => {
+  // Before anything else can happen: Back right after typing must ask.
+  useLayoutEffect(() => {
     onUnsaved(unsaved);
     return () => onUnsaved(false);
   }, [unsaved, onUnsaved]);

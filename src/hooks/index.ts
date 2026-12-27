@@ -3,6 +3,7 @@
  * Shared business logic stays in `src/core`.
  */
 export { keepsOffline, setKeepOffline, useKeepOffline } from './use-keep-offline';
+export { useSettled } from './use-settled';
 export { useOnline } from './use-online';
 export { useCurrentUser } from './use-current-user';
 export { useMediaQuery } from './use-media-query';

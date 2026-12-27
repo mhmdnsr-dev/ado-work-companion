@@ -32,9 +32,9 @@ export function isKeptOffline(key: readonly unknown[]): boolean {
   const [root, area, part] = key;
   if (root !== 'ado') return false;
   if (area === 'follows' || area === 'dashboard' || area === 'changes') return true;
+  if (area === 'project-facts') return PROJECT_FACTS.has(String(part));
   if (area !== 'work-items') return false;
   if (part === 'detail' || part === 'comments') return true;
-  if (part === 'meta') return PROJECT_FACTS.has(String(key[3]));
   if (part !== 'list') return false;
   const filters = key[5] as { view?: string } | undefined;
   return LIST_VIEWS.has(filters?.view ?? '');

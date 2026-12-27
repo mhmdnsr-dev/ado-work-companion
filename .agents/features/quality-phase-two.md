@@ -11,6 +11,12 @@ A second, deeper check of security, speed, accessibility and SEO, one pull reque
 - **The proxies forward a list of requests, not everything** (`src/lib/server/ado-allowed.ts`). A token can often do more than the app needs. The mocked Azure DevOps in the end-to-end tests uses the same list, so a new call without a line there fails a test.
 - **Other websites are refused by what the browser says about the request** (`sec-fetch-site`, or `origin` in older ones). No hidden form token is needed, so the ready-made pages stay ready-made.
 - **`/api/` answers can't open as a page.** They can be files people uploaded to Azure DevOps.
+- **The likely team is remembered on the device for a day** (`ado.likelyTeam`). Working it out takes three rounds. An older answer still opens at once, and the new one counts from the next visit, so the team never changes while someone reads.
+- **A team is trusted before the team list arrives**, so the sprint loads beside it. If the list doesn't have it, the usual choice follows.
+- **Project facts (teams, types, sprints, states) have their own query keys**, outside `workItems`. Saving a task used to ask for all of them again.
+- **The Inbox mark waits for the open screen** (`useSettled`), and comments are read again only for an item with a new revision. All 25 at once: a limit of 6 made the Inbox itself a second slower.
+- **`/sprint` counts 339 KB instead of 291** because its code now comes with the page, not after it. The total is the same (489 KB, 491 before).
+- **Sheets learn about unsaved text in a layout effect.** With an ordinary effect, Back right after typing on a busy phone closed the sheet without asking.
 
 ## Plan
 
@@ -32,4 +38,5 @@ A second, deeper check of security, speed, accessibility and SEO, one pull reque
 
 ## Progress log
 
-- 2026-12-27: Checked, planned, and step 1 built.
+- 2026-12-27: Checked, planned, and step 1 built (#152).
+- 2026-12-27: Step 2 built. Same measurement: the board is ready in 1.5 s and 4 rounds (2.1 s on the first visit), from 2.5 s and 8 rounds.

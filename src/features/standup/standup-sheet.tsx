@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useLayoutEffect } from 'react';
 
 import { buildStandupText, isTaggedBlocked, type StandupDay } from '@core/domain';
 import type { WorkItem } from '@core/types';
@@ -88,7 +88,8 @@ function StandupText({
   /** As it was made, copied or shared last. */
   const [kept, setKept] = useState(text);
   const unsaved = text !== kept;
-  useEffect(() => onUnsaved(unsaved), [unsaved, onUnsaved]);
+  // Before anything else can happen: Back right after typing must ask.
+  useLayoutEffect(() => onUnsaved(unsaved), [unsaved, onUnsaved]);
   return (
     <div className="space-y-3">
       <TodayPicker

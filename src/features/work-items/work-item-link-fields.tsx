@@ -64,7 +64,7 @@ export function WorkItemLinkFields({
   }, [searchInput]);
 
   const relationTypesQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.relationTypes(organization),
+    queryKey: adoQueryKeys.projectFacts.relationTypes(organization),
     enabled: Boolean(api && organization),
     staleTime: 10 * 60_000,
     queryFn: async ({ signal }) => {
@@ -74,7 +74,7 @@ export function WorkItemLinkFields({
   });
 
   const candidatesQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.linkCandidates(
+    queryKey: adoQueryKeys.workItems.linkCandidates(
       organization,
       project,
       debouncedSearch,
@@ -125,11 +125,7 @@ export function WorkItemLinkFields({
 
   const selectedDetailsQuery = useQuery({
     queryKey: [
-      ...adoQueryKeys.workItems.meta.linkCandidates(
-        organization,
-        project,
-        '__selected__',
-      ),
+      ...adoQueryKeys.workItems.linkCandidates(organization, project, '__selected__'),
       linkedIds.join(','),
     ],
     enabled: Boolean(api && organization && project && linkedIds.length > 0),
