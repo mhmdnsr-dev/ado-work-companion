@@ -11,6 +11,7 @@ import {
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
+import { toastWhile } from '@/lib/toast-while';
 
 /** Saves at the same time. Enough to be quick, few enough for ADO's rate limits. */
 const AT_ONCE = 3;
@@ -95,7 +96,10 @@ export function useBulkChange({
     if (saved.length > 0)
       toast.success(`${items(saved.length)} ${outcome}`, {
         duration: UNDO_TIME,
-        action: { label: 'Undo', onClick: () => void undo(saved, kind) },
+        action: {
+          label: 'Undo',
+          onClick: () => void toastWhile('Undoing…', undo(saved, kind)),
+        },
       });
     return { savedIds: saved.map(({ before }) => before.id!), failures };
   }

@@ -110,6 +110,17 @@ describe('log work validation and planning', () => {
     });
   });
 
+  it('warns past what was left, and past the estimate when that is empty', () => {
+    const over = (fields: Parameters<typeof task>[0], hours: number) =>
+      planLogWork(task(fields), hours).over;
+    expect(over({ remaining: 0, completed: 2 }, 1)).toBe(1);
+    expect(over({ remaining: 3 }, 1)).toBe(0);
+    expect(over({ completed: 4, original: 4 }, 1)).toBe(1);
+    expect(over({ completed: 1, original: 4 }, 1)).toBe(0);
+    // Nobody estimated it, so there is nothing to go over.
+    expect(over({ completed: 4 }, 1)).toBe(0);
+  });
+
   it('reports no estimate over-run without an original estimate', () => {
     expect(planLogWork(task({ remaining: 1, completed: 50 }), 1).overEstimate).toBe(0);
   });

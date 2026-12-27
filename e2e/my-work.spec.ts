@@ -76,7 +76,7 @@ test.describe('My Work', () => {
     await expect(sheet.getByText('Enter a number of hours.')).toBeVisible();
     await expect(sheet.getByRole('button', { name: 'Log time' })).toBeDisabled();
     await hours.fill('5');
-    await expect(sheet.getByText(/1h more than what was left/)).toBeVisible();
+    await expect(sheet.getByText('Only 4 h left on this task')).toBeVisible();
     await sheet.getByLabel(/Still some work left/).fill('2');
     await sheet.getByRole('button', { name: 'Log 5 hours' }).click();
     await expect(page.getByText('Logged 5h on #101 · 2h remaining')).toBeVisible();

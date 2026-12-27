@@ -69,6 +69,11 @@ export interface LogWorkPlan {
   /** Hours Completed goes past the Original Estimate, when one is set. */
   overEstimate: number;
   originalEstimate: number | null;
+  /**
+   * Hours worth a warning: past what was left or, when that is empty as on closed
+   * items, past the estimate. 0 for an item nobody estimated.
+   */
+  over: number;
 }
 
 /**
@@ -90,17 +95,23 @@ export function planLogWork(
       : Math.max(0, remainingBefore - hours),
   );
   const completed = roundHours((fieldNumber(item, COMPLETED_WORK) ?? 0) + hours);
+  const overRemaining = roundHours(Math.max(0, hours - remainingBefore));
+  const overEstimate =
+    originalEstimate != null && originalEstimate > 0
+      ? roundHours(Math.max(0, completed - originalEstimate))
+      : 0;
   return {
     remainingBefore,
     remaining,
     completed,
     clearsRemaining,
-    overRemaining: roundHours(Math.max(0, hours - remainingBefore)),
-    overEstimate:
-      originalEstimate != null && originalEstimate > 0
-        ? roundHours(Math.max(0, completed - originalEstimate))
-        : 0,
+    overRemaining,
+    overEstimate,
     originalEstimate,
+    over:
+      fieldNumber(item, REMAINING_WORK) != null
+        ? overRemaining
+        : Math.min(hours, overEstimate),
     operations: [
       { op: 'add', path: `/fields/${REMAINING_WORK}`, value: remaining },
       { op: 'add', path: `/fields/${COMPLETED_WORK}`, value: completed },

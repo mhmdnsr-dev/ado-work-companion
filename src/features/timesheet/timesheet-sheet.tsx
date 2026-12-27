@@ -1,7 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { CalendarRange, Loader2, Megaphone, Minus, Plus } from 'lucide-react';
+import {
+  CalendarRange,
+  Loader2,
+  Megaphone,
+  Minus,
+  Plus,
+  TriangleAlert,
+} from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -27,6 +34,7 @@ import {
 import { hoursSourceText, useHoursPerDay } from '@/features/timesheet/use-hours-per-day';
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { ActionSheet } from '@/features/work-items/action-sheet';
+import { toastWhile } from '@/lib/toast-while';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
 const STEP = 0.5;
@@ -133,7 +141,12 @@ export function TimesheetSheet({
     if (saved.length > 0) {
       toast.success(
         `Logged ${formatHours(timesheetTotal(saved.map(({ after, hours }) => ({ item: after, hours }))))}h on ${saved.length} task${saved.length === 1 ? '' : 's'}`,
-        { action: { label: 'Undo', onClick: () => void undo(saved) } },
+        {
+          action: {
+            label: 'Undo',
+            onClick: () => void toastWhile('Undoing…', undo(saved)),
+          },
+        },
       );
     }
     if (waiting > 0)
@@ -337,6 +350,7 @@ function TaskHours({
 }) {
   const title = fieldString(item, 'System.Title') || 'Untitled';
   const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const over = hours > 0 ? planLogWork(item, hours).over : 0;
   const errorId = `timesheet-error-${item.id}`;
   const step = (delta: number) => {
     const next = Math.min(MAX_LOG_HOURS, Math.max(0, hours + delta));
@@ -351,11 +365,18 @@ function TaskHours({
       </p>
       <div className="mt-1.5 flex items-center justify-between gap-3">
         <p className="min-w-0 text-meta text-muted-foreground">
-          {left == null
-            ? 'No estimate'
-            : hours > 0
-              ? `${formatHours(left)} → ${formatHours(Math.max(0, left - hours))} h left`
-              : `${formatHours(left)} h left`}
+          {over > 0 ? (
+            <span className="flex items-center gap-1.5 font-semibold text-foreground">
+              <TriangleAlert className="size-4 shrink-0 text-warning" aria-hidden />
+              {formatHours(over)} h over
+            </span>
+          ) : left == null ? (
+            'No estimate'
+          ) : hours > 0 ? (
+            `${formatHours(left)} → ${formatHours(Math.max(0, left - hours))} h left`
+          ) : (
+            `${formatHours(left)} h left`
+          )}
         </p>
         <div role="group" aria-label={title} className="flex shrink-0 items-center gap-1">
           <Button
@@ -380,7 +401,7 @@ function TaskHours({
             value={draft}
             onChange={(event) => onChange(event.target.value)}
             onFocus={(event) => event.target.select()}
-            className="h-11 w-14 rounded-md bg-transparent text-center text-heading tabular-nums outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:text-destructive"
+            className="h-11 w-14 rounded-lg border-2 border-input bg-card text-center text-heading tabular-nums outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:text-destructive"
           />
           <Button
             type="button"

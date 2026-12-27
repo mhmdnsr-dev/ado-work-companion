@@ -1,13 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { Info, Loader2 } from 'lucide-react';
+import { Loader2, PencilLine, TriangleAlert } from 'lucide-react';
 
-import { fieldNumber, fieldString, parseHoursInput, planLogWork } from '@core/domain';
+import {
+  buildWorkItemStateLookup,
+  fieldNumber,
+  fieldString,
+  parseHoursInput,
+  planLogWork,
+  workItemStateCategory,
+} from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { HoursSlider } from '@/features/work-items/hours-slider';
+import { HoursSlider, SLIDER_MAX } from '@/features/work-items/hours-slider';
 import { useTypeStates } from '@/features/work-items/use-type-states';
 import { useWorkItemUpdate } from '@/features/work-items/use-work-item-update';
 import { formatHours } from '@/features/work-items/work-item-visuals';
@@ -27,11 +34,13 @@ export function LogTimeForm({
 }) {
   const [draft, setDraft] = useState('1');
   const [leftDraft, setLeftDraft] = useState('');
-  const statesQuery = useTypeStates(project, fieldString(item, 'System.WorkItemType'));
+  const type = fieldString(item, 'System.WorkItemType');
+  const statesQuery = useTypeStates(project, type);
+  const states = statesQuery.data?.data ?? [];
   const { pending, logWork } = useWorkItemUpdate({
     item,
     project,
-    states: statesQuery.data?.data ?? [],
+    states,
     onUpdated,
   });
 
@@ -46,22 +55,55 @@ export function LogTimeForm({
   const estimated = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') != null;
   const canLog = plan != null && (!plan.clearsRemaining || leftValid);
 
+  const over = plan?.over ?? 0;
+  const closed =
+    workItemStateCategory(item, buildWorkItemStateLookup([{ name: type, states }])) ===
+    'completed';
   const effect =
     input.kind === 'invalid' ? (
       <span className="font-semibold text-destructive">{input.message}</span>
+    ) : over > 0 ? (
+      <span className="font-semibold">{formatHours(over)} h over</span>
     ) : plan && (estimated || plan.remaining > 0) ? (
       `leaves ${formatHours(plan.remaining)} h`
     ) : null;
-  const overRun = plan != null && estimated && plan.overRemaining > 0;
+  // Going over is allowed, because estimates are guesses. Say so, don't block.
+  const warning = !plan
+    ? null
+    : over > 0
+      ? {
+          title:
+            plan.remainingBefore === 0
+              ? 'No hours left on this task'
+              : `Only ${formatHours(plan.remainingBefore)} h left on this task`,
+          text:
+            plan.overEstimate > 0
+              ? `You can still log this. It makes ${formatHours(plan.completed)} h of the ${formatHours(plan.originalEstimate!)} h estimated.`
+              : `You can still log this. It goes ${formatHours(over)} h over.`,
+        }
+      : closed
+        ? {
+            title: `This task is ${fieldString(item, 'System.State')}`,
+            text: 'You can still log time on it.',
+          }
+        : null;
   const extras =
-    overRun || plan?.clearsRemaining ? (
+    warning || plan?.clearsRemaining || amount === SLIDER_MAX ? (
       <>
-        {/* Over-runs are allowed: estimates are guesses. Say so, don't block. */}
-        {overRun ? (
-          <p className="flex items-start gap-2 text-meta">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            {formatHours(plan.overRemaining)}h more than what was left. That’s fine.
-          </p>
+        {amount === SLIDER_MAX ? (
+          <p className="text-meta">More than {SLIDER_MAX} hours? Type them in the box.</p>
+        ) : null}
+        {warning ? (
+          <div
+            role="status"
+            className="flex items-start gap-2.5 rounded-xl border-2 border-warning bg-card px-3.5 py-2.5 text-foreground"
+          >
+            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+            <div className="min-w-0">
+              <p className="text-item">{warning.title}</p>
+              <p className="text-meta">{warning.text}</p>
+            </div>
+          </div>
         ) : null}
 
         {plan?.clearsRemaining ? (
@@ -101,7 +143,8 @@ export function LogTimeForm({
       }}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <label className="flex items-baseline gap-1 text-heading">
+        <label className="flex h-14 cursor-text items-center gap-1.5 rounded-xl border-2 border-input bg-card px-3 text-heading text-foreground transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive">
+          <PencilLine className="size-4 shrink-0 text-action" aria-hidden />
           <input
             inputMode="decimal"
             autoComplete="off"
@@ -113,7 +156,7 @@ export function LogTimeForm({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onFocus={(event) => event.target.select()}
-            className="field-sizing-content max-w-32 min-w-6 rounded-md bg-transparent text-display tabular-nums underline decoration-current/40 decoration-2 underline-offset-6 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="field-sizing-content h-12 max-w-24 min-w-6 bg-transparent text-title tabular-nums outline-none"
           />
           h
         </label>

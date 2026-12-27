@@ -51,18 +51,28 @@ export function ConnectionActions({
 export function ResetButton({ connection }: { connection: ConnectionForm }) {
   const { changes } = useOfflineQueue();
   const [confirm, setConfirm] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  async function reset() {
+    setResetting(true);
+    await connection.onReset().finally(() => setResetting(false));
+  }
   return (
     <>
       <Button
         type="button"
         variant="ghost"
         className="h-11 w-full gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        disabled={resetting}
         onClick={() => {
           if (changes.length > 0) setConfirm(true);
-          else void connection.onReset();
+          else void reset();
         }}
       >
-        <RotateCcw className="size-4" />
+        {resetting ? (
+          <Loader2 className="size-4 animate-spin" />
+        ) : (
+          <RotateCcw className="size-4" />
+        )}
         Reset
       </Button>
       <UnsentDialog
@@ -71,7 +81,7 @@ export function ResetButton({ connection }: { connection: ConnectionForm }) {
         onOpenChange={setConfirm}
         onConfirm={() => {
           setConfirm(false);
-          void connection.onReset();
+          void reset();
         }}
       />
     </>
