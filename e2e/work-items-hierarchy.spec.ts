@@ -197,6 +197,9 @@ test.describe('work item hierarchy', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('combobox', { name: 'Task' })).toBeVisible();
     await expect(dialog.getByRole('combobox', { name: 'Alex Doe' })).toBeVisible();
+    const more = dialog.getByRole('button', { name: /^More options/ });
+    await expect(more).toContainText('Sprint Current');
+    await more.click();
     await expect(dialog.getByRole('combobox', { name: 'Sprint Current' })).toBeVisible();
     await expect(dialog.locator('#create-priority')).toContainText('2 — High');
   });

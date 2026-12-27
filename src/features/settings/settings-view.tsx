@@ -2,7 +2,7 @@
 
 import { useTheme } from 'next-themes';
 import { useMemo, useSyncExternalStore, useState } from 'react';
-import { Download, Monitor, Moon, RotateCcw, Smartphone, Sun } from 'lucide-react';
+import { Download, Eraser, Monitor, Moon, Palette, Smartphone, Sun } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { STORAGE_KEYS, APP_INFO } from '@core/constants';
@@ -58,6 +58,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
   const { theme, setTheme } = useTheme();
   const { capability, isStandalone, requestInstall, openInstallInstructions } =
     usePwaInstall();
+  const canInstall = !isStandalone && capability !== 'unsupported';
   const mounted = useIsClient();
   const [clearing, setClearing] = useState(false);
   const [installing, setInstalling] = useState(false);
@@ -130,16 +131,14 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 
       <ConfigurationForm mode="settings" onResetComplete={onConnectionReset} />
 
-      <SettingsSection
-        title="Appearance"
-        description="Saved on this device."
-        labelledBy="settings-appearance"
-      >
+      <TimesheetSection />
+
+      <SettingsSection icon={Palette} title="Appearance" labelledBy="settings-appearance">
         {/* One row on phones: a segmented control instead of three tall cards. */}
         <div
           role="radiogroup"
           aria-labelledby="settings-appearance"
-          className="grid grid-cols-3 gap-1 rounded-full bg-secondary p-[3px]"
+          className="flex gap-1 rounded-full bg-secondary p-[3px]"
         >
           {THEME_OPTIONS.map(({ value, label, description, Icon }) => {
             const selected = currentTheme === value;
@@ -151,13 +150,13 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
                 aria-checked={selected}
                 title={description}
                 className={cn(
-                  'flex min-h-11 items-center justify-center gap-2 rounded-full text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full',
+                  'flex min-h-11 flex-auto items-center justify-center gap-2 rounded-full text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full',
                   selected &&
                     'bg-primary text-primary-foreground hover:text-primary-foreground',
                 )}
                 onClick={() => void onThemeChange(value)}
               >
-                <Icon className="size-4" aria-hidden />
+                <Icon className="size-4 shrink-0" aria-hidden />
                 {label}
               </button>
             );
@@ -165,55 +164,41 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         </div>
       </SettingsSection>
 
-      <TimesheetSection />
-
-      <SettingsSection
-        title="Home screen"
-        description={`Add ${APP_INFO.shortName} to your home screen for a full-screen app. Azure DevOps still needs a network connection.`}
-        labelledBy="settings-install"
-      >
-        {isStandalone ? (
-          <p className="text-meta text-muted-foreground">
-            You’re already using the installed app.
-          </p>
-        ) : capability === 'native-prompt' ? (
-          <Button
-            type="button"
-            className="touch-target h-11 w-full gap-2 sm:w-auto"
-            disabled={installing}
-            onClick={() => void onInstallApp()}
-          >
-            <Download className="size-4" aria-hidden />
-            {installing ? 'Opening install…' : `Install ${APP_INFO.shortName}`}
-          </Button>
-        ) : capability === 'ios-safari-manual' || capability === 'ios-other-browser' ? (
-          <div className="flex flex-col items-start gap-3">
-            <p className="text-meta text-muted-foreground">
-              {capability === 'ios-safari-manual'
-                ? 'Install from Safari’s Share menu to use this site like an app.'
-                : 'Apple requires installation from Safari. We’ll help you move this page there.'}
-            </p>
+      {/* Only when there's something to do: not when installed, or when it can't be. */}
+      {canInstall ? (
+        <SettingsSection
+          icon={Smartphone}
+          title="Home screen"
+          description={`Open ${APP_INFO.shortName} full screen, like any other app.`}
+          labelledBy="settings-install"
+        >
+          {capability === 'native-prompt' ? (
+            <Button
+              type="button"
+              className="h-11 w-full gap-2 sm:w-auto"
+              disabled={installing}
+              onClick={() => void onInstallApp()}
+            >
+              <Download className="size-4" aria-hidden />
+              {installing ? 'Opening install…' : `Install ${APP_INFO.shortName}`}
+            </Button>
+          ) : (
             <Button
               type="button"
               variant="outline"
-              className="touch-target h-11 gap-2"
+              className="h-11 w-full gap-2 sm:w-auto"
               onClick={openInstallInstructions}
             >
-              <Smartphone className="size-4" aria-hidden />
               Show installation steps
             </Button>
-          </div>
-        ) : (
-          <p className="text-meta text-muted-foreground">
-            This browser doesn’t offer installation. {APP_INFO.shortName} works normally
-            here.
-          </p>
-        )}
-      </SettingsSection>
+          )}
+        </SettingsSection>
+      ) : null}
 
       <SettingsSection
+        icon={Eraser}
         title="Local data"
-        description="Clears saved work item filters, collapsed tree groups, sprint picks, your daily target, and your working days and days off on this device. Your connection, theme and task templates stay."
+        description="Clears what this device remembers: filters, sprint picks, story colours, your daily target, working days and days off. Your connection, theme and task templates stay."
         labelledBy="settings-local-data"
       >
         <Button
@@ -224,7 +209,6 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
           disabled={clearing}
           onClick={() => void onClearLocalPreferences()}
         >
-          <RotateCcw className="size-4" />
           {clearing ? 'Clearing…' : 'Clear local preferences'}
         </Button>
       </SettingsSection>

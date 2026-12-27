@@ -98,7 +98,7 @@ export function WorkItemFiltersSheet({
         ) : null}
         <SheetHeader className="flex-row items-start justify-between gap-2 border-b border-border px-4 py-3">
           <div className="space-y-0.5">
-            <SheetTitle className="text-body">Filters</SheetTitle>
+            <SheetTitle>Filters</SheetTitle>
             <SheetDescription className="text-meta">
               Narrow work items in {project}. Changes apply right away.
             </SheetDescription>

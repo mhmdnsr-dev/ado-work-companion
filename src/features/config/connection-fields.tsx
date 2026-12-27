@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { Controller } from 'react-hook-form';
 
 import { ADO_API, PAT_COOKIE_LIFETIME_OPTIONS } from '@core/constants';
@@ -22,88 +22,137 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Separator } from '@/components/ui/separator';
 import {
   resolvePatCookieLifetime,
   type ConnectionForm,
 } from '@/features/config/use-connection-form';
+import { Disclosure } from '@/features/work-items/disclosure';
 
-export function ConnectionFields({
+/** Where the tasks are, and the token that opens them. */
+export function AccessFields({ connection }: { connection: ConnectionForm }) {
+  const { form, hasServerPat } = connection;
+  return (
+    <FieldGroup>
+      <Controller
+        name="organization"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="organization">Organization</FieldLabel>
+            <Input
+              {...field}
+              id="organization"
+              placeholder="contoso"
+              autoComplete="organization"
+              aria-invalid={fieldState.invalid}
+              className="touch-target h-11"
+            />
+            <FieldDescription className="wrap-anywhere">
+              {`The name in https://dev.azure.com/{organization}`}
+            </FieldDescription>
+            {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+          </Field>
+        )}
+      />
+
+      <Controller
+        name="pat"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <Field data-invalid={fieldState.invalid}>
+            <FieldLabel htmlFor="pat">Personal Access Token</FieldLabel>
+            <PatInput
+              id="pat"
+              value={field.value}
+              onChange={field.onChange}
+              aria-invalid={fieldState.invalid}
+            />
+            <FieldDescription id="pat-hint">
+              {hasServerPat
+                ? 'Saved. Leave blank to keep it, or enter a new one.'
+                : 'It needs Work Items (Read & write) and Project and Team (Read).'}{' '}
+              <a
+                className="inline-flex items-center gap-1 font-semibold text-foreground"
+                href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                How to get a token
+                <ExternalLink className="size-3.5 opacity-70" aria-hidden />
+              </a>
+            </FieldDescription>
+            {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+          </Field>
+        )}
+      />
+    </FieldGroup>
+  );
+}
+
+export function ProjectField({
   connection,
-  formId,
+  showError = true,
 }: {
   connection: ConnectionForm;
-  /** Lets the Save button sit outside the form. */
-  formId: string;
+  /** Off when the screen already says why loading failed. */
+  showError?: boolean;
 }) {
   const {
     form,
     projects,
     projectsError,
     projectsLoading,
-    hasServerPat,
     canCallApi,
-    patCookieLifetime,
     markProjectTouched,
-    onSave,
     onLoadProjects,
   } = connection;
   return (
-    <form id={formId} onSubmit={form.handleSubmit(onSave)} className="space-y-6">
+    <Controller
+      name="project"
+      control={form.control}
+      render={({ field }) => (
+        <Field>
+          <FieldLabel htmlFor="project-combobox">Project</FieldLabel>
+          <ProjectCombobox
+            id="project-combobox"
+            value={field.value}
+            onChange={(value) => {
+              markProjectTouched();
+              field.onChange(value);
+            }}
+            projects={projects}
+            loading={projectsLoading}
+            error={projectsError}
+            showError={showError}
+            onRefresh={() => void onLoadProjects()}
+            disabled={!canCallApi && projects.length === 0}
+            allowManualEntry
+          />
+        </Field>
+      )}
+    />
+  );
+}
+
+/** What almost nobody changes: how long the token is kept, and the API version. */
+export function MoreConnectionFields({
+  connection,
+  level,
+}: {
+  connection: ConnectionForm;
+  /** Its heading's level: 2 in setup, 3 inside the Settings card. */
+  level: 2 | 3;
+}) {
+  const { form, patCookieLifetime } = connection;
+  const lifetime = resolvePatCookieLifetime(patCookieLifetime);
+  return (
+    <Disclosure
+      level={level}
+      title="More options"
+      hint={PAT_COOKIE_LIFETIME_OPTIONS.find(({ value }) => value === lifetime)?.label}
+      className="rounded-lg bg-muted"
+    >
       <FieldGroup>
-        <Controller
-          name="organization"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="organization">Organization</FieldLabel>
-              <Input
-                {...field}
-                id="organization"
-                placeholder="contoso"
-                autoComplete="organization"
-                aria-invalid={fieldState.invalid}
-                className="touch-target h-11"
-              />
-              <FieldDescription className="wrap-anywhere">
-                {`The name in https://dev.azure.com/{organization}`}
-              </FieldDescription>
-              {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
-            </Field>
-          )}
-        />
-
-        <Controller
-          name="pat"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor="pat">Personal Access Token</FieldLabel>
-              <PatInput
-                id="pat"
-                value={field.value}
-                onChange={field.onChange}
-                aria-invalid={fieldState.invalid}
-              />
-              <FieldDescription id="pat-hint">
-                {hasServerPat
-                  ? 'Leave blank to keep your saved token, or enter a new one to replace it.'
-                  : 'Required. Create a token in Azure DevOps with at least Project (Read) access.'}{' '}
-                <a
-                  className="inline-flex items-center gap-1 font-semibold text-foreground"
-                  href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  How to get a token
-                  <ExternalLink className="size-3.5 opacity-70" aria-hidden />
-                </a>
-              </FieldDescription>
-              {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
-            </Field>
-          )}
-        />
-
         <Controller
           name="patCookieLifetime"
           control={form.control}
@@ -117,7 +166,7 @@ export function ConnectionFields({
                 <Select value={lifetime} onValueChange={field.onChange}>
                   <SelectTrigger
                     id="patCookieLifetime"
-                    className="touch-target h-11 w-full max-w-xs"
+                    className="touch-target h-11 w-full"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -130,8 +179,8 @@ export function ConnectionFields({
                   </SelectContent>
                 </Select>
                 <FieldDescription>
-                  Controls how long this app keeps the encrypted token cookie — not the
-                  expiry date of the PAT in Azure DevOps.
+                  After that you enter it again. The token’s own end date in Azure DevOps
+                  doesn’t change.
                 </FieldDescription>
               </Field>
             );
@@ -149,57 +198,6 @@ export function ConnectionFields({
           </Alert>
         ) : null}
 
-        <Separator />
-
-        <Controller
-          name="project"
-          control={form.control}
-          render={({ field }) => (
-            <Field>
-              <FieldLabel htmlFor="project-combobox">Project (optional)</FieldLabel>
-              <ProjectCombobox
-                id="project-combobox"
-                value={field.value}
-                onChange={(value) => {
-                  markProjectTouched();
-                  field.onChange(value);
-                }}
-                projects={projects}
-                loading={projectsLoading}
-                error={projectsError}
-                onRefresh={() => void onLoadProjects()}
-                disabled={!canCallApi && projects.length === 0}
-                allowManualEntry
-              />
-              <FieldDescription>
-                Choose a project after connecting, or type a name manually. Leave empty to
-                use organization-wide APIs.
-              </FieldDescription>
-            </Field>
-          )}
-        />
-        <ApiVersionField connection={connection} />
-      </FieldGroup>
-    </form>
-  );
-}
-
-/** Named for what's inside, with its value: a bare "Advanced" said nothing. */
-function ApiVersionField({ connection }: { connection: ConnectionForm }) {
-  const { form, apiVersion } = connection;
-  return (
-    <details className="group rounded-lg bg-muted">
-      <summary className="touch-target flex cursor-pointer list-none items-center gap-2 px-3 text-label [&::-webkit-details-marker]:hidden">
-        <ChevronRight
-          className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
-          aria-hidden
-        />
-        <span className="flex-1">API version</span>
-        <span className="font-mono text-meta text-muted-foreground">
-          {apiVersion || ADO_API.DEFAULT_VERSION}
-        </span>
-      </summary>
-      <div className="px-3 pt-1 pb-3">
         <Controller
           name="apiVersion"
           control={form.control}
@@ -220,7 +218,7 @@ function ApiVersionField({ connection }: { connection: ConnectionForm }) {
             </Field>
           )}
         />
-      </div>
-    </details>
+      </FieldGroup>
+    </Disclosure>
   );
 }

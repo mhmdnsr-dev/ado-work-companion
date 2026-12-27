@@ -1,21 +1,13 @@
-'use client';
-
-import { zodResolver } from '@hookform/resolvers/zod';
-import { ExternalLink, House, KeyRound, Loader2, Mail, Send } from 'lucide-react';
+import { createElement, type ReactNode } from 'react';
+import { ExternalLink, House, KeyRound, Mail, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
-import { APP_INFO, AUTHOR } from '@core/constants';
-import { contactMessageSchema, type ContactMessageFormValues } from '@core/schemas';
+import { APP_INFO, AUTHOR, NAV_ITEMS, type NavItemId } from '@core/constants';
 import { BrandLockup } from '@/components/brand';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { getNavIcon } from '@/components/layout/nav-icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { ContactApiError, sendContactMessage } from '@/lib/contact-api';
+import { ContactForm } from '@/features/help/contact-form';
 
 const PAT_PERMISSIONS = [
   'Work Items — Read & write',
@@ -24,111 +16,41 @@ const PAT_PERMISSIONS = [
   'Notifications — Read & write (optional, to follow items)',
 ] as const;
 
-function ContactForm() {
-  const form = useForm<ContactMessageFormValues>({
-    resolver: zodResolver(contactMessageSchema),
-    defaultValues: { replyEmail: '', subject: '', message: '', company: '' },
-    mode: 'onBlur',
-  });
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-  } = form;
+const STEPS = [
+  'Create a Personal Access Token in Azure DevOps.',
+  'Open Settings, enter your organization and token, and press Connect.',
+  'Choose your project.',
+] as const;
 
-  async function onSubmit(values: ContactMessageFormValues) {
-    try {
-      await sendContactMessage({
-        ...values,
-        idempotencyKey:
-          typeof crypto !== 'undefined' && 'randomUUID' in crypto
-            ? `contact/${crypto.randomUUID()}`
-            : undefined,
-      });
-      toast.success('Message sent', {
-        description: 'Thanks — I’ll get back to you by email.',
-      });
-      reset({ replyEmail: '', subject: '', message: '', company: '' });
-    } catch (error) {
-      const description =
-        error instanceof ContactApiError
-          ? error.message
-          : error instanceof Error
-            ? error.message
-            : 'Could not send your message.';
-      toast.error('Message not sent', { description });
-    }
-  }
+const SCREENS: Partial<Record<NavItemId, string>> = {
+  'my-work': 'Your open tasks. Open one to change its state, log hours, or comment.',
+  inbox: 'Work items that mention you, and the ones you follow.',
+  search: 'Find any work item in the project, by title, ID, or filter.',
+  sprint:
+    'The sprint board, and its remaining work and burndown, for you or the whole team.',
+  queries: 'Browse and run saved Azure DevOps queries for the selected project.',
+};
 
+/** One card of the page. */
+function HelpSection({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <form
-      className="space-y-4"
-      aria-label="Contact the author"
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
+    <section
+      className="space-y-4 rounded-xl bg-card p-5 md:p-7"
+      aria-labelledby={`${id}-heading`}
     >
-      <FieldGroup>
-        <Field data-invalid={Boolean(errors.replyEmail) || undefined}>
-          <FieldLabel htmlFor="help-message-email">Your email</FieldLabel>
-          <Input
-            id="help-message-email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            className="touch-target h-11"
-            aria-invalid={Boolean(errors.replyEmail) || undefined}
-            disabled={isSubmitting}
-            {...register('replyEmail')}
-          />
-          <FieldError errors={[errors.replyEmail]} />
-        </Field>
-        <Field data-invalid={Boolean(errors.subject) || undefined}>
-          <FieldLabel htmlFor="help-message-subject">Subject</FieldLabel>
-          <Input
-            id="help-message-subject"
-            placeholder="What do you need help with?"
-            className="touch-target h-11"
-            autoComplete="off"
-            aria-invalid={Boolean(errors.subject) || undefined}
-            disabled={isSubmitting}
-            {...register('subject')}
-          />
-          <FieldError errors={[errors.subject]} />
-        </Field>
-        <Field data-invalid={Boolean(errors.message) || undefined}>
-          <FieldLabel htmlFor="help-message-body">Message</FieldLabel>
-          <Textarea
-            id="help-message-body"
-            rows={4}
-            placeholder="Describe your question or issue."
-            aria-invalid={Boolean(errors.message) || undefined}
-            disabled={isSubmitting}
-            {...register('message')}
-          />
-          <FieldError errors={[errors.message]} />
-        </Field>
-      </FieldGroup>
-
-      <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden>
-        <label htmlFor="help-message-company">Company</label>
-        <Input
-          id="help-message-company"
-          tabIndex={-1}
-          autoComplete="off"
-          {...register('company')}
-        />
-      </div>
-
-      <Button type="submit" className="touch-target h-11 gap-2" disabled={isSubmitting}>
-        {isSubmitting ? (
-          <Loader2 className="size-4 animate-spin" aria-hidden />
-        ) : (
-          <Send className="size-4" aria-hidden />
-        )}
-        {isSubmitting ? 'Sending…' : 'Send message'}
-      </Button>
-    </form>
+      <h2 id={`${id}-heading`} className="scroll-mt-24 text-heading">
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 
@@ -183,17 +105,19 @@ export function HelpView() {
       </nav>
 
       <div className="space-y-3 pt-2 md:space-y-5">
-        <section
-          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
-          aria-labelledby="connect-heading"
-        >
-          <h2 id="connect-heading" className="scroll-mt-24 text-heading">
-            Connect Azure DevOps
-          </h2>
-          <ol className="list-decimal space-y-2 pl-5 text-meta text-muted-foreground">
-            <li>Create a Personal Access Token in Azure DevOps.</li>
-            <li>Open Settings and enter your organization and token.</li>
-            <li>Choose a project, save, and test the connection.</li>
+        <HelpSection id="connect" title="Connect Azure DevOps">
+          <ol className="space-y-3">
+            {STEPS.map((step, index) => (
+              <li key={step} className="flex items-center gap-3">
+                <span
+                  aria-hidden
+                  className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-label text-action"
+                >
+                  {index + 1}
+                </span>
+                {step}
+              </li>
+            ))}
           </ol>
           <div className="space-y-2 text-meta">
             <p className="font-semibold">Recommended token permissions</p>
@@ -203,13 +127,16 @@ export function HelpView() {
               ))}
             </ul>
           </div>
-          <Alert>
-            <AlertTitle>Keep your token private</AlertTitle>
-            <AlertDescription>
-              Treat it like a password. Use a shorter remember period on shared devices
-              and reset the connection when you finish.
-            </AlertDescription>
-          </Alert>
+          <div className="flex gap-3 rounded-lg bg-muted p-4 text-meta">
+            <ShieldCheck className="size-5 shrink-0 text-success" aria-hidden />
+            <div>
+              <p className="font-semibold">Keep your token private</p>
+              <p className="mt-1">
+                Treat it like a password. On a shared device, choose a short time to
+                remember it, and press Reset in Settings when you finish.
+              </p>
+            </div>
+          </div>
           <a
             href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate"
             target="_blank"
@@ -219,57 +146,28 @@ export function HelpView() {
             Microsoft PAT guide
             <ExternalLink className="size-3.5" aria-hidden />
           </a>
-        </section>
+        </HelpSection>
 
-        <section
-          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
-          aria-labelledby="workflow-heading"
-        >
-          <h2 id="workflow-heading" className="scroll-mt-24 text-heading">
-            Daily workflow
-          </h2>
-          <dl className="space-y-4 text-meta">
-            <div>
-              <dt className="font-semibold">My Work</dt>
-              <dd className="mt-1 text-muted-foreground">
-                Your open tasks. Open one to change its state, log hours, or comment.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold">Inbox</dt>
-              <dd className="mt-1 text-muted-foreground">
-                Work items that mention you, and the ones you follow.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold">Search</dt>
-              <dd className="mt-1 text-muted-foreground">
-                Find any work item in the project, by title, ID, or filter.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold">Sprint</dt>
-              <dd className="mt-1 text-muted-foreground">
-                The sprint board, and its remaining work and burndown, for you or the
-                whole team.
-              </dd>
-            </div>
-            <div>
-              <dt className="font-semibold">Queries</dt>
-              <dd className="mt-1 text-muted-foreground">
-                Browse and run saved Azure DevOps queries for the selected project.
-              </dd>
-            </div>
+        <HelpSection id="workflow" title="Daily workflow">
+          <dl className="space-y-4">
+            {NAV_ITEMS.filter(({ id }) => SCREENS[id]).map(({ id, label, icon }) => (
+              <div key={id} className="grid grid-cols-[auto_1fr] gap-x-3">
+                <dt className="contents">
+                  <span className="row-span-2 grid size-10 place-items-center rounded-md bg-accent text-action [--icon-cut:var(--accent)]">
+                    {createElement(getNavIcon(icon), {
+                      className: 'size-5',
+                      'aria-hidden': true,
+                    })}
+                  </span>
+                  <span className="text-item">{label}</span>
+                </dt>
+                <dd className="text-meta text-muted-foreground">{SCREENS[id]}</dd>
+              </div>
+            ))}
           </dl>
-        </section>
+        </HelpSection>
 
-        <section
-          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
-          aria-labelledby="install-heading"
-        >
-          <h2 id="install-heading" className="scroll-mt-24 text-heading">
-            Install the app
-          </h2>
+        <HelpSection id="install" title="Install the app">
           <p className="text-meta text-muted-foreground">
             Supported browsers show an install action in Settings. On iPhone, open the
             site in Safari, use Share, then choose Add to Home Screen and Open as Web App.
@@ -278,15 +176,9 @@ export function HelpView() {
             On Android, press and hold the app’s icon to go straight to Log time, New
             task, Sprint board, or My Work.
           </p>
-        </section>
+        </HelpSection>
 
-        <section
-          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
-          aria-labelledby="about-heading"
-        >
-          <h2 id="about-heading" className="scroll-mt-24 text-heading">
-            About
-          </h2>
+        <HelpSection id="about" title="About">
           <p className="text-meta text-muted-foreground">
             {APP_INFO.name} is built by {AUTHOR.name} for anyone managing daily work in
             Azure DevOps.
@@ -330,22 +222,14 @@ export function HelpView() {
               <ExternalLink className="size-3.5" aria-hidden />
             </a>
           </nav>
-        </section>
+        </HelpSection>
 
-        <section
-          className="space-y-4 rounded-xl bg-card p-5 md:p-7"
-          aria-labelledby="contact-heading"
-        >
-          <div className="space-y-1">
-            <h2 id="contact-heading" className="scroll-mt-24 text-heading">
-              Contact
-            </h2>
-            <p className="text-meta text-muted-foreground">
-              Send a question or report a problem. Replies go to your email.
-            </p>
-          </div>
+        <HelpSection id="contact" title="Contact">
+          <p className="text-meta text-muted-foreground">
+            Send a question or report a problem. Replies go to your email.
+          </p>
           <ContactForm />
-        </section>
+        </HelpSection>
       </div>
     </article>
   );

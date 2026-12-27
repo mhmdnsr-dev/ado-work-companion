@@ -4,7 +4,7 @@ The design north star for ADO Work Companion. Every UI change follows this file,
 
 ## Direction: "Focus and stories"
 
-Chosen 2026-12-26 from five mock directions ([mockups](https://claude.ai/artifact/MCxD5e3QDyCpR93o5DVWRf), direction D with E's typeface). It replaces "Boards+ structure, Ledger dark", which felt flat and, in dark mode, had surfaces too close to tell apart.
+Chosen 2026-12-26 from five mock directions (direction D with E's typeface). It replaces "Boards+ structure, Ledger dark", which felt flat and, in dark mode, had surfaces too close to tell apart.
 
 The app serves one person's day. The task you are on comes first and large, with its actions one tap away. Every task shows its User Story, because the story is where people talk.
 
@@ -157,6 +157,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Rich text** (`RichText`): rebuilt from an allowlist, never inserted as HTML. Pasted ADO images load through the proxy. Markdown goes through `markdownToHtml`, then the same allowlist. A formatted description is edited in Azure DevOps, because the app would flatten it.
 - **History says what changed** ("Logged 1.5 h", "Moved to Done"), not revision numbers.
 - **Undo or confirm, not both**: quick saves and comments offer Undo. Only delete, removing an attachment, and discarding edits ask first (`ConfirmDialog`).
+- **Sheets and dialogs** share one header: title and one line on the left, a round 44px close button on the right.
 - **Toasts over modals**: `[data-sonner-toaster]` keeps pointer events, and Sheet/Dialog ignore outside-interactions on toasts, so toast actions work while a sheet is open.
 
 ### App shell (`src/components/layout`)
@@ -165,7 +166,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Phone tab bar**: a floating `--sidebar` pill, 64px tall and 12px from the edges, with the active tab filled blue. **New** sits in the middle, white, so it's in reach on every screen and never covers a row. Nothing else floats above the bar.
 - **Changing several items** (`useSelection`, `SelectButton`, `SelectionBar`): a visible Select button on a list's heading, in My Work and in Search results (not the tree). Tick boxes take the type icon's place, so titles don't move, and the bar takes the tab bar's place. Pick a value, check what changes from what, save. What fails stays ticked with its reason; one Undo covers what was saved.
 - **Task templates** (`TemplateSheet`), from the board, from My Work when nothing is up next, and from a story's Add tasks. A template is written as text, one task per line with its hours at the end, so pasting shares it. Adding shows the story, the sprint (running or next), ticks, and the hours against my time left. Titles the story already has start unticked.
-- **Creating** (`useCreateItem`): one form in the shell, opened from the tab bar or a desktop page header. The new item opens on the screen you're on.
+- **Creating** (`useCreateItem`): one form in the shell, opened from the tab bar or a desktop page header. Type, title, hours, person and description are in view; sprint, priority, tags and links are under More options, which names the sprint. Create stays in view on phones. The new item opens on the screen you're on.
 - **Phone header**: the page title is the phone `<h1>` (page headers are `hidden` below `md`, so each breakpoint has exactly one visible `<h1>`). The profile button shows initials, opens the menu sheet, and gets a red dot when the connection fails.
 - **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.
 - **Motion tokens** (`@theme`): `--ease-standard`, `--ease-emphasized`, `--duration-quick` (150ms), `--duration-moderate` (220ms). Use them as `duration-(--duration-moderate) ease-(--ease-standard)`.
@@ -198,19 +199,19 @@ Two views in one tab, **Board** (first) and **Progress**, kept in the address (`
 ### States (`src/components/shared/states.tsx`)
 
 - **Searchable pickers** (`SearchableSelect`, `SearchableMultiSelect`): both use `SearchableList`, a search box over a listbox. Focus stays in the box; arrows move, Enter picks. Always pass `label`: it's read out with the value ("Team: Shop Team").
-- **EmptyState**: an icon in a muted circle, a title that says what's missing, one line on why, and **one** action that helps (for example "Clear filters" or "New work item"). Dashed border.
-- **ErrorState**: a destructive alert with the message, ADO's suggestions when it returns any, and **Retry** (44px, shows progress).
+- **EmptyState**: a big icon on a pale blue tile, a title that says what's missing, one line on why, and **one** action that helps (for example "Clear filters" or "New work item"). No border.
+- **ErrorState**: a card with a red icon and the message in ink, because red text was hard to read. Then ADO's suggestions when it returns any, and **Retry** (44px, shows progress).
 - **RowsSkeleton**: placeholder rows shaped like tree rows, so a list doesn't jump when it loads. Use it for every list load; refetches keep the old render dimmed instead.
 
 ### Queries, Settings, setup, Help, offline
 
-- **Queries**: phones show the library _or_ the open query; `lg` shows both. The library is a searchable folder tree of 52px rows. **Opening a query runs it**; results are standard rows with Show more, and WIQL sits in a disclosure.
-- **Settings**: one card per topic: a bold title, a line on what it does, then the control. Connection shows its health beside the title. Theme is a one-row segmented radio group.
+- **Queries**: phones show the library _or_ the open query; `lg` shows both. The library is a searchable folder tree of 52px rows. **Opening a query runs it**; results are Search's rows, each naming its User Story, with Show more, and WIQL sits in a disclosure.
+- **Settings**: one card per topic: an icon, a bold title, a line on what it does, then the control. **Connection** is closed while it works and says what it's connected to; it opens by itself when it failed or has no project. Home screen shows only when the app can be installed. Theme is a one-row segmented radio group.
 - **Quick add**: a + on every User Story heading (My Work, board) and "Add task" on the story's own screen open one small sheet: title, optional hours, Add. It stays open for the next task, keeps what was typed until it's saved, and says where the task goes ("Assigned to you, in Sprint 24"). **More fields** hands the text to the full form. Only items that hold tasks get a + (`takesTasks`).
 - **App icon shortcuts** (`public/manifest.json`): Log time, New task, Sprint board, My Work, in that order because launchers may show only the first ones. `useLaunchAction` reads `?open=` once and cleans the link.
 - **Brand**: the icon is an A crossed by a mint tick, on blue. `public/brand/icon.svg` is the only source: change it, then run `npm run brand:build` to remake every PNG, the favicon and the social image. In the app use `BrandMark` or `BrandLockup`, with no plate behind them.
-- **First-run setup**: a centred logo and page title above one card, without the app's navigation. API version sits in a disclosure, and Reset appears only when there is something to clear.
-- **Help**: public, so it works without the app shell. Sticky pill tabs, one card per section; headings use `scroll-mt-24` so the tabs never cover them.
+- **First-run setup** (`ConnectionSetup`): two steps with one main button each, without the app's navigation: Connect (organization and token), then Choose your project. A refused token says so there and keeps the form. Continue keeps the project on screen. How long the token is remembered and the API version sit under More options.
+- **Help**: public, so it works without the app shell. Sticky pill tabs, one card per section (`HelpSection`), numbered steps, and the app's own icon beside each screen; headings use `scroll-mt-24` so the tabs never cover them.
 - **Offline**: one icon, one sentence, Try again.
 
 ## Redesign Roadmap

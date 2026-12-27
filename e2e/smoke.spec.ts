@@ -79,8 +79,9 @@ test.describe('focused product routes', () => {
     ).toBeVisible();
     await expect(page.getByText('Projects', { exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Load Projects' })).toHaveCount(0);
-    await expect(page.getByRole('textbox', { name: 'API Version' })).toBeHidden();
-    await page.getByText('API version', { exact: true }).click();
+    await expect(page.getByRole('textbox', { name: 'API Version' })).toHaveCount(0);
+    // No project yet, so the connection is already open.
+    await page.getByRole('button', { name: /^More options/ }).click();
     await expect(page.getByRole('textbox', { name: 'API Version' })).toBeVisible();
   });
 
@@ -91,13 +92,50 @@ test.describe('focused product routes', () => {
     await page.goto('/settings');
     await page.getByRole('textbox', { name: /^Organization$/i }).fill('contoso');
     await page.getByPlaceholder('Personal Access Token').fill('test-first-run-pat');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
 
-    await expect(page.getByText('Connection settings saved')).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Choose your project' }),
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/settings$/);
     await expect(page.getByRole('navigation', { name: 'Primary' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Continue to My Work' }).click();
     await expect(page).toHaveURL(/\/my-work$/);
+  });
+
+  test('setup keeps the project on screen, and says when a token is refused', async ({
+    page,
+  }) => {
+    let refused = true;
+    await page.route('**/api/ado/**', (route) =>
+      refused
+        ? route.fulfill({ status: 401, json: { message: 'Access denied.' } })
+        : route.fulfill({
+            json: {
+              count: 2,
+              value: [
+                { id: '1', name: 'Alpha' },
+                { id: '2', name: 'Beta' },
+              ],
+            },
+          }),
+    );
+    await page.goto('/settings');
+    await page.getByRole('textbox', { name: /^Organization$/i }).fill('contoso');
+    await page.getByPlaceholder('Personal Access Token').fill('wrong-pat');
+    await page.getByRole('button', { name: 'Connect', exact: true }).click();
+    await expect(page.getByRole('alert').first()).toContainText('Could not connect');
+
+    refused = false;
+    await page.getByPlaceholder('Personal Access Token').fill('right-pat');
+    await page.getByRole('button', { name: 'Try again' }).click();
+    const project = page.locator('#project-combobox');
+    await expect(project).toContainText('Alpha');
+    await project.click();
+    await page.getByRole('option', { name: 'Beta' }).click();
+    await page.getByRole('button', { name: 'Continue to My Work' }).click();
+    await expect(page).toHaveURL(/\/my-work$/);
+    expect(await page.evaluate(() => localStorage.getItem('ado.project'))).toBe('Beta');
   });
 
   test('reset returns full Settings to focused setup', async ({ page }) => {
