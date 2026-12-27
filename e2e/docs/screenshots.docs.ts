@@ -97,8 +97,8 @@ const PHONE: Shot[] = [
     path: '/sprint',
     ready: 'Your sprint so far',
     before: async (page) => {
-      await press(page, /^Move /);
-      await expect(page.getByRole('button', { name: 'Resolved' }).last()).toBeVisible();
+      await press(page, /^Task 2101:/);
+      await expect(page.getByRole('button', { name: 'Resolved' })).toBeVisible();
     },
   },
   {

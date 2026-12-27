@@ -106,11 +106,9 @@ export function BoardCard({
           onClick={() => onMove(id)}
           aria-label={`Move ${type} ${id}: ${title}`}
           title="Move to"
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 font-semibold text-action hover:bg-accent focus-visible:rounded-full xl:text-muted-foreground xl:hover:text-action"
+          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-muted-foreground hover:bg-accent hover:text-action focus-visible:rounded-full"
         >
           <MoveIcon className="size-5" />
-          {/* The columns of a wide board are too narrow for the word. */}
-          <span className="xl:hidden">Move</span>
         </button>
       </div>
     </SwipeRow>

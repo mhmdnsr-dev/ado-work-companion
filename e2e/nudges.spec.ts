@@ -65,15 +65,18 @@ test.describe('nudges for stuck work', () => {
     await expect(page).toHaveURL(/item=102/);
   });
 
-  test('shows on my board cards, not when looking at everyone', async ({ page }) => {
+  test('marks my blocks on the board, not when looking at everyone', async ({ page }) => {
     await open(page, '/sprint', (items) => {
       items[101]!.fields[REMAINING] = 0;
     });
-    const nudge = page.getByRole('button', { name: 'No hours left. Move it?' });
-    await expect(nudge).toBeVisible({ timeout: 20_000 });
+    const block = page.getByRole('button', { name: /^Task 101: .*needs a look$/ });
+    await block.click({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'No hours left. Move it?' }).click();
+    await expect(page.getByRole('button', { name: 'New', exact: true })).toBeFocused();
     await page.getByRole('button', { name: 'Everyone', exact: true }).click();
     await expect(page.getByText('Sprint so far', { exact: true })).toBeVisible();
-    await expect(nudge).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Task 101:/ })).toBeVisible();
+    await expect(block).toHaveCount(0);
   });
 });
 

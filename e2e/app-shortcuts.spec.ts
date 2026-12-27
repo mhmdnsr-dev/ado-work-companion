@@ -23,7 +23,7 @@ const OPENS: Record<string, (page: Page) => Promise<void>> = {
     await expect(form.getByRole('combobox', { name: 'Sprint Current' })).toBeVisible();
   },
   'Sprint board': async (page) => {
-    await expect(page.getByRole('group', { name: 'Column' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^In progress/ })).toBeVisible();
   },
   'My Work': async (page) => {
     await expect(page.getByRole('heading', { name: 'Current tasks' })).toBeVisible();

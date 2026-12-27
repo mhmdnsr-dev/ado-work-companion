@@ -12,12 +12,7 @@ import { CurrentTask } from '@/features/my-work/current-task';
 import { TaskRow, type TaskRowActions } from '@/features/my-work/task-row';
 import { Nudge } from '@/features/work-items/nudge';
 import { StoryFolder } from '@/features/work-items/story-folder';
-import { formatHours } from '@/features/work-items/work-item-visuals';
-
-export function tasksAndHoursLeft(count: number, hours: number): string {
-  const tasks = `${count} task${count === 1 ? '' : 's'}`;
-  return hours > 0 ? `${tasks}, ${formatHours(hours)} h left` : tasks;
-}
+import { tasksAndHoursLeft } from '@/features/work-items/work-item-visuals';
 
 /** One User Story with my tasks: the one I'm on in full, the rest as rows. */
 export function TaskFolder({
