@@ -39,7 +39,7 @@ export function SprintScopeSheet({
         )}
       >
         <SheetHeader className="px-5 pt-5 pb-2">
-          <SheetTitle className="text-xl font-bold">Sprint scope</SheetTitle>
+          <SheetTitle className="text-heading">Sprint scope</SheetTitle>
           <SheetDescription>
             Pick the team whose current sprint to show, and whose work.
           </SheetDescription>
@@ -80,7 +80,7 @@ export function SprintScopeSheet({
         </div>
         <SheetFooter className="px-5 pt-3 pb-5">
           <SheetClose asChild>
-            <Button type="button" className="h-13 w-full text-base font-bold">
+            <Button type="button" className="h-13 w-full text-item">
               Done
             </Button>
           </SheetClose>

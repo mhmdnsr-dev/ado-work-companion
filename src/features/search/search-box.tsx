@@ -41,7 +41,7 @@ export function SearchBox({
           onChange={(event) => setTyped(event.target.value)}
           aria-label="Search work items"
           placeholder="Title or ID"
-          className="h-12.5 ps-11.5 pe-4 text-base not-placeholder-shown:pe-12 md:text-base [&::-webkit-search-cancel-button]:hidden"
+          className="h-12.5 ps-11.5 pe-4 text-body not-placeholder-shown:pe-12 [&::-webkit-search-cancel-button]:hidden"
         />
         {typed ? (
           <Button
@@ -70,7 +70,7 @@ export function SearchBox({
         {filterCount > 0 ? (
           <span
             aria-hidden
-            className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground tabular-nums md:static"
+            className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-primary text-micro text-primary-foreground tabular-nums md:static"
           >
             {filterCount}
           </span>

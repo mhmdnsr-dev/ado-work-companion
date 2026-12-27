@@ -31,8 +31,8 @@ export function StoryHeading({
         onClick={() => onOpen(story.id!)}
         aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
         className={cn(
-          'flex min-h-12 min-w-0 flex-1 items-center gap-2.5 ps-4 pe-2 text-left font-bold focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
-          prominent ? 'py-1.5 text-base leading-5.5' : 'text-sm',
+          'flex min-h-12 min-w-0 flex-1 items-center gap-2.5 ps-4 pe-2 text-left font-semibold focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
+          prominent ? 'py-1.5 text-body' : 'text-meta',
         )}
       >
         <span

@@ -71,12 +71,12 @@ export function BulkChangeSheet({
       ) : (
         <div className="space-y-4">
           <div>
-            <h3 className="text-lg font-bold break-words">
+            <h3 className="text-heading break-words">
               {failures.length > 0
                 ? `${count(failures.length)} not changed`
                 : `${words.verb} ${count(plan.steps.length)} ${words.rest}`.trim()}
             </h3>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-meta text-muted-foreground">
               {failures.length > 0
                 ? `${failures.length === 1 ? 'It stays' : 'They stay'} selected, so you can try again.`
                 : plan.steps.length === 0
@@ -92,19 +92,16 @@ export function BulkChangeSheet({
             >
               {plan.steps.map(({ item, from }) => (
                 <li key={item.id} className="px-4 py-3">
-                  <p
-                    dir="auto"
-                    className="line-clamp-2 text-[0.9375rem] leading-5 font-semibold break-words"
-                  >
+                  <p dir="auto" className="line-clamp-2 text-item break-words">
                     {titleOf(item)}
                   </p>
-                  <p className="mt-1 text-sm break-words text-muted-foreground">
+                  <p className="mt-1 text-meta break-words text-muted-foreground">
                     {item.id} · {from}
                     <ArrowRight className="mx-1.5 inline size-3.5" aria-label="to" />
                     <span className="font-semibold text-foreground">{picked.label}</span>
                   </p>
                   {reasons.has(item.id) ? (
-                    <p className="mt-1 text-sm break-words text-destructive">
+                    <p className="mt-1 text-meta break-words text-destructive">
                       {reasons.get(item.id)}
                     </p>
                   ) : null}
@@ -113,7 +110,7 @@ export function BulkChangeSheet({
             </ul>
           ) : null}
           {plan.steps.length > 0 && plan.unchanged.length > 0 ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-meta text-muted-foreground">
               {count(plan.unchanged.length)} already{' '}
               {plan.unchanged.length === 1 ? 'has' : 'have'} this and won’t change.
             </p>

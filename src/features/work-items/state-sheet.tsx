@@ -82,7 +82,7 @@ export function StateSheet({
                         });
                     }}
                     className={cn(
-                      'flex min-h-13 w-full items-center gap-3 rounded-lg px-4 text-left text-base font-semibold transition-colors disabled:opacity-60',
+                      'flex min-h-13 w-full items-center gap-3 rounded-lg px-4 text-left text-item transition-colors disabled:opacity-60',
                       selected ? 'bg-accent' : 'hover:bg-muted',
                     )}
                   >

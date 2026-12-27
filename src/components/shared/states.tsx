@@ -35,9 +35,9 @@ export function EmptyState({
           <Icon className="size-5 text-action" aria-hidden />
         </span>
       ) : null}
-      <p className="text-sm font-semibold">{title}</p>
+      <p className="text-label">{title}</p>
       {description ? (
-        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="max-w-sm text-meta text-muted-foreground">{description}</p>
       ) : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>
@@ -66,7 +66,7 @@ export function ErrorState({
       <AlertDescription className="flex flex-col gap-3">
         <p>{message}</p>
         {suggestions.length > 0 ? (
-          <ul className="list-disc space-y-1 ps-4 text-sm">
+          <ul className="list-disc space-y-1 ps-4 text-meta">
             {suggestions.map((suggestion) => (
               <li key={suggestion}>{suggestion}</li>
             ))}

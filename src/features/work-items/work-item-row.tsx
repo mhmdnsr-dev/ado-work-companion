@@ -81,13 +81,10 @@ export function WorkItemRow({
         <TypeChip type={type} typeLookup={typeLookup} />
       )}
       <span className="min-w-0 flex-1">
-        <span
-          dir="auto"
-          className="line-clamp-2 text-[0.9375rem] leading-5 font-semibold break-words"
-        >
+        <span dir="auto" className="line-clamp-2 text-item break-words">
           {title}
         </span>
-        <span className="mt-0.5 block text-[0.8125rem] leading-4.5 break-words text-muted-foreground">
+        <span className="mt-0.5 block text-meta break-words text-muted-foreground">
           {facts.map((fact, index) => (
             <Fragment key={index}>
               {index > 0 ? ' · ' : null}
@@ -103,8 +100,8 @@ export function WorkItemRow({
         </span>
       </span>
       {remaining == null ? null : (
-        <span className="shrink-0 text-[0.8125rem] font-semibold text-muted-foreground">
-          <span className="text-lg font-bold text-foreground tabular-nums">
+        <span className="shrink-0 text-label text-muted-foreground">
+          <span className="text-heading text-foreground tabular-nums">
             {formatHours(remaining)}
           </span>{' '}
           h

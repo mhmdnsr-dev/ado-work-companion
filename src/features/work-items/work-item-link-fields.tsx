@@ -184,8 +184,8 @@ export function WorkItemLinkFields({
   return (
     <div className="grid gap-4 rounded-lg border border-border p-3 sm:grid-cols-2">
       <div className="space-y-2 sm:col-span-2">
-        <p className="text-sm font-medium">Link</p>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-label">Link</p>
+        <p className="text-meta text-muted-foreground">
           Optional. Recent 50 work items, with live search by id or title.
         </p>
       </div>

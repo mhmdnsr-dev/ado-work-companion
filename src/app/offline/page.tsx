@@ -27,7 +27,7 @@ export default function OfflinePage() {
         <WifiOff className="size-9" strokeWidth={2.25} />
       </span>
       <div className="space-y-2">
-        <h1 className="text-3xl font-extrabold">You’re offline</h1>
+        <h1 className="text-title">You’re offline</h1>
         <p className="text-muted-foreground">
           {APP_INFO.shortName} needs a connection to reach Azure DevOps. Nothing you saved
           is lost.
@@ -35,7 +35,7 @@ export default function OfflinePage() {
       </div>
       <Link
         href="/"
-        className="inline-flex h-13 items-center justify-center rounded-full bg-primary px-8 text-base font-bold text-primary-foreground focus-visible:rounded-full"
+        className="inline-flex h-13 items-center justify-center rounded-full bg-primary px-8 text-item text-primary-foreground focus-visible:rounded-full"
       >
         Try again
       </Link>

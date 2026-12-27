@@ -60,7 +60,7 @@ export function InboxView() {
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 md:gap-5">
-      <h1 className="hidden text-3xl font-extrabold md:block">Inbox</h1>
+      <h1 className="hidden text-title md:block">Inbox</h1>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="group" aria-label="Show" className="flex gap-1.5">
           {TABS.map((tab) => (
@@ -70,7 +70,7 @@ export function InboxView() {
               aria-pressed={kind === tab.kind}
               onClick={() => setKind(tab.kind)}
               className={cn(
-                'h-11 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:rounded-full',
+                'h-11 rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
                 kind === tab.kind
                   ? 'bg-story text-story-foreground'
                   : 'hover:bg-secondary',

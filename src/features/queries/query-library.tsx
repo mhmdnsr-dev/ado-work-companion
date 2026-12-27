@@ -49,7 +49,7 @@ export function QueryLibrary({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search saved queries"
-            className="h-12.5 ps-11.5 text-base md:text-base"
+            className="h-12.5 ps-11.5 text-body"
           />
         </div>
         <Button

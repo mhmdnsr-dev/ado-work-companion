@@ -120,7 +120,7 @@ export function TaskRow({
               ({ label, icon: Icon, run }) => (
                 <DropdownMenuItem
                   key={label}
-                  className="min-h-12 gap-3 px-3 text-base font-semibold [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
+                  className="min-h-12 gap-3 px-3 text-item [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
                   onSelect={run}
                 >
                   <Icon className="size-5 text-action" />

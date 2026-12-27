@@ -125,7 +125,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 md:gap-5">
-      <h1 className="hidden text-3xl font-extrabold md:block">Settings</h1>
+      <h1 className="hidden text-title md:block">Settings</h1>
 
       <ConfigurationForm mode="settings" onResetComplete={onConnectionReset} />
 
@@ -150,7 +150,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
                 aria-checked={selected}
                 title={description}
                 className={cn(
-                  'flex min-h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full',
+                  'flex min-h-11 items-center justify-center gap-2 rounded-full text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full',
                   selected &&
                     'bg-primary text-primary-foreground hover:text-primary-foreground',
                 )}
@@ -172,7 +172,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         labelledBy="settings-install"
       >
         {isStandalone ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             You’re already using the installed app.
           </p>
         ) : capability === 'native-prompt' ? (
@@ -187,7 +187,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
           </Button>
         ) : capability === 'ios-safari-manual' || capability === 'ios-other-browser' ? (
           <div className="flex flex-col items-start gap-3">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-meta text-muted-foreground">
               {capability === 'ios-safari-manual'
                 ? 'Install from Safari’s Share menu to use this site like an app.'
                 : 'Apple requires installation from Safari. We’ll help you move this page there.'}
@@ -203,7 +203,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
             </Button>
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             This browser doesn’t offer installation. {APP_INFO.shortName} works normally
             here.
           </p>

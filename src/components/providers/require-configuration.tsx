@@ -35,7 +35,7 @@ export function RequireConfiguration({ children }: { children: ReactNode }) {
   if (!isConfigured) {
     return (
       <div className="flex min-h-dvh items-center justify-center p-6" role="status">
-        <p className="text-sm text-muted-foreground">Redirecting to configuration…</p>
+        <p className="text-meta text-muted-foreground">Redirecting to configuration…</p>
       </div>
     );
   }

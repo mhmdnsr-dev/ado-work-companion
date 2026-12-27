@@ -47,7 +47,7 @@ export function EntryRow({
       >
         <span
           aria-hidden
-          className="relative grid size-10 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-action"
+          className="relative grid size-10 shrink-0 place-items-center rounded-full bg-accent text-label text-action"
         >
           {nameInitials(person) || '@'}
           {fresh ? (
@@ -55,28 +55,23 @@ export function EntryRow({
           ) : null}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="flex items-baseline justify-between gap-2 text-[0.8125rem] leading-5">
-            <span className={cn('min-w-0 truncate', fresh && 'font-bold')}>
+          <span className="flex items-baseline justify-between gap-2 text-meta">
+            <span className={cn('min-w-0 truncate', fresh && 'font-semibold')}>
               {fresh ? <span className="sr-only">New. </span> : null}
               {person || label}
             </span>
             <span className="shrink-0 text-muted-foreground">{formatWhen(date)}</span>
           </span>
-          <span
-            dir="auto"
-            className="line-clamp-2 text-[0.9375rem] leading-5 font-semibold break-words"
-          >
+          <span dir="auto" className="line-clamp-2 text-item break-words">
             {title}
           </span>
           <span
             dir="auto"
-            className="mt-0.5 line-clamp-2 text-sm leading-5 break-words text-muted-foreground"
+            className="mt-0.5 line-clamp-2 text-meta break-words text-muted-foreground"
           >
             {text}
           </span>
-          {replied ? (
-            <span className="mt-1 block text-[0.8125rem] font-semibold">You replied</span>
-          ) : null}
+          {replied ? <span className="mt-1 block text-label">You replied</span> : null}
         </span>
       </button>
       {onReply ? (
@@ -85,7 +80,7 @@ export function EntryRow({
           type="button"
           onClick={onReply}
           aria-label={`Reply to ${person}`}
-          className="ms-14 -mt-3 mb-1 flex h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-action transition-colors hover:bg-muted focus-visible:rounded-full"
+          className="ms-14 -mt-3 mb-1 flex h-11 items-center gap-2 rounded-full px-3 text-label text-action transition-colors hover:bg-muted focus-visible:rounded-full"
         >
           <ReplyIcon className="size-4.5" />
           Reply

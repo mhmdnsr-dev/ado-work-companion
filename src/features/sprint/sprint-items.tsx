@@ -38,11 +38,11 @@ export function SprintItems({
     >
       <div className="space-y-3 px-4 pb-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-          <h2 id="sprint-items-heading" className="text-lg font-bold">
+          <h2 id="sprint-items-heading" className="text-heading">
             Items
           </h2>
           {total > 0 ? (
-            <p className="text-sm text-muted-foreground tabular-nums">
+            <p className="text-meta text-muted-foreground tabular-nums">
               {done} of {total} done
             </p>
           ) : null}
@@ -68,7 +68,7 @@ export function SprintItems({
           </div>
         ) : null}
         {openWork.length === 0 ? (
-          <p className="pb-3 text-sm text-muted-foreground">
+          <p className="pb-3 text-meta text-muted-foreground">
             {total > 0
               ? 'Everything here is done. Nice.'
               : 'No tasks in this sprint yet. Tasks you add to it show up here.'}
@@ -99,7 +99,7 @@ export function SprintItems({
         </ul>
       ) : null}
       {openWork.length > OPEN_WORK_LIMIT ? (
-        <p className="border-t border-border px-4 py-3 text-sm text-muted-foreground">
+        <p className="border-t border-border px-4 py-3 text-meta text-muted-foreground">
           Showing {OPEN_WORK_LIMIT} of {openWork.length} open.{' '}
           <Link href="/search" className="font-semibold text-action underline">
             See all in Search

@@ -13,7 +13,7 @@ export function FollowButton({ id, className }: { id: number; className?: string
       disabled={following === undefined || saving}
       onClick={() => setFollowing(!following)}
       className={cn(
-        'flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3 pe-4 text-sm font-bold transition-colors focus-visible:rounded-full',
+        'flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3 pe-4 text-label transition-colors focus-visible:rounded-full',
         following ? 'bg-primary-foreground text-primary' : 'bg-primary-soft',
         className,
       )}

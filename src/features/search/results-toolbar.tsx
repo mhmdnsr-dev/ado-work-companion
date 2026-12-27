@@ -29,7 +29,7 @@ const MODES = [
   { mode: 'hierarchy', label: 'Tree', Icon: ListTree },
 ] as const;
 
-const menuItem = 'min-h-12 gap-3 text-base font-semibold';
+const menuItem = 'min-h-12 gap-3 text-item';
 
 /** The result count, list or tree, and refresh: in one menu on phones. */
 export function ResultsToolbar({
@@ -60,17 +60,13 @@ export function ResultsToolbar({
     <div className="flex min-h-11 items-center justify-between gap-2 px-1.5">
       <div className="me-auto min-w-0">
         {recent ? (
-          <h2
-            id="results-heading"
-            tabIndex={-1}
-            className="text-lg font-bold outline-none"
-          >
+          <h2 id="results-heading" tabIndex={-1} className="text-heading outline-none">
             Recent activity
           </h2>
         ) : null}
         <p
           role="status"
-          className={cn('text-sm text-muted-foreground', recent && 'sr-only')}
+          className={cn('text-meta text-muted-foreground', recent && 'sr-only')}
         >
           {status}
         </p>

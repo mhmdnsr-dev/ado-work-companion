@@ -90,7 +90,7 @@ export function ConnectionFields({
                   ? 'Leave blank to keep your saved token, or enter a new one to replace it.'
                   : 'Required. Create a token in Azure DevOps with at least Project (Read) access.'}{' '}
                 <a
-                  className="inline-flex items-center gap-1 font-medium text-foreground"
+                  className="inline-flex items-center gap-1 font-semibold text-foreground"
                   href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -189,13 +189,13 @@ function ApiVersionField({ connection }: { connection: ConnectionForm }) {
   const { form, apiVersion } = connection;
   return (
     <details className="group rounded-lg bg-muted">
-      <summary className="touch-target flex cursor-pointer list-none items-center gap-2 px-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+      <summary className="touch-target flex cursor-pointer list-none items-center gap-2 px-3 text-label [&::-webkit-details-marker]:hidden">
         <ChevronRight
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
           aria-hidden
         />
         <span className="flex-1">API version</span>
-        <span className="font-mono text-xs font-normal text-muted-foreground">
+        <span className="font-mono text-meta text-muted-foreground">
           {apiVersion || ADO_API.DEFAULT_VERSION}
         </span>
       </summary>

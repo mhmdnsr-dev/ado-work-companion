@@ -43,7 +43,7 @@ export function TemplateList({
                   <span dir="auto" className="line-clamp-2 font-semibold break-words">
                     {template.name}
                   </span>{' '}
-                  <span className="block text-sm text-muted-foreground tabular-nums">
+                  <span className="block text-meta text-muted-foreground tabular-nums">
                     {tasksAndHours(template.tasks.length, taskHours(template.tasks))}
                   </span>
                 </span>

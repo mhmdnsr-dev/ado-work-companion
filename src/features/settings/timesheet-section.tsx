@@ -49,7 +49,10 @@ function DailyTarget() {
           >
             <Minus className="size-4" />
           </Button>
-          <output aria-live="polite" className="w-16 text-center font-bold tabular-nums">
+          <output
+            aria-live="polite"
+            className="w-16 text-center font-semibold tabular-nums"
+          >
             {loading ? '–' : target} h
           </output>
           <Button
@@ -65,7 +68,7 @@ function DailyTarget() {
           </Button>
         </div>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <p className="mt-2 text-meta text-muted-foreground">
         {loading
           ? 'Looking up your sprint capacity…'
           : `${target} hours a day is ${hoursSourceText(source)}.`}

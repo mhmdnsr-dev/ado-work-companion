@@ -38,19 +38,15 @@ export function Disclosure({
             setOpen(!open);
             setOpened(true);
           }}
-          className="flex min-h-13 w-full items-center gap-3 px-4 text-left font-bold focus-visible:rounded-xl"
+          className="flex min-h-13 w-full items-center gap-3 px-4 text-left font-semibold focus-visible:rounded-xl"
         >
           <span className={cn('min-w-0 flex-1', description && 'py-2.5')}>
             {title}
             {description ? (
-              <span className="block text-sm font-normal text-muted-foreground">
-                {description}
-              </span>
+              <span className="block text-meta text-muted-foreground">{description}</span>
             ) : null}
           </span>
-          {hint ? (
-            <span className="text-sm font-normal text-muted-foreground">{hint}</span>
-          ) : null}
+          {hint ? <span className="text-meta text-muted-foreground">{hint}</span> : null}
           <ChevronDown
             aria-hidden
             className={cn(

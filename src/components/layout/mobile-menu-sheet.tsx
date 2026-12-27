@@ -20,7 +20,7 @@ import {
 import { useCurrentUser } from '@/hooks';
 import { cn } from '@/lib/utils';
 
-const ROW = 'h-14 w-full justify-start gap-3 rounded-lg px-3 text-base';
+const ROW = 'h-14 w-full justify-start gap-3 rounded-lg px-3 text-body';
 
 /** Everything that isn't daily work, behind the profile button. */
 export function MobileMenuSheet({
@@ -54,14 +54,14 @@ export function MobileMenuSheet({
         className="mobile-safe-bottom max-h-[85dvh] gap-0 p-0 md:hidden"
       >
         <SheetHeader className="px-6 pe-14 pt-5 pb-3 text-left">
-          <SheetTitle className="text-xl leading-7 font-bold break-words">
+          <SheetTitle className="text-heading break-words">
             {currentUserName || 'Menu'}
           </SheetTitle>
           <SheetDescription className="break-words">
             {settings.project?.trim() || 'No project'} in {settings.organization}
           </SheetDescription>
           {connectionFailed ? (
-            <p className="text-sm font-semibold text-destructive">
+            <p className="text-label text-destructive">
               Connection problem. Check it in Settings.
             </p>
           ) : null}

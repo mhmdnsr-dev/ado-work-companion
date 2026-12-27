@@ -41,7 +41,7 @@ export function TodayPicker({
       <ul aria-label="Tasks for today">
         {[...started, ...shown].map((item) => (
           <li key={item.id}>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-[0.9375rem] leading-5">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-body">
               <input
                 type="checkbox"
                 className="size-5 shrink-0 cursor-pointer accent-action"
@@ -53,7 +53,7 @@ export function TodayPicker({
               <span dir="auto" className="line-clamp-2 min-w-0 flex-1 break-words">
                 {fieldString(item, 'System.Title') || 'Untitled'}
               </span>
-              <span className="shrink-0 text-sm text-muted-foreground">
+              <span className="shrink-0 text-meta text-muted-foreground">
                 {fieldString(item, 'System.State')}
               </span>
             </label>
@@ -64,7 +64,7 @@ export function TodayPicker({
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="min-h-11 text-sm font-bold text-action"
+          className="min-h-11 text-label text-action"
         >
           Show {hidden} more from Up next
         </button>

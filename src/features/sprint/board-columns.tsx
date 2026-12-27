@@ -31,11 +31,11 @@ export function BoardColumnPicker({
             aria-label={`${COLUMN_LABELS[category]}, ${board.counts[category]}`}
             onClick={() => onChange(category)}
             className={cn(
-              'flex min-h-14 min-w-0 flex-auto flex-col items-center justify-center rounded-lg px-1.5 text-xs font-semibold transition-colors',
+              'flex min-h-14 min-w-0 flex-auto flex-col items-center justify-center rounded-lg px-1.5 text-micro transition-colors',
               active ? 'bg-story text-story-foreground' : 'hover:bg-muted',
             )}
           >
-            <span className="flex items-center gap-1.5 text-lg leading-6 font-bold tabular-nums">
+            <span className="flex items-center gap-1.5 text-heading tabular-nums">
               <StateDot
                 category={category}
                 // The ring keeps dark dots visible on the ink fill.

@@ -112,8 +112,8 @@ export function SprintPanel() {
       <SprintViewSwitch view={view} onChange={changeView} scope={scope} />
 
       {currentSprint && team ? (
-        <p className="-mt-1 px-1.5 text-sm text-muted-foreground">
-          <span className="font-bold text-foreground">{currentSprint.name}</span> ·{' '}
+        <p className="-mt-1 px-1.5 text-meta text-muted-foreground">
+          <span className="font-semibold text-foreground">{currentSprint.name}</span> ·{' '}
           {sprintDates(currentSprint)}
         </p>
       ) : null}

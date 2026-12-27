@@ -116,12 +116,12 @@ function StandupText({
         dir="auto"
         value={text}
         onChange={(event) => setText(event.target.value)}
-        className="min-h-48 leading-6"
+        className="min-h-48"
       />
       <div className="sticky bottom-0 -mx-5 flex gap-2 bg-card px-5 pt-3 pb-1">
         <Button
           type="button"
-          className="h-13 flex-1 text-base font-bold"
+          className="h-13 flex-1 text-item"
           disabled={!text.trim()}
           onClick={() => void copy()}
         >
@@ -132,7 +132,7 @@ function StandupText({
           <Button
             type="button"
             variant="outline"
-            className="h-13 flex-1 text-base font-bold"
+            className="h-13 flex-1 text-item"
             disabled={!text.trim()}
             onClick={() => void share()}
           >

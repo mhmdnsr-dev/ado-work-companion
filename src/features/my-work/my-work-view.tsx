@@ -76,7 +76,7 @@ function PageHeader({
 }) {
   return (
     <header className="hidden items-center justify-between gap-4 md:flex">
-      <h1 className="me-auto text-3xl font-extrabold">My Work</h1>
+      <h1 className="me-auto text-title">My Work</h1>
       {hours}
       {onStandup ? (
         <Button type="button" variant="outline" className="h-11 px-5" onClick={onStandup}>

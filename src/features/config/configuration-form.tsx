@@ -80,12 +80,12 @@ function ConfigurationFormLoaded({
     return (
       <section aria-labelledby="settings-connection" className="rounded-xl bg-card p-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="settings-connection" className="text-lg font-bold">
+          <h2 id="settings-connection" className="text-heading">
             Connection
           </h2>
           {statusBadge(health.status)}
         </div>
-        <p className="mt-0.5 text-sm text-muted-foreground">
+        <p className="mt-0.5 text-meta text-muted-foreground">
           Organization, project, and access token for this device.{' '}
           <Link
             href="/help"
@@ -97,7 +97,7 @@ function ConfigurationFormLoaded({
         {health.message ? (
           <p
             className={cn(
-              'mt-2 text-sm',
+              'mt-2 text-meta',
               health.status === 'failed' ? 'text-destructive' : 'text-muted-foreground',
             )}
           >
@@ -120,7 +120,7 @@ function ConfigurationFormLoaded({
     <div className="mx-auto w-full max-w-lg space-y-5">
       <header className="space-y-3 text-center">
         <BrandMark size={64} className="mx-auto" />
-        <h1 className="text-[1.75rem] leading-9 font-extrabold text-balance">
+        <h1 className="text-title text-balance">
           {isConfigured
             ? 'Update your connection'
             : 'Connect so you can work on your tasks'}

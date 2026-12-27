@@ -170,7 +170,7 @@ export function TemplateEditor({
           aria-describedby="template-count"
           aria-invalid={tooMany}
           onChange={(event) => edit({ text: event.target.value })}
-          className="min-h-36 md:text-base"
+          className="min-h-36"
         />
         <div className="flex min-h-11 items-center justify-between gap-2">
           <p
@@ -178,8 +178,8 @@ export function TemplateEditor({
             role="status"
             className={
               tooMany
-                ? 'text-sm font-semibold text-destructive'
-                : 'text-sm text-muted-foreground tabular-nums'
+                ? 'text-label text-destructive'
+                : 'text-meta text-muted-foreground tabular-nums'
             }
           >
             {tooMany

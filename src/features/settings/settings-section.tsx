@@ -14,11 +14,11 @@ export function SettingsSection({
 }) {
   return (
     <section aria-labelledby={labelledBy} className="rounded-xl bg-card p-5">
-      <h2 id={labelledBy} className="text-lg font-bold">
+      <h2 id={labelledBy} className="text-heading">
         {title}
       </h2>
       {description ? (
-        <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+        <p className="mt-0.5 text-meta text-muted-foreground">{description}</p>
       ) : null}
       <div className="mt-4">{children}</div>
     </section>

@@ -30,7 +30,7 @@ const TAGS: Record<string, { tag: string; className?: string }> = {
   ...Object.fromEntries(
     ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].map((name) => [
       name,
-      { tag: 'p', className: 'pt-1 font-bold' },
+      { tag: 'p', className: 'pt-1 font-semibold' },
     ]),
   ),
   ul: { tag: 'ul', className: 'list-disc space-y-1 ps-5' },
@@ -39,18 +39,18 @@ const TAGS: Record<string, { tag: string; className?: string }> = {
   blockquote: { tag: 'blockquote', className: 'rounded-md bg-muted px-3 py-2' },
   code: {
     tag: 'code',
-    className: 'rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.9em]',
+    className: 'rounded-sm bg-muted px-1 py-0.5 font-mono text-meta',
   },
   pre: {
     tag: 'pre',
     className:
-      'rounded-md bg-muted px-3 py-2 font-mono text-[0.9em] break-words whitespace-pre-wrap',
+      'rounded-md bg-muted px-3 py-2 font-mono text-meta break-words whitespace-pre-wrap',
   },
-  table: { tag: 'table', className: 'w-full text-left text-sm' },
+  table: { tag: 'table', className: 'w-full text-left text-meta' },
   thead: { tag: 'thead' },
   tbody: { tag: 'tbody' },
   tr: { tag: 'tr', className: 'border-b border-border' },
-  th: { tag: 'th', className: 'p-1.5 align-top font-bold' },
+  th: { tag: 'th', className: 'p-1.5 align-top font-semibold' },
   td: { tag: 'td', className: 'p-1.5 align-top' },
 };
 
@@ -117,7 +117,7 @@ function render(node: Node, organization: string, key: number, depth: number): R
   if (name === 'a') {
     if (node.hasAttribute('data-vss-mention'))
       return (
-        <strong key={key} className="font-bold">
+        <strong key={key} className="font-semibold">
           {children}
         </strong>
       );
@@ -203,7 +203,7 @@ export function RichText({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className="flex min-h-11 items-center text-sm font-bold underline underline-offset-2"
+          className="flex min-h-11 items-center text-label underline underline-offset-2"
         >
           {expanded ? 'Show less' : 'Show more'}
         </button>

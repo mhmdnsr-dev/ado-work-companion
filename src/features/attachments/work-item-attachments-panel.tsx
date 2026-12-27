@@ -201,7 +201,7 @@ export function WorkItemAttachmentsPanel({
             {uploading ? 'Uploading…' : 'Attach file'}
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">
+        <p className="text-meta text-muted-foreground">
           Max {Math.floor(ADO_MAX_SIMPLE_ATTACHMENT_BYTES / (1024 * 1024))} MB per file.
         </p>
       </div>
@@ -219,8 +219,8 @@ export function WorkItemAttachmentsPanel({
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0 space-y-1">
-                    <p className="truncate text-sm font-medium">{attachment.name}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="truncate text-label">{attachment.name}</p>
+                    <p className="text-meta text-muted-foreground">
                       {[
                         formatBytes(attachment.size),
                         attachment.createdDate
@@ -231,7 +231,7 @@ export function WorkItemAttachmentsPanel({
                         .join(' · ')}
                     </p>
                     {attachment.comment ? (
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-meta text-muted-foreground">
                         {attachment.comment}
                       </p>
                     ) : null}
