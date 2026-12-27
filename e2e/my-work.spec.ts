@@ -154,7 +154,7 @@ test.describe('My Work', () => {
         delete store[id]!.fields[REMAINING];
       }
     });
-    await expect(page.getByText(/^Nothing left to start in this sprint/)).toBeVisible();
+    await expect(page.getByText(/^You have no open tasks in this sprint/)).toBeVisible();
     const toggle = page.getByRole('button', { name: /^Other sprints/ });
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     // Named by sprint, and no made-up "0 hours" for items without an estimate.

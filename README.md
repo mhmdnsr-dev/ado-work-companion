@@ -56,6 +56,8 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-progress-dark.png"><img src="docs/screenshots/desktop-progress-light.png" alt="Sprint progress on a computer: hours left, items and the burndown chart" width="100%"></picture>
 
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/days-off-dark.png"><img src="docs/screenshots/days-off-light.png" alt="A small calendar of the sprint with one day off from Azure DevOps and one of your own" width="250"></picture><br><b>Days off</b><br>Tap the days you're off, and see the hours you have left in the sprint.</p>
+
 ### Also included
 
 - **Works like an app.** Install it on your phone. On Android, press and hold the icon for Log time, New task, Sprint board or My Work.
