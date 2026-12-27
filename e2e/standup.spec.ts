@@ -95,7 +95,7 @@ test.describe('on a phone', () => {
     await page
       .getByRole('button', { name: /hours logged today/ })
       .click({ timeout: 20_000 });
-    await page.getByRole('button', { name: 'Standup summary' }).click();
+    await page.getByRole('button', { name: 'Standup' }).click();
     const weekday = new Intl.DateTimeFormat('en', { weekday: 'long' }).format(
       new Date(daysAgo(3)),
     );
@@ -113,7 +113,7 @@ test.describe('on a phone', () => {
     await page
       .getByRole('button', { name: /hours logged today|Hours today/ })
       .click({ timeout: 20_000 });
-    await page.getByRole('button', { name: 'Standup summary' }).click();
+    await page.getByRole('button', { name: 'Standup' }).click();
     await expect(page.getByText('Could not load your last day')).toBeVisible();
   });
 });

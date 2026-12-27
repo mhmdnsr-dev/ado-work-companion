@@ -3,7 +3,14 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { CircleCheck, FolderKanban, Megaphone, Plus, RefreshCw } from 'lucide-react';
+import {
+  CalendarRange,
+  CircleCheck,
+  FolderKanban,
+  Megaphone,
+  Plus,
+  RefreshCw,
+} from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
 import {
@@ -24,6 +31,7 @@ import { useMyWork } from '@/features/my-work/use-my-work';
 import { WorkSections } from '@/features/my-work/work-sections';
 import { TemplateSheet } from '@/features/templates';
 import { StandupSheet } from '@/features/standup';
+import { WeeklySummarySheet } from '@/features/weekly-summary';
 import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/timesheet';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
@@ -68,10 +76,12 @@ export function MyWorkView() {
 function PageHeader({
   onCreate,
   onStandup,
+  onWeek,
   hours,
 }: {
   onCreate?: () => void;
   onStandup?: () => void;
+  onWeek?: () => void;
   hours?: ReactNode;
 }) {
   return (
@@ -82,6 +92,12 @@ function PageHeader({
         <Button type="button" variant="outline" className="h-11 px-5" onClick={onStandup}>
           <Megaphone className="size-4" aria-hidden />
           Standup
+        </Button>
+      ) : null}
+      {onWeek ? (
+        <Button type="button" variant="outline" className="h-11 px-5" onClick={onWeek}>
+          <CalendarRange className="size-4" aria-hidden />
+          My week
         </Button>
       ) : null}
       {onCreate ? (
@@ -114,7 +130,7 @@ function MyWorkContent({
   const [timesheetOpen, setTimesheetOpen] = useState(launch === 'log-time');
   const selection = useSelection();
   const [templatesOpen, setTemplatesOpen] = useState(false);
-  const [standupOpen, setStandupOpen] = useState(false);
+  const [summary, setSummary] = useState<'standup' | 'week' | null>(null);
   const timesheet = useTimesheet(project);
 
   const options = useProjectOptions({
@@ -239,7 +255,8 @@ function MyWorkContent({
       <AppBarActions>{hoursButton}</AppBarActions>
       <PageHeader
         onCreate={create}
-        onStandup={() => setStandupOpen(true)}
+        onStandup={() => setSummary('standup')}
+        onWeek={() => setSummary('week')}
         hours={hoursButton}
       />
       {content}
@@ -278,20 +295,37 @@ function MyWorkContent({
           }}
           onStandup={() => {
             setTimesheetOpen(false);
-            setStandupOpen(true);
+            setSummary('standup');
+          }}
+          onWeek={() => {
+            setTimesheetOpen(false);
+            setSummary('week');
           }}
           onUpdated={refresh}
           onClose={() => setTimesheetOpen(false)}
         />
       ) : null}
 
-      {standupOpen && !loading && work ? (
+      {summary === 'standup' && !loading && work ? (
         <StandupSheet
           project={project}
           started={started ?? []}
           upNext={work.next.flatMap((group) => group.items)}
           open={data?.items ?? []}
-          onClose={() => setStandupOpen(false)}
+          onClose={() => setSummary(null)}
+        />
+      ) : null}
+
+      {summary === 'week' && !loading && work ? (
+        <WeeklySummarySheet
+          project={project}
+          open={[
+            ...work.focus,
+            ...work.next.flatMap((group) => group.items),
+            ...work.later.flatMap((group) => group.items),
+          ]}
+          stateLookup={stateLookup}
+          onClose={() => setSummary(null)}
         />
       ) : null}
 

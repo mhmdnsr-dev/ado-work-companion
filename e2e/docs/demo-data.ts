@@ -48,6 +48,8 @@ interface Demo {
   left?: number;
   /** Hours I logged today, out of `done`. */
   today?: number;
+  /** And the day before. */
+  yesterday?: number;
   priority?: number;
   sprint?: string;
   description?: string;
@@ -89,6 +91,7 @@ const DEMO: Record<number, [title: string, demo: Demo]> = {
       done: 4.5,
       left: 3.5,
       today: 2,
+      yesterday: 2.5,
       priority: 1,
       changed: 1,
       description:
@@ -112,6 +115,7 @@ const DEMO: Record<number, [title: string, demo: Demo]> = {
       done: 3,
       left: 1,
       today: 1.5,
+      yesterday: 1.5,
       priority: 1,
       changed: 2,
       comments: [[SAM, `${mention} I can still see it with 15% and 5% together.`, 4]],
@@ -138,11 +142,19 @@ const DEMO: Record<number, [title: string, demo: Demo]> = {
   ],
   2106: [
     'Remember the chosen delivery option',
-    { state: 'Resolved', parent: 2040, done: 5, left: 0, changed: 24 },
+    { state: 'Resolved', parent: 2040, done: 5, left: 0, yesterday: 1, changed: 24 },
   ],
   2107: [
     'Check codes that have expired',
-    { state: 'Closed', parent: 2041, done: 4, left: 0, today: 1, changed: 5 },
+    {
+      state: 'Closed',
+      parent: 2041,
+      done: 4,
+      left: 0,
+      today: 1,
+      yesterday: 3,
+      changed: 5,
+    },
   ],
   2108: [
     'Write tests for split deliveries',
@@ -192,16 +204,31 @@ function build(id: number, title: string, demo: Demo): MockWorkItem {
     [COMPLETED]: demo.done,
     [REMAINING]: demo.left,
   };
-  const before = {
-    ...fields,
-    'System.ChangedDate': hoursAgo(30),
-    [COMPLETED]: (demo.done ?? 0) - (demo.today ?? 0),
-  };
+  // Made last week, then a change for each day with hours. The item is the last one.
+  const { done = 0, today = 0, yesterday = 0 } = demo;
+  const history: Array<Record<string, unknown>> = [];
+  if (today || yesterday)
+    history.push({
+      ...fields,
+      'System.State': 'New',
+      'System.ChangedDate': hoursAgo(120),
+      [COMPLETED]: done - today - yesterday,
+    });
+  if (today && yesterday)
+    history.push({
+      ...fields,
+      'System.State': 'Active',
+      'System.ChangedDate': hoursAgo(24),
+      [COMPLETED]: done - today,
+    });
   return {
     id,
-    rev: demo.today ? 2 : 1,
+    rev: history.length + 1,
     fields,
-    history: demo.today ? { 1: before } : undefined,
+    history:
+      history.length > 0
+        ? Object.fromEntries(history.map((values, index) => [index + 1, values]))
+        : undefined,
     relations: [
       ...(demo.parent
         ? [{ rel: 'System.LinkTypes.Hierarchy-Reverse', url: url(demo.parent) }]
