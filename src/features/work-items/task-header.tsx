@@ -9,6 +9,7 @@ import {
   Pin,
   PinOff,
   Trash2,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -44,6 +45,7 @@ export function TaskHeader({
   story,
   adoUrl,
   onOpenItem,
+  onBack,
   onClose,
   onDelete,
 }: {
@@ -51,6 +53,8 @@ export function TaskHeader({
   story: WorkItem | null;
   adoUrl: string;
   onOpenItem: (id: number) => void;
+  /** To the item this one was opened from. Missing on the first. */
+  onBack?: () => void;
   onClose: () => void;
   onDelete: () => void;
 }) {
@@ -76,9 +80,15 @@ export function TaskHeader({
   return (
     <header className="safe-top sticky top-0 z-10 bg-tone-soft [--icon-cut:var(--tone-soft)]">
       <div className="flex min-h-13 items-center gap-0.5 px-1.5">
-        <HeaderButton label="Close work item" onClick={onClose}>
-          <ArrowLeft className="size-5.5" aria-hidden />
-        </HeaderButton>
+        {onBack ? (
+          <HeaderButton label="Back to the previous item" onClick={onBack}>
+            <ArrowLeft className="size-5.5" aria-hidden />
+          </HeaderButton>
+        ) : (
+          <HeaderButton label="Close work item" onClick={onClose}>
+            <X className="size-5.5" aria-hidden />
+          </HeaderButton>
+        )}
         {story ? (
           <button
             type="button"
@@ -129,6 +139,11 @@ export function TaskHeader({
             >
               <Copy aria-hidden /> Copy link
             </DropdownMenuItem>
+            {onBack ? (
+              <DropdownMenuItem className="min-h-11" onSelect={onClose}>
+                <X aria-hidden /> Close all items
+              </DropdownMenuItem>
+            ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"
