@@ -96,7 +96,7 @@ export function LogTimeForm({
         {warning ? (
           <div
             role="status"
-            className="flex items-start gap-2.5 rounded-xl border-2 border-warning bg-card px-3.5 py-2.5 text-foreground"
+            className="flex items-start gap-2.5 rounded-xl bg-card px-4 py-3 text-foreground"
           >
             <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
             <div className="min-w-0">
@@ -143,8 +143,8 @@ export function LogTimeForm({
       }}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <label className="flex h-14 cursor-text items-center gap-1.5 rounded-xl border-2 border-input bg-card px-3 text-heading text-foreground transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive">
-          <PencilLine className="size-4 shrink-0 text-action" aria-hidden />
+        <label className="flex h-14 cursor-text items-center gap-2 rounded-xl border-2 border-input bg-card px-4 text-heading text-foreground transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive">
+          <PencilLine className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <input
             inputMode="decimal"
             autoComplete="off"
@@ -156,7 +156,7 @@ export function LogTimeForm({
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onFocus={(event) => event.target.select()}
-            className="field-sizing-content h-12 max-w-24 min-w-6 bg-transparent text-title tabular-nums outline-none"
+            className="field-sizing-content h-12 max-w-24 min-w-[1ch] bg-transparent text-title tabular-nums outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
           />
           h
         </label>
