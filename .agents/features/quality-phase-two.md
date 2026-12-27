@@ -17,6 +17,7 @@ A second, deeper check of security, speed, accessibility and SEO, one pull reque
 - **The Inbox mark waits for the open screen** (`useSettled`), and comments are read again only for an item with a new revision. All 25 at once: a limit of 6 made the Inbox itself a second slower.
 - **`/sprint` counts 339 KB instead of 291** because its code now comes with the page, not after it. The total is the same (489 KB, 491 before).
 - **Sheets learn about unsaved text in a layout effect.** With an ordinary effect, Back right after typing on a busy phone closed the sheet without asking.
+- **Spacing stops growing with the text on narrow screens** (`--spacing` in `globals.css`), instead of a fix per screen. At 150% text the paddings took the words' room: Sprint › Progress and Settings lost their right edge.
 
 ## Plan
 
@@ -40,3 +41,9 @@ A second, deeper check of security, speed, accessibility and SEO, one pull reque
 
 - 2026-12-27: Checked, planned, and step 1 built (#152).
 - 2026-12-27: Step 2 built. Same measurement: the board is ready in 1.5 s and 4 rounds (2.1 s on the first visit), from 2.5 s and 8 rounds.
+- 2026-12-27: Step 2 merged (#153). Step 3 built: every screen and 8 sheets checked at 150% and 200% text.
+  - Before, at 360px: 200% text made the home page 483px wide and cut 163px off Sprint › Progress; 150% cut 36px off Progress and shortened the tab names. After: nothing cut or scrolling sideways at 150%, 200%, or 200% on a 320px screen.
+  - At normal text size, 10 pages at 360px and 1280px are pixel for pixel the same as before.
+  - `npm run verify` passes (343 unit tests), e2e 228 of 228. `e2e/large-text.spec.ts` fails on the old version.
+  - Not tested: a real phone with its text size raised, and a screen reader.
+  - Seen once: three pages without styles in one test run. Not seen again in 28 more runs, cause unknown.

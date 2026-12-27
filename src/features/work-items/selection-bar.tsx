@@ -42,7 +42,7 @@ export function SelectionBar({
         role="region"
         aria-label="Selected items"
         data-selection-bar
-        className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-[1.75rem] bg-sidebar p-[5px] text-sidebar-foreground shadow-lg [--icon-cut:var(--sidebar)] md:left-[calc(16rem+0.75rem)]"
+        className="fixed inset-x-3 bottom-[calc(--spacing(3)+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-[1.75rem] bg-sidebar p-[5px] text-sidebar-foreground shadow-lg [--icon-cut:var(--sidebar)] md:left-[--spacing(67)]"
       >
         <button
           type="button"
@@ -52,7 +52,7 @@ export function SelectionBar({
         >
           <X className="size-5" aria-hidden />
         </button>
-        <p role="status" className="flex min-w-0 flex-1 flex-col items-center text-micro">
+        <p role="status" className="bar-text flex min-w-0 flex-1 flex-col items-center">
           <span className="text-heading tabular-nums">{selected.length}</span> selected
         </p>
         {ACTIONS.map(({ kind: action, label, Icon }) => (
@@ -61,7 +61,7 @@ export function SelectionBar({
             type="button"
             disabled={none}
             onClick={() => setKind(action)}
-            className="flex h-full min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] px-1 text-micro transition-colors hover:bg-sidebar-accent focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar disabled:pointer-events-none disabled:opacity-50"
+            className="bar-text flex h-full min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] px-1 transition-colors hover:bg-sidebar-accent focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar disabled:pointer-events-none disabled:opacity-50"
           >
             <Icon className="size-[21px]" aria-hidden />
             {label}

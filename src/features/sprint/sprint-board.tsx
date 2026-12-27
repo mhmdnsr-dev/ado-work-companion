@@ -132,7 +132,7 @@ export function SprintBoardView({
         <Button
           type="button"
           variant="outline"
-          className="h-12 w-full md:w-auto md:self-center md:px-6"
+          className="h-auto min-h-12 w-full py-2 whitespace-normal md:w-auto md:self-center md:px-6"
           onClick={() => setTemplates(true)}
         >
           <ListChecks className="size-4.5" aria-hidden />

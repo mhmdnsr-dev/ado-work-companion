@@ -94,7 +94,7 @@ function QueriesViewContent({
       <h1 className="hidden text-title md:block">Queries</h1>
 
       {/* Phones show the library or the open query; lg shows both side by side. */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(16rem,22rem)_minmax(0,1fr)] lg:items-start lg:gap-6">
         <QueryLibrary
           library={library}
           selectedId={selectedId}

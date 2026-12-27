@@ -44,14 +44,14 @@ export function EntryRow({
         onClick={onOpen}
         className="flex w-full flex-col gap-1.5 px-4 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
-        <span className="flex w-full items-center gap-2.5">
+        <span className="flex w-full flex-wrap items-center gap-x-2.5">
           <span aria-hidden className="relative shrink-0">
             <PersonAvatar name={person} />
             {fresh ? (
               <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-card bg-alert" />
             ) : null}
           </span>
-          <span className="min-w-0 flex-1 truncate text-label">
+          <span className="min-w-[5rem] flex-1 truncate text-label">
             {fresh ? <span className="sr-only">New. </span> : null}
             {person || label}
           </span>

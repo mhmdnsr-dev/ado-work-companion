@@ -263,6 +263,10 @@
    * Type (DESIGN.md): eight styles, three weights (400, 600, 800). A style sets
    * size, line height and weight together. ESLint rejects any other size.
    */
+  /* Space and icons grow with someone's text size, but on a narrow screen they
+     stop soon after 4px a step, so the room goes to the words. */
+  --spacing: min(0.25rem, max(4px, 1.25vw));
+
   --text-display: 2.5rem;
   --text-display--line-height: 2.75rem;
   --text-display--font-weight: 800;
@@ -307,12 +311,12 @@
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
     /* Keeps what has the focus clear of the app bar and the tab bar. */
-    scroll-padding-block: calc(4.5rem + env(safe-area-inset-top))
-      calc(6rem + env(safe-area-inset-bottom));
+    scroll-padding-block: calc(--spacing(18) + env(safe-area-inset-top))
+      calc(--spacing(24) + env(safe-area-inset-bottom));
   }
 
   body {
-    @apply overscroll-y-none bg-background text-foreground antialiased;
+    @apply overscroll-y-none bg-background break-words text-foreground antialiased;
     /* Keeps content clear of iOS home indicator / Android nav bar when installed. */
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -399,6 +403,19 @@
   /* Buttons in the app bar stop growing with it. */
   .app-bar-text {
     font-size: min(var(--text-label), 4.2vw);
+  }
+
+  /* Names under icons in the bars at the bottom: whole and smaller beats cut off. */
+  .bar-text {
+    font-size: min(var(--text-micro), 3.5vw);
+    font-weight: var(--text-micro--font-weight);
+    line-height: 1.33;
+  }
+
+  /* "In progress" over a third of a phone screen, without splitting the word. */
+  .column-text {
+    display: block;
+    font-size: min(var(--text-micro), 4.6vw);
   }
 
   /* The app bar's title stops growing at 125% text on a 360px phone, so it isn't cut. */

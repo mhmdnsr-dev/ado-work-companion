@@ -18,7 +18,7 @@ export function MobileBottomNav({ newMentions }: { newMentions: number }) {
   return (
     <nav
       aria-label="Primary"
-      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-[1.75rem] bg-sidebar p-[5px] text-sidebar-foreground shadow-lg md:hidden [body:has([data-selection-bar])_&]:hidden"
+      className="fixed inset-x-3 bottom-[calc(--spacing(3)+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-[1.75rem] bg-sidebar p-[5px] text-sidebar-foreground shadow-lg md:hidden [body:has([data-selection-bar])_&]:hidden"
     >
       {TAB_ITEMS.map((item, index) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -43,7 +43,7 @@ export function MobileBottomNav({ newMentions }: { newMentions: number }) {
                   : undefined
               }
               className={cn(
-                'relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] text-micro transition-colors duration-(--duration-moderate) ease-(--ease-standard) focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar',
+                'bar-text relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] transition-colors duration-(--duration-moderate) ease-(--ease-standard) focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar',
                 active
                   ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'
                   : '[--icon-cut:var(--sidebar)] active:bg-sidebar-accent',
@@ -54,7 +54,7 @@ export function MobileBottomNav({ newMentions }: { newMentions: number }) {
               {item.id === 'inbox' && newMentions > 0 ? (
                 <span
                   aria-hidden
-                  className="absolute top-1 right-[calc(50%-1.375rem)] grid h-4.5 min-w-4.5 place-items-center rounded-full bg-alert px-1 text-micro text-alert-foreground tabular-nums"
+                  className="bar-text absolute top-1 right-1/2 -me-5.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-alert px-1 text-alert-foreground tabular-nums"
                 >
                   {newMentions > 9 ? '9+' : newMentions}
                 </span>

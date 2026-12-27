@@ -21,7 +21,7 @@ export function SettingsSection({
         <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-accent text-action">
           <Icon className="size-5" aria-hidden />
         </span>
-        <h2 id={labelledBy} className="text-heading">
+        <h2 id={labelledBy} className="min-w-0 text-heading break-words">
           {title}
         </h2>
       </div>

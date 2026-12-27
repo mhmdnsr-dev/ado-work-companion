@@ -34,7 +34,7 @@ function DailyTarget() {
   const step = (delta: number) => setTarget(Math.min(24, Math.max(0.5, target + delta)));
   return (
     <div>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 className="font-semibold">Daily target</h3>
         <div className="flex items-center gap-1">
           <Button
@@ -50,7 +50,7 @@ function DailyTarget() {
           </Button>
           <output
             aria-live="polite"
-            className="w-16 text-center font-semibold tabular-nums"
+            className="min-w-16 text-center font-semibold tabular-nums"
           >
             {loading ? '–' : target} h
           </output>

@@ -78,7 +78,7 @@ export function InboxView() {
         <div
           role="group"
           aria-label="Show"
-          className="flex rounded-full bg-secondary p-0.5"
+          className="flex flex-wrap rounded-[1.75rem] bg-secondary p-0.5"
         >
           {TABS.map((tab) => (
             <button

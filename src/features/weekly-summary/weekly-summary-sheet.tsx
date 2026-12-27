@@ -65,7 +65,7 @@ export function WeeklySummarySheet({
       <div
         role="group"
         aria-label="Week"
-        className="mb-4 flex w-fit rounded-full bg-secondary p-0.5"
+        className="mb-4 flex w-fit flex-wrap rounded-[1.75rem] bg-secondary p-0.5"
       >
         {WEEKS.map((label, index) => (
           <button
