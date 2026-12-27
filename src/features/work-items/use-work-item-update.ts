@@ -110,8 +110,11 @@ export function useWorkItemUpdate({
     operations: JsonPatchOperation[],
     saved: WorkItem,
     done: string,
+    onUndone?: () => void,
   ) {
-    if (await toastWhile('Undoing…', patch(key, operations, saved))) toast.success(done);
+    if (!(await toastWhile('Undoing…', patch(key, operations, saved)))) return;
+    toast.success(done);
+    onUndone?.();
   }
 
   async function changeState(next: string, base: WorkItem = item): Promise<boolean> {
@@ -149,7 +152,11 @@ export function useWorkItemUpdate({
     return true;
   }
 
-  async function logWork(plan: LogWorkPlan, amount: number): Promise<boolean> {
+  async function logWork(
+    plan: LogWorkPlan,
+    amount: number,
+    onUndone?: () => void,
+  ): Promise<boolean> {
     const before = item;
     if (id == null) return false;
     const change: NewOfflineChange = {
@@ -182,6 +189,7 @@ export function useWorkItemUpdate({
           buildUndoLogPatches(before, saved),
           saved,
           'Logged hours removed',
+          onUndone,
         ),
     };
     // Nothing left on open work: closing it is usually the next tap.

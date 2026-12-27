@@ -11,7 +11,6 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | Idea                                                  | Size | Impact | Summary                                                         |
 | ----------------------------------------------------- | ---- | ------ | --------------------------------------------------------------- |
 | [Pull requests on a task](pull-requests-on-a-task.md) | M    | high   | Review and build status on the task screen                      |
-| [Task timer](task-timer.md)                           | M    | high   | Start and stop on a task, then check and log the hours          |
 | [Copy a branch name](copy-branch-name.md)             | S    | medium | From a task’s number and title, in your own pattern             |
 | [AI chat assistant](ai-chat-assistant.md)             | L    | high   | Ask about your work in plain language, and confirm every change |
 

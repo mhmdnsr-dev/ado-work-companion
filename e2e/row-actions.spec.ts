@@ -80,6 +80,7 @@ test.describe('row quick actions', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByRole('menuitem')).toHaveText([
       'Log time',
+      'Start timer',
       'Move to',
       'Comment',
       'Follow',
@@ -87,6 +88,8 @@ test.describe('row quick actions', () => {
     await expect(page.getByRole('menuitem', { name: 'Log time' })).toBeFocused();
     await page.keyboard.press('ArrowDown');
     // The menu moves focus a tick after the key press.
+    await expect(page.getByRole('menuitem', { name: 'Start timer' })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
     await expect(page.getByRole('menuitem', { name: 'Move to' })).toBeFocused();
     await page.keyboard.press('Enter');
     await page

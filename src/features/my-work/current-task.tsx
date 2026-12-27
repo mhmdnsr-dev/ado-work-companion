@@ -1,12 +1,13 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Play, Square } from 'lucide-react';
 
 import {
   changeSummary,
   fieldNumber,
   remainingHours,
   fieldString,
+  formatElapsed,
   workItemStateCategory,
   type WorkItemStateLookup,
 } from '@core/domain';
@@ -15,6 +16,7 @@ import { ClockIcon, CommentIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { TaskRowActions } from '@/features/my-work/task-row';
 import { WaitingMark } from '@/features/offline/waiting-changes';
+import { useElapsed, useTaskTimers } from '@/features/timer/use-task-timers';
 import { ChangedMark } from '@/features/work-items/changed-since';
 import { HoursMeter } from '@/features/work-items/hours-meter';
 import { Nudge } from '@/features/work-items/nudge';
@@ -46,6 +48,10 @@ export function CurrentTask({
   const remaining = remainingHours(item);
   const comments = fieldNumber(item, 'System.CommentCount') ?? 0;
   const logsHours = hasHourFields(item);
+  const timers = useTaskTimers();
+  const timer = timers.timerOf(id);
+  const running = timer != null && timer.startedAt !== null;
+  const elapsed = formatElapsed(useElapsed(timer));
   const news = changeSummary(changed.get(id) ?? []);
 
   return (
@@ -62,7 +68,7 @@ export function CurrentTask({
         <ChangedMark text={news} />
       </button>
 
-      <div className="flex min-h-11 items-center gap-2">
+      <div className="flex min-h-11 flex-wrap items-center gap-2">
         <TypeGlyph type={type} />
         <button
           type="button"
@@ -77,19 +83,34 @@ export function CurrentTask({
           <span className="truncate">{state}</span>
           <ChevronDown className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
         </button>
+        {/* Drops to its own line before a long state would be cut. */}
         {!logsHours ? null : (
-          <p className="ms-auto shrink-0 text-meta text-muted-foreground">
-            {remaining == null ? (
-              noHoursText(item)
-            ) : (
-              <>
-                <span className="text-heading text-foreground tabular-nums">
-                  {formatHours(remaining)}
-                </span>{' '}
-                h left
-              </>
-            )}
-          </p>
+          <div className="ms-auto flex shrink-0 items-center gap-2">
+            <p className="shrink-0 text-meta text-muted-foreground">
+              {remaining == null ? (
+                noHoursText(item)
+              ) : (
+                <>
+                  <span className="text-heading text-foreground tabular-nums">
+                    {formatHours(remaining)}
+                  </span>{' '}
+                  h left
+                </>
+              )}
+            </p>
+            {!running ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                onClick={() => timers.start(id)}
+                aria-label={timer ? 'Continue timer' : 'Start timer'}
+                className="size-11 shrink-0 bg-accent text-action hover:bg-accent/80 hover:text-action"
+              >
+                <Play className="size-4 fill-current" aria-hidden />
+              </Button>
+            ) : null}
+          </div>
         )}
       </div>
 
@@ -106,7 +127,20 @@ export function CurrentTask({
       />
 
       <div className="flex flex-wrap gap-2">
-        {logsHours ? (
+        {running ? (
+          <Button
+            type="button"
+            aria-label={`Stop timer, ${elapsed}`}
+            onClick={() => {
+              // The hours are filled in there, to check and log.
+              if (timers.stop(id)) onLogTime(id);
+            }}
+            className="h-12 flex-1 px-3 tabular-nums"
+          >
+            <Square className="size-4 fill-current" aria-hidden />
+            {elapsed}
+          </Button>
+        ) : logsHours ? (
           <Button
             type="button"
             onClick={() => onLogTime(id)}

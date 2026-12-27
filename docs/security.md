@@ -29,12 +29,13 @@ Browser                         Next.js API                      Azure DevOps
    |  clear localStorage + DELETE   |  clear cookie                   |
 ```
 
-| Data                                                                      | Where                                 | Readable by JS? |
-| ------------------------------------------------------------------------- | ------------------------------------- | --------------- |
-| Organization, project, API version, theme, PAT cookie lifetime preference | `localStorage`                        | Yes             |
-| PAT                                                                       | HttpOnly cookie `ado_pat` (encrypted) | **No**          |
-| Your work, to read offline (off by default, see below)                    | IndexedDB                             | Yes             |
-| Connection health (UI banner)                                             | `localStorage`                        | Yes             |
+| Data                                                                        | Where                                 | Readable by JS? |
+| --------------------------------------------------------------------------- | ------------------------------------- | --------------- |
+| Organization, project, API version, theme, PAT cookie lifetime preference   | `localStorage`                        | Yes             |
+| PAT                                                                         | HttpOnly cookie `ado_pat` (encrypted) | **No**          |
+| Your work, to read offline (off by default, see below)                      | IndexedDB                             | Yes             |
+| Timers: organization, project, task number and times, never the task's text | `localStorage`                        | Yes             |
+| Connection health (UI banner)                                               | `localStorage`                        | Yes             |
 
 ## PAT cookie lifetime
 
