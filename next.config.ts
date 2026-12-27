@@ -9,9 +9,10 @@ import { LEGACY_ROUTES } from './src/core/constants/navigation';
  * The PAT is forwarded from the browser to our own Route Handler proxy and must
  * never be cached, logged by an intermediary, or leaked through a referrer.
  *
- * CSP notes: Next.js App Router + next-themes + PWA need 'unsafe-inline' for
- * styles (and scripts in practice without a nonce pipeline). Tighten further
- * when adopting nonces.
+ * CSP notes: Next.js, next-themes and Radix need 'unsafe-inline' for styles. For
+ * scripts it is only the fallback here: `scripts/lock-inline-scripts.mjs` puts a
+ * stricter rule in every page, with the hashes of that page's own scripts.
+ * React needs 'unsafe-eval' in development only.
  *
  * Cloudflare serves static files without running Next.js, so `public/_headers`
  * repeats these headers. Keep the two in sync.
@@ -25,7 +26,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "connect-src 'self'",

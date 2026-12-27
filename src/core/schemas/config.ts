@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '../zod';
 
 import { ADO_API } from '../constants/api';
 import { DEFAULT_PAT_COOKIE_LIFETIME } from '../constants/pat-cookie';

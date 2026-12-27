@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "next dev --turbopack",
     "dev:local": "ADO_DEV_SIGN_IN=1 next dev --turbopack --hostname 127.0.0.1",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node scripts/lock-inline-scripts.mjs",
     "start": "next start",
     "docs:screenshots": "playwright test --config playwright.docs.config.ts",
     "brand:build": "node scripts/build-brand.mjs",
