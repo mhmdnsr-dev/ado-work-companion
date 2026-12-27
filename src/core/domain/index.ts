@@ -268,3 +268,17 @@ export {
   OFFLINE_DAYS,
   type OfflineEntry,
 } from './offline-data';
+export {
+  addToQueue,
+  sendAnyway,
+  type CommentAttempt,
+  type NewOfflineChange,
+  type OfflineChange,
+  type SaveAttempt,
+} from './offline-queue';
+export {
+  sendQueue,
+  type OfflineQueueApi,
+  type OfflineQueueStore,
+  type SendResult,
+} from './offline-sender';

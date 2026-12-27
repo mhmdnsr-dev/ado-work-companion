@@ -48,11 +48,12 @@ export function KeepOfflineOffer() {
     >
       <div className="space-y-1">
         <h2 id="keep-offline-offer" className="text-item">
-          Read your work without a connection?
+          Work without a connection?
         </h2>
         <p className="text-meta text-muted-foreground">
-          Keeps your tasks, comments and sprint on this device for up to {OFFLINE_DAYS}{' '}
-          days. Check that your company allows it.
+          Read your tasks, log time, change states and comment. It is sent when you’re
+          back. Your work stays on this device for up to {OFFLINE_DAYS} days, so check
+          that your company allows it.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

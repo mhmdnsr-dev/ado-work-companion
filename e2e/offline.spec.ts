@@ -26,9 +26,7 @@ const savedCopy = (page: Page) =>
   page.evaluate(
     () =>
       new Promise<string>((resolve) => {
-        const request = indexedDB.open('ado-work-companion', 1);
-        request.onupgradeneeded = () =>
-          request.result.createObjectStore('work', { keyPath: 'hash' });
+        const request = indexedDB.open('ado-work-companion');
         request.onsuccess = () => {
           const all = request.result.transaction('work').objectStore('work').getAll();
           all.onsuccess = () => {

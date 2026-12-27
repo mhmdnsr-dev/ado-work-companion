@@ -32,3 +32,15 @@ export function commentsQuery({ api, organization, project }: Scope, id: number)
     },
   });
 }
+
+/** The states a work item type can be in, in workflow order. */
+export function typeStatesQuery({ api, organization, project }: Scope, type: string) {
+  return queryOptions({
+    queryKey: adoQueryKeys.workItems.meta.states(organization, project, type),
+    enabled: Boolean(api && type),
+    queryFn: async ({ signal }) => {
+      if (!api) throw new Error('Connection is not ready.');
+      return api.listWorkItemTypeStates({ project, type, signal });
+    },
+  });
+}

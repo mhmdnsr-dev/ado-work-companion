@@ -3,16 +3,23 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { fieldString } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { useMyWork } from '@/features/my-work/use-my-work';
-import { commentsQuery, workItemQuery } from '@/features/work-items/item-queries';
+import {
+  commentsQuery,
+  typeStatesQuery,
+  workItemQuery,
+} from '@/features/work-items/item-queries';
 import { useKeepOffline, useOnline } from '@/hooks';
 import { mapLimited } from '@/lib/map-limited';
 import { keepWork } from '@/lib/offline-work';
 
 const MAX_TASKS = 25;
 const AT_ONCE = 2;
+const DAY_MS = 24 * 60 * 60_000;
+const WORK_ITEM_TYPE = 'System.WorkItemType';
 
 /** Keeps my work on this device, when I turned that on in Settings. */
 export function WorkKeeper() {
@@ -60,6 +67,9 @@ function TaskLoader({
         [...tasks, ...parents].map((item) => [item.id ?? 0, item]),
       ).values(),
     ];
+    // The choices for "Move to".
+    for (const type of new Set(tasks.map((task) => fieldString(task, WORK_ITEM_TYPE))))
+      void client.prefetchQuery({ ...typeStatesQuery(scope, type), staleTime: DAY_MS });
     void mapLimited(items, AT_ONCE, async ({ id, rev }) => {
       if (stopped || !id) return;
       const item = workItemQuery(scope, id);

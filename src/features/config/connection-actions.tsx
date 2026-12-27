@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Loader2, PlugZap, RotateCcw, Save } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { UnsentDialog } from '@/features/offline/unsent-dialog';
+import { useOfflineQueue } from '@/features/offline/use-offline-queue';
 import type { ConnectionForm } from '@/features/config/use-connection-form';
 
 /** Settings: check it, save it, or forget it. */
@@ -46,15 +49,31 @@ export function ConnectionActions({
 
 /** Rare and destructive, so it's quiet. */
 export function ResetButton({ connection }: { connection: ConnectionForm }) {
+  const { changes } = useOfflineQueue();
+  const [confirm, setConfirm] = useState(false);
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      className="h-11 w-full gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
-      onClick={() => void connection.onReset()}
-    >
-      <RotateCcw className="size-4" />
-      Reset
-    </Button>
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        className="h-11 w-full gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        onClick={() => {
+          if (changes.length > 0) setConfirm(true);
+          else void connection.onReset();
+        }}
+      >
+        <RotateCcw className="size-4" />
+        Reset
+      </Button>
+      <UnsentDialog
+        open={confirm}
+        count={changes.length}
+        onOpenChange={setConfirm}
+        onConfirm={() => {
+          setConfirm(false);
+          void connection.onReset();
+        }}
+      />
+    </>
   );
 }

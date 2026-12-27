@@ -122,7 +122,9 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **One quiet line**, "Offline. Last updated 10:42", at the top of the page and in the task. The time is that of the oldest list or task on screen. No banner colour: nothing is wrong with the person's work.
 - **Never pretend.** Data that isn't there says "You're offline", not a spinner without end and not "Nothing assigned to you". A lost connection never leads to setup.
 - **Keeping work on the device is off by default** and lives in Settings › Offline. My Work offers it once, and only after a connection was lost.
-- Changes still need a connection. They say so, and typed text stays.
+- **Hours, states and comments can wait.** With the setting on, they say "Waiting to be sent" on the row and in the task, can be cancelled, and go out in order when the connection returns and the app is open. The numbers on screen stay as last loaded; the waiting change is listed beside them.
+- **Ask only when it matters**, and show both values: someone moved the state, the hours left changed under a typed "still left", or a comment may be there already. The choices look equal, because only the person knows which is right.
+- Everything else (new items, details, files, changing several) still needs a connection. It says so, and typed text stays.
 
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
 
