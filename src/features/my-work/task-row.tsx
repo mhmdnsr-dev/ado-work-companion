@@ -1,6 +1,6 @@
 'use client';
 
-import { Ellipsis } from 'lucide-react';
+import { Ellipsis, Timer } from 'lucide-react';
 
 import {
   changeSummary,
@@ -17,6 +17,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useTaskTimers } from '@/features/timer/use-task-timers';
 import { SwipeRow, type SwipeAction } from '@/features/work-items/swipe-row';
 import { useFollow } from '@/features/work-items/use-follow';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
@@ -84,6 +85,16 @@ export function TaskRow({
       if (!saving) followFromMenu(!following);
     },
   };
+  const timers = useTaskTimers();
+  const running = (timers.timerOf(id)?.startedAt ?? null) !== null;
+  const time: SwipeAction = {
+    label: running ? 'Stop timer' : 'Start timer',
+    icon: Timer,
+    run: () => {
+      if (!running) return timers.start(id);
+      if (timers.stop(id)) onLogTime(id);
+    },
+  };
   const logsHours = hasHourFields(item);
 
   if (selection.active)
@@ -127,18 +138,19 @@ export function TaskRow({
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-48">
-            {(logsHours ? [log, move, comment, follow] : [move, comment, follow]).map(
-              ({ label, icon: Icon, run }) => (
-                <DropdownMenuItem
-                  key={label}
-                  className="min-h-12 gap-3 px-3 text-item [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
-                  onSelect={run}
-                >
-                  <Icon className="size-5 text-action" />
-                  {label}
-                </DropdownMenuItem>
-              ),
-            )}
+            {(logsHours
+              ? [log, time, move, comment, follow]
+              : [move, comment, follow]
+            ).map(({ label, icon: Icon, run }) => (
+              <DropdownMenuItem
+                key={label}
+                className="min-h-12 gap-3 px-3 text-item [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
+                onSelect={run}
+              >
+                <Icon className="size-5 text-action" />
+                {label}
+              </DropdownMenuItem>
+            ))}
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

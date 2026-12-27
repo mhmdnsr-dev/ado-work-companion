@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Loader2, PencilLine, TriangleAlert } from 'lucide-react';
+import { toast } from 'sonner';
 
 import {
   buildWorkItemStateLookup,
@@ -9,17 +10,20 @@ import {
   fieldString,
   parseHoursInput,
   planLogWork,
+  timerHours,
   workItemStateCategory,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { RunningTimer, StartTimer, StoppedTimer } from '@/features/timer/timer-controls';
+import { useTaskTimers } from '@/features/timer/use-task-timers';
 import { HoursSlider, SLIDER_MAX } from '@/features/work-items/hours-slider';
 import { useTypeStates } from '@/features/work-items/use-type-states';
 import { useWorkItemUpdate } from '@/features/work-items/use-work-item-update';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
-/** Drag or type the hours, see the effect, save once. */
+/** Drag or type the hours, or time them. See the effect, save once. */
 export function LogTimeForm({
   item,
   project,
@@ -32,7 +36,13 @@ export function LogTimeForm({
   /** After a successful save. */
   onSaved?: () => void;
 }) {
-  const [draft, setDraft] = useState('1');
+  const timers = useTaskTimers();
+  const timer = timers.timerOf(item.id!);
+  const running = timer != null && timer.startedAt !== null;
+  // Null until the person chooses: the timer's hours, else 1.
+  const [chosen, setDraft] = useState<string | null>(null);
+  const timed = timer ? timerHours(timer.banked) : 1;
+  const draft = chosen ?? (timed === null ? '' : formatHours(timed));
   const [leftDraft, setLeftDraft] = useState('');
   const type = fieldString(item, 'System.WorkItemType');
   const statesQuery = useTypeStates(project, type);
@@ -133,49 +143,91 @@ export function LogTimeForm({
       className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault();
-        if (!plan || !canLog || pending) return;
-        void logWork(plan, amount).then((saved) => {
+        if (!plan || !canLog || pending || running) return;
+        let logged: ReturnType<typeof timers.takeStopped> = null;
+        void logWork(plan, amount, () => {
+          if (logged) timers.restore(logged);
+        }).then((saved) => {
           if (!saved) return;
-          setDraft('1');
+          logged = timers.takeStopped(item.id!);
+          setDraft(null);
           setLeftDraft('');
           onSaved?.();
         });
       }}
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <label className="flex h-14 cursor-text items-center gap-2 rounded-xl border-2 border-input bg-card px-4 text-heading text-foreground transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive">
-          <PencilLine className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          <input
-            inputMode="decimal"
-            autoComplete="off"
-            // Narrow where browsers can't size the field to its text.
-            size={Math.max(1, draft.length)}
-            aria-label="Hours to log"
-            aria-invalid={input.kind === 'invalid'}
-            aria-describedby="log-time-effect"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onFocus={(event) => event.target.select()}
-            className="field-sizing-content h-12 max-w-24 min-w-[1ch] bg-transparent text-title tabular-nums outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+      {running ? (
+        <RunningTimer
+          timer={timer}
+          onStop={() => {
+            timers.stop(item.id!);
+            setDraft(null);
+          }}
+        />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <label className="flex h-14 cursor-text items-center gap-2 rounded-xl border-2 border-input bg-card px-4 text-heading text-foreground transition-colors focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 has-aria-invalid:border-destructive">
+              <PencilLine className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <input
+                inputMode="decimal"
+                autoComplete="off"
+                // Narrow where browsers can't size the field to its text.
+                size={Math.max(1, draft.length)}
+                aria-label="Hours to log"
+                placeholder="0"
+                aria-invalid={input.kind === 'invalid'}
+                aria-describedby="log-time-effect"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                onFocus={(event) => event.target.select()}
+                className="field-sizing-content h-12 max-w-24 min-w-[1ch] bg-transparent text-title tabular-nums outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
+              />
+              h
+            </label>
+            <p
+              id="log-time-effect"
+              aria-live="polite"
+              className="min-w-0 flex-1 basis-12 text-meta"
+            >
+              {effect}
+            </p>
+            <Button
+              type="submit"
+              className="ms-auto h-12 px-5"
+              aria-label={
+                plan
+                  ? `Log ${formatHours(amount)} hour${amount === 1 ? '' : 's'}`
+                  : undefined
+              }
+              disabled={!canLog || pending != null}
+            >
+              {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
+              {plan ? `Log ${formatHours(amount)} h` : 'Log time'}
+            </Button>
+          </div>
+          <HoursSlider
+            hours={amount}
+            onChange={(hours) => setDraft(formatHours(hours))}
           />
-          h
-        </label>
-        <p id="log-time-effect" aria-live="polite" className="min-w-0 text-meta">
-          {effect}
-        </p>
-        <Button
-          type="submit"
-          className="ms-auto h-12 px-5"
-          disabled={!canLog || pending != null}
-        >
-          {pending ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
-          {plan
-            ? `Log ${formatHours(amount)} hour${amount === 1 ? '' : 's'}`
-            : 'Log time'}
-        </Button>
-      </div>
-      <HoursSlider hours={amount} onChange={(hours) => setDraft(formatHours(hours))} />
-      {extras}
+          {extras}
+          {timer ? (
+            <StoppedTimer
+              timer={timer}
+              onContinue={() => timers.start(item.id!)}
+              onDiscard={() => {
+                timers.remove(item.id!);
+                setDraft(null);
+                toast('Timer discarded', {
+                  action: { label: 'Undo', onClick: () => timers.restore(timer) },
+                });
+              }}
+            />
+          ) : closed ? null : (
+            <StartTimer onStart={() => timers.start(item.id!)} />
+          )}
+        </>
+      )}
     </form>
   );
 }

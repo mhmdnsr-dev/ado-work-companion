@@ -22,6 +22,7 @@ export const STORAGE_KEYS = {
   SEEN_ITEMS: 'ado.seenItems',
   DAILY_TARGET: 'ado.dailyTarget',
   WORK_DAYS: 'ado.workDays',
+  TIMERS: 'ado.timers',
   KEEP_OFFLINE: 'ado.keepOffline',
   OFFLINE_OFFER: 'ado.offlineOffer',
   TASK_TEMPLATES: 'ado.taskTemplates',

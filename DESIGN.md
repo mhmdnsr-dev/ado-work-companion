@@ -89,6 +89,11 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
   - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
   - **Log time**: a slider or typing, with the effect shown before saving. Over-runs are explained, not blocked.
+- **Timer** (`src/features/timer`, `task-timer.ts`): start it on a task's card, in its row menu or in Log time; Stop fills in the hours, to the nearest quarter, and nothing is saved without a tap on Log.
+  - One runs at a time. Starting another stops it, and it keeps its time until that is logged or discarded. A break is Stop, then Continue, so there is no Pause.
+  - While it runs, Stop takes the place of Log time on the card, and of the hours in the form, so time is never counted twice. `TimerLine` shows it on every page, with any time not logged yet.
+  - It never moves the task's state, because workflows differ. Under a minute isn't kept. Over 10 hours was probably forgotten, so the hours stay empty and it asks.
+  - The device keeps the start time and the task's number, never its text. Undo after logging brings the time back.
 - **Follow** (`useFollow`, `FollowButton`) is Azure DevOps' own follow, so the website shows it too and emails come with it; the toast says so. It's a labelled button on every task screen and an entry in the row menu. **Pin** is different: it keeps an item on this phone and tells nobody.
 - **Undo** is on every quick save (`useWorkItemUpdate`).
 
