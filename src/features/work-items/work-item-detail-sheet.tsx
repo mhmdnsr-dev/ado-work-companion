@@ -21,6 +21,7 @@ import { workItemQuery } from '@/features/work-items/item-queries';
 import { TaskScreen } from '@/features/work-items/task-screen';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { useOpenItem } from '@/hooks';
+import { useBackLayer } from '@/hooks/use-back-layer';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 
 function useWorkItem(id: number, project: string) {
@@ -54,14 +55,17 @@ export function WorkItemDetailSheet({
   const id = workItemId ?? 0;
   const [dirty, setDirty] = useState(false);
   /** What to do once the person agrees to drop their edits. */
-  const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
+  const [leaving, setLeaving] = useState<{ id: number; go: () => void } | null>(null);
 
   /** Close, back, Escape, a click outside and another item all ask before dropping edits. */
   function leave(go: () => void) {
-    if (dirty) setLeaving({ go });
+    if (dirty) setLeaving({ id, go });
     else go();
   }
-  const requestClose = () => leave(() => onOpenChange(false));
+  const close = () => onOpenChange(false);
+  const requestClose = () => leave(close);
+  // Edits are a step of their own, so the phone's Back asks too.
+  useBackLayer(open && dirty, () => leave(canGoBack ? back : close));
 
   const itemQuery = useWorkItem(open ? id : 0, project);
   const item = itemQuery.data?.data;
@@ -81,7 +85,7 @@ export function WorkItemDetailSheet({
   });
 
   return (
-    <Sheet open={open} onOpenChange={(next) => !next && requestClose()}>
+    <Sheet inUrl open={open} onOpenChange={(next) => !next && requestClose()}>
       <SheetContent
         showCloseButton={false}
         className="inset-0 flex h-dvh max-h-dvh w-full max-w-none flex-col gap-0 overflow-hidden border-0 p-0 sm:max-w-none md:inset-y-0 md:right-0 md:left-auto md:max-w-xl"
@@ -102,7 +106,10 @@ export function WorkItemDetailSheet({
             onOpenItem={(next) => leave(() => openItem(next))}
             onBack={canGoBack ? () => leave(back) : undefined}
             onClose={requestClose}
-            onDeleted={() => onOpenChange(false)}
+            onDeleted={() => {
+              setDirty(false);
+              close();
+            }}
             onDirtyChange={setDirty}
           />
         ) : (
@@ -141,7 +148,8 @@ export function WorkItemDetailSheet({
           </div>
         )}
         <ConfirmDialog
-          open={leaving !== null}
+          // Jumping back several steps at once can leave the item without asking.
+          open={leaving !== null && leaving.id === workItemId}
           onOpenChange={(next) => !next && setLeaving(null)}
           title="Discard your changes?"
           description="The details you edited are not saved yet."
@@ -149,6 +157,7 @@ export function WorkItemDetailSheet({
           confirmLabel="Discard"
           onConfirm={() => {
             setLeaving(null);
+            setDirty(false);
             leaving?.go();
           }}
         />

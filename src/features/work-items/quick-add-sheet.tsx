@@ -132,6 +132,7 @@ export function QuickAddSheet({
       title="Add tasks"
       subject={fieldString(story, 'System.Title')}
       onClose={onClose}
+      unsaved={!saving && Boolean(title.trim() || hours.trim())}
       initialFocus={titleRef}
     >
       <form

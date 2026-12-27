@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -52,6 +52,7 @@ export function CreateWorkItemForm({
   workItemTypes,
   defaultIterationPath = '',
   initial = {},
+  onUnsaved,
   onCancel,
   onCreated,
 }: {
@@ -61,6 +62,8 @@ export function CreateWorkItemForm({
   workItemTypes: string[];
   defaultIterationPath?: string;
   initial?: NewWorkItemDraft;
+  /** Must be stable. True while there is text that closing would lose. */
+  onUnsaved: (unsaved: boolean) => void;
   onCancel: () => void;
   onCreated: (item: WorkItem) => void;
 }) {
@@ -88,6 +91,12 @@ export function CreateWorkItemForm({
     initial.parentId ? [String(initial.parentId)] : [],
   );
   const [submitting, setSubmitting] = useState(false);
+
+  const unsaved = !submitting && [title, description, tags].some((text) => text.trim());
+  useEffect(() => {
+    onUnsaved(unsaved);
+    return () => onUnsaved(false);
+  }, [unsaved, onUnsaved]);
 
   const sprintValue = sprintTouched ? iteration : defaultSprint;
   const sprintLabel =

@@ -198,6 +198,15 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.
 - **Motion tokens** (`@theme`): `--ease-standard`, `--ease-emphasized`, `--duration-quick` (150ms), `--duration-moderate` (220ms). Use them as `duration-(--duration-moderate) ease-(--ease-standard)`.
 
+### Back (`src/lib/back-stack.ts`)
+
+**Back closes what opened last**, everywhere: a menu, a question, a sheet, then the item, then the page. The close button, Escape and a tap outside end in the same place and leave no extra step behind.
+
+- The browser's history is the only source. The `ui` primitives add and remove the steps, so a screen needs no code. Use `useBackLayer` for a step inside a sheet, like a template's editor.
+- **Open on top, don't replace.** Standup opened from Today sits over it, so Back returns there with the typed hours.
+- **Typed text that isn't saved asks first**, however it is closed (`unsaved` on `ActionSheet`, else `useDiscardGuard`). Drafts that are kept don't ask.
+- To change the address from something that is closing, wrap it in `afterClosing`.
+
 ### Sprint (`src/features/sprint`)
 
 Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share one row of controls, where **Everyone** switches between me and the whole team.

@@ -25,6 +25,7 @@ import { useSprintData } from '@/features/sprint/use-sprint-data';
 import { useSprintScope } from '@/features/sprint/use-sprint-scope';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
 import { useLaunchAction, useOpenItem } from '@/hooks';
+import { afterClosing } from '@/lib/back-stack';
 
 /** "day 8 of 14 · ends Dec 22". ADO keeps a sprint "current" after it has ended. */
 function sprintDates({ attributes }: TeamSettingsIteration): string {
@@ -77,7 +78,9 @@ export function SprintPanel() {
     if (next === 'board') params.delete('view');
     else params.set('view', next);
     const query = params.toString();
-    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
+    afterClosing(() =>
+      window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname),
+    );
   }
 
   if (!hydrated) {

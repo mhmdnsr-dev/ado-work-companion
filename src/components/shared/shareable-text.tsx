@@ -12,11 +12,14 @@ export function ShareableText({
   name,
   text,
   onChange,
+  onSent,
 }: {
   /** "Standup": names the box and the message after copying. */
   name: string;
   text: string;
   onChange: (text: string) => void;
+  /** Copied or shared, so closing loses nothing. */
+  onSent: () => void;
 }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const canShare = typeof navigator.share === 'function';
@@ -25,6 +28,7 @@ export function ShareableText({
     try {
       await navigator.clipboard.writeText(text);
       toast.success(`${name} copied`);
+      onSent();
     } catch {
       box.current?.select();
       toast.error('Could not copy. The text is selected, so copy it yourself.');
@@ -34,6 +38,7 @@ export function ShareableText({
   async function share() {
     try {
       await navigator.share({ text });
+      onSent();
     } catch (error) {
       // Closing the share menu is not a failure.
       if (error instanceof DOMException && error.name === 'AbortError') return;

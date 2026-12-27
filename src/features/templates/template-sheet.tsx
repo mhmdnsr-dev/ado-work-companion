@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { TemplateEditor } from '@/features/templates/template-editor';
 import { TemplateList } from '@/features/templates/template-list';
 import { TemplateTasks } from '@/features/templates/template-tasks';
+import { useBackLayer } from '@/hooks/use-back-layer';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 
 type Step =
@@ -41,6 +42,9 @@ export function TemplateSheet({
     setGuard(null);
     setStep(next);
   }
+
+  // Back goes to the list first, like the arrow in the sheet.
+  useBackLayer(step.name !== 'list', () => leave(() => go({ name: 'list' })));
 
   const heading = {
     list: {

@@ -3,10 +3,12 @@
 import * as React from 'react';
 import { Popover as PopoverPrimitive } from 'radix-ui';
 
+import { useBackCloses } from '@/hooks/use-back-layer';
 import { cn } from '@/lib/utils';
 
 function Popover({ ...props }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  return <PopoverPrimitive.Root data-slot="popover" {...props} />;
+  const state = useBackCloses(props);
+  return <PopoverPrimitive.Root data-slot="popover" {...props} {...state} />;
 }
 
 function PopoverTrigger({

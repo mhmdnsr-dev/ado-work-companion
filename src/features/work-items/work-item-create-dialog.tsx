@@ -1,5 +1,8 @@
 'use client';
 
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
+
 import type { IdentityRef, WorkItem } from '@core/types';
 import type { SearchableSelectOption } from '@/components/shared/searchable-select';
 import {
@@ -9,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { useDiscardGuard } from '@/hooks/use-discard-guard';
 import {
   CreateWorkItemForm,
   type NewWorkItemDraft,
@@ -37,8 +41,13 @@ export function WorkItemCreateDialog({
   initial?: NewWorkItemDraft;
   onCreated: (item: WorkItem) => void;
 }) {
+  const [unsaved, setUnsaved] = useState(false);
+  const { requestClose, question } = useDiscardGuard(unsaved, () => onOpenChange(false));
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}
+    >
       <DialogContent className="h-[92dvh] grid-rows-[auto_1fr_auto] overflow-y-auto pb-0! sm:h-auto sm:max-w-lg sm:pb-6!">
         <DialogHeader>
           <DialogTitle>New work item</DialogTitle>
@@ -54,13 +63,17 @@ export function WorkItemCreateDialog({
             workItemTypes={workItemTypes}
             defaultIterationPath={defaultIterationPath}
             initial={initial}
-            onCancel={() => onOpenChange(false)}
+            onUnsaved={setUnsaved}
+            onCancel={requestClose}
             onCreated={(item) => {
-              onOpenChange(false);
+              // Closed for real before going to the new item: closing afterwards
+              // steps back in the history, which would cancel it.
+              flushSync(() => onOpenChange(false));
               onCreated(item);
             }}
           />
         ) : null}
+        {question}
       </DialogContent>
     </Dialog>
   );
