@@ -116,6 +116,21 @@ const PHONE: Shot[] = [
       await sheet.getByLabel('Hours').fill('0.5');
     },
   },
+  {
+    name: 'days-off',
+    path: '/sprint?view=progress',
+    ready: 'Days off this sprint',
+    before: async (page) => {
+      // Thursday is off for the team in Azure DevOps, Friday for me.
+      const thursday = { start: '2026-12-17T00:00:00Z', end: '2026-12-17T00:00:00Z' };
+      await page.route('**/teamdaysoff?**', (route) =>
+        route.fulfill({ json: { daysOff: [thursday] } }),
+      );
+      await page.goto('/sprint?view=progress&open=days-off');
+      await page.getByRole('button', { name: 'Friday, December 18' }).click();
+      await expect(page.getByText(/left for you in this sprint/)).toBeVisible();
+    },
+  },
   { name: 'inbox', path: '/inbox', ready: /shop language/ },
   { name: 'search', path: '/search', ready: 'Recent activity' },
   { name: 'setup', path: '/settings', ready: 'Connect so you can work on your tasks' },

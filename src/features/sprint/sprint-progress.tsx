@@ -85,7 +85,7 @@ export function SprintProgress({
           refreshing={burndownQuery.isFetching}
           defaultOpen={!isMemberView}
         />
-        {time && !time.ended ? (
+        {time ? (
           <>
             <SprintDaysOff
               days={capacity.days}
@@ -93,7 +93,7 @@ export function SprintProgress({
               startOpen={showDaysOff}
               onShown={onDaysOffShown}
             />
-            <SprintTimeDetails time={time} capacity={capacity} />
+            {time.ended ? null : <SprintTimeDetails time={time} capacity={capacity} />}
           </>
         ) : null}
       </div>

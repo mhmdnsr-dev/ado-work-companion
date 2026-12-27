@@ -52,48 +52,66 @@ export function SprintDaysOff({
     <div ref={ref}>
       <Disclosure
         title="Days off this sprint"
-        hint={time.daysOff > 0 ? counted(time.daysOff, 'day', 'days') : 'None'}
+        hint={
+          time.ended
+            ? 'Sprint ended'
+            : time.daysOff > 0
+              ? counted(time.daysOff, 'day', 'days')
+              : 'None'
+        }
         defaultOpen={startOpen}
       >
-        <p className="text-meta text-muted-foreground">
-          {range}. Tap the days you’re off.
-        </p>
-        <div
-          role="group"
-          aria-label="Days off this sprint"
-          className="-mx-2 mt-2 grid max-w-md grid-cols-7 gap-y-1"
-        >
-          {/* January 4, 2026 was a Sunday. */}
-          {Array.from({ length: 7 }, (_, index) => (
-            <span
-              key={index}
-              aria-hidden
-              className="pb-1 text-center text-micro text-muted-foreground"
-            >
-              {format({ weekday: 'short' }).format(Date.UTC(2026, 0, 4 + index))}
-            </span>
-          ))}
-          {days.map((day, index) => (
-            <Day
-              key={day.date}
-              day={day}
-              column={index === 0 ? day.weekday + 1 : undefined}
-              onToggle={() => toggle(day.date)}
-            />
-          ))}
-        </div>
-        {days.some(({ off }) => off === 'azure') ? (
-          <p className="mt-2 flex items-center gap-2 text-meta text-muted-foreground">
-            <span aria-hidden className="size-4 rounded-full border-2 border-primary" />
-            Off in Azure DevOps. Change it there.
+        {time.ended ? (
+          <p className="text-meta text-muted-foreground">
+            This sprint was {range}. You can set your days off here once the next one
+            starts.
           </p>
-        ) : null}
-        <p aria-live="polite" className="mt-2 font-semibold">
-          {hoursText(time.hours)} left for you in this sprint
-        </p>
-        <p className="mt-1 text-meta text-muted-foreground">
-          Stays on this device. Your team doesn’t see it.
-        </p>
+        ) : (
+          <>
+            <p className="text-meta text-muted-foreground">
+              {range}. Tap the days you’re off.
+            </p>
+            <div
+              role="group"
+              aria-label="Days off this sprint"
+              className="-mx-2 mt-2 grid max-w-md grid-cols-7 gap-y-1"
+            >
+              {/* January 4, 2026 was a Sunday. */}
+              {Array.from({ length: 7 }, (_, index) => (
+                <span
+                  key={index}
+                  aria-hidden
+                  className="pb-1 text-center text-micro text-muted-foreground"
+                >
+                  {format({ weekday: 'short' }).format(Date.UTC(2026, 0, 4 + index))}
+                </span>
+              ))}
+              {days.map((day, index) => (
+                <Day
+                  key={day.date}
+                  day={day}
+                  column={index === 0 ? day.weekday + 1 : undefined}
+                  onToggle={() => toggle(day.date)}
+                />
+              ))}
+            </div>
+            {days.some(({ off }) => off === 'azure') ? (
+              <p className="mt-2 flex items-center gap-2 text-meta text-muted-foreground">
+                <span
+                  aria-hidden
+                  className="size-4 rounded-full border-2 border-primary"
+                />
+                Off in Azure DevOps. Change it there.
+              </p>
+            ) : null}
+            <p aria-live="polite" className="mt-2 font-semibold">
+              {hoursText(time.hours)} left for you in this sprint
+            </p>
+            <p className="mt-1 text-meta text-muted-foreground">
+              Stays on this device. Your team doesn’t see it.
+            </p>
+          </>
+        )}
       </Disclosure>
     </div>
   );
