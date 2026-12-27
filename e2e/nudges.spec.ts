@@ -82,7 +82,7 @@ test.describe('empty sections on My Work', () => {
     await open(page, '/my-work', (items) => {
       items[102]!.fields['System.State'] = 'Active';
     });
-    await expect(page.getByRole('heading', { name: 'Up next' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Current tasks' })).toBeVisible();
     await expect(page.getByText(/^Nothing left to start\. New tasks/)).toBeVisible();
     await expect(page.getByRole('region', { name: 'Other sprints' })).toContainText(
       'No tasks',

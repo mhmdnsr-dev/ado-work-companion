@@ -13,7 +13,7 @@ test.describe('My Work', () => {
     change?.(store);
     await configureMockConnection(page);
     await page.goto('/my-work');
-    await expect(page.getByRole('heading', { name: /^In progress/ })).toBeAttached({
+    await expect(page.getByRole('heading', { name: 'Current tasks' })).toBeAttached({
       timeout: 20_000,
     });
     return store;
@@ -23,14 +23,30 @@ test.describe('My Work', () => {
   test('leads with started work and groups the rest by story', async ({ page }) => {
     await open(page);
     const card = page.getByRole('article', { name: 'Implement search' });
-    await expect(card).toContainText('Search experience');
-    await expect(card).toContainText('4h left');
+    await expect(page.getByRole('region', { name: 'Search experience' })).toContainText(
+      'Implement search',
+    );
+    await expect(card).toContainText('4 h left');
 
     const story = page.getByRole('region', { name: 'Authentication' });
     await expect(story.getByRole('button', { name: /^Open Bug 102/ })).toBeVisible();
-    await expect(page.getByText('1 item, 2 h left')).toBeVisible();
+    await expect(page.getByText('2 tasks, 6 h left')).toBeVisible();
     // Other people's tasks under my stories stay out.
     await expect(page.getByText('QA search')).toHaveCount(0);
+  });
+
+  test('gives each story its own colour and keeps it', async ({ page }) => {
+    await open(page);
+    const tones = () =>
+      page
+        .locator('section[data-tone]')
+        .evaluateAll((all) => all.map((one) => one.getAttribute('data-tone')));
+    const first = await tones();
+    expect(new Set(first).size).toBe(first.length);
+    expect(first.length).toBeGreaterThan(1);
+    await page.reload();
+    await expect(page.getByRole('article')).toBeVisible();
+    expect(await tones()).toEqual(first);
   });
 
   test('logs time from the card and can undo it', async ({ page }) => {
@@ -43,10 +59,10 @@ test.describe('My Work', () => {
 
     await expect(sheet).toBeHidden();
     await expect(page.getByText('Logged 1.5h on #101 · 2.5h remaining')).toBeVisible();
-    await expect(page.getByRole('article')).toContainText('2.5h left');
+    await expect(page.getByRole('article')).toContainText('2.5 h left');
 
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(page.getByRole('article')).toContainText('4h left');
+    await expect(page.getByRole('article')).toContainText('4 h left');
     expect(store[101]!.fields[REMAINING]).toBe(4);
     expect(store[101]!.fields[COMPLETED]).toBeUndefined();
   });
@@ -77,7 +93,7 @@ test.describe('My Work', () => {
     await expect(sheet.getByRole('button', { name: 'Removed' })).toHaveCount(0);
     await sheet.getByRole('button', { name: 'Closed' }).click();
     await expect(page.getByText('#101 moved to Closed')).toBeVisible();
-    await expect(page.getByText(/Nothing in progress/)).toBeVisible();
+    await expect(page.getByText(/None in progress/)).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo' }).click();
     await expect(page.getByRole('article', { name: 'Implement search' })).toBeVisible();
@@ -86,7 +102,6 @@ test.describe('My Work', () => {
   test('opens the User Story ready to comment', async ({ page }) => {
     await open(page);
     await page
-      .getByRole('article')
       .getByRole('button', { name: /^Comment on User Story: Search experience/ })
       .click();
     await expect(page).toHaveURL(/item=101&focus=story/);
@@ -120,7 +135,7 @@ test.describe('My Work', () => {
       }),
     );
     await page.reload();
-    const next = page.getByRole('region', { name: 'Up next' });
+    const next = page.getByRole('region', { name: 'Current tasks' });
     await expect(
       next.getByRole('button', {
         name: /^Open Bug 102: Fix login, New, From Sprint Before/,

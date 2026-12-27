@@ -26,7 +26,7 @@ const OPENS: Record<string, (page: Page) => Promise<void>> = {
     await expect(page.getByRole('group', { name: 'Column' })).toBeVisible();
   },
   'My Work': async (page) => {
-    await expect(page.getByRole('heading', { name: 'Up next' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Current tasks' })).toBeVisible();
   },
 };
 

@@ -2,12 +2,12 @@ import {
   fieldNumber,
   fieldString,
   identityDisplayName,
-  nameInitials,
   workItemStateCategory,
   type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { PersonAvatar } from '@/components/shared/person-avatar';
 import { ClockIcon, CommentIcon, MoveIcon } from '@/components/icons';
 import { SwipeRow } from '@/features/work-items/swipe-row';
 import { HoursMeter } from '@/features/work-items/hours-meter';
@@ -99,13 +99,7 @@ export function BoardCard({
           </span>
         )}
         {showOwner ? (
-          <span
-            aria-hidden
-            title={owner || 'Unassigned'}
-            className="grid size-7 shrink-0 place-items-center rounded-full bg-secondary text-micro"
-          >
-            {owner ? nameInitials(owner) : '?'}
-          </span>
+          <PersonAvatar name={owner} size="sm" title={owner || 'Unassigned'} />
         ) : null}
         <button
           type="button"

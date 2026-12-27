@@ -73,7 +73,7 @@ interface Shot {
 }
 
 const PHONE: Shot[] = [
-  { name: 'my-work', path: '/my-work', ready: 'Up next' },
+  { name: 'my-work', path: '/my-work', ready: 'Other sprints' },
   { name: 'task', path: '/my-work?item=2101', ready: 'Waiting for your reply' },
   {
     name: 'comments',

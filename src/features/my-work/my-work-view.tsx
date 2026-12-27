@@ -181,10 +181,9 @@ function MyWorkContent({
     content = (
       <div role="status" className="space-y-4">
         <span className="sr-only">Loading your work…</span>
-        <Skeleton className="h-70 rounded-[1.75rem]" />
-        <Skeleton className="h-5 w-24" />
-        <Skeleton className="h-32 rounded-xl" />
-        <Skeleton className="h-32 rounded-xl" />
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-80 rounded-[1.375rem]" />
+        <Skeleton className="h-60 rounded-[1.375rem]" />
       </div>
     );
   } else if (work.focus.length + work.next.length + work.later.length === 0) {
@@ -211,7 +210,6 @@ function MyWorkContent({
         <WorkSections
           work={work}
           project={project}
-          parents={data?.parents ?? new Map()}
           typeLookup={options.typeLookup}
           stateLookup={stateLookup}
           onCommentStory={(id) => open(id, 'story')}
@@ -303,7 +301,7 @@ function MyWorkContent({
 
       <SelectionBar
         selection={selection}
-        items={[...(work?.next ?? []), ...(work?.later ?? [])].flatMap(
+        items={[...(work?.folders ?? []), ...(work?.later ?? [])].flatMap(
           (group) => group.items,
         )}
         project={project}

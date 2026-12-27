@@ -2,13 +2,13 @@ import {
   commentPreview,
   fieldString,
   identityDisplayName,
-  nameInitials,
   type InboxEntry,
 } from '@core/domain';
 import { ReplyIcon } from '@/components/icons';
 import type { InboxKind } from '@/features/inbox/use-inbox';
 import { formatWhen } from '@/features/work-items/comment-thread';
 import { cn } from '@/lib/utils';
+import { PersonAvatar } from '@/components/shared/person-avatar';
 
 /** One item: who wrote, what about, and what they said. */
 export function EntryRow({
@@ -45,11 +45,8 @@ export function EntryRow({
         onClick={onOpen}
         className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
-        <span
-          aria-hidden
-          className="relative grid size-10 shrink-0 place-items-center rounded-full bg-accent text-label text-action"
-        >
-          {nameInitials(person) || '@'}
+        <span aria-hidden className="relative shrink-0">
+          <PersonAvatar name={person} size="lg" />
           {fresh ? (
             <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-card bg-alert" />
           ) : null}
