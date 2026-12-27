@@ -33,6 +33,13 @@ const waiting: Array<() => void> = [];
 let moving: 'ours' | 'travel' | null = null;
 let movingTimer: ReturnType<typeof setTimeout> | undefined;
 let planned = false;
+/** Where the history and what is open last agreed. */
+let settled = { url: '', sheets: 0 };
+/**
+ * Something stayed open on Back, and nobody has touched the page since. Phone
+ * browsers skip steps added now, and with them the whole app, so none are.
+ */
+let untouched = false;
 
 export function currentEntry(): BackEntry {
   const { sheets, sheet, itemDepth, itemFromPage, itemSheets, fromHome } = (window.history
@@ -82,6 +89,8 @@ function move(kind: 'ours' | 'travel', steps: number) {
   window.history.go(-steps);
 }
 
+const address = () => window.location.pathname + window.location.search;
+
 /** Makes the history match what is open. */
 function settle() {
   planned = false;
@@ -93,11 +102,12 @@ function settle() {
   }
   if (sheets > layers.length)
     window.history.replaceState({ ...currentEntry(), sheets: layers.length }, '');
-  for (let count = sheets + 1; count <= layers.length; count += 1)
+  for (let count = sheets + 1; count <= layers.length && !untouched; count += 1)
     window.history.pushState(
       { ...currentEntry(), sheets: count, sheet: true, fromHome: oneFurther() },
       '',
     );
+  settled = { url: address(), sheets: currentEntry().sheets ?? 0 };
   for (const next of waiting.splice(0)) next();
 }
 
@@ -106,18 +116,42 @@ function onPopState() {
   moving = null;
   clearTimeout(movingTimer);
   if (kind !== 'ours') {
-    const gone = layers.slice(currentEntry().sheets ?? 0).reverse();
+    const { sheets = 0 } = currentEntry();
+    // A question that has no step of its own takes this Back for itself.
+    const hasNoStep = untouched && layers.length > settled.sheets;
+    const gone = layers.slice(hasNoStep ? -1 : sheets).reverse();
     if (gone.length > 0) flushSync(() => gone.forEach((layer) => layer.close()));
+    const forward = Math.min(layers.length, settled.sheets) - sheets;
+    if (forward > 0 && address() === settled.url) {
+      // Still open, to ask or because it is saving: return to its step, which is
+      // still there, instead of adding one.
+      untouched = true;
+      move('ours', -forward);
+      return;
+    }
   }
   // Next.js listens too. A page change before its turn would be undone by it.
   setTimeout(plan);
 }
 
+const TOUCHES = ['pointerup', 'click', 'keydown'] as const;
+
+/** Steps may be added again. Browsers don't count Escape as a touch. */
+function onTouch(event: Event) {
+  if (!untouched || (event instanceof KeyboardEvent && event.key === 'Escape')) return;
+  untouched = false;
+  plan();
+}
+
 /** Starts listening. A reload on an open sheet's step also goes back to its page. */
 export function startBackStack() {
   window.addEventListener('popstate', onPopState);
+  for (const type of TOUCHES) document.addEventListener(type, onTouch, true);
   plan();
-  return () => window.removeEventListener('popstate', onPopState);
+  return () => {
+    window.removeEventListener('popstate', onPopState);
+    for (const type of TOUCHES) document.removeEventListener(type, onTouch, true);
+  };
 }
 
 export function addLayer(layer: Layer) {

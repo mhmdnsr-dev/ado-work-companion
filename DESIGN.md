@@ -203,6 +203,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 **Back closes what opened last**, everywhere: a menu, a question, a sheet, then the item, then the page. The close button, Escape and a tap outside end in the same place and leave no extra step behind.
 
 - The browser's history is the only source. The `ui` primitives add and remove the steps, so a screen needs no code. Use `useBackLayer` for a step inside a sheet, like a template's editor.
+- **Never add a step without a touch.** Phone browsers skip those and leave the app. A sheet that refuses to close goes forward to its own step again.
 - **Open on top, don't replace.** Standup opened from Today sits over it, so Back returns there with the typed hours.
 - **Typed text that isn't saved asks first**, however it is closed (`unsaved` on `ActionSheet`, else `useDiscardGuard`). Drafts that are kept don't ask.
 - To change the address from something that is closing, wrap it in `afterClosing`.

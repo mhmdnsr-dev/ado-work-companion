@@ -92,6 +92,32 @@ test('asks before typed hours or an edited standup are lost', async ({ page }) =
   await expect(page).toHaveURL('about:blank');
 });
 
+test('Back adds no steps by itself, which phone browsers would skip', async ({
+  page,
+}) => {
+  await openMyWork(page);
+  await openToday(page);
+  await sheet(page, 'Today').getByRole('button', { name: 'Standup' }).click();
+  const text = page.getByLabel('Standup text');
+  await text.fill('My own words');
+  await page.evaluate(() => {
+    const push = window.history.pushState;
+    window.history.pushState = function pushState(...args) {
+      document.body.dataset.pushed = 'yes';
+      push.apply(this, args);
+    };
+  });
+  const question = sheet(page, 'Discard your changes?');
+  for (let round = 0; round < 3; round += 1) {
+    await page.goBack();
+    await expect(question).toBeVisible();
+    await page.goBack();
+    await expect(question).toHaveCount(0);
+    await expect(text).toHaveValue('My own words');
+  }
+  await expect(page.locator('body')).not.toHaveAttribute('data-pushed', 'yes');
+});
+
 test('an item opened from Today goes back to it', async ({ page }) => {
   await openMyWork(page);
   await openToday(page);
