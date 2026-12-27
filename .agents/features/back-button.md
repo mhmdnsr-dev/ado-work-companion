@@ -1,6 +1,6 @@
 # back-button
 
-Branch: feat/back-closes-sheets, feat/back-tabs · Started: 2026-12-27 · Status: in progress
+Branch: feat/back-closes-sheets, feat/back-tabs, fix/back-on-question · Started: 2026-12-27 · Status: shipped (2026-12-27)
 
 ## Goal
 
@@ -34,6 +34,7 @@ One rule for the whole app: Back closes what opened last. Before, Back skipped e
 - `npm run verify`: 304 unit tests. `npx playwright test`: 183 of 183, 11 of them in `e2e/back-button.spec.ts`. Those and `browse-items` repeated 6 times: 90 of 90.
 - Found on the way: creating an item on Settings stayed on Settings in 8 of 24 runs, because the form closed after the app moved on. 24 of 24 after closing it first.
 - Standup over Today and the question, at 360px light, dark and 125% text, and 1280px: no sideways scroll, no cut text, no axe violations.
-- Not tried: a real phone's Back button or gesture, Safari, Firefox.
+- Not tried: Safari, Firefox.
 - Tabs: `npx playwright test`: 191 of 191, 8 of them in `e2e/back-tabs.spec.ts`.
 - Back twice on edited text: reproduced and fixed with the browser's own Back button in a real Chromium window (Xvfb). **Playwright can't show this bug:** `page.goBack()` never skips steps, and `page.evaluate()` and Alt+Left count as a touch. `npx playwright test`: 192 of 192.
+- On a real phone, with the installed app (user, 2026-12-27): tabs, sheets, menu pages and leaving the app work, and after #133 so does Back twice on edited text.
