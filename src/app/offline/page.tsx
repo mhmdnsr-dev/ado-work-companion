@@ -18,6 +18,7 @@ export default function OfflinePage() {
   return (
     <main
       id="main-content"
+      tabIndex={-1}
       className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center gap-6 px-6 py-16 text-center"
     >
       <span

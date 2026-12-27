@@ -58,7 +58,7 @@ function ConnectButton({ className }: { className?: string }) {
 export function HomeView() {
   return (
     <div className="bg-background">
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <section className="safe-top overflow-hidden bg-primary text-primary-foreground">
           <div className={cn(WIDTH, 'grid gap-x-12 md:grid-cols-[1.2fr_1fr]')}>
             <div className="pt-6 pb-10 md:py-20">

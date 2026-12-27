@@ -34,6 +34,7 @@ export function StartFrame({ title }: { title?: string }) {
           </header>
           <main
             id="main-content"
+            tabIndex={-1}
             className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-3.5 pt-1 pb-28 md:px-6 md:py-6"
           >
             <h1 className="hidden text-title md:block">{name}</h1>

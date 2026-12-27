@@ -11,6 +11,7 @@ export function SetupPage({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh w-full flex-col bg-background">
       <main
         id="main-content"
+        tabIndex={-1}
         className="flex flex-1 flex-col items-center justify-center px-4 py-10"
       >
         <div className="w-full max-w-2xl">{children}</div>
