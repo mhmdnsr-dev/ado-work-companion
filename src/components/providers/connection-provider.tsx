@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -127,6 +128,20 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  /** Counts signing in and out here, which is newer than an answer on its way. */
+  const tokenChanges = useRef(0);
+  const checkToken = useCallback(async () => {
+    const before = tokenChanges.current;
+    const { hasPat } = await fetchPatStatus();
+    if (tokenChanges.current !== before) return;
+    setHasServerPat(hasPat);
+    if (hasPat) return;
+    setHealth({ status: 'unconfigured' });
+    // The next person to sign in must not see this work, not even for a moment.
+    queryClient.clear();
+    await forgetWork();
+  }, [queryClient]);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -138,80 +153,58 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
       await storage.removeItem(STORAGE_KEYS.PAT);
       await storage.removeItem(STORAGE_KEYS.REMEMBER_PAT);
 
-      // No answer isn't "no token": without a connection, someone who set up
-      // the app before still gets it. Asked again when the connection returns.
-      let patStatus = { hasPat: Boolean(persisted.organization) };
-      if (onlineManager.isOnline()) {
-        try {
-          patStatus = await fetchPatStatus();
-        } catch {
-          await checkConnection();
-        }
-      }
-
       // Next.js drops this branch from production builds.
-      if (
-        process.env.NODE_ENV === 'development' &&
-        !patStatus.hasPat &&
-        !persisted.organization
-      ) {
-        const local = await signInFromLocalEnv().catch(() => null);
+      if (process.env.NODE_ENV === 'development' && !persisted.organization) {
+        const known = await fetchPatStatus().catch(() => null);
+        const local = known?.hasPat ? null : await signInFromLocalEnv().catch(() => null);
         if (local) {
           persisted = { ...persisted, ...local };
           await savePersistedSettings(storage, persisted);
-          patStatus = { hasPat: true };
         }
       }
 
-      if (persisted.organization && patStatus.hasPat && keepsOffline())
+      // Someone who set up the app before starts at once, with or without a
+      // connection. The server says below whether the token is still there.
+      const returning = Boolean(persisted.organization);
+      if (returning && keepsOffline())
         await restoreWork(queryClient, persisted.organization);
-      else if (!patStatus.hasPat) await forgetWork();
 
       if (cancelled) return;
 
       setSettings(persisted);
-      setHasServerPat(patStatus.hasPat);
-
-      const configured = Boolean(persisted.organization && patStatus.hasPat);
+      setHasServerPat(returning);
       setHealth(
-        configured
+        returning
           ? localHealth.status === 'unconfigured'
             ? { status: 'unknown' }
             : localHealth
           : { status: 'unconfigured' },
       );
-
-      if (configured) {
+      if (returning) {
         rebuildApi({
           organization: persisted.organization,
           project: persisted.project,
           apiVersion: persisted.apiVersion || ADO_API.DEFAULT_VERSION,
         });
-      } else {
-        setApi(null);
       }
-
       setHydrated(true);
+
+      // No answer isn't "no token". Asked again when the connection returns.
+      if (onlineManager.isOnline()) await checkToken().catch(checkConnection);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [queryClient, rebuildApi, storage]);
+  }, [checkToken, queryClient, rebuildApi, storage]);
 
   // The token may have expired while there was no connection.
   useEffect(
     () =>
       onlineManager.subscribe((online) => {
-        if (!online) return;
-        void fetchPatStatus()
-          .then(async ({ hasPat }) => {
-            setHasServerPat(hasPat);
-            if (!hasPat) await forgetWork();
-          })
-          .catch(() => undefined);
+        if (online) void checkToken().catch(() => undefined);
       }),
-    [],
+    [checkToken],
   );
 
   const saveConfiguration = useCallback(
@@ -233,7 +226,9 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
       await savePersistedSettings(storage, nextSettings);
       setSettings(nextSettings);
 
+      tokenChanges.current += 1;
       const patStatus = await savePatCookie(input.pat.trim(), patCookieLifetime);
+      tokenChanges.current += 1;
       setHasServerPat(patStatus.hasPat);
 
       if (!patStatus.hasPat || !nextSettings.organization) {
@@ -263,6 +258,7 @@ export function ConnectionProvider({ children }: { children: ReactNode }) {
   );
 
   const resetConfiguration = useCallback(async () => {
+    tokenChanges.current += 1;
     // First, so it is gone even if the server can't be reached.
     setKeepOffline(false);
     await forgetWork();

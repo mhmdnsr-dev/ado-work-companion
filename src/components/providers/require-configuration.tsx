@@ -4,12 +4,18 @@ import { useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 
 import { useConnection } from '@/components/providers';
-import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * Protects daily-work routes: unconfigured sessions go to /settings.
  */
-export function RequireConfiguration({ children }: { children: ReactNode }) {
+export function RequireConfiguration({
+  fallback,
+  children,
+}: {
+  /** Shown until this device's settings are read. */
+  fallback: ReactNode;
+  children: ReactNode;
+}) {
   const router = useRouter();
   const { hydrated, isConfigured } = useConnection();
 
@@ -20,17 +26,7 @@ export function RequireConfiguration({ children }: { children: ReactNode }) {
     }
   }, [hydrated, isConfigured, router]);
 
-  if (!hydrated) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center p-6" role="status">
-        <div className="w-full max-w-sm space-y-3">
-          <Skeleton className="h-6 w-48" />
-          <Skeleton className="h-4 w-full" />
-        </div>
-        <span className="sr-only">Checking configuration…</span>
-      </div>
-    );
-  }
+  if (!hydrated) return fallback;
 
   if (!isConfigured) {
     return (
