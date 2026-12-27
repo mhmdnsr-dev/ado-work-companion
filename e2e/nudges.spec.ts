@@ -86,7 +86,11 @@ test.describe('empty sections on My Work', () => {
       items[102]!.fields['System.State'] = 'Active';
     });
     await expect(page.getByRole('heading', { name: 'Current tasks' })).toBeVisible();
-    await expect(page.getByText(/^Nothing left to start\. New tasks/)).toBeVisible();
+    // Everything is started, so nothing is missing: only a way to add more.
+    await expect(
+      page.getByRole('button', { name: 'Add tasks from a template' }),
+    ).toBeVisible();
+    await expect(page.getByText(/no open tasks|Nothing left/)).toHaveCount(0);
     await expect(page.getByRole('region', { name: 'Other sprints' })).toContainText(
       'No tasks',
     );

@@ -122,6 +122,15 @@ test('Settings leads to my days off, whoever the sprint showed last', async ({
   await expect(page).toHaveURL(/\/sprint\?view=progress$/);
 });
 
+test('says why there is no calendar after the sprint has ended', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 24, 10));
+  await page.goto('/sprint?view=progress&open=days-off');
+  await expect(
+    page.getByText(/^This sprint was Dec 9 – 22\. You can set your days off here once/),
+  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('group', { name: 'Days off this sprint' })).toHaveCount(0);
+});
+
 test('starts from Azure DevOps, and my changes reach the sprint', async ({ page }) => {
   await expectSum(page, '3 working days × 8 h + 8 h today.');
 

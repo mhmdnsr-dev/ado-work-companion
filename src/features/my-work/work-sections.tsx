@@ -90,11 +90,12 @@ export function WorkSections({
         ) : null}
         {work.next.length === 0 ? (
           <>
-            <EmptySection>
-              {laterIds.length > 0
-                ? 'Nothing left to start in this sprint. Your other tasks are below.'
-                : 'Nothing left to start. New tasks assigned to you show up here.'}
-            </EmptySection>
+            {/* With tasks above, nothing is missing: they have all been started. */}
+            {nowIds.length === 0 ? (
+              <EmptySection>
+                You have no open tasks in this sprint. Your other tasks are below.
+              </EmptySection>
+            ) : null}
             <Button
               type="button"
               variant="outline"
