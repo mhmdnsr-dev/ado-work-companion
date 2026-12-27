@@ -7,12 +7,13 @@ test.use({ viewport: { width: 360, height: 800 }, serviceWorkers: 'block' });
 test.describe('before the scripts arrive', () => {
   test.beforeEach(({ page }) => page.route('**/*.js', (route) => route.abort()));
 
-  test('someone new sees the first step', async ({ page }) => {
-    for (const path of ['/', '/settings']) {
+  test('someone new sees what the app is, or the first step', async ({ page }) => {
+    for (const [path, title] of [
+      ['/', 'Your Azure DevOps tasks, on your phone'],
+      ['/settings', 'Connect so you can work on your tasks'],
+    ] as const) {
       await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'Connect so you can work on your tasks',
-      );
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
       await expect(page.getByRole('navigation', { name: 'Primary' })).toBeHidden();
     }
   });
@@ -31,6 +32,37 @@ test.describe('before the scripts arrive', () => {
       ).toHaveCount(4);
     }
   });
+});
+
+test('the home page is for search engines and new visitors', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(
+    'ADO Work Companion: your Azure DevOps tasks on your phone',
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
+  for (const picture of await page.locator('main picture img').all()) {
+    await picture.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => picture.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBe(560);
+  }
+  // Daily users never download them.
+  expect(await (await request.get('/sw.js')).text()).not.toContain('noprecache/home');
+});
+
+test('a mark left from before a reset does not hide the home page', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.documentElement.dataset.returning = '';
+    });
+  });
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: 'Your Azure DevOps tasks, on your phone' }),
+  ).toBeVisible();
 });
 
 test('opens without waiting for the sign-in check', async ({ page }) => {

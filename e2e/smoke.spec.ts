@@ -1,8 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 
 test.describe('configuration gate', () => {
-  test('unconfigured visitors land on focused Settings', async ({ page }) => {
+  test('new visitors read what the app does, then connect', async ({ page }) => {
     await page.goto('/');
+    await expect(
+      page.getByRole('heading', { name: 'Your Azure DevOps tasks, on your phone' }),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'Connect Azure DevOps' }).first().click();
     await expect(page).toHaveURL(/\/settings$/, { timeout: 30_000 });
     await expect(
       page.getByRole('heading', { name: 'Connect so you can work on your tasks' }),

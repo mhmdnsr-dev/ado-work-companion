@@ -5,7 +5,7 @@ import { getSiteUrl } from '@/lib/site-url';
 /**
  * Sitemap following https://www.sitemaps.org/protocol.html
  * (loc, lastmod, changefreq, priority) via Next MetadataRoute.
- * Image extensions (xmlns:image) included for brand assets on the home URL.
+ * Image extensions (xmlns:image) included for the pictures on the home page.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const site = getSiteUrl().origin;
@@ -17,7 +17,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: 'weekly',
       priority: 1,
-      images: [`${site}/icons/icon-512.png`, `${site}/brand/logo-lockup.png`],
+      images: ['my-work', 'timesheet', 'inbox', 'board'].map(
+        (name) => `${site}/noprecache/home/${name}-light.webp`,
+      ),
     },
     {
       url: `${site}/help`,
