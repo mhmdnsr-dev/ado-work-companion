@@ -1,6 +1,6 @@
 # cloudflare-hosting
 
-Branch: feat/cloudflare-hosting (#36), chore/cloudflare-config (#39), chore/retire-vercel · Started: 2026-12-23 · Status: primary host; Vercel being retired
+Branch: feat/cloudflare-hosting (#36), chore/cloudflare-config (#39), chore/retire-vercel · Started: 2026-12-23 · Status: shipped (2026-12-27)
 
 ## Goal
 
@@ -23,13 +23,13 @@ Run the app on Cloudflare Workers next to Vercel, from the same `main` branch. O
 ## Open questions
 
 - Does real traffic stay within the free plan's 10 ms CPU per request? Not measured yet; check the Worker's Metrics tab after a day or so of use.
-- When to delete the Vercel project (then also `vercel.json`, `hosting/vercel/`, and the `VERCEL` check in `next.config.ts`).
 
 ## Progress log
 
 - 2026-12-23: Upgraded Next.js, added the adapter, and fixed the two runtime bugs above.
 - 2026-12-23: Deployed to https://ado-work-companion.mhmdnsr.workers.dev. The address was disabled at first and was enabled in the dashboard. Saving a token returned 500 because the Worker had no runtime secrets; fixed with `wrangler secret put` (see README).
 - 2026-12-23: The user tested the Cloudflare site with real data and chose to drop Vercel. Canonical URL switched to the Cloudflare address.
+- 2026-12-27: The Vercel project is deleted (its address answers `DEPLOYMENT_NOT_FOUND`). Removed `vercel.json`, `hosting/vercel/` and the `VERCEL` check.
 
 ## Verification evidence
 

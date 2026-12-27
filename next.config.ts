@@ -74,8 +74,7 @@ const buildRevision = randomUUID();
 
 const withPWA = withPWAInit({
   dest: 'public',
-  // The retired Vercel site ships hosting/vercel/retired-sw.js as /sw.js instead.
-  disable: process.env.NODE_ENV === 'development' || process.env.VERCEL === '1',
+  disable: process.env.NODE_ENV === 'development',
   register: true,
   // "/" is one of OFFLINE_PAGES.
   cacheStartUrl: false,
