@@ -4,11 +4,13 @@ import * as React from 'react';
 import { XIcon } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 
+import { useBackCloses } from '@/hooks/use-back-layer';
 import { cn, ignoreToastInteractions } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+  const state = useBackCloses(props);
+  return <DialogPrimitive.Root data-slot="dialog" {...props} {...state} />;
 }
 
 function DialogTrigger({

@@ -4,10 +4,18 @@ import * as React from 'react';
 import { XIcon } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
 
+import { useBackCloses } from '@/hooks/use-back-layer';
 import { cn, ignoreToastInteractions } from '@/lib/utils';
 
-function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
-  return <SheetPrimitive.Root data-slot="sheet" {...props} />;
+function Sheet({
+  inUrl = false,
+  ...props
+}: React.ComponentProps<typeof SheetPrimitive.Root> & {
+  /** The address says it is open, so Back already closes it. */
+  inUrl?: boolean;
+}) {
+  const state = useBackCloses({ ...props, enabled: !inUrl });
+  return <SheetPrimitive.Root data-slot="sheet" {...props} {...state} />;
 }
 
 function SheetTrigger({ ...props }: React.ComponentProps<typeof SheetPrimitive.Trigger>) {

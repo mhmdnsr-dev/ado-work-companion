@@ -296,18 +296,10 @@ function MyWorkContent({
           ])}
           moreTasks={loggable(work?.later.flatMap((group) => group.items) ?? [])}
           project={project}
-          onOpenItem={(id) => {
-            setTimesheetOpen(false);
-            open(id);
-          }}
-          onStandup={() => {
-            setTimesheetOpen(false);
-            setSummary('standup');
-          }}
-          onWeek={() => {
-            setTimesheetOpen(false);
-            setSummary('week');
-          }}
+          // These open on top, so Back returns here with the hours still filled in.
+          onOpenItem={(id) => open(id)}
+          onStandup={() => setSummary('standup')}
+          onWeek={() => setSummary('week')}
           onUpdated={refresh}
           onClose={() => setTimesheetOpen(false)}
         />

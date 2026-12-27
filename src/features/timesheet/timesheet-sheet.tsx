@@ -210,6 +210,7 @@ export function TimesheetSheet({
         new Date(),
       )}
       onClose={onClose}
+      unsaved={!saving && Object.values(drafts).some((draft) => draft.trim())}
     >
       <form
         aria-label="Timesheet"

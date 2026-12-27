@@ -43,6 +43,8 @@ export function WeeklySummarySheet({
   const [weeksBack, setWeeksBack] = useState(0);
   // Edits by week, so looking at the other week loses nothing.
   const [edits, setEdits] = useState<Record<number, string>>({});
+  /** Edits already copied or shared, by week. */
+  const [sent, setSent] = useState<Record<number, string>>({});
   const [now] = useState(() => new Date());
   const team = useTeamDays();
   const [choices] = useWorkDayChoices();
@@ -58,6 +60,7 @@ export function WeeklySummarySheet({
       title="My week"
       subject="Check the text or edit it before you send it."
       onClose={onClose}
+      unsaved={Object.entries(edits).some(([week, text]) => text !== sent[Number(week)])}
     >
       <div
         role="group"
@@ -117,6 +120,7 @@ export function WeeklySummarySheet({
           now={now}
           edited={edits[weeksBack]}
           onEdit={(text) => setEdits({ ...edits, [weeksBack]: text })}
+          onSent={(text) => setSent({ ...sent, [weeksBack]: text })}
         />
       )}
     </ActionSheet>
@@ -146,6 +150,7 @@ function WeekReport({
   now,
   edited,
   onEdit,
+  onSent,
 }: {
   week: Week;
   workingDays: readonly string[];
@@ -154,6 +159,7 @@ function WeekReport({
   now: Date;
   edited: string | undefined;
   onEdit: (text: string) => void;
+  onSent: (text: string) => void;
 }) {
   const byStory = hoursByStory(summary, stories);
   const text =
@@ -174,7 +180,12 @@ function WeekReport({
       ) : null}
       <div className="space-y-3">
         <h3 className="text-heading">Report</h3>
-        <ShareableText name="Week" text={text} onChange={onEdit} />
+        <ShareableText
+          name="Week"
+          text={text}
+          onChange={onEdit}
+          onSent={() => onSent(text)}
+        />
       </div>
     </div>
   );

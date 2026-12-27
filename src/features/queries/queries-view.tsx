@@ -17,6 +17,7 @@ import { useQueryLibrary } from '@/features/queries/use-query-library';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { useOpenItem } from '@/hooks';
+import { afterClosing, expectPage, oneFurther } from '@/lib/back-stack';
 import { cn } from '@/lib/utils';
 
 export function QueriesView() {
@@ -67,7 +68,10 @@ function QueriesViewContent({
     const next = new URLSearchParams(searchParams.toString());
     next.set('query', query.id);
     next.delete('item');
-    router.push(`${pathname}?${next.toString()}`, { scroll: false });
+    afterClosing(() => {
+      expectPage(pathname, oneFurther());
+      router.push(`${pathname}?${next.toString()}`, { scroll: false });
+    });
   }
 
   if (!project) {
