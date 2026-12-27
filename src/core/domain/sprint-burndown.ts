@@ -3,7 +3,7 @@
  * @see https://learn.microsoft.com/en-us/azure/devops/report/powerbi/sample-boards-sprintburndown
  */
 
-import { fieldNumber, fieldString } from './work-item-fields';
+import { fieldNumber, remainingHours, fieldString } from './work-item-fields';
 import type { WorkItem } from '../types/work-items';
 import type { IdentityRef } from '../types/work-items';
 export interface AnalyticsODataResponse<T> {
@@ -256,7 +256,7 @@ export function buildSprintBurndownFromWorkItems(params: {
   let remainingWork = 0;
   let startingWork = 0;
   for (const item of tasks) {
-    const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') ?? 0;
+    const remaining = remainingHours(item) ?? 0;
     const completed = fieldNumber(item, 'Microsoft.VSTS.Scheduling.CompletedWork') ?? 0;
     if (!isCompletedTask(item)) {
       remainingWork += remaining;

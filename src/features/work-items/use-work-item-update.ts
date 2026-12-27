@@ -25,6 +25,7 @@ import {
   useOfflineQueue,
 } from '@/features/offline/use-offline-queue';
 import { toastWaiting } from '@/features/offline/toast-waiting';
+import { toastWhile } from '@/lib/toast-while';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
 /** Whether logging time makes sense: always for tasks and bugs, else if ADO sent hours. */
@@ -103,6 +104,16 @@ export function useWorkItemUpdate({
     }
   }
 
+  /** The message with Undo closes on a tap, so another one shows the save. */
+  async function undo(
+    key: string,
+    operations: JsonPatchOperation[],
+    saved: WorkItem,
+    done: string,
+  ) {
+    if (await toastWhile('Undoing…', patch(key, operations, saved))) toast.success(done);
+  }
+
   async function changeState(next: string, base: WorkItem = item): Promise<boolean> {
     const previous = fieldString(base, 'System.State');
     if (next === previous || id == null) return true;
@@ -127,10 +138,11 @@ export function useWorkItemUpdate({
       action: {
         label: 'Undo',
         onClick: () =>
-          void patch(
+          void undo(
             `state:${previous}`,
             [{ op: 'add', path: '/fields/System.State', value: previous }],
             saved,
+            `#${id} is back to ${previous}`,
           ),
       },
     });
@@ -162,9 +174,15 @@ export function useWorkItemUpdate({
       { name: fieldString(item, 'System.WorkItemType'), states },
     ]);
     const doneState = states.find((state) => state.category === 'Completed')?.name;
-    const undo = {
+    const undoLog = {
       label: 'Undo',
-      onClick: () => void patch('log', buildUndoLogPatches(before), saved),
+      onClick: () =>
+        void undo(
+          'log',
+          buildUndoLogPatches(before, saved),
+          saved,
+          'Logged hours removed',
+        ),
     };
     // Nothing left on open work: closing it is usually the next tap.
     const offerDone =
@@ -172,16 +190,21 @@ export function useWorkItemUpdate({
       doneState != null &&
       workItemStateCategory(saved, lookup) !== 'completed';
     toast.success(
-      `Logged ${formatHours(amount)}h on #${id} · ${formatHours(plan.remaining)}h remaining`,
+      `Logged ${formatHours(amount)}h on #${id} · ${
+        plan.over > 0 && plan.remaining === 0
+          ? `${formatHours(plan.over)}h over`
+          : `${formatHours(plan.remaining)}h remaining`
+      }`,
       offerDone
         ? {
             action: {
               label: `Mark as ${doneState}`,
-              onClick: () => void changeState(doneState, saved),
+              onClick: () =>
+                void toastWhile(`Moving to ${doneState}…`, changeState(doneState, saved)),
             },
-            cancel: undo,
+            cancel: undoLog,
           }
-        : { action: undo },
+        : { action: undoLog },
     );
     return true;
   }

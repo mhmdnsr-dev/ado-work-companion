@@ -39,4 +39,13 @@ describe('describeHistory', () => {
       ),
     ).toEqual([['Updated links or other fields'], ['Commented']]);
   });
+
+  it('leaves out the hours that closing empties', () => {
+    expect(
+      changes(
+        rev(1, { 'System.State': 'Active', [REMAINING]: 0, [COMPLETED]: 4 }),
+        rev(2, { 'System.State': 'Closed', [COMPLETED]: 4 }),
+      )[0],
+    ).toEqual(['Moved to Closed']);
+  });
 });

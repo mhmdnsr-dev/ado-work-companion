@@ -7,6 +7,7 @@ import { adoQueryKeys } from '@core/constants';
 import { findFollow, followFilter } from '@core/domain';
 import { AdoClientError, type NotificationSubscription } from '@core/types';
 import { useConnection } from '@/components/providers';
+import { toastWhile } from '@/lib/toast-while';
 
 /** Whether I follow an item in Azure DevOps, and a way to change it. */
 export function useFollow(id: number) {
@@ -58,7 +59,7 @@ export function useFollow(id: number) {
         description: on
           ? 'Azure DevOps emails you when someone else changes it.'
           : undefined,
-        action: { label: 'Undo', onClick: () => save.mutate(!on) },
+        action: { label: 'Undo', onClick: () => followFromMenu(!on) },
       });
     },
     onError: (error, on) => {
@@ -73,6 +74,12 @@ export function useFollow(id: number) {
     },
   });
 
+  function followFromMenu(on: boolean) {
+    toastWhile(on ? `Following #${id}…` : `Stopping #${id}…`, save.mutateAsync(on)).catch(
+      () => undefined,
+    ); // `onError` has said why.
+  }
+
   return {
     /** Undefined while loading. False when it can't be read: tapping explains why. */
     following: query.data
@@ -82,5 +89,7 @@ export function useFollow(id: number) {
         : undefined,
     saving: save.isPending,
     setFollowing: save.mutate,
+    /** The same, for a menu that closes: a message shows it's being saved. */
+    followFromMenu,
   };
 }

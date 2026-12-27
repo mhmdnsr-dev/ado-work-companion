@@ -1,6 +1,6 @@
 # what-changed
 
-Branch: feat/what-changed · Started: 2026-12-27 · Status: in progress
+Branch: feat/what-changed · Started: 2026-12-27 · Status: shipped (2026-12-27, #117 → main via #116)
 
 ## Goal
 

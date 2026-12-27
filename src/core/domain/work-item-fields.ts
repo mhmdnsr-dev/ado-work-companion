@@ -21,6 +21,18 @@ export function fieldNumber(item: WorkItem, referenceName: string): number | nul
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+/**
+ * Hours left, or null when nobody planned any. Azure DevOps empties Remaining
+ * Work when an item is closed, and leaves it empty if it's opened again. With
+ * hours logged, empty therefore means none left.
+ */
+export function remainingHours(item: WorkItem): number | null {
+  const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  if (left != null) return left;
+  const done = fieldNumber(item, 'Microsoft.VSTS.Scheduling.CompletedWork') ?? 0;
+  return done > 0 ? 0 : null;
+}
+
 export function identityDisplayName(value: unknown): string {
   if (value == null) return '';
   if (typeof value === 'string') return value;

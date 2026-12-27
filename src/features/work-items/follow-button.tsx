@@ -1,3 +1,5 @@
+import { Loader2 } from 'lucide-react';
+
 import { FollowIcon } from '@/components/icons';
 import { useFollow } from '@/features/work-items/use-follow';
 import { cn } from '@/lib/utils';
@@ -5,12 +7,13 @@ import { cn } from '@/lib/utils';
 /** Follow, on the task screen. Filled blue while I follow the item. */
 export function FollowButton({ id, className }: { id: number; className?: string }) {
   const { following, saving, setFollowing } = useFollow(id);
+  const loading = following === undefined || saving;
   return (
     <button
       type="button"
       aria-pressed={following ?? false}
-      aria-busy={saving}
-      disabled={following === undefined || saving}
+      aria-busy={loading}
+      disabled={loading}
       onClick={() => setFollowing(!following)}
       className={cn(
         'flex h-11 shrink-0 items-center gap-1.5 rounded-full ps-3 pe-4 text-label transition-colors focus-visible:rounded-full',
@@ -18,7 +21,11 @@ export function FollowButton({ id, className }: { id: number; className?: string
         className,
       )}
     >
-      <FollowIcon className="size-5" />
+      {loading ? (
+        <Loader2 className="size-5 animate-spin" aria-hidden />
+      ) : (
+        <FollowIcon className="size-5" />
+      )}
       {following ? 'Following' : 'Follow'}
     </button>
   );

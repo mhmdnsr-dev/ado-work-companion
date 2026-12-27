@@ -1,10 +1,9 @@
 import type { WorkItem } from '../types/work-items';
-import { fieldNumber, fieldString } from './work-item-fields';
+import { fieldNumber, remainingHours, fieldString } from './work-item-fields';
 import { isTaggedBlocked } from './work-item-nudge';
 import { startOfDay } from './timesheet';
 
 const COMPLETED_WORK = 'Microsoft.VSTS.Scheduling.CompletedWork';
-const REMAINING_WORK = 'Microsoft.VSTS.Scheduling.RemainingWork';
 
 /** What I did on one item in one day. */
 export interface StandupEntry {
@@ -115,7 +114,7 @@ const TODAY = 'Today';
 const NOTHING_TODAY = '- Nothing started yet';
 
 function todayLine(item: WorkItem): string {
-  const left = fieldNumber(item, REMAINING_WORK);
+  const left = remainingHours(item);
   return itemLine(item, left ? [`${roundHours(left)} h left`] : []);
 }
 

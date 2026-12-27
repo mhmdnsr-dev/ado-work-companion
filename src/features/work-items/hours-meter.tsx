@@ -1,11 +1,11 @@
-import { fieldNumber } from '@core/domain';
+import { fieldNumber, remainingHours } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { cn } from '@/lib/utils';
 
 /** Percent of the hours that are done, or null when a bar would mislead. */
 export function doneShare(item: WorkItem): number | null {
   const done = fieldNumber(item, 'Microsoft.VSTS.Scheduling.CompletedWork') ?? 0;
-  const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const left = remainingHours(item);
   return done <= 0 || left == null ? null : (100 * done) / (done + left);
 }
 

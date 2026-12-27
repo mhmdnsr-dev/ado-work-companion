@@ -1,5 +1,5 @@
 import type { WorkItem } from '../types/work-items';
-import { fieldNumber, fieldString } from './work-item-fields';
+import { remainingHours, fieldString } from './work-item-fields';
 import { workItemStateCategory, type WorkItemStateLookup } from './work-item-hierarchy';
 
 /** Long enough that a weekend with a day either side doesn't count as stuck. */
@@ -31,8 +31,7 @@ export function workItemNudge(
 
   // Not started is simply waiting its turn, and resolved waits for someone else.
   if (category !== 'inProgress') return null;
-  if (fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork') === 0)
-    return { kind: 'no-hours-left' };
+  if (remainingHours(item) === 0) return { kind: 'no-hours-left' };
 
   const days = Math.floor(
     (now.getTime() - Date.parse(fieldString(item, 'System.ChangedDate'))) / DAY,

@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { cn } from '@/lib/utils';
 
 /** Half hours up to a working day. Longer logs are typed. */
-const SLIDER_MAX = 8;
+export const SLIDER_MAX = 8;
 const SLIDER_STEP = 0.5;
 
 /** Drag to choose hours. Taller ticks are whole hours. A swipe up or down from it changes nothing. */

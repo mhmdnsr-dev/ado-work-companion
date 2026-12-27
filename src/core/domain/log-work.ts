@@ -1,5 +1,5 @@
 import type { JsonPatchOperation, WorkItem } from '../types/work-items';
-import { fieldNumber } from './work-item-fields';
+import { fieldNumber, remainingHours } from './work-item-fields';
 
 const REMAINING_WORK = 'Microsoft.VSTS.Scheduling.RemainingWork';
 const COMPLETED_WORK = 'Microsoft.VSTS.Scheduling.CompletedWork';
@@ -69,6 +69,8 @@ export interface LogWorkPlan {
   /** Hours Completed goes past the Original Estimate, when one is set. */
   overEstimate: number;
   originalEstimate: number | null;
+  /** Hours past what was left, to warn about. 0 for an item nobody planned hours on. */
+  over: number;
 }
 
 /**
@@ -90,27 +92,46 @@ export function planLogWork(
       : Math.max(0, remainingBefore - hours),
   );
   const completed = roundHours((fieldNumber(item, COMPLETED_WORK) ?? 0) + hours);
+  // Empty stays empty: Azure DevOps keeps it that way on closed items.
+  const keepsEmpty = fieldNumber(item, REMAINING_WORK) == null && remaining === 0;
+  const overRemaining = roundHours(Math.max(0, hours - remainingBefore));
+  const overEstimate =
+    originalEstimate != null && originalEstimate > 0
+      ? roundHours(Math.max(0, completed - originalEstimate))
+      : 0;
   return {
     remainingBefore,
     remaining,
     completed,
     clearsRemaining,
-    overRemaining: roundHours(Math.max(0, hours - remainingBefore)),
-    overEstimate:
-      originalEstimate != null && originalEstimate > 0
-        ? roundHours(Math.max(0, completed - originalEstimate))
-        : 0,
+    overRemaining,
+    overEstimate,
     originalEstimate,
+    over: remainingHours(item) != null ? overRemaining : 0,
     operations: [
-      { op: 'add', path: `/fields/${REMAINING_WORK}`, value: remaining },
+      ...(keepsEmpty
+        ? []
+        : [
+            {
+              op: 'add' as const,
+              path: `/fields/${REMAINING_WORK}`,
+              value: remaining,
+            },
+          ]),
       { op: 'add', path: `/fields/${COMPLETED_WORK}`, value: completed },
     ],
   };
 }
 
-/** Puts both hour fields back to what `before` held, to undo one log. */
-export function buildUndoLogPatches(before: WorkItem): JsonPatchOperation[] {
-  return [REMAINING_WORK, COMPLETED_WORK].map((field) => {
+/** Puts the hour fields that the log changed back to what `before` held. */
+export function buildUndoLogPatches(
+  before: WorkItem,
+  after: WorkItem,
+): JsonPatchOperation[] {
+  const changed = [REMAINING_WORK, COMPLETED_WORK].filter(
+    (field) => fieldNumber(before, field) !== fieldNumber(after, field),
+  );
+  return changed.map((field) => {
     const value = fieldNumber(before, field);
     return value == null
       ? { op: 'remove', path: `/fields/${field}` }
