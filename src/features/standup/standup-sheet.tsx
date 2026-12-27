@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { buildStandupText, isTaggedBlocked, type StandupDay } from '@core/domain';
 import type { WorkItem } from '@core/types';
@@ -29,11 +29,13 @@ export function StandupSheet({
   onClose: () => void;
 }) {
   const lastDay = useLastActiveDay(project);
+  const [unsaved, setUnsaved] = useState(false);
   return (
     <ActionSheet
       title="Standup"
       subject="Choose today’s tasks or edit the text before you send it."
       onClose={onClose}
+      unsaved={unsaved}
     >
       {lastDay.isError ? (
         <ErrorState
@@ -49,7 +51,13 @@ export function StandupSheet({
           <Skeleton className="h-13 rounded-full" />
         </div>
       ) : (
-        <StandupText last={lastDay.data} started={started} upNext={upNext} open={open} />
+        <StandupText
+          last={lastDay.data}
+          started={started}
+          upNext={upNext}
+          open={open}
+          onUnsaved={setUnsaved}
+        />
       )}
     </ActionSheet>
   );
@@ -60,11 +68,13 @@ function StandupText({
   started,
   upNext,
   open,
+  onUnsaved,
 }: {
   last: StandupDay | null;
   started: WorkItem[];
   upNext: WorkItem[];
   open: WorkItem[];
+  onUnsaved: (unsaved: boolean) => void;
 }) {
   // Made once: a refresh in the background must not undo someone's edits.
   const [text, setText] = useState(() =>
@@ -75,6 +85,10 @@ function StandupText({
       now: new Date(),
     }),
   );
+  /** As it was made, copied or shared last. */
+  const [kept, setKept] = useState(text);
+  const unsaved = text !== kept;
+  useEffect(() => onUnsaved(unsaved), [unsaved, onUnsaved]);
   return (
     <div className="space-y-3">
       <TodayPicker
@@ -84,7 +98,12 @@ function StandupText({
         text={text}
         onChange={setText}
       />
-      <ShareableText name="Standup" text={text} onChange={setText} />
+      <ShareableText
+        name="Standup"
+        text={text}
+        onChange={setText}
+        onSent={() => setKept(text)}
+      />
     </div>
   );
 }

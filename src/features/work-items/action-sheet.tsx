@@ -12,12 +12,14 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks';
+import { useDiscardGuard } from '@/hooks/use-discard-guard';
 
 /** One small job on one item: from the bottom on phones, the side on desktop. */
 export function ActionSheet({
   title,
   subject,
   onClose,
+  unsaved = false,
   initialFocus,
   children,
 }: {
@@ -25,13 +27,16 @@ export function ActionSheet({
   /** The work item's title, so it's clear what is about to change. */
   subject: string;
   onClose: () => void;
+  /** Typed text that closing would lose, so closing asks first. */
+  unsaved?: boolean;
   /** Focused on opening. `autoFocus` fails here when another sheet is underneath. */
   initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
   const wide = useMediaQuery('(min-width: 768px)');
+  const { requestClose, question } = useDiscardGuard(unsaved, onClose);
   return (
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
+    <Sheet open onOpenChange={(open) => !open && requestClose()}>
       <SheetContent
         side={wide ? 'right' : 'bottom'}
         showCloseButton={false}
@@ -66,6 +71,7 @@ export function ActionSheet({
           </SheetClose>
         </div>
         <div className="px-5 pt-3 pb-5">{children}</div>
+        {question}
       </SheetContent>
     </Sheet>
   );

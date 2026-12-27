@@ -9,6 +9,7 @@ import { useConnection } from '@/components/providers';
 import { useElapsed, useTaskTimers } from '@/features/timer/use-task-timers';
 import { workItemQuery } from '@/features/work-items/item-queries';
 import { useOpenItem } from '@/hooks';
+import { afterClosing } from '@/lib/back-stack';
 import { cn } from '@/lib/utils';
 
 /** Pages that show the task screen over themselves. */
@@ -24,7 +25,7 @@ export function TimerLine({ className }: { className?: string }) {
 
   function openTask(id: number) {
     if (LIST_PAGES.includes(pathname)) open(id);
-    else router.push(`/my-work?item=${id}`);
+    else afterClosing(() => router.push(`/my-work?item=${id}`));
   }
   return (
     <ul

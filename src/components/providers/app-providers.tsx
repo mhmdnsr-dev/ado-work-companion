@@ -9,6 +9,7 @@ import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { failWithoutConnection, watchConnection } from '@/lib/connectivity';
 
+import { BackStack } from './back-stack';
 import { ConnectionProvider } from './connection-provider';
 
 function makeQueryClient(): QueryClient {
@@ -44,6 +45,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <TooltipProvider delayDuration={200}>
           <ConnectionProvider>
             <PwaInstallProvider>
+              <BackStack />
               {children}
               <Toaster
                 richColors
