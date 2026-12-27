@@ -11,6 +11,7 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | Idea                                                  | Size | Impact | Summary                                                         |
 | ----------------------------------------------------- | ---- | ------ | --------------------------------------------------------------- |
 | [Pull requests on a task](pull-requests-on-a-task.md) | M    | high   | Review and build status on the task screen                      |
+| [Back button like a phone app](back-button.md)        | M    | high   | Back closes sheets first, and leaves the app from My Work       |
 | [Copy a branch name](copy-branch-name.md)             | S    | medium | From a task’s number and title, in your own pattern             |
 | [Drag and drop on the board](board-drag-and-drop.md)  | M    | medium | Drag a card to another column. Computers first                  |
 | [AI chat assistant](ai-chat-assistant.md)             | L    | high   | Ask about your work in plain language, and confirm every change |

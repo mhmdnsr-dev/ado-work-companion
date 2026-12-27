@@ -50,16 +50,18 @@ export function WorkItemDetailSheet({
 }) {
   const { settings } = useConnection();
   const organization = settings.organization;
-  const { focus, open: openItem } = useOpenItem();
+  const { focus, open: openItem, canGoBack, back } = useOpenItem();
   const id = workItemId ?? 0;
   const [dirty, setDirty] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  /** What to do once the person agrees to drop their edits. */
+  const [leaving, setLeaving] = useState<{ go: () => void } | null>(null);
 
-  /** Back, Escape, and clicks outside all ask before dropping edits. */
-  function requestClose() {
-    if (dirty) setConfirmDiscard(true);
-    else onOpenChange(false);
+  /** Close, back, Escape, a click outside and another item all ask before dropping edits. */
+  function leave(go: () => void) {
+    if (dirty) setLeaving({ go });
+    else go();
   }
+  const requestClose = () => leave(() => onOpenChange(false));
 
   const itemQuery = useWorkItem(open ? id : 0, project);
   const item = itemQuery.data?.data;
@@ -97,7 +99,8 @@ export function WorkItemDetailSheet({
             initialTarget={focus === 'story' ? 'story' : 'item'}
             focusComments={focus !== null}
             onChanged={onChanged}
-            onOpenItem={openItem}
+            onOpenItem={(next) => leave(() => openItem(next))}
+            onBack={canGoBack ? () => leave(back) : undefined}
             onClose={requestClose}
             onDeleted={() => onOpenChange(false)}
             onDirtyChange={setDirty}
@@ -123,23 +126,30 @@ export function WorkItemDetailSheet({
                 <Skeleton className="h-44 rounded-xl" />
               </>
             )}
-            <SheetClose asChild>
-              <Button type="button" variant="outline" className="h-11 self-start">
-                Close
-              </Button>
-            </SheetClose>
+            <div className="flex gap-2">
+              {canGoBack ? (
+                <Button type="button" variant="outline" className="h-11" onClick={back}>
+                  Back
+                </Button>
+              ) : null}
+              <SheetClose asChild>
+                <Button type="button" variant="outline" className="h-11">
+                  Close
+                </Button>
+              </SheetClose>
+            </div>
           </div>
         )}
         <ConfirmDialog
-          open={confirmDiscard}
-          onOpenChange={setConfirmDiscard}
+          open={leaving !== null}
+          onOpenChange={(next) => !next && setLeaving(null)}
           title="Discard your changes?"
           description="The details you edited are not saved yet."
           cancelLabel="Keep editing"
           confirmLabel="Discard"
           onConfirm={() => {
-            setConfirmDiscard(false);
-            onOpenChange(false);
+            setLeaving(null);
+            leaving?.go();
           }}
         />
       </SheetContent>
