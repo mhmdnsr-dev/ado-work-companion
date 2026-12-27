@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 
 import { AppShell } from '@/components/layout/app-shell';
+import { StartFrame } from '@/components/layout/start-frame';
 import { RequireConfiguration } from '@/components/providers/require-configuration';
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
  */
 export default function AppGroupLayout({ children }: { children: ReactNode }) {
   return (
-    <RequireConfiguration>
+    <RequireConfiguration fallback={<StartFrame />}>
       <AppShell>{children}</AppShell>
     </RequireConfiguration>
   );

@@ -1,7 +1,5 @@
 import { ArrowRight, Check, Loader2 } from 'lucide-react';
-import Link from 'next/link';
 
-import { BrandMark } from '@/components/brand';
 import { useGoTo } from '@/hooks/use-go-to';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -11,6 +9,7 @@ import {
   MoreConnectionFields,
   ProjectField,
 } from '@/features/config/connection-fields';
+import { ConnectStep, SetupStep } from '@/features/config/setup-step';
 import type { ConnectionForm } from '@/features/config/use-connection-form';
 
 const FORM_ID = 'ado-config-form';
@@ -22,21 +21,7 @@ export function ConnectionSetup({ connection }: { connection: ConnectionForm }) 
   if (saved && !projectsError) return <ChooseProject connection={connection} />;
 
   return (
-    <SetupStep
-      step={1}
-      title="Connect so you can work on your tasks"
-      description={
-        <>
-          Your token is kept encrypted on this device.{' '}
-          <Link
-            href="/help"
-            className="font-semibold text-foreground underline underline-offset-4"
-          >
-            Help guide
-          </Link>
-        </>
-      }
-    >
+    <ConnectStep>
       {saved && projectsError ? (
         <ErrorState
           title="Could not connect"
@@ -64,7 +49,7 @@ export function ConnectionSetup({ connection }: { connection: ConnectionForm }) 
           <ResetButton connection={connection} />
         </div>
       ) : null}
-    </SetupStep>
+    </ConnectStep>
   );
 }
 
@@ -105,29 +90,5 @@ function ContinueButton({
       Continue to My Work
       <ArrowRight className="size-5" aria-hidden />
     </Button>
-  );
-}
-
-function SetupStep({
-  step,
-  title,
-  description,
-  children,
-}: {
-  step: 1 | 2;
-  title: string;
-  description: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mx-auto w-full max-w-lg space-y-5">
-      <header className="flex flex-col items-center gap-2 text-center">
-        <BrandMark size={64} className="mb-2" />
-        <p className="text-label text-action">Step {step} of 2</p>
-        <h1 className="text-title text-balance">{title}</h1>
-        <p className="text-balance text-muted-foreground">{description}</p>
-      </header>
-      <div className="space-y-5 rounded-xl bg-card p-5">{children}</div>
-    </div>
   );
 }

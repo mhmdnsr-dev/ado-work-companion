@@ -2,6 +2,8 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+/* Set up on this device before. See `app/layout.tsx`. */
+@custom-variant returning (html[data-returning] &);
 
 /*
  * "Focus and stories" (DESIGN.md): one blue for the task and its actions, ink
