@@ -1,6 +1,6 @@
 # offline
 
-Branch: feat/offline-read (8a), then feat/offline-queue (8b) · Started: 2026-12-27 · Status: in progress
+Branch: feat/offline-read (8a), then feat/offline-queue (8b) · Started: 2026-12-27 · Status: in `development` (#111, #112), waiting for the release
 
 ## Goal
 
@@ -33,11 +33,12 @@ Open the app and read my work without a connection (8a), then change state, log 
 ## Progress log (dated)
 
 - 2026-12-27: 8a built, merged as #111.
-- 2026-12-27: 8b built.
+- 2026-12-27: 8b built, merged as #112.
 
 ## Verification evidence (commands run, scores, screenshots)
 
 - `e2e/offline.spec.ts`: restart while unreachable, refresh on return, nothing saved by default, typed comment kept, deletion, and a cold start through the real service worker.
 - `offline-sender.test.ts`: 300 runs with random drops before and after arrival, each change lands exactly once.
 - `e2e/offline-queue.spec.ts`: restart with waiting changes, cancel, conflict, lost answer, deletion.
-- Not done: sending to a real project (needs permission each time), a real phone in airplane mode, Lighthouse.
+- Not done: sending to a real project (needs permission each time), a real phone in airplane mode.
+- Lighthouse 13.9.1, mobile, 2026-12-27, production build with made-up data: Accessibility 100 and Best Practices 100 on My Work, the task, Inbox, Sprint (Board and Progress), Search, Queries, Settings and Help.
