@@ -3,7 +3,9 @@
 import { Ellipsis } from 'lucide-react';
 
 import {
+  changeSummary,
   fieldString,
+  type HistoryEntry,
   type WorkItemStateLookup,
   type WorkItemTypeLookup,
 } from '@core/domain';
@@ -27,6 +29,8 @@ export interface TaskRowActions {
   onChangeState: (id: number) => void;
   onLogTime: (id: number) => void;
   selection: Selection;
+  /** What others changed since I last opened each task. */
+  changed: ReadonlyMap<number, HistoryEntry[]>;
 }
 
 /**
@@ -43,6 +47,7 @@ export function TaskRow({
   onChangeState,
   onLogTime,
   selection,
+  changed,
 }: {
   item: WorkItem;
   typeLookup: WorkItemTypeLookup;
@@ -53,6 +58,8 @@ export function TaskRow({
   const id = item.id!;
   const title = fieldString(item, 'System.Title') || 'Untitled';
   const state = fieldString(item, 'System.State');
+
+  const news = changeSummary(changed.get(id) ?? []);
 
   const move: SwipeAction = {
     label: 'Move to',
@@ -87,6 +94,7 @@ export function TaskRow({
           typeLookup={typeLookup}
           stateLookup={stateLookup}
           meta={[state, sprint]}
+          changed={news}
           plain
           onOpen={selection.toggle}
           selected={selection.ids.has(id)}
@@ -103,6 +111,7 @@ export function TaskRow({
           typeLookup={typeLookup}
           stateLookup={stateLookup}
           meta={[state, sprint]}
+          changed={news}
           plain
           onOpen={onOpen}
         />
