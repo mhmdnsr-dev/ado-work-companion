@@ -40,7 +40,7 @@ export function AddTask({
         variant="ghost"
         size={label ? 'default' : 'icon'}
         className={cn(
-          'touch-target h-11 shrink-0 font-bold text-action',
+          'touch-target h-11 shrink-0 font-semibold text-action',
           !label && 'w-11',
           className,
         )}

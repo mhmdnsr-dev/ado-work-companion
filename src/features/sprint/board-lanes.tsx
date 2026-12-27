@@ -15,6 +15,7 @@ import { StoryHeading } from '@/features/work-items/story-heading';
 export function BoardLanes({
   board,
   stories,
+  colors,
   project,
   typeLookup,
   stateLookup,
@@ -25,6 +26,8 @@ export function BoardLanes({
 }: {
   board: SprintBoard;
   stories: BoardStory[];
+  /** From `useStoryColors`. */
+  colors: ReadonlyMap<number, number>;
   project: string;
   typeLookup: WorkItemTypeLookup;
   stateLookup?: WorkItemStateLookup;
@@ -40,7 +43,7 @@ export function BoardLanes({
     <div className="space-y-4">
       {/* Stays under the top bar, so every story's columns keep their names. */}
       <div
-        className="sticky top-14 z-20 grid gap-3 bg-background px-3 py-2 text-sm font-bold"
+        className="sticky top-14 z-20 grid gap-3 bg-background px-3 py-2 text-label"
         style={grid}
       >
         {board.columns.map((category) => (
@@ -57,25 +60,25 @@ export function BoardLanes({
         <section
           key={group.id ?? 'none'}
           aria-label={boardStoryName(group)}
-          className="overflow-hidden rounded-xl border border-lane-head bg-lane"
+          data-tone={group.id == null ? undefined : colors.get(group.id)}
+          className="overflow-hidden rounded-xl bg-tone-soft [--icon-cut:var(--tone-soft)]"
         >
-          <div className="flex min-h-14 items-center gap-4 bg-lane-head pe-2">
+          <div className="flex min-h-14 items-center gap-4 pe-2">
             {group.story ? (
               <StoryHeading
                 story={group.story}
                 project={project}
                 onOpen={onOpenStory}
-                prominent
                 add={false}
                 className="min-w-0 flex-1"
               />
             ) : (
-              <p className="min-w-0 flex-1 px-4 font-bold">{boardStoryName(group)}</p>
+              <p className="min-w-0 flex-1 px-4 font-semibold">{boardStoryName(group)}</p>
             )}
             <StoryHours group={group} inline className="w-60 shrink-0" />
             {group.story ? <AddTask story={group.story} project={project} label /> : null}
           </div>
-          <div className="grid items-start gap-3 p-3" style={grid}>
+          <div className="grid items-start gap-3 p-3 pt-1" style={grid}>
             {board.columns.map((category) =>
               group.cells[category].length > 0 ? (
                 <ul
@@ -84,7 +87,10 @@ export function BoardLanes({
                   className="space-y-2"
                 >
                   {group.cells[category].map((item) => (
-                    <li key={item.id} className="overflow-hidden rounded-lg bg-card">
+                    <li
+                      key={item.id}
+                      className="overflow-hidden rounded-lg bg-card [--icon-cut:var(--card)]"
+                    >
                       <BoardCard
                         item={item}
                         typeLookup={typeLookup}

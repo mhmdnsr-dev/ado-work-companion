@@ -22,7 +22,6 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | [Offline update queue](offline-update-queue.md)  | L    | high   | Read saved items offline and queue edits until back online                |
 | [Sprint capacity for a team](sprint-capacity.md) | M    | medium | Everyone's remaining hours against their time left                        |
 | [Ask for a review](ask-for-review.md)            | S    | medium | Move a task and mention the reviewer in one step                          |
-| [Weekly summary](weekly-summary.md)              | S    | medium | The week's hours and finished work, as text to share                      |
 | [Templates on every device](shared-templates.md) | M    | low    | Keep task templates in Azure DevOps so a team can share them              |
 | [Share target](share-target.md)                  | S    | medium | Share phone screenshots straight to an item (Android)                     |
 
@@ -39,6 +38,7 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 
 ## Shipped
 
+- Weekly summary (2026-12): this week or last, hours by day and User Story, and a report to edit, copy or share. Ticks to leave things out were dropped: the text can be edited.
 - Task templates (2026-12), kept on the device. Filling up to a total number of hours was left out; it shows whether the tasks fit in your time instead.
 - Changing several items at once (2026-12), with a visible Select button instead of press and hold.
 - Working days and days off in Settings (2026-12), from Azure DevOps until changed.

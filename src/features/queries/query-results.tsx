@@ -15,6 +15,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { QueryTypeGlyph } from '@/features/queries/query-tree';
 import { RUN_TOP, useQueryRun } from '@/features/queries/use-query-run';
 import { Disclosure } from '@/features/work-items/disclosure';
+import { useStories } from '@/features/work-items/use-stories';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
 import { cn } from '@/lib/utils';
 
@@ -44,6 +45,7 @@ export function QueryResults({
   const [shown, setShown] = useState(PAGE_SIZE);
   const selectedQuery = detailQuery.data?.data;
   const results = runQuery.data?.items ?? [];
+  const { storyLine } = useStories(results.slice(0, shown), project);
 
   function onRerun() {
     if (!canRun) return;
@@ -79,10 +81,8 @@ export function QueryResults({
           <QueryTypeGlyph type={selectedQuery.queryType} className="size-5 text-action" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-xl leading-7 font-bold break-words">
-            {selectedQuery.name}
-          </h2>
-          <p className="text-sm break-words text-muted-foreground">
+          <h2 className="text-heading break-words">{selectedQuery.name}</h2>
+          <p className="text-meta break-words text-muted-foreground">
             {[
               selectedQuery.isPublic == null
                 ? null
@@ -112,7 +112,7 @@ export function QueryResults({
       {canRun ? (
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm text-muted-foreground" aria-live="polite">
+            <p className="text-meta text-muted-foreground" aria-live="polite">
               {runQuery.isFetching && !runQuery.data
                 ? 'Running…'
                 : runQuery.isError
@@ -147,6 +147,8 @@ export function QueryResults({
                 {results.slice(0, shown).map((item) => (
                   <li key={item.id} className="flex">
                     <WorkItemRow
+                      plain
+                      story={storyLine(item)}
                       item={item}
                       typeLookup={typeLookup}
                       stateLookup={stateLookup}
@@ -178,7 +180,7 @@ export function QueryResults({
       ) : null}
 
       <Disclosure key={selectedQuery.id} title="Show WIQL">
-        <pre className="font-mono text-xs leading-relaxed break-words whitespace-pre-wrap">
+        <pre className="font-mono text-meta break-words whitespace-pre-wrap">
           {selectedQuery.wiql?.trim() || 'No WIQL available for this item.'}
         </pre>
       </Disclosure>

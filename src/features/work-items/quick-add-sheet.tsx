@@ -173,7 +173,7 @@ export function QuickAddSheet({
               aria-invalid={Boolean(hoursError)}
               aria-describedby={hoursError ? 'quick-add-hours-error' : undefined}
               onChange={(event) => setHours(event.target.value)}
-              className="h-12 text-center font-bold tabular-nums"
+              className="h-12 text-center font-semibold tabular-nums"
             />
           </div>
         </div>
@@ -181,13 +181,13 @@ export function QuickAddSheet({
           <p
             id="quick-add-hours-error"
             role="alert"
-            className="text-sm font-semibold text-destructive"
+            className="text-label text-destructive"
           >
             {hoursError}
           </p>
         ) : null}
         {error || noTaskType ? (
-          <p role="alert" className="text-sm font-semibold break-words text-destructive">
+          <p role="alert" className="text-label break-words text-destructive">
             {noTaskType
               ? 'This project has no Task type. Pick another in the full form.'
               : `Not added. ${error}`}
@@ -196,20 +196,20 @@ export function QuickAddSheet({
 
         <Button
           type="submit"
-          className="h-13 w-full text-base font-bold"
+          className="h-13 w-full text-item"
           disabled={!title.trim() || !taskType || Boolean(hoursError) || saving}
         >
           {saving ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
           Add task
         </Button>
         <div className="flex items-center justify-between gap-3">
-          <p className="min-w-0 text-sm break-words text-muted-foreground">
+          <p className="min-w-0 text-meta break-words text-muted-foreground">
             Assigned to you{sprint ? `, in ${sprint}` : ''}
           </p>
           <Button
             type="button"
             variant="ghost"
-            className="touch-target -me-3 h-11 shrink-0 font-bold text-action"
+            className="touch-target -me-3 h-11 shrink-0 font-semibold text-action"
             disabled={saving}
             onClick={() => setFullForm(true)}
           >
@@ -232,10 +232,13 @@ export function QuickAddSheet({
       <div aria-live="polite">
         {added.length > 0 ? (
           <section aria-label="Added" className="mt-2 border-t border-border pt-3">
-            <h3 className="text-sm font-bold">Added {added.length}</h3>
+            <h3 className="text-label">Added {added.length}</h3>
             <ul>
               {added.map((task) => (
-                <li key={task.id} className="flex min-h-10 items-center gap-2.5 text-sm">
+                <li
+                  key={task.id}
+                  className="flex min-h-10 items-center gap-2.5 text-meta"
+                >
                   <StateDot category="completed" />
                   <span dir="auto" className="min-w-0 flex-1 truncate">
                     {task.title}

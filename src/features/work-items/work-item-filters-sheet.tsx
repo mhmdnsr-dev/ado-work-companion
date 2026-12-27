@@ -98,8 +98,8 @@ export function WorkItemFiltersSheet({
         ) : null}
         <SheetHeader className="flex-row items-start justify-between gap-2 border-b border-border px-4 py-3">
           <div className="space-y-0.5">
-            <SheetTitle className="text-base">Filters</SheetTitle>
-            <SheetDescription className="text-xs">
+            <SheetTitle>Filters</SheetTitle>
+            <SheetDescription className="text-meta">
               Narrow work items in {project}. Changes apply right away.
             </SheetDescription>
           </div>
@@ -201,7 +201,7 @@ export function WorkItemFiltersSheet({
               disabled={peopleLoading}
             />
             {showPeopleHint ? (
-              <p className="text-xs text-muted-foreground">
+              <p className="text-meta text-muted-foreground">
                 People load from project teams when available.
               </p>
             ) : null}
@@ -215,7 +215,7 @@ export function WorkItemFiltersSheet({
                 </Label>
                 <p
                   id="work-items-include-children-hint"
-                  className="text-xs text-muted-foreground"
+                  className="text-meta text-muted-foreground"
                 >
                   {filters.includeChildren
                     ? 'Every task and bug under each parent, whoever it’s assigned to.'

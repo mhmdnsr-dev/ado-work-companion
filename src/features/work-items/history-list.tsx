@@ -49,9 +49,9 @@ export function HistoryList({ item, project }: { item: WorkItem; project: string
   return (
     <ol className="space-y-3">
       {describeHistory(query.data?.data ?? []).map((entry) => (
-        <li key={entry.rev} className="text-[0.9375rem] leading-5.5">
+        <li key={entry.rev} className="text-body">
           <p className="font-semibold break-words">{entry.changes.join(', ')}</p>
-          <p className="text-[0.8125rem] text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             {[entry.who, formatWhen(entry.date)].filter(Boolean).join(', ')}
           </p>
         </li>

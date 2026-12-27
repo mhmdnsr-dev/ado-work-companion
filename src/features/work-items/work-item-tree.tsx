@@ -152,7 +152,7 @@ export function WorkItemTree({
     <div className={cn('@container overflow-hidden rounded-xl bg-card', className)}>
       <div
         aria-hidden
-        className="flex items-center gap-2 border-b border-border px-4 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+        className="flex items-center gap-2 border-b border-border px-4 py-1.5 text-micro text-muted-foreground uppercase"
       >
         <span className="flex-1">Title</span>
         <span className="hidden w-40 @2xl:block">Assigned to</span>
@@ -330,7 +330,7 @@ function WorkItemTreeRow({
             {/* Phones get two lines: long ADO titles are unreadable when cut to one. */}
             <span
               className={cn(
-                'line-clamp-2 min-w-0 text-sm leading-5 break-words @2xl:line-clamp-1',
+                'line-clamp-2 min-w-0 text-meta break-words @2xl:line-clamp-1',
                 isContext
                   ? 'text-muted-foreground'
                   : isParent
@@ -343,14 +343,14 @@ function WorkItemTreeRow({
             {isParent && !row.expanded ? (
               <span
                 aria-hidden
-                className="mt-0.5 shrink-0 rounded-full bg-secondary px-1.5 text-[11px] leading-4 font-semibold text-secondary-foreground tabular-nums"
+                className="mt-0.5 shrink-0 rounded-full bg-secondary px-1.5 text-micro text-secondary-foreground tabular-nums"
               >
                 {childCount}
               </span>
             ) : null}
           </div>
           {/* Wraps instead of overflowing; on phones it also carries the state. */}
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-4 text-muted-foreground">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
             <span className="flex max-w-full min-w-0 items-center gap-1.5 text-foreground @2xl:hidden">
               {stateDot}
               <span className="truncate">{state}</span>
@@ -385,16 +385,16 @@ function WorkItemTreeRow({
           </div>
         </div>
 
-        <span className="hidden w-40 truncate pt-2.5 text-sm leading-5 text-muted-foreground @2xl:block">
+        <span className="hidden w-40 truncate pt-2.5 text-meta text-muted-foreground @2xl:block">
           {isParent ? '' : assignee}
         </span>
-        <span className="hidden min-w-0 items-center gap-1.5 pt-2.5 text-sm leading-5 text-foreground @2xl:flex @2xl:w-36">
+        <span className="hidden min-w-0 items-center gap-1.5 pt-2.5 text-meta text-foreground @2xl:flex @2xl:w-36">
           {stateDot}
           <span className="truncate" title={state}>
             {state}
           </span>
         </span>
-        <span className="w-10 pt-2.5 text-right text-sm leading-5 text-foreground tabular-nums">
+        <span className="w-10 pt-2.5 text-right text-meta text-foreground tabular-nums">
           {remaining == null ? (
             <span className="text-muted-foreground">–</span>
           ) : (

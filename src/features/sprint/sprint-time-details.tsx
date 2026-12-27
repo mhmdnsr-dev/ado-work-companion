@@ -19,7 +19,7 @@ export function SprintTimeDetails({
       title="How your time is worked out"
       description={`${hoursText(hoursPerDay)} a day, ${hoursSourceText(hoursSource)}`}
     >
-      <div className="space-y-2 text-sm text-muted-foreground">
+      <div className="space-y-2 text-meta text-muted-foreground">
         <p>{timeSum(time, hoursPerDay)}.</p>
         <p>
           {ownWorkingDays
@@ -32,7 +32,7 @@ export function SprintTimeDetails({
         </p>
         <Link
           href="/settings"
-          className="inline-flex min-h-11 items-center font-bold text-action underline"
+          className="inline-flex min-h-11 items-center font-semibold text-action underline"
         >
           Change my hours and days
         </Link>

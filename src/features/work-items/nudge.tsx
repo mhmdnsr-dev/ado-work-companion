@@ -47,16 +47,16 @@ export function Nudge({
     <div
       data-slot="nudge"
       className={cn(
-        'flex items-stretch overflow-hidden rounded-lg bg-alert-soft text-sm text-alert-text',
+        'flex items-stretch overflow-hidden rounded-lg bg-alert-soft text-meta text-alert-text',
         className,
       )}
     >
       <button
         type="button"
         onClick={run}
-        className="min-h-11 min-w-0 flex-1 py-2 ps-3.5 text-left leading-5 focus-visible:rounded-lg focus-visible:ring-current focus-visible:ring-offset-0 focus-visible:ring-inset"
+        className="min-h-11 min-w-0 flex-1 py-2 ps-3.5 text-left focus-visible:rounded-lg focus-visible:ring-current focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
-        {text} <span className="font-bold underline underline-offset-3">{ask}</span>
+        {text} <span className="font-semibold underline underline-offset-3">{ask}</span>
       </button>
       <button
         type="button"

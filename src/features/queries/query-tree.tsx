@@ -1,8 +1,9 @@
 'use client';
 
-import { ChevronRight, Folder, Link2, List, ListTree, Loader2 } from 'lucide-react';
+import { ChevronRight, Link2, List, ListTree, Loader2 } from 'lucide-react';
 
 import type { QueryHierarchyItem } from '@core/types';
+import { FolderIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 /** Flat, tree, and direct-links queries read differently, so their glyphs differ. */
@@ -107,8 +108,8 @@ export function QueryRow({
         isFolder ? `${expanded ? 'Collapse' : 'Expand'} ${item.name}` : undefined
       }
       className={cn(
-        'flex min-h-13 w-full items-center gap-2.5 pe-4 text-left text-[0.9375rem] transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
-        isFolder && 'font-bold',
+        'flex min-h-13 w-full items-center gap-2.5 pe-4 text-left text-body transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
+        isFolder && 'font-semibold',
         selected && 'bg-accent font-semibold',
       )}
       style={{ paddingInlineStart: 8 + depth * 16 }}
@@ -128,7 +129,7 @@ export function QueryRow({
         ) : null}
       </span>
       {isFolder ? (
-        <Folder className="size-5 shrink-0 text-action" aria-hidden />
+        <FolderIcon className="size-5 shrink-0 text-action" />
       ) : (
         <QueryTypeGlyph
           type={item.queryType}
@@ -138,7 +139,7 @@ export function QueryRow({
       <span className="flex min-w-0 flex-1 flex-col py-2">
         <span className="truncate">{item.name}</span>
         {showPath && item.path ? (
-          <span className="truncate text-xs text-muted-foreground">{item.path}</span>
+          <span className="truncate text-meta text-muted-foreground">{item.path}</span>
         ) : null}
       </span>
     </button>

@@ -1,7 +1,11 @@
 import type { WorkItemType } from '../types/metadata';
 import type { JsonPatchOperation, WorkItem } from '../types/work-items';
 import { fieldString } from './work-item-fields';
-import { getWorkItemChildIds, HIERARCHY_PARENT_REL } from './work-item-hierarchy';
+import {
+  getWorkItemChildIds,
+  getWorkItemParentId,
+  HIERARCHY_PARENT_REL,
+} from './work-item-hierarchy';
 import { buildWorkItemLinkPatches } from './work-item-links';
 
 const TASK = 'task';
@@ -21,6 +25,11 @@ export function takesTasks(item: WorkItem): boolean {
   if (STORY_TYPES.has(type)) return true;
   // Some teams plan tasks under bugs or their own types. Those show it by having some.
   return !NEVER_TAKE_TASKS.has(type) && getWorkItemChildIds(item).length > 0;
+}
+
+/** The story an item belongs to: itself when it is one, or its parent. */
+export function storyIdOf(item: WorkItem): number | null {
+  return takesTasks(item) ? (item.id ?? null) : getWorkItemParentId(item);
 }
 
 /** The project's types that are broken down into tasks. */

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   commentPreview,
   followedEntry,
+  groupInboxByStory,
   isNewEntry,
   markSeen,
   mentionEntry,
@@ -45,6 +46,47 @@ describe('mentionEntry', () => {
       comment: null,
       date: '2026-12-20T00:00:00Z',
     });
+  });
+});
+
+describe('groupInboxByStory', () => {
+  const entry = (id: number, type: string, parent?: number) =>
+    mentionEntry(
+      {
+        id,
+        fields: { 'System.WorkItemType': type },
+        relations: parent
+          ? [
+              {
+                rel: 'System.LinkTypes.Hierarchy-Reverse',
+                url: `https://x/_apis/wit/workItems/${parent}`,
+              },
+            ]
+          : [],
+      },
+      [],
+      ME,
+    );
+
+  it('puts a story with its tasks, and what has no known story together', () => {
+    const entries = [
+      entry(1, 'Task', 10),
+      entry(2, 'Task', 99),
+      entry(20, 'User Story'),
+      entry(10, 'User Story'),
+      entry(3, 'Bug'),
+    ];
+    const stories = new Map([10, 20].map((id) => [id, { id }]));
+    expect(
+      groupInboxByStory(entries, stories).map(({ storyId, entries: list }) => [
+        storyId,
+        list.map(({ item: { id } }) => id),
+      ]),
+    ).toEqual([
+      [10, [1, 10]],
+      [null, [2, 3]],
+      [20, [20]],
+    ]);
   });
 });
 

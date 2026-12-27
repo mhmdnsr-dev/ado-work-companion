@@ -54,7 +54,7 @@ test.describe('saving a work item', () => {
     await sheet.getByRole('button', { name: 'Log 1 hour' }).click();
 
     await expect(page.getByText(/Someone else changed this work item/)).toBeVisible();
-    await expect(sheet.getByText('hours, then 8 left')).toBeVisible();
+    await expect(sheet.getByText('leaves 8 h')).toBeVisible();
     expect(store[101]!.fields[REMAINING]).toBe(9);
   });
 

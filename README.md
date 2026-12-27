@@ -24,8 +24,8 @@
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/my-work-dark.png"><img src="docs/screenshots/my-work-light.png" alt="My Work: the current task with its hours, and the next tasks under their User Stories" width="250"></picture><br><b>My Work</b><br>What you are on now, what is next, and how many hours you logged today.</td>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/task-dark.png"><img src="docs/screenshots/task-light.png" alt="A task with a box to log an hour, its description and its comments" width="250"></picture><br><b>One task</b><br>Log time, change its state, and read everything about it on one screen.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/my-work-dark.png"><img src="docs/screenshots/my-work-light.png" alt="My Work: a coloured folder per User Story, with the current task and its hours first" width="250"></picture><br><b>My Work</b><br>What you are on now, what is next, and how many hours you logged today.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/task-dark.png"><img src="docs/screenshots/task-light.png" alt="A task with a slider to log hours, its description and its comments" width="250"></picture><br><b>One task</b><br>Log time, change its state, and read everything about it on one screen.</td>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/comments-dark.png"><img src="docs/screenshots/comments-light.png" alt="A conversation on a task, with a tag saying it waits for your reply" width="250"></picture><br><b>Comments</b><br>Reply on the task or its User Story, with @mentions, reactions and quick answers.</td>
   </tr>
 </table>
@@ -36,7 +36,7 @@
   <tr>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/timesheet-dark.png"><img src="docs/screenshots/timesheet-light.png" alt="Today: 4.5 of 8 hours logged, with buttons to add hours to several tasks" width="250"></picture><br><b>Today</b><br>Log the rest of the day on several tasks at once. Every save can be undone.</td>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/quick-add-dark.png"><img src="docs/screenshots/quick-add-light.png" alt="A small sheet that adds tasks to a User Story one after another" width="250"></picture><br><b>Quick add</b><br>Add tasks to a User Story: title, hours, Enter, next.</td>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Inbox with three comments that mention you" width="250"></picture><br><b>Inbox</b><br>Comments that mention you, newest first. Reply without opening the task.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Inbox with three comments that mention you" width="250"></picture><br><b>Inbox</b><br>Comments that mention you, by User Story. Reply without opening the task.</td>
   </tr>
 </table>
 
@@ -44,8 +44,8 @@
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png"><img src="docs/screenshots/board-light.png" alt="Sprint board on a phone, showing the In progress column" width="250"></picture><br><b>Board</b><br>One column at a time on a phone. Mine, or the whole team, in one tap.</td>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/move-dark.png"><img src="docs/screenshots/move-light.png" alt="The Move to sheet with the states New, Active, Resolved and Closed" width="250"></picture><br><b>Move</b><br>Pick the new state from your own process. Undo is one tap away.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png"><img src="docs/screenshots/board-light.png" alt="Sprint board on a phone: a row per User Story, a column per state, a block per task" width="250"></picture><br><b>Board</b><br>Your whole sprint on one screen. Tap a block to see the task. Mine, or everyone, in one tap.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/move-dark.png"><img src="docs/screenshots/move-light.png" alt="A task chosen on the board, with the states New, Active, Resolved and Closed under it" width="250"></picture><br><b>Move</b><br>Pick the new state from your own process. Undo is one tap away.</td>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/search-dark.png"><img src="docs/screenshots/search-light.png" alt="Search with a list of recent work items" width="250"></picture><br><b>Search</b><br>Find any item by title, ID or filter, as a list or a tree.</td>
   </tr>
 </table>
@@ -60,6 +60,7 @@
 
 - **Works like an app.** Install it on your phone. On Android, press and hold the icon for Log time, New task, Sprint board or My Work.
 - **Standup summary:** your last active day, today and what's blocked, ready to paste into a chat.
+- **My week:** this week or last, your hours by day and by User Story, and a report to edit, copy or share.
 - **Follow** any task or User Story, as on the Azure DevOps site, and see its news in the Inbox.
 - **Your hours and days** come from Azure DevOps: daily target, working days and days off. Change any of them on your device.
 - **Change several items at once:** move, reschedule or assign a selection, with a preview and one Undo.
@@ -75,7 +76,7 @@
 
 1. Open <https://ado-work-companion.mhmdnsr.workers.dev>.
 2. **Android:** tap **Install** in Settings, or use your browser's menu. **iPhone:** in Safari, tap Share, then **Add to Home Screen**.
-3. Enter your organization and token, choose a project, and save.
+3. Enter your organization and token, tap **Connect**, and choose a project.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/setup-dark.png"><img src="docs/screenshots/setup-light.png" alt="The setup screen, asking for an organization and a token" width="250"></picture></p>
 

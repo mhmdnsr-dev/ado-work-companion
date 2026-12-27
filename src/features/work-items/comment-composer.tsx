@@ -75,7 +75,7 @@ export function CommentComposer({
   }, [writing]);
 
   const chip =
-    'h-11 shrink-0 rounded-full border border-input px-4 text-sm font-semibold whitespace-nowrap focus-visible:rounded-full';
+    'h-11 shrink-0 rounded-full border border-input px-4 text-label whitespace-nowrap focus-visible:rounded-full';
 
   return (
     <div ref={dockRef} onFocus={() => setWriting(true)}>
@@ -99,7 +99,7 @@ export function CommentComposer({
                   WorkIcon,
                   'bg-primary text-primary-foreground [--icon-cut:var(--primary)]',
                 ],
-                ['story', storyLabel, StoryIcon, 'bg-story text-story-foreground'],
+                ['story', storyLabel, StoryIcon, 'bg-tone-deep text-white'],
               ] as const
             ).map(([value, text, Icon, active]) => (
               <button
@@ -108,7 +108,7 @@ export function CommentComposer({
                 aria-pressed={target === value}
                 onClick={() => onTargetChange(value)}
                 className={cn(
-                  'flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-sm font-bold transition-colors [--icon-cut:var(--accent)] focus-visible:rounded-full',
+                  'flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-label transition-colors [--icon-cut:var(--accent)] focus-visible:rounded-full',
                   target === value && active,
                 )}
               >

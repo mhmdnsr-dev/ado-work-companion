@@ -43,7 +43,7 @@ export function MobileBottomNav({ newMentions }: { newMentions: number }) {
                   : undefined
               }
               className={cn(
-                'relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] text-xs leading-4 font-semibold transition-colors duration-(--duration-moderate) ease-(--ease-standard) focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar',
+                'relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] text-micro transition-colors duration-(--duration-moderate) ease-(--ease-standard) focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar',
                 active
                   ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'
                   : '[--icon-cut:var(--sidebar)] active:bg-sidebar-accent',
@@ -54,7 +54,7 @@ export function MobileBottomNav({ newMentions }: { newMentions: number }) {
               {item.id === 'inbox' && newMentions > 0 ? (
                 <span
                   aria-hidden
-                  className="absolute top-1 right-[calc(50%-1.375rem)] grid h-4.5 min-w-4.5 place-items-center rounded-full bg-alert px-1 text-[11px] leading-none font-bold text-alert-foreground tabular-nums"
+                  className="absolute top-1 right-[calc(50%-1.375rem)] grid h-4.5 min-w-4.5 place-items-center rounded-full bg-alert px-1 text-micro text-alert-foreground tabular-nums"
                 >
                   {newMentions > 9 ? '9+' : newMentions}
                 </span>

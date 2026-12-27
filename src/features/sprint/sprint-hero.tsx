@@ -22,10 +22,8 @@ function Hero({
       className="space-y-4 rounded-[1.75rem] bg-primary p-5 text-primary-foreground"
     >
       <div>
-        <h2 className="text-[2.5rem] leading-11 font-extrabold tracking-tight text-balance">
-          {title}
-        </h2>
-        {hint ? <p className="mt-1 text-[0.9375rem] leading-5.5">{hint}</p> : null}
+        <h2 className="text-display text-balance">{title}</h2>
+        {hint ? <p className="mt-1 text-body">{hint}</p> : null}
       </div>
       {children}
     </section>
@@ -83,7 +81,7 @@ export function MySprintHero({
         </div>
       )}
       {caveats.map((text) => (
-        <p key={text} className="text-sm">
+        <p key={text} className="text-meta">
           {text}
         </p>
       ))}
@@ -107,13 +105,11 @@ export function OthersSprintHero({
 /** Two numbers at the ends of a bar, each named once. */
 export function Pair({ items }: { items: [hours: number, label: string][] }) {
   return (
-    <dl className="flex flex-wrap justify-between gap-x-4 text-sm">
+    <dl className="flex flex-wrap justify-between gap-x-4 text-meta">
       {items.map(([hours, label]) => (
         <div key={label} className="flex flex-row-reverse items-baseline gap-1">
           <dt>{label}</dt>
-          <dd className="text-xl leading-7 font-extrabold tabular-nums">
-            {hoursText(hours)}
-          </dd>
+          <dd className="text-heading tabular-nums">{hoursText(hours)}</dd>
         </div>
       ))}
     </dl>

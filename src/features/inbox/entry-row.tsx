@@ -2,15 +2,14 @@ import {
   commentPreview,
   fieldString,
   identityDisplayName,
-  nameInitials,
   type InboxEntry,
 } from '@core/domain';
 import { ReplyIcon } from '@/components/icons';
+import { PersonAvatar } from '@/components/shared/person-avatar';
 import type { InboxKind } from '@/features/inbox/use-inbox';
 import { formatWhen } from '@/features/work-items/comment-thread';
-import { cn } from '@/lib/utils';
 
-/** One item: who wrote, what about, and what they said. */
+/** One item: who wrote, what they said, and what it's about. */
 export function EntryRow({
   entry,
   kind,
@@ -43,41 +42,33 @@ export function EntryRow({
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
+        className="flex w-full flex-col gap-1.5 px-4 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
+        <span className="flex w-full items-center gap-2.5">
+          <span aria-hidden className="relative shrink-0">
+            <PersonAvatar name={person} />
+            {fresh ? (
+              <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-card bg-alert" />
+            ) : null}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-label">
+            {fresh ? <span className="sr-only">New. </span> : null}
+            {person || label}
+          </span>
+          <span className="shrink-0 text-meta text-muted-foreground">
+            {formatWhen(date)}
+          </span>
+        </span>
+        <span dir="auto" className="line-clamp-3 w-full text-body break-words">
+          {text}
+        </span>
         <span
-          aria-hidden
-          className="relative grid size-10 shrink-0 place-items-center rounded-full bg-accent text-sm font-bold text-action"
+          dir="auto"
+          className="line-clamp-2 w-full text-meta break-words text-muted-foreground"
         >
-          {nameInitials(person) || '@'}
-          {fresh ? (
-            <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-card bg-alert" />
-          ) : null}
+          {title}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-baseline justify-between gap-2 text-[0.8125rem] leading-5">
-            <span className={cn('min-w-0 truncate', fresh && 'font-bold')}>
-              {fresh ? <span className="sr-only">New. </span> : null}
-              {person || label}
-            </span>
-            <span className="shrink-0 text-muted-foreground">{formatWhen(date)}</span>
-          </span>
-          <span
-            dir="auto"
-            className="line-clamp-2 text-[0.9375rem] leading-5 font-semibold break-words"
-          >
-            {title}
-          </span>
-          <span
-            dir="auto"
-            className="mt-0.5 line-clamp-2 text-sm leading-5 break-words text-muted-foreground"
-          >
-            {text}
-          </span>
-          {replied ? (
-            <span className="mt-1 block text-[0.8125rem] font-semibold">You replied</span>
-          ) : null}
-        </span>
+        {replied ? <span className="text-label">You replied</span> : null}
       </button>
       {onReply ? (
         // Beside the row's button, not in it, under the text it belongs to.
@@ -85,7 +76,7 @@ export function EntryRow({
           type="button"
           onClick={onReply}
           aria-label={`Reply to ${person}`}
-          className="ms-14 -mt-3 mb-1 flex h-11 items-center gap-2 rounded-full px-3 text-sm font-bold text-action transition-colors hover:bg-muted focus-visible:rounded-full"
+          className="ms-4 -mt-1 mb-3.5 flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-label text-action transition-colors hover:bg-accent/80 focus-visible:rounded-full"
         >
           <ReplyIcon className="size-4.5" />
           Reply

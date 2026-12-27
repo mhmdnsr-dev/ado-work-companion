@@ -194,8 +194,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1 space-y-1">
-              <p className="text-sm font-medium">Install {APP_INFO.shortName}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-label">Install {APP_INFO.shortName}</p>
+              <p className="text-meta text-muted-foreground">
                 Add a home-screen shortcut for faster access to your tasks. Offline covers
                 the app shell only—Azure DevOps still needs a network.
               </p>
@@ -248,8 +248,8 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
 
           {isOtherIosBrowser ? (
             <div className="space-y-3">
-              <p className="text-sm font-medium">First, open this page in Safari</p>
-              <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+              <p className="text-label">First, open this page in Safari</p>
+              <ol className="list-decimal space-y-2 pl-5 text-meta text-muted-foreground">
                 <li>Copy this page’s link.</li>
                 <li>Open Safari and paste the link into the address bar.</li>
                 <li>Follow the Safari steps below.</li>
@@ -268,7 +268,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
                 {copyState === 'copied' ? 'Link copied' : 'Copy link'}
               </Button>
               {copyState === 'failed' ? (
-                <p role="alert" className="text-sm text-destructive">
+                <p role="alert" className="text-meta text-destructive">
                   The link could not be copied. Use this browser’s Share menu to copy it,
                   then open it in Safari.
                 </p>
@@ -277,11 +277,11 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
           ) : null}
 
           <div className="space-y-3 border-t pt-4">
-            <p className="flex items-center gap-2 text-sm font-medium">
+            <p className="flex items-center gap-2 text-label">
               <Share className="size-4" aria-hidden />
               In Safari
             </p>
-            <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+            <ol className="list-decimal space-y-2 pl-5 text-meta text-muted-foreground">
               <li>Tap the Share button in Safari’s toolbar.</li>
               <li>Scroll down and tap Add to Home Screen.</li>
               <li>Turn on Open as Web App, then tap Add.</li>

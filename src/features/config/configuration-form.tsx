@@ -1,159 +1,91 @@
 'use client';
 
-import Link from 'next/link';
+import { PlugZap } from 'lucide-react';
 
-import { cn } from '@/lib/utils';
 import { useConnection } from '@/components/providers';
-import { BrandMark } from '@/components/brand';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConnectionActions } from '@/features/config/connection-actions';
-import { ConnectionFields } from '@/features/config/connection-fields';
+import {
+  AccessFields,
+  MoreConnectionFields,
+  ProjectField,
+} from '@/features/config/connection-fields';
+import { ConnectionSetup } from '@/features/config/connection-setup';
 import { useConnectionForm } from '@/features/config/use-connection-form';
+import { Disclosure } from '@/features/work-items/disclosure';
+import { cn } from '@/lib/utils';
 
-function statusBadge(status: string) {
-  switch (status) {
-    case 'connected':
-      return <Badge className="bg-success text-success-foreground">Connected</Badge>;
-    case 'failed':
-      return <Badge variant="destructive">Failed</Badge>;
-    case 'unconfigured':
-      return <Badge variant="secondary">Not configured</Badge>;
-    default:
-      return <Badge variant="outline">Unknown</Badge>;
-  }
-}
+const FORM_ID = 'ado-settings-config-form';
 
-function ConfigurationFormSkeleton({ isSettings }: { isSettings: boolean }) {
-  return (
-    <Card className={isSettings ? 'w-full' : 'w-full max-w-2xl'}>
-      <CardHeader>
-        <Skeleton className="h-7 w-48" />
-        <Skeleton className="h-4 w-72" />
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-11 w-full" />
-        <Skeleton className="h-11 w-full" />
-      </CardContent>
-    </Card>
-  );
-}
-
-export function ConfigurationForm({
-  mode = 'setup',
-  onResetComplete,
-}: {
-  /** `setup` is the first-run Settings view; `settings` embeds the form in-app. */
+interface ConfigurationFormProps {
+  /** `setup` is the first-run screen; `settings` is the card in Settings. */
   mode?: 'setup' | 'settings';
   onResetComplete?: () => void;
-}) {
-  const { hydrated } = useConnection();
-  const isSettings = mode === 'settings';
-
-  // Mount the form only after settings hydrate so org/project/lifetime autofill
-  // from localStorage on first paint (same as a saved Settings session).
-  if (!hydrated) {
-    return <ConfigurationFormSkeleton isSettings={isSettings} />;
-  }
-
-  return <ConfigurationFormLoaded mode={mode} onResetComplete={onResetComplete} />;
 }
 
-function ConfigurationFormLoaded({
-  mode,
-  onResetComplete,
-}: {
-  mode: 'setup' | 'settings';
-  onResetComplete?: () => void;
-}) {
-  const isSettings = mode === 'settings';
-  const formId = isSettings ? 'ado-settings-config-form' : 'ado-config-form';
-  const connection = useConnectionForm({ isSettings, onResetComplete });
-  const { health, isConfigured } = connection;
+export function ConfigurationForm(props: ConfigurationFormProps) {
+  const { hydrated } = useConnection();
+  // Mounted only once settings are loaded, so the form starts with what's saved.
+  if (!hydrated) return <Skeleton className="h-20 w-full rounded-xl" />;
+  return <LoadedConfigurationForm {...props} />;
+}
 
-  if (isSettings) {
-    // Same card as the other Settings groups, with connection health beside its title.
-    return (
-      <section aria-labelledby="settings-connection" className="rounded-xl bg-card p-5">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="settings-connection" className="text-lg font-bold">
-            Connection
-          </h2>
-          {statusBadge(health.status)}
-        </div>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Organization, project, and access token for this device.{' '}
-          <Link
-            href="/help"
-            className="font-semibold text-foreground underline underline-offset-4"
-          >
-            Help guide
-          </Link>
-        </p>
+function LoadedConfigurationForm({
+  mode = 'setup',
+  onResetComplete,
+}: ConfigurationFormProps) {
+  const isSettings = mode === 'settings';
+  const connection = useConnectionForm({ isSettings, onResetComplete });
+  const { settings } = useConnection();
+  if (!isSettings) return <ConnectionSetup connection={connection} />;
+
+  const { health, form } = connection;
+  const failed = health.status === 'failed';
+  const project = settings.project?.trim();
+  return (
+    <Disclosure
+      level={2}
+      title={
+        <span className="flex items-center gap-3 py-4 ps-1">
+          <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-accent text-action">
+            <PlugZap className="size-5" aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-heading">Connection</span>{' '}
+            <span className="block text-meta break-words text-muted-foreground">
+              {project || 'No project'} in {settings.organization}
+            </span>
+          </span>
+        </span>
+      }
+      hint={
+        failed ? (
+          <Badge variant="destructive">Failed</Badge>
+        ) : health.status === 'connected' ? (
+          <Badge className="bg-success text-success-foreground">Connected</Badge>
+        ) : undefined
+      }
+      // Closed while it works. Open when there's something to put right.
+      defaultOpen={failed || !project}
+    >
+      <div className="space-y-5">
         {health.message ? (
-          <p
-            className={cn(
-              'mt-2 text-sm',
-              health.status === 'failed' ? 'text-destructive' : 'text-muted-foreground',
-            )}
-          >
+          <p className={cn('text-meta', failed && 'text-destructive')}>
             {health.message}
           </p>
         ) : null}
-        <div className="mt-5 space-y-5">
-          <ConnectionFields connection={connection} formId={formId} />
-          <ConnectionActions
-            connection={connection}
-            formId={formId}
-            isSettings={isSettings}
-          />
-        </div>
-      </section>
-    );
-  }
-
-  return (
-    <div className="mx-auto w-full max-w-lg space-y-5">
-      <header className="space-y-3 text-center">
-        <BrandMark size={64} className="mx-auto" />
-        <h1 className="text-[1.75rem] leading-9 font-extrabold text-balance">
-          {isConfigured
-            ? 'Update your connection'
-            : 'Connect so you can work on your tasks'}
-        </h1>
-        <p className="text-muted-foreground">
-          Enter your Azure DevOps organization and an access token. The token is kept
-          encrypted on this device.{' '}
-          <Link
-            href="/help"
-            className="font-semibold text-foreground underline underline-offset-4"
-          >
-            Help guide
-          </Link>
-        </p>
-      </header>
-
-      {health.message ? (
-        <Alert variant={health.status === 'failed' ? 'destructive' : 'default'}>
-          <AlertTitle>
-            {health.status === 'failed' ? 'Could not connect' : 'Connection'}
-          </AlertTitle>
-          <AlertDescription>{health.message}</AlertDescription>
-        </Alert>
-      ) : null}
-
-      <div className="rounded-xl bg-card p-5">
-        <ConnectionFields connection={connection} formId={formId} />
-        <ConnectionActions
-          connection={connection}
-          formId={formId}
-          isSettings={isSettings}
-        />
+        <form
+          id={FORM_ID}
+          onSubmit={form.handleSubmit(connection.onSave)}
+          className="space-y-5"
+        >
+          <ProjectField connection={connection} />
+          <AccessFields connection={connection} />
+          <MoreConnectionFields level={3} connection={connection} />
+        </form>
+        <ConnectionActions connection={connection} formId={FORM_ID} />
       </div>
-    </div>
+    </Disclosure>
   );
 }

@@ -87,6 +87,7 @@ export function TaskRow({
           typeLookup={typeLookup}
           stateLookup={stateLookup}
           meta={[state, sprint]}
+          plain
           onOpen={selection.toggle}
           selected={selection.ids.has(id)}
           className="pe-4"
@@ -102,6 +103,7 @@ export function TaskRow({
           typeLookup={typeLookup}
           stateLookup={stateLookup}
           meta={[state, sprint]}
+          plain
           onOpen={onOpen}
         />
         {/* Not modal: its items open sheets, which a closing modal menu would hide. */}
@@ -120,7 +122,7 @@ export function TaskRow({
               ({ label, icon: Icon, run }) => (
                 <DropdownMenuItem
                   key={label}
-                  className="min-h-12 gap-3 px-3 text-base font-semibold [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
+                  className="min-h-12 gap-3 px-3 text-item [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
                   onSelect={run}
                 >
                   <Icon className="size-5 text-action" />

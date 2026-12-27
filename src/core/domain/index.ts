@@ -65,6 +65,7 @@ export {
   followedEntry,
   isNewEntry,
   markSeen,
+  groupInboxByStory,
   mentionEntry,
   parseInboxSeen,
   type InboxEntry,
@@ -93,6 +94,7 @@ export {
   iterationLabel,
   recentlyEndedIterations,
   type MyWork,
+  type MyWorkFolder,
   type MyWorkGroup,
 } from './my-work';
 export {
@@ -110,6 +112,15 @@ export {
   lastActiveDay,
   type StandupDay,
 } from './standup';
+export {
+  buildWeekText,
+  hoursByStory,
+  shownDays,
+  startOfWeek,
+  weekSummary,
+  type StoryHours,
+  type WeekSummary,
+} from './weekly-summary';
 export { pickDefaultTeam, type TeamSprint } from './default-team';
 export {
   buildWorkItemEditPatches,
@@ -200,8 +211,16 @@ export {
   buildNewTaskPatches,
   findTaskType,
   storyTypeNames,
+  storyIdOf,
   takesTasks,
 } from './new-task';
+export {
+  assignStoryColors,
+  parseStoryColors,
+  personColor,
+  STORY_COLOR_COUNT,
+  type StoryColors,
+} from './story-colors';
 export {
   markItemOpened,
   MAX_PINS,

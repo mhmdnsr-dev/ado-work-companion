@@ -1,0 +1,78 @@
+'use client';
+
+import type { ReactNode } from 'react';
+
+import { fieldNumber, fieldString } from '@core/domain';
+import type { WorkItem } from '@core/types';
+import { CommentIcon, StoryIcon } from '@/components/icons';
+import { AddTask } from '@/features/work-items/add-task';
+
+/** A User Story as a folder in its own colour, with what belongs to it inside. */
+export function StoryFolder({
+  story,
+  color,
+  project,
+  summary,
+  add = true,
+  onOpenStory,
+  children,
+}: {
+  story: WorkItem | null;
+  /** From `useStoryColors`. */
+  color?: number;
+  project: string;
+  /** What's inside, under the name: "2 tasks, 6.5 h left". */
+  summary: string;
+  /** The + for new tasks. */
+  add?: boolean;
+  /** Opens the story's comments. */
+  onOpenStory: () => void;
+  children: ReactNode;
+}) {
+  if (story?.id == null)
+    return (
+      <section
+        aria-label="No User Story"
+        className="overflow-hidden rounded-[1.375rem] bg-card"
+      >
+        {children}
+      </section>
+    );
+
+  const title = fieldString(story, 'System.Title') || 'Untitled';
+  const comments = fieldNumber(story, 'System.CommentCount') ?? 0;
+  return (
+    <section
+      aria-label={title}
+      data-tone={color}
+      className="rounded-[1.375rem] bg-tone-soft p-1 pt-0 [--icon-cut:var(--tone-soft)]"
+    >
+      <div className="flex items-center">
+        <button
+          type="button"
+          onClick={onOpenStory}
+          aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
+          className="flex min-h-13 min-w-0 flex-1 items-center gap-2.5 py-2 ps-3 pe-2 text-left focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
+        >
+          <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-white">
+            <StoryIcon className="size-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span dir="auto" className="line-clamp-3 text-item break-words">
+              {title}
+            </span>
+            <span className="block text-meta tabular-nums">{summary}</span>
+          </span>
+          <span className="flex shrink-0 items-center gap-1.5 text-label text-action tabular-nums">
+            <CommentIcon className="size-5" />
+            {comments}
+          </span>
+        </button>
+        {add ? <AddTask story={story} project={project} /> : null}
+      </div>
+      <div className="overflow-hidden rounded-lg bg-card [--icon-cut:var(--card)]">
+        {children}
+      </div>
+    </section>
+  );
+}

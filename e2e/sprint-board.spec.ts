@@ -15,48 +15,73 @@ async function openBoard(page: Page, change?: (store: Store) => void) {
   return store;
 }
 
+/** A block on the phone's map, or a card on a computer. */
 const card = (page: Page, id: number) =>
-  page.getByRole('button', { name: new RegExp(`^Open \\w+ ${id}:`) });
+  page.getByRole('button', { name: new RegExp(`^(Open )?\\w+ ${id}:`) });
+const column = (page: Page, name: string) => page.getByRole('heading', { name });
+const chosen = (page: Page) => page.getByRole('region', { name: 'Chosen task' });
 
 test.describe('sprint board on a phone', () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
-  test('shows my work one column at a time, under its User Story', async ({ page }) => {
+  test('maps every state at once, and opens a block', async ({ page }) => {
     await openBoard(page);
-    const columns = page.getByRole('group', { name: 'Column' });
-    await expect(columns.getByRole('button', { name: 'In progress, 1' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
     // Nothing in this sprint is resolved, so there's no column for it.
-    await expect(columns.getByRole('button')).toHaveCount(3);
+    for (const name of ['To do, 1', 'In progress, 1', 'Done, 0'])
+      await expect(column(page, name)).toBeVisible();
+    await expect(column(page, 'Resolved')).toHaveCount(0);
     const story = page.getByRole('region', { name: 'Search experience' });
-    await expect(story.getByRole('button', { name: /^Open Task 101/ })).toBeVisible();
+    await expect(
+      story.getByRole('list', { name: 'In progress' }).getByRole('button'),
+    ).toHaveAccessibleName(/^Task 101: Implement search, Active, 4 hours left/);
 
-    await columns.getByRole('button', { name: 'To do, 1' }).click();
-    await expect(card(page, 102)).toBeVisible();
-    await expect(card(page, 101)).toHaveCount(0);
+    await card(page, 101).click();
+    await expect(chosen(page).getByRole('heading')).toHaveText('Implement search');
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeHidden();
+    // The next block is one tap away, and a second tap closes it.
+    await card(page, 102).click();
+    await expect(chosen(page).getByRole('heading')).toHaveText('Fix login');
+    await card(page, 102).click();
+    await expect(chosen(page)).toHaveCount(0);
 
-    await columns.getByRole('button', { name: 'Done, 0' }).click();
-    await expect(page.getByText('Nothing in Done.')).toBeVisible();
+    await card(page, 101).click();
+    await page.keyboard.press('Escape');
+    await expect(chosen(page)).toHaveCount(0);
+    await expect(card(page, 101)).toBeFocused();
+    await card(page, 101).click();
+    await chosen(page).getByRole('button', { name: 'Open' }).click();
+    await expect(page).toHaveURL(/item=101/);
   });
 
   test('moves a task to another column, and undoes it', async ({ page }) => {
     const store = await openBoard(page);
-    await page.getByRole('button', { name: /^Move Task 101/ }).click();
-    await page
-      .getByRole('dialog', { name: 'Move to' })
-      .getByRole('button', { name: 'Closed' })
-      .click();
+    await card(page, 101).click();
+    const move = chosen(page).getByRole('group', { name: 'Move to' });
+    await expect(move.getByRole('button', { name: 'Active' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await move.getByRole('button', { name: 'Closed' }).click();
 
-    const columns = page.getByRole('group', { name: 'Column' });
-    await expect(columns.getByRole('button', { name: 'Done, 1' })).toBeVisible();
-    await expect(columns.getByRole('button', { name: 'In progress, 0' })).toBeVisible();
+    await expect(column(page, 'Done, 1')).toBeVisible();
+    await expect(column(page, 'In progress, 0')).toBeVisible();
     expect(store[101]!.fields['System.State']).toBe('Closed');
 
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(columns.getByRole('button', { name: 'In progress, 1' })).toBeVisible();
+    await expect(column(page, 'In progress, 1')).toBeVisible();
     expect(store[101]!.fields['System.State']).toBe('Active');
+  });
+
+  test('logs time from a block, and its colour rises', async ({ page }) => {
+    await openBoard(page);
+    const fill = card(page, 101).locator('[data-slot=hours-fill]');
+    await expect(fill).toHaveAttribute('style', /height: 0%/);
+    await card(page, 101).click();
+    await chosen(page).getByRole('button', { name: 'Log time', exact: true }).click();
+    await chosen(page).getByRole('button', { name: 'Log 1 hour' }).click();
+    await expect(card(page, 101)).toHaveAccessibleName(/3 hours left/);
+    await expect(fill).toHaveAttribute('style', /height: 25%/);
+    await expect(chosen(page).getByRole('group', { name: 'Move to' })).toBeVisible();
   });
 
   test('switches between me and everyone in one tap, and remembers it', async ({
@@ -95,9 +120,9 @@ test.describe('sprint board on a phone', () => {
     await expect(card(page, 101)).toBeVisible();
   });
 
-  test('draws big columns in parts', async ({ page }) => {
+  test('draws big sprints in parts', async ({ page }) => {
     const store = await installAdoMocks(page);
-    const ids = Array.from({ length: 45 }, (_, index) => 1000 + index);
+    const ids = Array.from({ length: 75 }, (_, index) => 1000 + index);
     for (const id of ids)
       store[id] = {
         ...store[101]!,
@@ -111,10 +136,10 @@ test.describe('sprint board on a phone', () => {
     );
     await configureMockConnection(page);
     await page.goto('/sprint');
-    const cards = page.getByRole('button', { name: /^Open Task/ });
-    await expect(cards).toHaveCount(30, { timeout: 20_000 });
+    const cards = page.getByRole('button', { name: /^Task \d/ });
+    await expect(cards).toHaveCount(60, { timeout: 20_000 });
     await page.getByRole('button', { name: 'Show more (15 left)' }).click();
-    await expect(cards).toHaveCount(45);
+    await expect(cards).toHaveCount(75);
   });
 });
 

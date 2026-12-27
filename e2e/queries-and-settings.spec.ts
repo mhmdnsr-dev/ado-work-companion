@@ -69,6 +69,11 @@ test('settings shows one project field unless typing is needed', async ({ page }
   await configureMockConnection(page);
   await page.goto('/settings');
 
+  // Closed while it works: the card says what it's connected to.
+  const connection = page.getByRole('button', { name: /^Connection/ });
+  await expect(connection).toContainText('Mock Project in', { timeout: 20_000 });
+  await connection.click();
+
   const manual = page.getByRole('textbox', { name: 'Project name manual entry' });
   // One field: the picker already shows the saved project.
   await expect(page.locator('#project-combobox')).toContainText('Mock Project', {
@@ -87,7 +92,10 @@ test('settings shows one project field unless typing is needed', async ({ page }
   await page.getByRole('button', { name: 'Type a name instead' }).click();
   await expect(manual).toHaveValue('Alpha Project');
 
-  // The disclosure names what it holds and shows its value.
-  const apiVersion = page.locator('summary').filter({ hasText: 'API version' });
-  await expect(apiVersion).toContainText('7.2-preview');
+  const more = page.getByRole('button', { name: /^More options/ });
+  await expect(more).toContainText('14 days');
+  await more.click();
+  await expect(page.getByRole('textbox', { name: 'API Version' })).toHaveValue(
+    '7.2-preview',
+  );
 });

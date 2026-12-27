@@ -1,10 +1,9 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Loader2, RotateCcw, type LucideIcon } from 'lucide-react';
+import { Loader2, RotateCcw, TriangleAlert, type LucideIcon } from 'lucide-react';
 
 import { AdoClientError } from '@core/types';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -25,21 +24,20 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={cn(
-        'flex flex-col items-center gap-2 rounded-xl border border-dashed border-border px-6 py-10 text-center',
-        className,
-      )}
+      className={cn('flex flex-col items-center gap-1 px-6 py-10 text-center', className)}
     >
       {Icon ? (
-        <span className="mb-1 grid size-10 place-items-center rounded-full bg-accent">
-          <Icon className="size-5 text-action" aria-hidden />
+        <span className="mb-3 grid size-14 place-items-center rounded-lg bg-accent">
+          <Icon className="size-7 text-action" aria-hidden />
         </span>
       ) : null}
-      <p className="text-sm font-semibold">{title}</p>
+      <p className="text-item text-balance">{title}</p>
       {description ? (
-        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="max-w-sm text-meta text-pretty text-muted-foreground">
+          {description}
+        </p>
       ) : null}
-      {action ? <div className="mt-2">{action}</div> : null}
+      {action ? <div className="mt-4">{action}</div> : null}
     </div>
   );
 }
@@ -61,12 +59,15 @@ export function ErrorState({
   const message = error instanceof Error ? error.message : 'Something went wrong.';
   const suggestions = error instanceof AdoClientError ? error.suggestions : [];
   return (
-    <Alert variant="destructive" className={className}>
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription className="flex flex-col gap-3">
-        <p>{message}</p>
+    <div role="alert" className={cn('flex gap-3 rounded-xl bg-card p-4', className)}>
+      <span className="grid size-10 shrink-0 place-items-center rounded-md bg-destructive/12 text-destructive">
+        <TriangleAlert className="size-5" aria-hidden />
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="text-item">{title}</p>
+        <p className="text-meta break-words">{message}</p>
         {suggestions.length > 0 ? (
-          <ul className="list-disc space-y-1 ps-4 text-sm">
+          <ul className="list-disc space-y-1 ps-4 text-meta text-muted-foreground">
             {suggestions.map((suggestion) => (
               <li key={suggestion}>{suggestion}</li>
             ))}
@@ -76,7 +77,7 @@ export function ErrorState({
           <Button
             type="button"
             variant="secondary"
-            className="touch-target h-11 w-fit gap-2"
+            className="mt-2 h-11 w-fit gap-2"
             disabled={retrying}
             onClick={onRetry}
           >
@@ -88,8 +89,8 @@ export function ErrorState({
             Retry
           </Button>
         ) : null}
-      </AlertDescription>
-    </Alert>
+      </div>
+    </div>
   );
 }
 

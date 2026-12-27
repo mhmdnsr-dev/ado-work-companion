@@ -4,7 +4,7 @@ The design north star for ADO Work Companion. Every UI change follows this file,
 
 ## Direction: "Focus and stories"
 
-Chosen 2026-12-26 from five mock directions ([mockups](https://claude.ai/artifact/MCxD5e3QDyCpR93o5DVWRf), direction D with E's typeface). It replaces "Boards+ structure, Ledger dark", which felt flat and, in dark mode, had surfaces too close to tell apart.
+Chosen 2026-12-26 from five mock directions (direction D with E's typeface). It replaces "Boards+ structure, Ledger dark", which felt flat and, in dark mode, had surfaces too close to tell apart.
 
 The app serves one person's day. The task you are on comes first and large, with its actions one tap away. Every task shows its User Story, because the story is where people talk.
 
@@ -32,15 +32,11 @@ Stored as oklch; hex here for reference. Use tokens, never raw values.
 | `--foreground`       | Text                                          | `#101223` | `#F4F5FA` |
 | `--muted-foreground` | Secondary text                                | `#5A5F70` | `#A7ACBD` |
 | `--primary`          | Blue **fills**: main action, current task     | `#1F3DFF` | `#3650FF` |
-| `--primary-soft`     | A control on a blue fill                      | `#4159FF` | `#4A62FF` |
 | `--action`           | Blue **text and icons** on ground or cards    | `#1F3DFF` | `#93A3FF` |
 | `--accent`           | Blue tint behind icons, hover                 | `#E4E8FF` | `#262B45` |
 | `--story`            | User Story band, story comments, active pivot | `#101223` | `#E6E8F2` |
-| `--lane`             | A User Story's panel on the board             | `#E3E6EE` | `#0B0C10` |
-| `--lane-head`        | The band with the story's name on it          | `#D6DAEA` | `#2A2D3B` |
 | `--hours`            | Mint fill: hours done, progress               | `#00A884` | `#2FE0B5` |
 | `--hours-text`       | Mint text on ground, cards, `--hours-soft`    | `#00755C` | `#5CF2CF` |
-| `--hours-bright`     | Mint on a blue fill                           | `#5CF2CF` | `#5CF2CF` |
 | `--track`            | The empty part of a bar or ring               | `#DFE3EA` | `#2F333F` |
 | `--alert`            | Coral fill: new counts and dots, dark text    | `#F04B37` | `#FF7A66` |
 | `--alert-text`       | Coral text and bug icons                      | `#BF2F1C` | `#FF9F90` |
@@ -52,9 +48,22 @@ Stored as oklch; hex here for reference. Use tokens, never raw values.
 
 Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Measured contrast: text pairs at least 4.5:1, bars and rings at least 3:1 against the card. The sun dot is lower on white, so it always sits beside the state's name.
 
-**States** use one set of dots everywhere (`StateDot`): grey not started, blue in progress, sun resolved, mint done. Custom states take the colour of their category, not their ADO colour, so a dot always means the same thing. **Types**: tasks blue, bugs coral, stories ink; epics and features keep a hue of their own.
+**States** use one set of dots everywhere (`StateDot`): grey not started, blue in progress, sun resolved, mint done. Custom states take the colour of their category, not their ADO colour, so a dot always means the same thing. Lists show it as a `StateLabel`: the dot and name on a pale tint (`--state-*-soft`). **Types**: tasks blue, bugs coral, stories ink; epics and features keep a hue of their own. My Work leaves out the task icon, because nearly every row has it; anything else keeps a small mark (`TypeGlyph`).
 
-**Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Page title 26px/800, card title 20px/700, body 14 to 16px, nothing below 12px.
+**Stories and people** share five colours (`--tone-1` to `5`: violet, cyan, pink, olive, copper), set with `data-tone` and used as `bg-tone-soft` (pale ground) and `bg-tone-deep` (tile behind white). Five, because a sixth was too close to another for colour-blind people. A story gets the colour its neighbours don't have and keeps it on this device (`useStoryColors`); past five, colours repeat, so the name is always there. Stories are square tiles; people are round initials (`PersonAvatar`), coloured by name. These colours are never text and never mean a state.
+
+**Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Eight styles and three weights (400, 600, 800), set in `globals.css`. Each sets size, line height and weight together; ESLint rejects any other size.
+
+| Style          | Size / line | Weight | For                              |
+| -------------- | ----------- | ------ | -------------------------------- |
+| `text-display` | 40 / 44     | 800    | The one big number               |
+| `text-title`   | 26 / 32     | 800    | Page title                       |
+| `text-heading` | 20 / 26     | 800    | Section, current task, sheet     |
+| `text-item`    | 16 / 22     | 600    | Task and story titles in lists   |
+| `text-body`    | 16 / 24     | 400    | Descriptions, comments, inputs   |
+| `text-label`   | 14 / 20     | 600    | Buttons, tabs, state             |
+| `text-meta`    | 14 / 20     | 400    | Secondary text                   |
+| `text-micro`   | 12 / 16     | 600    | Tab bar, badges. Nothing smaller |
 
 **Shape**: buttons, inputs, and pivots are pills. Radii: `sm` 8, `md` 14, `lg` 18, `xl` 24 (cards and lists), bottom sheets 28. Cards have no border or shadow; the ground separates them. Only floating things cast a shadow.
 
@@ -66,16 +75,18 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### My Work (`src/features/my-work`)
 
-- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint, plus what's left from the sprint that just ended (within 14 days, marked "From Sprint 3"); **Other sprints**, everything else, collapsed into one line. Other sprints opens by itself when nothing is up next. An empty section keeps its heading and says why it's empty; it never just disappears.
-- **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the title (3 lines), the state, hours left, Log time, and Comment, both labelled. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid. A mint bar shows hours done against hours left once something is logged (`HoursMeter`, also on the task screen).
-- **Nudge** (`Nudge`, rules in `workItemNudge`): one coral line on a started card when it's tagged Blocked, has no hours left, or hasn't changed for 4 days, in that order. Tapping it opens the matching sheet, so nothing changes by itself. Dismissing hides it on this device until the item changes. On the board, only my own cards get one.
-- **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.
+- **One folder per User Story** (`StoryFolder`): a pale panel in the story's colour that frames its tasks, with a dark tile, the name (2 lines), "3 tasks, 6.5 h left", the story's comments, and a + to add tasks. Stories I'm working on come first; items without a story go last, on a plain card.
+- **Inside a folder** (`buildMyWork`, `TaskFolder`): the latest task in progress in full (`CurrentTask`: title, state, hours, Log time, Comment), then the rest as rows: others in progress, not started, and last the resolved ones, which wait for someone else. A mint bar shows hours done against hours left once something is logged (`HoursMeter`).
+- **What counts as now**: started work from any sprint, plus what isn't started in a running sprint, or left from the sprint that just ended (within 14 days, marked "From Sprint 3"). **Other sprints** holds everything else, collapsed into one line; it opens by itself when nothing is left to start. An empty section says why; it never just disappears.
+- **Selecting** turns every task into a row to tick, the current one included.
+- **Nudge** (`Nudge`, rules in `workItemNudge`): one coral line on a started task when it's tagged Blocked, has no hours left, or hasn't changed for 4 days, in that order. Tapping it opens the matching sheet, so nothing changes by itself. Dismissing hides it on this device until the item changes. On the board, only my own cards get one.
+- A story of mine that holds my tasks is a folder only, not one more task.
 - **Row actions** (`TaskRow`): every row has a ⋯ menu with Log time, Move to, Comment, and Follow. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
 - **Menus that open sheets are not modal** (`modal={false}`), so they never hide the page from screen readers.
 - **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
   - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
-  - **Log time**: half-hour steps or typing, with the effect shown before saving. Over-runs are explained, not blocked.
+  - **Log time**: a slider or typing, with the effect shown before saving. Over-runs are explained, not blocked.
 - **Follow** (`useFollow`, `FollowButton`) is Azure DevOps' own follow, so the website shows it too and emails come with it; the toast says so. It's a labelled button on every task screen and an entry in the row menu. **Pin** is different: it keeps an item on this phone and tells nobody.
 - **Undo** is on every quick save (`useWorkItemUpdate`).
 
@@ -94,8 +105,17 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - Opens from the Today sheet, and from the My Work header on desktop. Plain text in an editable box, with Copy, and Share where the device has it.
 - **Last active day**, not "yesterday": the last day before today with hours, a move, a comment or a new item of mine. That skips weekends and holidays without a setting. It looks back 7 days.
 - **Today** is what's in progress, or the first three up next when nothing is. Resolved work waits for someone else, so it's left out. **Blocked** goes by the tag.
-- **What's on today?** Closed at first, with the number chosen, so the text stays in view. Its ticks add or remove a line under Today: tasks in progress start ticked, Up next is there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
+- **What's on today?** Closed at first, with the number chosen, so the text stays in view. Its ticks add or remove a line under Today: tasks in progress start ticked, tasks not started are there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
 - The text is made once per opening, so a background refresh never undoes an edit. Nothing is sent or stored.
+
+### My week (`src/features/weekly-summary`)
+
+- Opens beside Standup: from the Today sheet, and from the My Work header on desktop. This week or last.
+- **In order**: total hours, a mint column per day, a bar per User Story in its colour, then the report as text to edit, copy or share (`ShareableText`, also used by Standup). Every number is written out, so the bars only compare.
+- **The week starts after the longest break** in my working days (`startOfWeek`): Monday for Monday to Friday, Sunday for Sunday to Thursday. Other days show only when they have hours.
+- **Finished** means I moved it to a resolved or completed state that week, whatever happened since. Resolved names its state, because it still waits for someone. Hours left, Next and Blocked are about now, so last week leaves them out.
+- **History is one request per item**, so six are read at a time with "Reading 12 of 40 items…". At most 200 items; past that it says some hours may be missing.
+- Edits are kept per week while the sheet is open. Nothing is sent or stored.
 
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
 
@@ -113,6 +133,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### Inbox (`src/features/inbox`)
 
+- **One folder per User Story** (`StoryFolder`, `groupInboxByStory`), the story with the newest entry first, saying how many wait for me. A row is the person, what they said, then the task's title: the message matters most here.
 - **Mentions** shows, for each item, the newest comment that names me, even if others wrote after it: that's the one waiting for an answer. **Following** shows the latest comment or change.
 - **You replied** marks an item I already answered.
 - **New** is a coral dot, a count on the Inbox tab, and "New" for screen readers. ADO keeps no read state, so it's remembered per device. Opening an item marks it read. My own changes, and items I answered, are never new. On first use only the last 3 days count.
@@ -123,7 +144,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **Empty box**: **Pinned** (only once something is), then **Opened in this app** (the last 5), then **Recent activity** (what ADO says I viewed or changed). An item shows in the first list it fits. Typing or filtering searches the whole project instead.
 - **Pins** are set in an item's menu, up to 20. Pins and opened items are kept as IDs on the device, per organization and project (`src/core/domain/saved-items.ts`); titles load fresh. A pin whose item is gone says so and offers to unpin it.
 - **Searches while typing**, after a 400ms pause. Every word must be in the title, in any order; "quoted text" matches exactly. An ID (`4120` or `#4120`) finds its item first, whatever the filters say.
-- **Results**: standard rows (`WorkItemRow`) by default, or the tree. On phones, list, tree, collapse and refresh share one "List options" menu; from `md` they are buttons. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
+- **Results**: standard rows (`WorkItemRow`) by default, or the tree. Rows stay in the order found, so each task names its User Story with its coloured icon (`useStories`, which loads after the list and never holds it up). On phones, list, tree, collapse and refresh share one "List options" menu; from `md` they are buttons. "Show more" instead of pages. Old results stay, dimmed, while new ones load.
 - **No results** offers the likely fix: clear the filters, or include done items.
 - **Active filters** are removable chips. **Filters sheet**: a bottom sheet on phones and a right sheet from `md` up. Filters apply live. The footer has Reset and Save in one row and a full-width "Show work items". Saved filters are remembered per project.
 
@@ -131,20 +152,21 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 Full screen on phones, a side sheet from `md`. One item, in the order people need it:
 
-1. **Header band** (`--story`): back, the User Story (tap to open it) with its comment count, and a menu (open in Azure DevOps, copy link, delete).
-2. **Blue block**: the full title, type, ID and owner, the state (opens **Move to**), Follow, and hours left of the estimate.
-3. **Log time row**, still in the blue: `LogTimeForm` with `compact`. One tap logs. It grows only for a mistake, an over-run, or to ask about work left.
+1. **Header** in the story's pale colour: back, the User Story (tap to open it) with its comment count, and a menu (open in Azure DevOps, copy link, delete).
+2. **Summary**, on the same colour: the full title, type, ID and owner, the state (opens **Move to**), Follow, and hours left of the estimate. **The colour rises from below as hours are logged** (`--tone-fill`, `doneShare`), instead of a bar; it is decoration, because the hours are written on it. Items without a story stay grey.
+3. **Log time** (`LogTimeForm`), the same here and in its sheet: the number (tap to type), what it leaves, and one button, over a slider of half hours up to 8. Taller ticks are whole hours. A scroll that starts on it puts the hours back. It grows only for a mistake, an over-run, or to ask about work left.
 4. **Long texts**: Description, Repro steps, Acceptance criteria. Each shows three lines with Show more, so comments stay in view, and is skipped when empty.
 5. **Child items**, when there are any.
 6. **Comments** (with a coral "Waiting for your reply" until I answer the newest comment that names me) for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones. **Reactions** sit under the bubble as counts: tap one to add mine or take it back. The smiley in the bubble opens all six and says who reacted. They show at once and go back if saving fails.
 7. **Disclosures**: Details (the full form), Attachments, Linked items, History. Closed at first; their data loads on opening.
 
 - **The dock** is always at the bottom. Normally it's the comment box; with unsaved details it becomes Discard / Save changes. Never both.
-- **Comment target**: a switch between this item and its User Story. It and the quick replies show only while writing, or while the target is the story, so the thread gets the room until then. They close on a tap outside, never on blur: iPhones blur the box before a tapped button gets its click. The active tab, the box's border, the send button, and my bubbles all take the target's colour (blue or ink). Each target keeps its own draft, even after closing the screen.
+- **Comment target**: a switch between this item and its User Story. It and the quick replies show only while writing, or while the target is the story, so the thread gets the room until then. They close on a tap outside, never on blur: iPhones blur the box before a tapped button gets its click. The active tab, the box's border, the send button, and my bubbles all take the target's colour (blue, or the story's; the box's border stays ink). Each target keeps its own draft, even after closing the screen.
 - **Edits survive**: the form holds only changed fields (`useWorkItemForm`), so a quick update can reload the item without losing typed text. Closing with unsaved details asks first.
 - **Rich text** (`RichText`): rebuilt from an allowlist, never inserted as HTML. Pasted ADO images load through the proxy. Markdown goes through `markdownToHtml`, then the same allowlist. A formatted description is edited in Azure DevOps, because the app would flatten it.
 - **History says what changed** ("Logged 1.5 h", "Moved to Done"), not revision numbers.
 - **Undo or confirm, not both**: quick saves and comments offer Undo. Only delete, removing an attachment, and discarding edits ask first (`ConfirmDialog`).
+- **Sheets and dialogs** share one header: title and one line on the left, a round 44px close button on the right.
 - **Toasts over modals**: `[data-sonner-toaster]` keeps pointer events, and Sheet/Dialog ignore outside-interactions on toasts, so toast actions work while a sheet is open.
 
 ### App shell (`src/components/layout`)
@@ -153,51 +175,52 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Phone tab bar**: a floating `--sidebar` pill, 64px tall and 12px from the edges, with the active tab filled blue. **New** sits in the middle, white, so it's in reach on every screen and never covers a row. Nothing else floats above the bar.
 - **Changing several items** (`useSelection`, `SelectButton`, `SelectionBar`): a visible Select button on a list's heading, in My Work and in Search results (not the tree). Tick boxes take the type icon's place, so titles don't move, and the bar takes the tab bar's place. Pick a value, check what changes from what, save. What fails stays ticked with its reason; one Undo covers what was saved.
 - **Task templates** (`TemplateSheet`), from the board, from My Work when nothing is up next, and from a story's Add tasks. A template is written as text, one task per line with its hours at the end, so pasting shares it. Adding shows the story, the sprint (running or next), ticks, and the hours against my time left. Titles the story already has start unticked.
-- **Creating** (`useCreateItem`): one form in the shell, opened from the tab bar or a desktop page header. The new item opens on the screen you're on.
+- **Creating** (`useCreateItem`): one form in the shell, opened from the tab bar or a desktop page header. Type, title, hours, person and description are in view; sprint, priority, tags and links are under More options, which names the sprint. Create stays in view on phones. The new item opens on the screen you're on.
 - **Phone header**: the page title is the phone `<h1>` (page headers are `hidden` below `md`, so each breakpoint has exactly one visible `<h1>`). The profile button shows initials, opens the menu sheet, and gets a red dot when the connection fails.
 - **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.
 - **Motion tokens** (`@theme`): `--ease-standard`, `--ease-emphasized`, `--duration-quick` (150ms), `--duration-moderate` (220ms). Use them as `duration-(--duration-moderate) ease-(--ease-standard)`.
 
 ### Sprint (`src/features/sprint`)
 
-Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share the scope row and an **Everyone** button that switches between me and the whole team.
+Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share one row of controls, where **Everyone** switches between me and the whole team.
 
 **Board**
 
-- **Phones: one column at a time.** Four equal-weight buttons show each column's count: To do, In progress, Resolved (only when the sprint uses it), Done. It opens on In progress. Cards sit under their User Story, whose heading opens its comments.
-- **From `xl`: every column side by side**, one panel (`--lane`) per User Story. Its band (`--lane-head`) holds the ink story icon, the title, comments, hours finished and Add task; its tasks are separate cards inside. The column names stay in view while scrolling. Narrower screens keep the phone layout with the same band, because the cards need the width.
-- **Story and task never look alike**: the band is tinted and its title larger, and cards are plain. Finished cards show no hours bar, and on wide screens Move turns blue only on hover, so colour points at what's left.
-- **Cards**: type, title, hours bar, exact state, hours left, and the owner's initials when several people are shown. **Move** (or a right swipe) opens the usual "Move to" sheet with Undo; a left swipe logs time. No dragging: it fights with scrolling on phones.
-- **Columns are state categories**, so any process works. Cards are the same counted work as Progress. Big sprints draw 30 cards (60 on wide screens), then "Show more".
+- **Phones: the whole sprint as a map** (`BoardMap`): a row per User Story, a column per state with its count, and a block per task in the story's colour. A block shows the hours left, a bug's icon, a tick when done, and initials when several people are shown. Its colour rises as hours are logged, like the task screen. A coral dot marks my own stuck work.
+- **Blocks have no titles below `md`**, so tapping one opens `MapPanel` in the tab bar's place: the title, the type's states (one tap moves it, with Undo), Log time with the slider, and Open. The map stays usable behind it: tap another block to switch, or the same one to close. Progress has the list with titles.
+- **From `xl`: every column side by side** with full cards (`BoardLanes`), one panel in the story's pale colour. Its heading holds the comments, hours finished and Add task. The column names stay in view while scrolling, here and on the map.
+- **Story and task never look alike**: the story has its coloured icon and larger title, and tasks are blocks or plain cards. Finished cards show no hours bar, and Move turns blue only on hover, so colour points at what's left.
+- **Cards** (`xl`): type, title, hours bar, exact state, hours left, and the owner's initials when several people are shown. **Move** opens the usual "Move to" sheet with Undo. No dragging: it fights with scrolling on touch screens.
+- **Columns are state categories**, so any process works. Cards are the same counted work as Progress. Big sprints draw 60 tasks, then "Show more".
 - The board never waits for the burndown, or fails with it.
 
 **Progress**: how the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 
 - **Each number shows once.** The answer first, then the reasons, then the work. Before adding a figure, check that no other card already has it.
-- **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, "Sprint 3 · day 8 of 14 · ends Dec 22".
+- **One row above everything it filters**: Board or Progress, the team and member button (only its icon on phones, where Refresh is in its sheet), and Everyone. The sprint's name and dates sit above it, with the team or member when they need saying.
 - **Hero** (`sprint-hero.tsx`), on blue: will I finish in time? "On track" or "8 h too much", then one bar and two numbers. The track is my time, white is the work left, and coral is what doesn't fit. A teammate or the whole team gets only the hours left, because their time isn't known.
 - **Time left** (`sprintTimeLeft`) is the team's working days through the last day, less my and the team's days off in ADO, times the daily target, less what I logged today. **How your time is worked out** opens the sum.
 - **Against the estimate** (`sprint-estimate.tsx`): completed as part of the likely total, with a mark at the original estimate. Not for Everyone: the team's hours come from Analytics and can differ from the items.
-- **Items** (`sprint-items.tsx`): "3 of 7 done", a thin stacked bar in the state colours, then the open ones, in progress first (max 20, then a link to Search). Each row names its state beside the same coloured dot. From `lg` it's the left column.
+- **Tasks** (`sprint-items.tsx`): "3 of 7 done" and a thin stacked bar in the state colours, then the open ones in a `StoryFolder` per User Story, in progress first (max 20, then a link to Search). From `lg` it's the left column.
 - **One counted set**: every number is computed over **leaf** sprint work (no child links, not Removed), with "done" from the process state categories (`summarizeSprintWork`, `isCountedSprintWork`). Never mix sources on one screen.
 - **Burndown**: closed under a line that says how it's going ("6 h ahead of the ideal line"); open for Everyone. Emphasis form. Remaining is the `--action` 2px line with a 10% wash, the end dot (r4, 2px surface ring) and the one direct label; ideal is a grey 2px context line. Two series, so there's a line-key legend. Hairline solid gridlines on round ticks. A crosshair tooltip works with pointer and ←/→/Home/End, and **Show data** opens a table, so no value is hover-only. Rendered at measured pixel width (`useElementWidth`), not a scaled viewBox.
 
 ### States (`src/components/shared/states.tsx`)
 
 - **Searchable pickers** (`SearchableSelect`, `SearchableMultiSelect`): both use `SearchableList`, a search box over a listbox. Focus stays in the box; arrows move, Enter picks. Always pass `label`: it's read out with the value ("Team: Shop Team").
-- **EmptyState**: an icon in a muted circle, a title that says what's missing, one line on why, and **one** action that helps (for example "Clear filters" or "New work item"). Dashed border.
-- **ErrorState**: a destructive alert with the message, ADO's suggestions when it returns any, and **Retry** (44px, shows progress).
+- **EmptyState**: a big icon on a pale blue tile, a title that says what's missing, one line on why, and **one** action that helps (for example "Clear filters" or "New work item"). No border.
+- **ErrorState**: a card with a red icon and the message in ink, because red text was hard to read. Then ADO's suggestions when it returns any, and **Retry** (44px, shows progress).
 - **RowsSkeleton**: placeholder rows shaped like tree rows, so a list doesn't jump when it loads. Use it for every list load; refetches keep the old render dimmed instead.
 
 ### Queries, Settings, setup, Help, offline
 
-- **Queries**: phones show the library _or_ the open query; `lg` shows both. The library is a searchable folder tree of 52px rows. **Opening a query runs it**; results are standard rows with Show more, and WIQL sits in a disclosure.
-- **Settings**: one card per topic: a bold title, a line on what it does, then the control. Connection shows its health beside the title. Theme is a one-row segmented radio group.
+- **Queries**: phones show the library _or_ the open query; `lg` shows both. The library is a searchable folder tree of 52px rows. **Opening a query runs it**; results are Search's rows, each naming its User Story, with Show more, and WIQL sits in a disclosure.
+- **Settings**: one card per topic: an icon, a bold title, a line on what it does, then the control. **Connection** is closed while it works and says what it's connected to; it opens by itself when it failed or has no project. Home screen shows only when the app can be installed. Theme is a one-row segmented radio group.
 - **Quick add**: a + on every User Story heading (My Work, board) and "Add task" on the story's own screen open one small sheet: title, optional hours, Add. It stays open for the next task, keeps what was typed until it's saved, and says where the task goes ("Assigned to you, in Sprint 24"). **More fields** hands the text to the full form. Only items that hold tasks get a + (`takesTasks`).
 - **App icon shortcuts** (`public/manifest.json`): Log time, New task, Sprint board, My Work, in that order because launchers may show only the first ones. `useLaunchAction` reads `?open=` once and cleans the link.
 - **Brand**: the icon is an A crossed by a mint tick, on blue. `public/brand/icon.svg` is the only source: change it, then run `npm run brand:build` to remake every PNG, the favicon and the social image. In the app use `BrandMark` or `BrandLockup`, with no plate behind them.
-- **First-run setup**: a centred logo and page title above one card, without the app's navigation. API version sits in a disclosure, and Reset appears only when there is something to clear.
-- **Help**: public, so it works without the app shell. Sticky pill tabs, one card per section; headings use `scroll-mt-24` so the tabs never cover them.
+- **First-run setup** (`ConnectionSetup`): two steps with one main button each, without the app's navigation: Connect (organization and token), then Choose your project. A refused token says so there and keeps the form. Continue keeps the project on screen. How long the token is remembered and the API version sit under More options.
+- **Help**: public, so it works without the app shell. Sticky pill tabs, one card per section (`HelpSection`), numbered steps, and the app's own icon beside each screen; headings use `scroll-mt-24` so the tabs never cover them.
 - **Offline**: one icon, one sentence, Try again.
 
 ## Redesign Roadmap

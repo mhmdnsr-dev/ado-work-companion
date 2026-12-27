@@ -86,7 +86,7 @@ export function SwipeRow({
         <div
           aria-hidden
           className={cn(
-            'absolute inset-0 flex items-center gap-2 px-4 text-sm font-bold transition-colors duration-(--duration-quick)',
+            'absolute inset-0 flex items-center gap-2 px-4 text-label transition-colors duration-(--duration-quick)',
             offset < 0 && 'justify-end',
             armed
               ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'

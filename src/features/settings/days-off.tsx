@@ -103,7 +103,7 @@ export function DaysOff({ teamDays }: { teamDays: ReturnType<typeof useTeamDays>
                 <p className={cn(day.working && 'text-muted-foreground line-through')}>
                   {rangeText(day)}
                 </p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-meta text-muted-foreground">
                   {day.working ? 'You work then' : SOURCE[day.source]}
                 </p>
               </div>
@@ -120,7 +120,7 @@ export function DaysOff({ teamDays }: { teamDays: ReturnType<typeof useTeamDays>
           ))}
         </ul>
       ) : (
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-1 text-meta text-muted-foreground">
           {teamDays.daysOffLoading
             ? 'Looking up days off…'
             : teamDays.failed
@@ -161,7 +161,7 @@ function AddDaysOff({
 }) {
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
-  const field = 'flex flex-col gap-2 text-sm font-semibold';
+  const field = 'flex flex-col gap-2 text-label';
   return (
     <form
       aria-label="Add days off"

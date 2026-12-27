@@ -9,7 +9,7 @@ const STATE = 'System.State';
 const SPRINT = 'System.IterationPath';
 const OWNER = 'System.AssignedTo';
 
-/** Three tasks up next (102, 301, 302) and one in another sprint (303). */
+/** One in progress (101), three not started (102, 301, 302), and one in another sprint (303). */
 async function openMyWork(page: Page) {
   const store = await installAdoMocks(page);
   for (const id of [301, 302, 303]) store[id]!.fields[OWNER] = ALEX;
@@ -25,7 +25,7 @@ async function openMyWork(page: Page) {
   );
   await configureMockConnection(page);
   await page.goto('/my-work');
-  await expect(page.getByRole('heading', { name: 'Up next' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'Current tasks' })).toBeVisible({
     timeout: 20_000,
   });
   return store;
@@ -36,12 +36,13 @@ const tick = (page: Page, name: RegExp) => page.getByRole('checkbox', { name });
 
 test('moves several tasks and undoes it in one tap', async ({ page }) => {
   const store = await openMyWork(page);
-  await page.getByRole('button', { name: 'Select: Up next' }).click();
+  await page.getByRole('button', { name: 'Select: Current tasks' }).click();
   await expect(page.getByRole('navigation', { name: 'Primary' })).toBeHidden();
   await expect(bar(page).getByRole('button', { name: 'Move to' })).toBeDisabled();
 
-  await page.getByRole('button', { name: 'Select all: Up next' }).click();
-  await expect(bar(page)).toContainText('3 selected');
+  await page.getByRole('button', { name: 'Select all: Current tasks' }).click();
+  await expect(bar(page)).toContainText('4 selected');
+  await tick(page, /^Task 101/).click();
   await tick(page, /^Bug 102/).click();
   await expect(bar(page)).toContainText('2 selected');
 
@@ -79,8 +80,9 @@ test('keeps what failed selected, with the reason, and tries again', async ({ pa
       ? route.fulfill({ status: 400, json: { message: 'The sprint is locked.' } })
       : route.fallback(),
   );
-  await page.getByRole('button', { name: 'Select: Up next' }).click();
-  await page.getByRole('button', { name: 'Select all: Up next' }).click();
+  await page.getByRole('button', { name: 'Select: Current tasks' }).click();
+  await page.getByRole('button', { name: 'Select all: Current tasks' }).click();
+  await tick(page, /^Task 101/).click();
   await page.getByRole('button', { name: /^Other sprints/ }).click();
   await tick(page, /^Bug 303/).click();
   await bar(page).getByRole('button', { name: 'Sprint' }).click();

@@ -8,6 +8,7 @@ import {
   listWorkItemAttachments,
   takesTasks,
   workItemLongTexts,
+  type WorkItemStateLookup,
 } from '@core/domain';
 import type { IdentityRef, WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
@@ -23,6 +24,7 @@ import {
 import { CommentThread, WaitingForMe } from '@/features/work-items/comment-thread';
 import { DetailsForm } from '@/features/work-items/details-form';
 import { Disclosure } from '@/features/work-items/disclosure';
+import { doneShare } from '@/features/work-items/hours-meter';
 import { HistoryList } from '@/features/work-items/history-list';
 import { LinkedItems, linkedItems } from '@/features/work-items/linked-items';
 import { LogTimeForm } from '@/features/work-items/log-time-form';
@@ -31,6 +33,7 @@ import { StateSheet } from '@/features/work-items/state-sheet';
 import { TaskHeader, TaskSummary } from '@/features/work-items/task-header';
 import { useTaskEdits } from '@/features/work-items/use-task-edits';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
+import { useStoryColors } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 /** "this task", but "this User Story": only one-word types read as plain nouns. */
@@ -45,6 +48,7 @@ export function TaskScreen({
   project,
   people,
   iterations,
+  stateLookup,
   initialTarget,
   focusComments,
   onChanged,
@@ -59,6 +63,7 @@ export function TaskScreen({
   project: string;
   people: IdentityRef[];
   iterations: SearchableSelectOption[];
+  stateLookup?: WorkItemStateLookup;
   initialTarget: CommentTarget;
   focusComments: boolean;
   onChanged: () => void;
@@ -93,6 +98,8 @@ export function TaskScreen({
   const type = fieldString(item, 'System.WorkItemType') || 'Work item';
   const logsHours = hasHourFields(item);
   const storyType = story ? fieldString(story, 'System.WorkItemType') : '';
+  const storyId = story?.id ?? (takesTasks(item) ? id : null);
+  const tone = useStoryColors(storyId ? [storyId] : []).get(storyId ?? 0);
   const toStory = target === 'story' && story?.id != null;
   const threadId = toStory ? story.id! : id;
   const longTexts = workItemLongTexts(item);
@@ -101,7 +108,10 @@ export function TaskScreen({
   const adoUrl = `https://dev.azure.com/${encodeURIComponent(organization)}/${encodeURIComponent(project)}/_workitems/edit/${id}`;
 
   return (
-    <>
+    <div
+      data-tone={tone}
+      className={cn('flex min-h-0 flex-1 flex-col', !tone && 'tone-none')}
+    >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <TaskHeader
           item={item}
@@ -111,14 +121,29 @@ export function TaskScreen({
           onClose={onClose}
           onDelete={() => setConfirmDelete(true)}
         />
-        <TaskSummary item={item} onChangeState={() => setStateOpen(true)} />
-        {logsHours ? (
-          <div className="bg-primary px-4 pb-4">
-            <LogTimeForm compact item={item} project={project} onUpdated={refresh} />
+        {/* The colour rises as hours are logged. */}
+        <div className="relative bg-tone-soft px-4 pt-2 pb-9">
+          {logsHours ? (
+            <div
+              aria-hidden
+              data-slot="hours-fill"
+              className="absolute inset-x-0 bottom-0 bg-tone-fill transition-[height] duration-500 ease-(--ease-emphasized)"
+              style={{ height: `${doneShare(item) ?? 0}%` }}
+            />
+          ) : null}
+          <div className="relative space-y-3">
+            <TaskSummary
+              item={item}
+              stateLookup={stateLookup}
+              onChangeState={() => setStateOpen(true)}
+            />
+            {logsHours ? (
+              <LogTimeForm item={item} project={project} onUpdated={refresh} />
+            ) : null}
           </div>
-        ) : null}
+        </div>
 
-        <div className="space-y-4 px-3.5 pt-3.5 pb-5">
+        <div className="relative -mt-6 space-y-4 rounded-t-[1.625rem] bg-background px-3.5 pt-4 pb-5">
           {longTexts.map(({ label, html }) => (
             <section
               key={label}
@@ -127,7 +152,7 @@ export function TaskScreen({
             >
               <h3
                 className={cn(
-                  'mb-1 font-bold',
+                  'mb-1 font-semibold',
                   // On its own it's clear what the text is.
                   longTexts.length === 1 && label === 'Description' && 'sr-only',
                 )}
@@ -138,7 +163,7 @@ export function TaskScreen({
                 html={html}
                 organization={organization}
                 clampClassName="max-h-17"
-                className="text-[0.9375rem] leading-5.5"
+                className="text-body"
               />
             </section>
           ))}
@@ -149,7 +174,7 @@ export function TaskScreen({
               className="overflow-hidden rounded-xl bg-card px-4"
             >
               <div className="flex min-h-13 items-center justify-between gap-3">
-                <h3 className="font-bold">
+                <h3 className="font-semibold">
                   Child items{' '}
                   <span className="font-normal text-muted-foreground tabular-nums">
                     {links.children.length}
@@ -167,7 +192,7 @@ export function TaskScreen({
             className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
-              <h3 className="text-lg font-bold">
+              <h3 className="text-heading">
                 {toStory ? `Comments on the ${storyType}` : 'Comments'}
               </h3>
               <WaitingForMe item={toStory ? story : item} project={project} />
@@ -225,7 +250,7 @@ export function TaskScreen({
             <Button
               type="button"
               variant="outline"
-              className="h-12.5 flex-1 text-base"
+              className="h-12.5 flex-1 text-body"
               disabled={busy}
               onClick={form.discard}
             >
@@ -233,7 +258,7 @@ export function TaskScreen({
             </Button>
             <Button
               type="button"
-              className="h-12.5 flex-2 text-base font-bold"
+              className="h-12.5 flex-2 text-item"
               disabled={busy}
               onClick={() => void saveDetails()}
             >
@@ -279,6 +304,6 @@ export function TaskScreen({
         busy={busy}
         onConfirm={() => void deleteItem()}
       />
-    </>
+    </div>
   );
 }

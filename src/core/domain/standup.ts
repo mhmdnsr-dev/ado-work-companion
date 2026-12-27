@@ -21,7 +21,7 @@ export interface StandupDay {
   entries: StandupEntry[];
 }
 
-const round = (value: number) => Math.round(value * 100) / 100;
+export const roundHours = (value: number) => Math.round(value * 100) / 100;
 
 function isMine(revision: WorkItem, userId: string): boolean {
   const author = revision.fields?.['System.ChangedBy'];
@@ -33,8 +33,8 @@ function isMine(revision: WorkItem, userId: string): boolean {
   );
 }
 
-/** My changes to one item, by local day. Revisions come oldest first. */
-function changesByDay(
+/** My changes to one item, by the start of each local day. Revisions come oldest first. */
+export function changesByDay(
   item: WorkItem,
   revisions: readonly WorkItem[],
   userId: string,
@@ -72,7 +72,7 @@ function changesByDay(
   return new Map(
     [...days].map(([key, { from: _from, ...entry }]) => [
       key,
-      { ...entry, hours: Math.max(0, round(entry.hours)) },
+      { ...entry, hours: Math.max(0, roundHours(entry.hours)) },
     ]),
   );
 }
@@ -107,7 +107,7 @@ export function lastActiveDay(
   };
 }
 
-const itemLine = (item: WorkItem, facts: string[]) =>
+export const itemLine = (item: WorkItem, facts: string[]) =>
   `- #${item.id} ${fieldString(item, 'System.Title').trim() || 'Untitled'}` +
   (facts.length > 0 ? `: ${facts.join(', ')}` : '');
 
@@ -116,7 +116,7 @@ const NOTHING_TODAY = '- Nothing started yet';
 
 function todayLine(item: WorkItem): string {
   const left = fieldNumber(item, REMAINING_WORK);
-  return itemLine(item, left ? [`${round(left)} h left`] : []);
+  return itemLine(item, left ? [`${roundHours(left)} h left`] : []);
 }
 
 /** Where the Today lines are in the text: after its heading, up to a blank line. */
@@ -171,7 +171,9 @@ export function buildStandupText(params: {
   now: Date;
 }): string {
   const { last, today, open, now } = params;
-  const total = round(last?.entries.reduce((sum, entry) => sum + entry.hours, 0) ?? 0);
+  const total = roundHours(
+    last?.entries.reduce((sum, entry) => sum + entry.hours, 0) ?? 0,
+  );
   const done = (last?.entries ?? []).map((entry) =>
     itemLine(
       entry.item,

@@ -30,7 +30,7 @@ export function HoursTodayButton({
           ? 'Hours today. Open timesheet'
           : `${formatHours(total)} of ${formatHours(target)} hours logged today. Open timesheet`
       }
-      className="flex h-11 items-center gap-2 rounded-full bg-card ps-1.5 pe-3.5 text-sm font-bold whitespace-nowrap tabular-nums focus-visible:rounded-full"
+      className="app-bar-text flex h-11 items-center gap-2 rounded-full bg-card ps-1.5 pe-3.5 text-label whitespace-nowrap tabular-nums focus-visible:rounded-full"
     >
       <svg
         aria-hidden

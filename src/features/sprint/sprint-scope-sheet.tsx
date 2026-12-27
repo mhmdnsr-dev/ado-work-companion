@@ -1,5 +1,7 @@
 'use client';
 
+import { RefreshCw } from 'lucide-react';
+
 import { SearchableSelect } from '@/components/shared/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -19,10 +21,14 @@ import { cn } from '@/lib/utils';
 export function SprintScopeSheet({
   scope,
   open,
+  refreshing,
+  onRefresh,
   onOpenChange,
 }: {
   scope: SprintScope;
   open: boolean;
+  refreshing: boolean;
+  onRefresh: () => void;
   onOpenChange: (open: boolean) => void;
 }) {
   const desktop = useMediaQuery('(min-width: 768px)');
@@ -39,7 +45,7 @@ export function SprintScopeSheet({
         )}
       >
         <SheetHeader className="px-5 pt-5 pb-2">
-          <SheetTitle className="text-xl font-bold">Sprint scope</SheetTitle>
+          <SheetTitle className="text-heading">Sprint scope</SheetTitle>
           <SheetDescription>
             Pick the team whose current sprint to show, and whose work.
           </SheetDescription>
@@ -78,9 +84,22 @@ export function SprintScopeSheet({
             />
           </div>
         </div>
-        <SheetFooter className="px-5 pt-3 pb-5">
+        <SheetFooter className="flex-row gap-2 px-5 pt-3 pb-5">
+          <Button
+            type="button"
+            variant="outline"
+            className="h-13 flex-1 md:hidden"
+            disabled={refreshing || !team}
+            onClick={onRefresh}
+          >
+            <RefreshCw
+              className={cn('size-4', refreshing && 'animate-spin')}
+              aria-hidden
+            />
+            Refresh
+          </Button>
           <SheetClose asChild>
-            <Button type="button" className="h-13 w-full text-base font-bold">
+            <Button type="button" className="h-13 flex-1 text-item">
               Done
             </Button>
           </SheetClose>

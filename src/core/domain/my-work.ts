@@ -15,7 +15,17 @@ export interface MyWorkGroup {
   items: WorkItem[];
 }
 
+/** A story's open tasks: the one I'm on, then the rest. */
+export interface MyWorkFolder extends MyWorkGroup {
+  /** The latest task in progress. Null when none has started. */
+  current: WorkItem | null;
+  /** Remaining hours across `items`, `current` included. */
+  hours: number;
+}
+
 export interface MyWork {
+  /** `focus` and `next` together, by story. Stories I'm working on come first. */
+  folders: MyWorkFolder[];
   /** Started work from any sprint: one card each. */
   focus: WorkItem[];
   /** Not started, in a sprint that is running now or has only just ended. */
@@ -23,9 +33,9 @@ export interface MyWork {
   /** IDs in `next` left over from the sprint that just ended. */
   leftover: ReadonlySet<number>;
   /** Not started, in any other sprint or none. */
-  later: MyWorkGroup[];
-  /** Remaining hours across `next`. */
-  nextHours: number;
+  later: MyWorkFolder[];
+  /** Remaining hours across `folders`. */
+  hours: number;
 }
 
 /** A date-only ADO value ("2026-10-01T00:00:00Z") as a local calendar day. */
@@ -114,6 +124,36 @@ function groupByStory(
   );
 }
 
+const hoursOf = (items: readonly WorkItem[]) =>
+  Math.round(
+    items.reduce((sum, item) => sum + (fieldNumber(item, REMAINING_WORK) ?? 0), 0) * 100,
+  ) / 100;
+
+/** Tasks in progress lead, then what's next; resolved ones wait for someone else. */
+function toFolders(
+  started: WorkItem[],
+  next: MyWorkGroup[],
+  resolved: WorkItem[],
+  parents: ReadonlyMap<number, WorkItem>,
+): MyWorkFolder[] {
+  const folders = new Map<number, MyWorkFolder>();
+  const add = (story: WorkItem | null, item: WorkItem, current: boolean) => {
+    const key = story?.id ?? 0;
+    const folder = folders.get(key) ?? { story, items: [], current: null, hours: 0 };
+    folder.items.push(item);
+    if (current) folder.current ??= item;
+    folders.set(key, folder);
+  };
+  const storyOf = (item: WorkItem) => parents.get(getWorkItemParentId(item) ?? 0) ?? null;
+  for (const item of started) add(storyOf(item), item, true);
+  for (const { story, items } of next) for (const item of items) add(story, item, false);
+  for (const item of resolved) add(storyOf(item), item, false);
+  return [...folders.values()].map((folder) => ({
+    ...folder,
+    hours: hoursOf(folder.items),
+  }));
+}
+
 /** Splits my open items into what I'm on, what's next, and everything else. */
 export function buildMyWork(params: {
   items: WorkItem[];
@@ -161,15 +201,18 @@ export function buildMyWork(params: {
       byChange(a, b),
   );
 
+  const groups = groupByStory(next, parents);
   return {
+    folders: toFolders(
+      focus.filter((item) => !resolved(item)),
+      groups,
+      focus.filter(resolved),
+      parents,
+    ),
     focus,
-    next: groupByStory(next, parents),
+    next: groups,
     leftover: new Set(next.filter(isLeftover).map((item) => item.id!)),
-    later: groupByStory(later, parents),
-    nextHours:
-      Math.round(
-        next.reduce((sum, item) => sum + (fieldNumber(item, REMAINING_WORK) ?? 0), 0) *
-          100,
-      ) / 100,
+    later: toFolders([], groupByStory(later, parents), [], parents),
+    hours: hoursOf([...focus, ...next]),
   };
 }

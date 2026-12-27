@@ -54,14 +54,8 @@ export function SelectionBar({
         >
           <X className="size-5" aria-hidden />
         </button>
-        <p
-          role="status"
-          className="flex min-w-0 flex-1 flex-col items-center text-xs leading-4 font-semibold"
-        >
-          <span className="text-lg leading-5.5 font-bold tabular-nums">
-            {selected.length}
-          </span>{' '}
-          selected
+        <p role="status" className="flex min-w-0 flex-1 flex-col items-center text-micro">
+          <span className="text-heading tabular-nums">{selected.length}</span> selected
         </p>
         {ACTIONS.map(({ kind: action, label, Icon }) => (
           <button
@@ -69,7 +63,7 @@ export function SelectionBar({
             type="button"
             disabled={none}
             onClick={() => setKind(action)}
-            className="flex h-full min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] px-1 text-xs leading-4 font-semibold transition-colors hover:bg-sidebar-accent focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar disabled:pointer-events-none disabled:opacity-50"
+            className="flex h-full min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] px-1 text-micro transition-colors hover:bg-sidebar-accent focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar disabled:pointer-events-none disabled:opacity-50"
           >
             <Icon className="size-[21px]" aria-hidden />
             {label}

@@ -43,6 +43,7 @@ export function useConnectionForm({
     resetConfiguration,
     testConnection,
     loadProjects,
+    setActiveProject,
   } = useConnection();
 
   const [testing, setTesting] = useState(false);
@@ -115,7 +116,6 @@ export function useConnectionForm({
   const organization = form.watch('organization');
   const patValue = form.watch('pat');
   const patCookieLifetime = form.watch('patCookieLifetime');
-  const apiVersion = form.watch('apiVersion');
   const canCallApi = Boolean(organization?.trim() && (patValue || hasServerPat));
 
   function toLiveCredentials(values: AdoConnectionFormValues) {
@@ -150,7 +150,7 @@ export function useConnectionForm({
     try {
       await saveConfiguration(toLiveCredentials(valuesToSave));
       form.setValue('pat', '');
-      toast.success('Connection settings saved');
+      if (isSettings) toast.success('Connection settings saved');
 
       if (valuesToSave.organization) {
         try {
@@ -169,7 +169,7 @@ export function useConnectionForm({
             );
           }
         } catch {
-          // Manual project entry remains available.
+          // `projectsError` says why. A project can still be typed in.
         } finally {
           setLoadingProjects(false);
         }
@@ -247,6 +247,12 @@ export function useConnectionForm({
     }
   }
 
+  /** Setup's last step: keeps the project that's showing, saved or not. */
+  async function saveChosenProject() {
+    const project = form.getValues('project').trim();
+    if (project !== (settings.project?.trim() ?? '')) await setActiveProject(project);
+  }
+
   async function onReset() {
     await resetConfiguration();
     autoLoadedProjects.current = false;
@@ -272,7 +278,6 @@ export function useConnectionForm({
     hasServerPat,
     canCallApi,
     patCookieLifetime,
-    apiVersion,
     testing,
     saving,
     markProjectTouched: () => setProjectTouched(true),
@@ -280,6 +285,7 @@ export function useConnectionForm({
     onTestConnection,
     onLoadProjects,
     onReset,
+    saveChosenProject,
   };
 }
 

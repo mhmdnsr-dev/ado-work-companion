@@ -15,6 +15,8 @@ interface ProjectComboboxProps {
   projects: TeamProjectReference[];
   loading?: boolean;
   error?: string | null;
+  /** Off when the message is already on screen. */
+  showError?: boolean;
   onRefresh?: () => void;
   disabled?: boolean;
   id?: string;
@@ -27,6 +29,7 @@ export function ProjectCombobox({
   projects,
   loading = false,
   error = null,
+  showError = true,
   onRefresh,
   disabled = false,
   id = 'project-combobox',
@@ -95,14 +98,14 @@ export function ProjectCombobox({
               className="max-h-60 scrollbar-thin overflow-y-auto"
             >
               {loading ? (
-                <div className="flex items-center gap-2 px-2 py-3 text-sm text-muted-foreground">
+                <div className="flex items-center gap-2 px-2 py-3 text-meta text-muted-foreground">
                   <Loader2 className="size-4 animate-spin" aria-hidden />
                   Loading projects…
                 </div>
               ) : null}
 
               {!loading && filtered.length === 0 ? (
-                <p className="px-2 py-3 text-sm text-muted-foreground">
+                <p className="px-2 py-3 text-meta text-muted-foreground">
                   {error
                     ? 'Could not load projects. Enter a name manually below.'
                     : 'No projects match your search.'}
@@ -114,7 +117,7 @@ export function ProjectCombobox({
                 role="option"
                 aria-selected={!value}
                 className={cn(
-                  'touch-target flex w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent',
+                  'touch-target flex w-full items-center gap-2 rounded-md px-2 text-left text-meta hover:bg-accent',
                   !value && 'bg-accent',
                 )}
                 onClick={() => {
@@ -139,7 +142,7 @@ export function ProjectCombobox({
                     aria-selected={selected}
                     title={project.name}
                     className={cn(
-                      'touch-target flex w-full items-start gap-2 rounded-md px-2 py-2 text-left text-sm hover:bg-accent',
+                      'touch-target flex w-full items-start gap-2 rounded-md px-2 py-2 text-left text-meta hover:bg-accent',
                       selected && 'bg-accent',
                     )}
                     onClick={() => {
@@ -155,12 +158,12 @@ export function ProjectCombobox({
                       )}
                     />
                     <span className="min-w-0">
-                      <span className="block truncate font-medium" title={project.name}>
+                      <span className="block truncate font-semibold" title={project.name}>
                         {project.name}
                       </span>
                       {project.description ? (
                         <span
-                          className="block truncate text-xs text-muted-foreground"
+                          className="block truncate text-meta text-muted-foreground"
                           title={project.description}
                         >
                           {project.description}
@@ -205,7 +208,7 @@ export function ProjectCombobox({
       ) : allowManualEntry ? (
         <button
           type="button"
-          className="touch-target flex w-fit items-center text-sm font-medium text-action hover:underline disabled:opacity-50"
+          className="touch-target flex w-fit items-center text-label text-action hover:underline disabled:opacity-50"
           disabled={disabled}
           onClick={() => setTyping(true)}
         >
@@ -213,8 +216,8 @@ export function ProjectCombobox({
         </button>
       ) : null}
 
-      {error ? (
-        <p className="text-sm text-destructive" role="alert">
+      {error && showError ? (
+        <p className="text-meta text-destructive" role="alert">
           {error}
         </p>
       ) : null}

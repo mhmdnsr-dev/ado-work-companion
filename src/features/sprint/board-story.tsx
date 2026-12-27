@@ -36,7 +36,7 @@ export function StoryHours({
       </div>
       <p
         className={cn(
-          'text-[0.8125rem]',
+          'text-meta',
           inline ? 'shrink-0 tabular-nums' : 'text-muted-foreground',
         )}
       >

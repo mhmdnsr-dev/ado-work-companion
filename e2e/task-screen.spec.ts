@@ -68,14 +68,58 @@ test.describe('task screen', () => {
         },
       ];
     });
-    const bar = sheet.locator('[data-slot=hours-meter] > div');
-    await expect(bar).toHaveAttribute('style', /width: 50%/);
+    const fill = sheet.locator('[data-slot=hours-fill]');
+    await expect(fill).toHaveAttribute('style', /height: 50%/);
     await expect(sheet.getByText('Waiting for your reply')).toBeVisible();
 
     await sheet.getByLabel('Comment on this task').fill('The first one');
     await sheet.getByRole('button', { name: 'Send comment' }).click();
     await expect(sheet.getByText('Waiting for your reply')).toBeHidden();
   });
+
+  for (const height of [800, 480])
+    test(`dragging sets the hours, scrolling past does not (${height}px tall)`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        viewport: { width: 360, height },
+        hasTouch: true,
+        isMobile: true,
+        serviceWorkers: 'block',
+      });
+      const page = await context.newPage();
+      const { sheet } = await open(page, 101);
+      const slider = sheet.getByRole('slider', { name: 'Choose hours' });
+      const touches = await context.newCDPSession(page);
+      /** From one number of hours to another, or up the page from the first. */
+      async function swipe(from: number, to: number, up = 0) {
+        const box = (await slider.boundingBox())!;
+        const at = (hours: number) =>
+          box.x + 14 + ((box.width - 28) * (hours - 0.5)) / 7.5;
+        const y = box.y + box.height / 2;
+        const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', part = 0) =>
+          touches.send('Input.dispatchTouchEvent', {
+            type,
+            touchPoints:
+              type === 'touchEnd'
+                ? []
+                : [{ x: at(from) + (at(to) - at(from)) * part, y: y - up * part }],
+          });
+        await send('touchStart');
+        for (let part = 0.1; part <= 1.01; part += 0.1) await send('touchMove', part);
+        await send('touchEnd');
+      }
+
+      // The sheet slides in first.
+      await expect(async () => {
+        await swipe(1, 3.5);
+        await expect(slider).toHaveValue('3.5', { timeout: 500 });
+      }).toPass();
+      await swipe(6, 6, 100);
+      await expect(sheet.getByLabel('Hours to log')).toHaveValue('3.5');
+      await expect(slider).toHaveValue('3.5');
+      await context.close();
+    });
 
   test('mentions a person from the list', async ({ page }) => {
     const { store, sheet } = await open(page, 101);

@@ -190,7 +190,7 @@ export function DetailsForm({
       {text('tags', 'Tags')}
 
       {hasRichDescription(item) ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-meta text-muted-foreground">
           The description has formatting, so it can only be edited in{' '}
           <a
             href={adoUrl}

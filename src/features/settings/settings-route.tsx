@@ -46,7 +46,7 @@ function HydratedSettingsRoute({
             <ConfigurationForm mode="setup" />
           </div>
         </main>
-        <AppFooter className="border-t border-border px-4 py-5 text-center text-sm text-muted-foreground" />
+        <AppFooter className="border-t border-border px-4 py-5 text-center text-meta text-muted-foreground" />
       </div>
     );
   }

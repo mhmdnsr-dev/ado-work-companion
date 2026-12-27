@@ -1,6 +1,5 @@
 'use client';
 
-import { Fragment } from 'react';
 import { Check } from 'lucide-react';
 
 import {
@@ -11,8 +10,9 @@ import {
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
-import { StateDot } from '@/features/work-items/state-dot';
-import { TypeChip } from '@/features/work-items/type-chip';
+import { StoryIcon } from '@/components/icons';
+import { StateLabel } from '@/features/work-items/state-label';
+import { TypeChip, TypeGlyph } from '@/features/work-items/type-chip';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
@@ -24,16 +24,22 @@ export function WorkItemRow({
   meta,
   onOpen,
   selected,
+  plain = false,
+  story,
   className,
 }: {
   item: WorkItem;
   typeLookup?: WorkItemTypeLookup;
   stateLookup?: WorkItemStateLookup;
-  /** Short facts under the title. Empty ones are skipped; the state gets its dot. */
+  /** Short facts under the title. Empty ones are skipped; the state goes first. */
   meta: string[];
   onOpen: (id: number) => void;
   /** Set while selecting: the row becomes a tick box, and `onOpen` ticks it. */
   selected?: boolean;
+  /** Leaves out the round type icon, where nearly every row is a task. */
+  plain?: boolean;
+  /** Its User Story, where rows of different stories are mixed. */
+  story?: { title: string; color?: number } | null;
   className?: string;
 }) {
   const id = item.id!;
@@ -42,6 +48,12 @@ export function WorkItemRow({
   const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
   const state = fieldString(item, 'System.State');
   const facts = meta.filter(Boolean);
+  const others = facts.filter((fact) => fact !== state).join(' · ');
+  const category = workItemStateCategory(item, stateLookup);
+  // Finished work has none left, so a zero says nothing.
+  const showHours =
+    remaining != null &&
+    (remaining > 0 || category === 'proposed' || category === 'inProgress');
   const selecting = selected !== undefined;
 
   return (
@@ -53,6 +65,7 @@ export function WorkItemRow({
       aria-label={[
         `${selecting ? '' : 'Open '}${type} ${id}: ${title}`,
         ...facts,
+        story ? `in ${story.title}` : null,
         remaining == null ? null : `${formatHours(remaining)} hours left`,
       ]
         .filter(Boolean)
@@ -77,34 +90,37 @@ export function WorkItemRow({
             {selected ? <Check className="size-4" strokeWidth={3.5} /> : null}
           </span>
         </span>
-      ) : (
+      ) : plain ? null : (
         <TypeChip type={type} typeLookup={typeLookup} />
       )}
       <span className="min-w-0 flex-1">
-        <span
-          dir="auto"
-          className="line-clamp-2 text-[0.9375rem] leading-5 font-semibold break-words"
-        >
+        <span dir="auto" className="line-clamp-2 text-item break-words">
           {title}
         </span>
-        <span className="mt-0.5 block text-[0.8125rem] leading-4.5 break-words text-muted-foreground">
-          {facts.map((fact, index) => (
-            <Fragment key={index}>
-              {index > 0 ? ' · ' : null}
-              {fact === state ? (
-                <StateDot
-                  category={workItemStateCategory(item, stateLookup)}
-                  className="me-1.5"
-                />
-              ) : null}
-              {fact}
-            </Fragment>
-          ))}
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
+          {plain ? <TypeGlyph type={type} typeLookup={typeLookup} /> : null}
+          {facts.includes(state) ? (
+            <StateLabel state={state} category={category} />
+          ) : null}
+          {others ? <span className="min-w-0 break-words">{others}</span> : null}
         </span>
+        {story ? (
+          <span
+            data-tone={story.color}
+            className="mt-1.5 flex items-center gap-1.5 text-meta text-muted-foreground"
+          >
+            <span className="grid size-5 shrink-0 place-items-center rounded-[0.35rem] bg-tone-deep text-white">
+              <StoryIcon className="size-3" />
+            </span>
+            <span dir="auto" className="min-w-0 truncate">
+              {story.title}
+            </span>
+          </span>
+        ) : null}
       </span>
-      {remaining == null ? null : (
-        <span className="shrink-0 text-[0.8125rem] font-semibold text-muted-foreground">
-          <span className="text-lg font-bold text-foreground tabular-nums">
+      {!showHours ? null : (
+        <span className="shrink-0 text-label text-muted-foreground">
+          <span className="text-heading text-foreground tabular-nums">
             {formatHours(remaining)}
           </span>{' '}
           h

@@ -24,7 +24,11 @@ test.describe('work item hierarchy', () => {
       timeout: 20_000,
     });
     await expect(page.getByText('Implement search', { exact: true })).toBeVisible();
-    await expect(page.getByText('Search experience', { exact: true })).toHaveCount(0);
+    // The list has only the matches. Each one names its story.
+    await expect(page.getByRole('button', { name: /^Open User Story/ })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: /^Open Task 101: .*in Search experience/ }),
+    ).toBeVisible();
 
     await page.getByRole('button', { name: 'Tree' }).click();
 
@@ -193,6 +197,9 @@ test.describe('work item hierarchy', () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('combobox', { name: 'Task' })).toBeVisible();
     await expect(dialog.getByRole('combobox', { name: 'Alex Doe' })).toBeVisible();
+    const more = dialog.getByRole('button', { name: /^More options/ });
+    await expect(more).toContainText('Sprint Current');
+    await more.click();
     await expect(dialog.getByRole('combobox', { name: 'Sprint Current' })).toBeVisible();
     await expect(dialog.locator('#create-priority')).toContainText('2 — High');
   });

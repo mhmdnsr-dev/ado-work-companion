@@ -196,7 +196,7 @@ export function TemplateTasks({
           disabled={progress !== null || started}
         />
         {storiesQuery.isError ? (
-          <p role="alert" className="text-sm font-semibold text-destructive">
+          <p role="alert" className="text-label text-destructive">
             Could not load the User Stories.{' '}
             <button
               type="button"
@@ -211,7 +211,7 @@ export function TemplateTasks({
 
       {sprints.length > 0 ? (
         <fieldset disabled={progress !== null || started}>
-          <legend className="text-sm font-semibold">Sprint</legend>
+          <legend className="text-label">Sprint</legend>
           <div className="flex flex-wrap gap-2 pt-2">
             {sprints.map(({ id, name, path = name }) => (
               <button
@@ -220,7 +220,7 @@ export function TemplateTasks({
                 aria-pressed={path === sprintPath}
                 onClick={() => setPickedSprint(path)}
                 className={cn(
-                  'min-h-11 min-w-0 flex-1 rounded-full px-4 py-2 text-sm font-semibold break-words transition-colors focus-visible:rounded-full disabled:opacity-60',
+                  'min-h-11 min-w-0 flex-1 rounded-full px-4 py-2 text-label break-words transition-colors focus-visible:rounded-full disabled:opacity-60',
                   path === sprintPath
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-secondary text-secondary-foreground hover:bg-muted',
@@ -234,7 +234,7 @@ export function TemplateTasks({
       ) : null}
 
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold">Tasks for you</h3>
+        <h3 className="text-label">Tasks for you</h3>
         <ul
           aria-label="Tasks"
           className="divide-y divide-border overflow-hidden rounded-xl border border-border"
@@ -250,15 +250,17 @@ export function TemplateTasks({
           ))}
         </ul>
         {titles.isError ? (
-          <p className="text-sm text-muted-foreground">
+          <p className="text-meta text-muted-foreground">
             Could not check whether the story has these tasks already.
           </p>
         ) : null}
       </div>
 
       <div className="sticky bottom-0 -mx-5 -mb-5 space-y-3 border-t border-border bg-card px-5 pt-3 pb-5">
-        <div role="status" className="text-sm">
-          <p className="font-bold tabular-nums">{tasksAndHours(chosen.length, hours)}</p>
+        <div role="status" className="text-meta">
+          <p className="font-semibold tabular-nums">
+            {tasksAndHours(chosen.length, hours)}
+          </p>
           {room?.ended && sprint ? (
             <p className="text-muted-foreground">
               {sprint.name} has ended, and your team has no next sprint yet.

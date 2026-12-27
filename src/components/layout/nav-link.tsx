@@ -26,7 +26,7 @@ export function NavLink({ item, onNavigate, className, count = 0 }: NavLinkProps
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'touch-target flex w-full items-center gap-3 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:rounded-full focus-visible:ring-white focus-visible:ring-offset-sidebar',
+        'touch-target flex w-full items-center gap-3 rounded-full px-4 text-label transition-colors focus-visible:rounded-full focus-visible:ring-white focus-visible:ring-offset-sidebar',
         active
           ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'
           : 'text-sidebar-foreground [--icon-cut:var(--sidebar)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
@@ -39,7 +39,7 @@ export function NavLink({ item, onNavigate, className, count = 0 }: NavLinkProps
       })}
       <span className="truncate">{item.label}</span>
       {count > 0 ? (
-        <span className="ms-auto grid h-5.5 min-w-5.5 place-items-center rounded-full bg-alert px-1.5 text-[0.8125rem] font-bold text-alert-foreground tabular-nums">
+        <span className="ms-auto grid h-5.5 min-w-5.5 place-items-center rounded-full bg-alert px-1.5 text-label text-alert-foreground tabular-nums">
           {count}
           <span className="sr-only"> new</span>
         </span>

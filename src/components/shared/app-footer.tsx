@@ -28,10 +28,10 @@ export function AppFooter({ className }: { className?: string }) {
     <footer
       className={
         className ??
-        'mt-auto border-t border-border/60 px-4 py-5 text-center text-sm text-muted-foreground'
+        'mt-auto border-t border-border/60 px-4 py-5 text-center text-meta text-muted-foreground'
       }
     >
-      <p className="font-medium text-foreground">{AUTHOR.name}</p>
+      <p className="font-semibold text-foreground">{AUTHOR.name}</p>
       <p className="mt-1">Built for anyone with Azure DevOps tasks.</p>
       <nav
         aria-label="Author links"

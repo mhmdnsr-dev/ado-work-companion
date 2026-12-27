@@ -62,10 +62,8 @@ export function CommentBox({
                   comment.pick({ id: person.id!, name: identityDisplayName(person) })
                 }
               >
-                <span className="text-sm font-semibold">
-                  {identityDisplayName(person)}
-                </span>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="text-label">{identityDisplayName(person)}</span>
+                <span className="truncate text-meta text-muted-foreground">
                   {person.uniqueName}
                 </span>
               </button>
@@ -93,7 +91,7 @@ export function CommentBox({
             if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void submit();
           }}
           className={cn(
-            'field-sizing-content max-h-36 min-h-12.5 min-w-0 flex-1 resize-none rounded-[1.5625rem] border-2 bg-transparent px-4 py-2.5 text-base outline-none placeholder:text-muted-foreground focus-visible:rounded-[1.5625rem]',
+            'field-sizing-content max-h-36 min-h-12.5 min-w-0 flex-1 resize-none rounded-[1.5625rem] border-2 bg-transparent px-4 py-2.5 text-body outline-none placeholder:text-muted-foreground focus-visible:rounded-[1.5625rem]',
             toStory ? 'border-story' : 'border-primary',
           )}
         />
@@ -103,9 +101,7 @@ export function CommentBox({
           disabled={!ready}
           className={cn(
             'grid size-12.5 shrink-0 place-items-center rounded-full transition-opacity focus-visible:rounded-full disabled:opacity-40',
-            toStory
-              ? 'bg-story text-story-foreground'
-              : 'bg-primary text-primary-foreground',
+            toStory ? 'bg-tone-deep text-white' : 'bg-primary text-primary-foreground',
           )}
         >
           {sending ? (
