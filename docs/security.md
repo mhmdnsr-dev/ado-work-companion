@@ -61,6 +61,12 @@ Preference is stored in `localStorage` so Settings restores your last choice. Sa
 
 The server limits how many requests one person and one network address can send, with a stricter limit on saving a token and on the contact form.
 
+## What the server accepts
+
+- **Only this app's own pages** can save or delete a token, send the contact form or reach Azure DevOps through the server. Requests made by another website are refused, unless `CORS_ALLOWED_ORIGIN` names it.
+- **Only the Azure DevOps requests the app makes** are forwarded, listed in `src/lib/server/ado-allowed.ts`. A token may allow more; the server doesn't pass it on.
+- **Answers are data, not pages.** An address under `/api/` can't be opened as a page, and its headers stop anything in it from running.
+
 ## Script rules
 
 Each page runs only the app's own script files and the inline scripts it was built with, listed by hash in a Content-Security-Policy tag. `scripts/lock-inline-scripts.mjs` writes it after `next build`. Creating code from text (`eval`) is not allowed outside development.

@@ -14,6 +14,7 @@ import {
   readPatFromRequest,
 } from '@/lib/server/pat-cookie';
 import { clientIpFromRequest, configWriteRateLimit } from '@/lib/server/rate-limit';
+import { refuseOtherSites } from '@/lib/server/request-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -50,6 +51,9 @@ export async function GET(request: NextRequest) {
  * - `{ reset: true }` or empty reset payload → clear cookie
  */
 export async function POST(request: NextRequest) {
+  const refused = refuseOtherSites(request);
+  if (refused) return refused;
+
   const ip = clientIpFromRequest(request);
   if (configWriteRateLimit.isLimited(ip)) {
     return jsonWithCors(
@@ -113,6 +117,9 @@ export async function POST(request: NextRequest) {
 
 /** Explicit reset — clears the HttpOnly PAT cookie. */
 export async function DELETE(request: NextRequest) {
+  const refused = refuseOtherSites(request);
+  if (refused) return refused;
+
   const ip = clientIpFromRequest(request);
   if (configWriteRateLimit.isLimited(ip)) {
     return jsonWithCors(

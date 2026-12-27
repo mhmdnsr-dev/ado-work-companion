@@ -6,6 +6,7 @@ import { Resend } from 'resend';
 import { contactMessageSchema } from '@core/schemas';
 import { corsPreflightResponse, jsonWithCors } from '@/lib/server/cors';
 import { clientIpFromRequest, contactRateLimit } from '@/lib/server/rate-limit';
+import { refuseOtherSites } from '@/lib/server/request-guard';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,6 +28,9 @@ export async function OPTIONS(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const refused = refuseOtherSites(request);
+  if (refused) return refused;
+
   let raw: unknown;
   try {
     raw = await request.json();
