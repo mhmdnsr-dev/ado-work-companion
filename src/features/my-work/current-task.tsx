@@ -3,6 +3,7 @@
 import { ChevronDown } from 'lucide-react';
 
 import {
+  changeSummary,
   fieldNumber,
   fieldString,
   workItemStateCategory,
@@ -13,6 +14,7 @@ import { ClockIcon, CommentIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import type { TaskRowActions } from '@/features/my-work/task-row';
 import { WaitingMark } from '@/features/offline/waiting-changes';
+import { ChangedMark } from '@/features/work-items/changed-since';
 import { HoursMeter } from '@/features/work-items/hours-meter';
 import { Nudge } from '@/features/work-items/nudge';
 import { StateDot } from '@/features/work-items/state-dot';
@@ -30,6 +32,7 @@ export function CurrentTask({
   onComment,
   onChangeState,
   onLogTime,
+  changed,
 }: {
   item: WorkItem;
   stateLookup?: WorkItemStateLookup;
@@ -42,18 +45,20 @@ export function CurrentTask({
   const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
   const comments = fieldNumber(item, 'System.CommentCount') ?? 0;
   const logsHours = hasHourFields(item);
+  const news = changeSummary(changed.get(id) ?? []);
 
   return (
     <article aria-label={title} className="flex flex-col gap-3 p-4 pt-3">
       <button
         type="button"
         onClick={() => onOpen(id)}
-        aria-label={`Open ${type} ${id}: ${title}`}
-        className="flex min-h-11 items-center text-left"
+        aria-label={[`Open ${type} ${id}: ${title}`, news].filter(Boolean).join(', ')}
+        className="flex min-h-11 flex-col justify-center gap-1.5 text-left"
       >
         <span dir="auto" className="line-clamp-3 text-heading break-words">
           {title}
         </span>
+        <ChangedMark text={news} />
       </button>
 
       <div className="flex min-h-11 items-center gap-2">

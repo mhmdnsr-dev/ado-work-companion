@@ -28,12 +28,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { LogTimeSheet } from '@/features/work-items/log-time-sheet';
 import { StateSheet } from '@/features/work-items/state-sheet';
 import { useMyWork } from '@/features/my-work/use-my-work';
+import { ChangedLine } from '@/features/my-work/changed-line';
 import { WorkSections } from '@/features/my-work/work-sections';
 import { TemplateSheet } from '@/features/templates';
 import { StandupSheet } from '@/features/standup';
 import { WeeklySummarySheet } from '@/features/weekly-summary';
 import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/timesheet';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
+import { useChangedItems } from '@/features/work-items/use-seen-items';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { useCreateItem } from '@/features/work-items/create-item-provider';
 import { SelectionBar } from '@/features/work-items/selection-bar';
@@ -156,6 +158,7 @@ function MyWorkContent({
         : null,
     [data, iterations, stateLookup],
   );
+  const { changed, markAllSeen } = useChangedItems(data?.items, project);
   const actionItem = data?.items.find((item) => item.id === action?.id);
 
   async function refresh() {
@@ -177,6 +180,7 @@ function MyWorkContent({
     onChangeState: (id: number) => setAction({ kind: 'state', id }),
     onLogTime: (id: number) => setAction({ kind: 'log', id }),
     selection,
+    changed,
   };
 
   // Sections depend on sprint dates and process states, so wait for all three
@@ -224,6 +228,7 @@ function MyWorkContent({
   } else {
     content = (
       <>
+        <ChangedLine count={changed.size} onSeen={markAllSeen} />
         <WorkSections
           work={work}
           project={project}

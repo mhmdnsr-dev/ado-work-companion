@@ -31,7 +31,7 @@ const PROJECT_FACTS = new Set([
 export function isKeptOffline(key: readonly unknown[]): boolean {
   const [root, area, part] = key;
   if (root !== 'ado') return false;
-  if (area === 'follows' || area === 'dashboard') return true;
+  if (area === 'follows' || area === 'dashboard' || area === 'changes') return true;
   if (area !== 'work-items') return false;
   if (part === 'detail' || part === 'comments') return true;
   if (part === 'meta') return PROJECT_FACTS.has(String(key[3]));

@@ -13,6 +13,7 @@ import type { WorkItem } from '@core/types';
 import { StoryIcon } from '@/components/icons';
 import { useItemWaiting } from '@/features/offline/use-offline-queue';
 import { WaitingMark } from '@/features/offline/waiting-changes';
+import { ChangedMark } from '@/features/work-items/changed-since';
 import { StateLabel } from '@/features/work-items/state-label';
 import { TypeChip, TypeGlyph } from '@/features/work-items/type-chip';
 import { formatHours } from '@/features/work-items/work-item-visuals';
@@ -28,6 +29,7 @@ export function WorkItemRow({
   selected,
   plain = false,
   story,
+  changed,
   className,
 }: {
   item: WorkItem;
@@ -42,6 +44,8 @@ export function WorkItemRow({
   plain?: boolean;
   /** Its User Story, where rows of different stories are mixed. */
   story?: { title: string; color?: number } | null;
+  /** What others changed since I last opened it. */
+  changed?: string;
   className?: string;
 }) {
   const id = item.id!;
@@ -70,6 +74,7 @@ export function WorkItemRow({
         ...facts,
         story ? `in ${story.title}` : null,
         remaining == null ? null : `${formatHours(remaining)} hours left`,
+        changed,
         waiting,
       ]
         .filter(Boolean)
@@ -109,6 +114,7 @@ export function WorkItemRow({
           {others ? <span className="min-w-0 break-words">{others}</span> : null}
           <WaitingMark itemId={id} />
         </span>
+        <ChangedMark text={changed} className="mt-1.5" />
         {story ? (
           <span
             data-tone={story.color}
