@@ -58,7 +58,7 @@ export type StateChange = ChangeBase & {
 export type HoursChange = ChangeBase & {
   kind: 'hours';
   hours: number;
-  /** "Still some work left", when the person filled it in, and what they saw. */
+  /** "Hours left after logging", when the person filled it in, and what they saw. */
   left?: number;
   leftSeen?: number | null;
   attempts: SaveAttempt[];
