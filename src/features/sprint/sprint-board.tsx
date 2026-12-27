@@ -1,29 +1,25 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { CircleCheck, ListChecks } from 'lucide-react';
 
-import {
-  buildSprintBoard,
-  limitBoardStories,
-  type SprintProgressCategory,
-} from '@core/domain';
+import { limitBoardStories } from '@core/domain';
 import { EmptyState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
-import { BoardCard, type BoardCardActions } from '@/features/sprint/board-card';
-import { BoardColumnPicker, COLUMN_LABELS } from '@/features/sprint/board-columns';
+import type { BoardCardActions } from '@/features/sprint/board-card';
 import { BoardLanes } from '@/features/sprint/board-lanes';
-import { boardStoryName, StoryHours } from '@/features/sprint/board-story';
+import { BoardMap } from '@/features/sprint/board-map';
+import { StoryHours } from '@/features/sprint/board-story';
+import { MapPanel } from '@/features/sprint/map-panel';
 import type { SprintData } from '@/features/sprint/use-sprint-data';
 import type { SprintScope } from '@/features/sprint/use-sprint-scope';
 import { TemplateSheet } from '@/features/templates';
 import { LogTimeSheet } from '@/features/work-items/log-time-sheet';
 import { StateSheet } from '@/features/work-items/state-sheet';
-import { StoryHeading } from '@/features/work-items/story-heading';
-import { useMediaQuery, useOpenItem } from '@/hooks';
+import { useMediaQuery, useOpenItem, useStoryColors } from '@/hooks';
 
 /** Cards drawn at first, and per "Show more". Team sprints can hold hundreds. */
-const PAGE = { column: 30, lanes: 60 };
+const PAGE = 60;
 
 export function SprintBoardView({
   data,
@@ -34,34 +30,27 @@ export function SprintBoardView({
   scope: SprintScope;
   onUpdated: () => Promise<void>;
 }) {
-  const { items, scopedItems, parents, stateLookup, typeLookup, workSummary } = data;
+  const { items, board, stateLookup, typeLookup, workSummary } = data;
   const { open } = useOpenItem();
   const lanes = useMediaQuery('(min-width: 1280px)');
-  const [picked, setPicked] = useState<SprintProgressCategory | null>(null);
   const [pages, setPages] = useState(1);
   const [templates, setTemplates] = useState(false);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [action, setAction] = useState<{ kind: 'state' | 'log'; id: number } | null>(
     null,
   );
 
-  const board = useMemo(
-    () => buildSprintBoard({ items, scoped: scopedItems, parents, stateLookup }),
-    [items, scopedItems, parents, stateLookup],
-  );
   const total = board.columns.reduce((sum, column) => sum + board.counts[column], 0);
-
-  // Open on what's being worked on, or else on the first column with something.
-  const column =
-    picked && board.columns.includes(picked)
-      ? picked
-      : board.counts.inProgress > 0
-        ? 'inProgress'
-        : (board.columns.find((category) => board.counts[category] > 0) ?? 'proposed');
-
-  const visible = lanes ? board.columns : [column];
-  const max = pages * (lanes ? PAGE.lanes : PAGE.column);
-  const stories = limitBoardStories(board.stories, visible, max);
-  const hidden = visible.reduce((sum, category) => sum + board.counts[category], 0) - max;
+  const stories = limitBoardStories(board.stories, board.columns, pages * PAGE);
+  const hidden = total - pages * PAGE;
+  const colors = useStoryColors(
+    board.stories.flatMap(({ id, story }) => (id != null && story ? [id] : [])),
+  );
+  const selected = lanes
+    ? undefined
+    : stories
+        .flatMap(({ cells }) => Object.values(cells).flat())
+        .find((item) => item.id === selectedId);
 
   const actionItem = items.find((item) => item.id === action?.id);
   const actions: BoardCardActions = {
@@ -91,6 +80,7 @@ export function SprintBoardView({
         <BoardLanes
           board={board}
           stories={stories}
+          colors={colors}
           project={scope.project}
           typeLookup={typeLookup}
           stateLookup={stateLookup}
@@ -100,56 +90,19 @@ export function SprintBoardView({
           onOpenStory={onOpenStory}
         />
       ) : (
-        <>
-          <BoardColumnPicker
-            board={board}
-            column={column}
-            onChange={(next) => {
-              setPicked(next);
-              setPages(1);
-            }}
-          />
-          {stories.length === 0 ? (
-            <p className="rounded-xl bg-card px-4 py-8 text-center text-muted-foreground">
-              Nothing in {COLUMN_LABELS[column]}.
-            </p>
-          ) : null}
-          {stories.map((group) => (
-            <section
-              key={group.id ?? 'none'}
-              aria-label={boardStoryName(group)}
-              className="overflow-hidden rounded-xl bg-card"
-            >
-              {group.story ? (
-                <StoryHeading
-                  story={group.story}
-                  project={scope.project}
-                  onOpen={onOpenStory}
-                  prominent
-                  className="bg-lane-head"
-                />
-              ) : (
-                <p className="flex min-h-12 items-center bg-lane-head px-4 font-semibold">
-                  {boardStoryName(group)}
-                </p>
-              )}
-              <ul className="divide-y divide-border">
-                {group.cells[column].map((item) => (
-                  <li key={item.id}>
-                    <BoardCard
-                      item={item}
-                      typeLookup={typeLookup}
-                      stateLookup={stateLookup}
-                      showOwner={showOwner}
-                      mine={scope.isMe}
-                      {...actions}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </>
+        <BoardMap
+          board={board}
+          stories={stories}
+          colors={colors}
+          project={scope.project}
+          typeLookup={typeLookup}
+          stateLookup={stateLookup}
+          showOwner={showOwner}
+          mine={scope.isMe}
+          selectedId={selected?.id ?? null}
+          onSelect={(id) => setSelectedId(id === selected?.id ? null : id)}
+          onOpenStory={onOpenStory}
+        />
       )}
 
       {hidden > 0 ? (
@@ -187,6 +140,29 @@ export function SprintBoardView({
         </Button>
       ) : null}
 
+      {selected ? (
+        <>
+          {/* Lets the last row scroll clear of the panel. */}
+          <div aria-hidden className="h-44" />
+          <MapPanel
+            key={selected.id}
+            item={selected}
+            project={scope.project}
+            stateLookup={stateLookup}
+            showOwner={showOwner}
+            mine={scope.isMe}
+            onUpdated={onUpdated}
+            onOpen={() => open(selected.id!)}
+            onComment={() => open(selected.id!, 'comments')}
+            onClose={() => {
+              setSelectedId(null);
+              document
+                .querySelector<HTMLElement>(`[data-block="${selected.id}"]`)
+                ?.focus({ preventScroll: true });
+            }}
+          />
+        </>
+      ) : null}
       {templates ? (
         <TemplateSheet project={scope.project} onClose={() => setTemplates(false)} />
       ) : null}

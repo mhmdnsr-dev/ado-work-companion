@@ -35,8 +35,6 @@ Stored as oklch; hex here for reference. Use tokens, never raw values.
 | `--action`           | Blue **text and icons** on ground or cards    | `#1F3DFF` | `#93A3FF` |
 | `--accent`           | Blue tint behind icons, hover                 | `#E4E8FF` | `#262B45` |
 | `--story`            | User Story band, story comments, active pivot | `#101223` | `#E6E8F2` |
-| `--lane`             | A User Story's panel on the board             | `#E3E6EE` | `#0B0C10` |
-| `--lane-head`        | The band with the story's name on it          | `#D6DAEA` | `#2A2D3B` |
 | `--hours`            | Mint fill: hours done, progress               | `#00A884` | `#2FE0B5` |
 | `--hours-text`       | Mint text on ground, cards, `--hours-soft`    | `#00755C` | `#5CF2CF` |
 | `--track`            | The empty part of a bar or ring               | `#DFE3EA` | `#2F333F` |
@@ -173,25 +171,26 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 
 ### Sprint (`src/features/sprint`)
 
-Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share the scope row and an **Everyone** button that switches between me and the whole team.
+Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share one row of controls, where **Everyone** switches between me and the whole team.
 
 **Board**
 
-- **Phones: one column at a time.** Four equal-weight buttons show each column's count: To do, In progress, Resolved (only when the sprint uses it), Done. It opens on In progress. Cards sit under their User Story, whose heading opens its comments.
-- **From `xl`: every column side by side**, one panel (`--lane`) per User Story. Its band (`--lane-head`) holds the ink story icon, the title, comments, hours finished and Add task; its tasks are separate cards inside. The column names stay in view while scrolling. Narrower screens keep the phone layout with the same band, because the cards need the width.
-- **Story and task never look alike**: the band is tinted and its title larger, and cards are plain. Finished cards show no hours bar, and on wide screens Move turns blue only on hover, so colour points at what's left.
-- **Cards**: type, title, hours bar, exact state, hours left, and the owner's initials when several people are shown. **Move** (or a right swipe) opens the usual "Move to" sheet with Undo; a left swipe logs time. No dragging: it fights with scrolling on phones.
-- **Columns are state categories**, so any process works. Cards are the same counted work as Progress. Big sprints draw 30 cards (60 on wide screens), then "Show more".
+- **Phones: the whole sprint as a map** (`BoardMap`): a row per User Story, a column per state with its count, and a block per task in the story's colour. A block shows the hours left, a bug's icon, a tick when done, and initials when several people are shown. Its colour rises as hours are logged, like the task screen. A coral dot marks my own stuck work.
+- **Blocks have no titles below `md`**, so tapping one opens `MapPanel` in the tab bar's place: the title, the type's states (one tap moves it, with Undo), Log time with the slider, and Open. The map stays usable behind it: tap another block to switch, or the same one to close. Progress has the list with titles.
+- **From `xl`: every column side by side** with full cards (`BoardLanes`), one panel in the story's pale colour. Its heading holds the comments, hours finished and Add task. The column names stay in view while scrolling, here and on the map.
+- **Story and task never look alike**: the story has its coloured icon and larger title, and tasks are blocks or plain cards. Finished cards show no hours bar, and Move turns blue only on hover, so colour points at what's left.
+- **Cards** (`xl`): type, title, hours bar, exact state, hours left, and the owner's initials when several people are shown. **Move** opens the usual "Move to" sheet with Undo. No dragging: it fights with scrolling on touch screens.
+- **Columns are state categories**, so any process works. Cards are the same counted work as Progress. Big sprints draw 60 tasks, then "Show more".
 - The board never waits for the burndown, or fails with it.
 
 **Progress**: how the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 
 - **Each number shows once.** The answer first, then the reasons, then the work. Before adding a figure, check that no other card already has it.
-- **Scope row** above everything it filters: one "Team · Member" button opening a sheet, plus Refresh. Below it, "Sprint 3 · day 8 of 14 · ends Dec 22".
+- **One row above everything it filters**: Board or Progress, the team and member button (only its icon on phones, where Refresh is in its sheet), and Everyone. The sprint's name and dates sit above it, with the team or member when they need saying.
 - **Hero** (`sprint-hero.tsx`), on blue: will I finish in time? "On track" or "8 h too much", then one bar and two numbers. The track is my time, white is the work left, and coral is what doesn't fit. A teammate or the whole team gets only the hours left, because their time isn't known.
 - **Time left** (`sprintTimeLeft`) is the team's working days through the last day, less my and the team's days off in ADO, times the daily target, less what I logged today. **How your time is worked out** opens the sum.
 - **Against the estimate** (`sprint-estimate.tsx`): completed as part of the likely total, with a mark at the original estimate. Not for Everyone: the team's hours come from Analytics and can differ from the items.
-- **Items** (`sprint-items.tsx`): "3 of 7 done", a thin stacked bar in the state colours, then the open ones, in progress first (max 20, then a link to Search). Each row names its state beside the same coloured dot. From `lg` it's the left column.
+- **Tasks** (`sprint-items.tsx`): "3 of 7 done" and a thin stacked bar in the state colours, then the open ones in a `StoryFolder` per User Story, in progress first (max 20, then a link to Search). From `lg` it's the left column.
 - **One counted set**: every number is computed over **leaf** sprint work (no child links, not Removed), with "done" from the process state categories (`summarizeSprintWork`, `isCountedSprintWork`). Never mix sources on one screen.
 - **Burndown**: closed under a line that says how it's going ("6 h ahead of the ideal line"); open for Everyone. Emphasis form. Remaining is the `--action` 2px line with a 10% wash, the end dot (r4, 2px surface ring) and the one direct label; ideal is a grey 2px context line. Two series, so there's a line-key legend. Hairline solid gridlines on round ticks. A crosshair tooltip works with pointer and ←/→/Home/End, and **Show data** opens a table, so no value is hover-only. Rendered at measured pixel width (`useElementWidth`), not a scaled viewBox.
 

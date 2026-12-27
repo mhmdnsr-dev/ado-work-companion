@@ -4,20 +4,17 @@ import { CommentIcon, StoryIcon } from '@/components/icons';
 import { AddTask } from '@/features/work-items/add-task';
 import { cn } from '@/lib/utils';
 
-/** A User Story above its tasks. Opens the story's comments; the + adds tasks. */
+/** A User Story above its tasks on the board, with an icon in its colour. Opens the story's comments; the + adds tasks. */
 export function StoryHeading({
   story,
   project,
   onOpen,
-  prominent = false,
   add = true,
   className,
 }: {
   story: WorkItem;
   project: string;
   onOpen: (id: number) => void;
-  /** On the board's band: larger, with an ink icon, and up to two lines. */
-  prominent?: boolean;
   /** The + at the end. */
   add?: boolean;
   className?: string;
@@ -30,29 +27,15 @@ export function StoryHeading({
         type="button"
         onClick={() => onOpen(story.id!)}
         aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
-        className={cn(
-          'flex min-h-12 min-w-0 flex-1 items-center gap-2.5 ps-4 pe-2 text-left font-semibold focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
-          prominent ? 'py-1.5 text-body' : 'text-meta',
-        )}
+        className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 py-1.5 ps-3 pe-2 text-left text-item focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
-        <span
-          className={cn(
-            'grid size-8 shrink-0 place-items-center rounded-md',
-            prominent ? 'bg-story text-story-foreground' : 'bg-secondary',
-          )}
-        >
+        <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-white">
           <StoryIcon className="size-4" />
         </span>
-        <span
-          dir="auto"
-          className={cn(
-            'min-w-0 flex-1',
-            prominent ? 'line-clamp-2 break-words' : 'truncate',
-          )}
-        >
+        <span dir="auto" className="line-clamp-3 min-w-0 flex-1 break-words">
           {title}
         </span>
-        <span className="flex shrink-0 items-center gap-1.5 text-action tabular-nums">
+        <span className="flex shrink-0 items-center gap-1.5 text-label text-action tabular-nums">
           <CommentIcon className="size-5" />
           {comments}
         </span>

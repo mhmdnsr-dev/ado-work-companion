@@ -44,8 +44,8 @@ test.describe('quick add', () => {
     );
 
     await sheet.getByRole('button', { name: 'Close' }).click();
-    await page.getByRole('button', { name: 'To do, 3' }).click();
-    await expect(page.getByRole('button', { name: /^Open Task 901/ })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'To do, 3' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /^Task 901/ })).toBeVisible();
   });
 
   test('keeps the text when saving fails, and hands it to the full form', async ({

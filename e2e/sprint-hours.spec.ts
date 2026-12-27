@@ -102,5 +102,5 @@ test('says when the sprint has ended', async ({ page }) => {
   await expect(hero.getByText('This sprint has ended')).toBeVisible();
   await expect(hero).toContainText('2 items are still open, with 12 h left.');
   await expect(hero).not.toContainText('your time');
-  await expect(page.getByText(/· ended Dec\s22$/)).toBeVisible();
+  await expect(page.getByText(/· ended Dec\s22 · Team Alpha$/)).toBeVisible();
 });

@@ -8,6 +8,7 @@ import { MySprintHero, OthersSprintHero } from '@/features/sprint/sprint-hero';
 import { SprintItems } from '@/features/sprint/sprint-items';
 import { hoursText } from '@/features/sprint/sprint-text';
 import { SprintTimeDetails } from '@/features/sprint/sprint-time-details';
+import type { ItemFocus } from '@/hooks';
 import { useSprintCapacity } from '@/features/sprint/use-sprint-capacity';
 
 /** How the sprint is going. Each number shows once: the answer, then why. */
@@ -18,7 +19,7 @@ export function SprintProgress({
 }: {
   data: SprintData;
   scope: SprintScope;
-  onOpen: (id: number) => void;
+  onOpen: (id: number, focus?: ItemFocus) => void;
 }) {
   const { selectedMember, isMemberView, isMe } = scope;
   const { burndownQuery, model, workSummary } = data;
@@ -63,7 +64,12 @@ export function SprintProgress({
         {isMemberView ? <SprintEstimate summary={workSummary} /> : null}
       </div>
       <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
-        <SprintItems data={data} isMemberView={isMemberView} onOpen={onOpen} />
+        <SprintItems
+          data={data}
+          project={scope.project}
+          isMemberView={isMemberView}
+          onOpen={onOpen}
+        />
       </div>
       <div className="grid gap-3 lg:col-start-2 lg:gap-4">
         <SprintBurndown

@@ -10,7 +10,8 @@ import type {
   WorkItemTypeLookup,
 } from '@core/domain';
 import { Button } from '@/components/ui/button';
-import { TaskFolder, tasksAndHoursLeft } from '@/features/my-work/task-folder';
+import { TaskFolder } from '@/features/my-work/task-folder';
+import { tasksAndHoursLeft } from '@/features/work-items/work-item-visuals';
 import type { TaskRowActions } from '@/features/my-work/task-row';
 import { SelectButton } from '@/features/work-items/select-button';
 import { useStoryColors } from '@/hooks';
