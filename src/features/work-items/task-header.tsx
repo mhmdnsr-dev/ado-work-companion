@@ -12,7 +12,14 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { fieldNumber, fieldString, identityDisplayName, MAX_PINS } from '@core/domain';
+import {
+  fieldNumber,
+  fieldString,
+  identityDisplayName,
+  MAX_PINS,
+  workItemStateCategory,
+  type WorkItemStateLookup,
+} from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { CommentIcon, StoryIcon } from '@/components/icons';
 import {
@@ -24,7 +31,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { FollowButton } from '@/features/work-items/follow-button';
-import { HoursMeter } from '@/features/work-items/hours-meter';
+import { StateDot } from '@/features/work-items/state-dot';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { formatHours } from '@/features/work-items/work-item-visuals';
@@ -65,7 +72,7 @@ export function TaskHeader({
   }
 
   return (
-    <header className="safe-top sticky top-0 z-10 bg-story text-story-foreground [--icon-cut:var(--story)] [&_:focus-visible]:ring-offset-story">
+    <header className="safe-top sticky top-0 z-10 bg-tone-soft [--icon-cut:var(--tone-soft)]">
       <div className="flex min-h-13 items-center gap-0.5 px-1.5">
         <HeaderButton label="Close work item" onClick={onClose}>
           <ArrowLeft className="size-5.5" aria-hidden />
@@ -77,7 +84,9 @@ export function TaskHeader({
             aria-label={`Open ${storyType}: ${storyTitle}`}
             className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left text-label"
           >
-            <StoryIcon className="size-[18px] shrink-0" />
+            <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-white">
+              <StoryIcon className="size-4" />
+            </span>
             <span dir="auto" className="min-w-0 flex-1 truncate">
               {storyTitle}
             </span>
@@ -136,9 +145,11 @@ export function TaskHeader({
 /** What the item is, its state, and the hours left. */
 export function TaskSummary({
   item,
+  stateLookup,
   onChangeState,
 }: {
   item: WorkItem;
+  stateLookup?: WorkItemStateLookup;
   onChangeState: () => void;
 }) {
   const type = fieldString(item, 'System.WorkItemType') || 'Work item';
@@ -149,39 +160,43 @@ export function TaskSummary({
   const estimate = fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate');
   const logsHours = hasHourFields(item);
   return (
-    <div className="space-y-3 bg-primary px-4 pt-3.5 pb-4 text-primary-foreground [&_:focus-visible]:ring-primary-foreground [&_:focus-visible]:ring-offset-primary">
-      <SheetTitle dir="auto" className="text-heading break-words text-primary-foreground">
-        {title}
-      </SheetTitle>
-      <SheetDescription className="-mt-1.5 text-meta break-words text-primary-foreground">
-        {type} {item.id}
-        {owner ? `, ${owner}` : ', unassigned'}
-      </SheetDescription>
+    <div className="space-y-2.5">
+      <div className="space-y-1">
+        <SheetTitle dir="auto" className="text-heading break-words">
+          {title}
+        </SheetTitle>
+        <SheetDescription className="text-meta break-words text-foreground">
+          {type} {item.id}
+          {owner ? `, ${owner}` : ', unassigned'}
+        </SheetDescription>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={onChangeState}
           aria-label={`State: ${state}. Change`}
-          className="flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-primary-soft ps-4 pe-3 text-label focus-visible:rounded-full"
+          className="flex h-11 min-w-0 items-center gap-2 rounded-full bg-card ps-4 pe-3 text-label focus-visible:rounded-full"
         >
+          <StateDot category={workItemStateCategory(item, stateLookup)} />
           <span className="truncate">{state}</span>
           <ChevronDown className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
         </button>
         <FollowButton id={item.id!} />
         {logsHours ? (
-          <p className="ms-auto shrink-0 text-label">
+          <p className="ms-auto shrink-0 text-meta">
             {remaining == null ? (
               'No estimate'
             ) : (
               <>
-                <span className="text-title tabular-nums">{formatHours(remaining)}</span>{' '}
+                <span className="text-heading tabular-nums">
+                  {formatHours(remaining)}
+                </span>{' '}
                 h left{estimate ? ` of ${formatHours(estimate)}` : ''}
               </>
             )}
           </p>
         ) : null}
       </div>
-      {logsHours ? <HoursMeter item={item} onPrimary /> : null}
     </div>
   );
 }

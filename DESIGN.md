@@ -32,7 +32,6 @@ Stored as oklch; hex here for reference. Use tokens, never raw values.
 | `--foreground`       | Text                                          | `#101223` | `#F4F5FA` |
 | `--muted-foreground` | Secondary text                                | `#5A5F70` | `#A7ACBD` |
 | `--primary`          | Blue **fills**: main action, current task     | `#1F3DFF` | `#3650FF` |
-| `--primary-soft`     | A control on a blue fill                      | `#4159FF` | `#4A62FF` |
 | `--action`           | Blue **text and icons** on ground or cards    | `#1F3DFF` | `#93A3FF` |
 | `--accent`           | Blue tint behind icons, hover                 | `#E4E8FF` | `#262B45` |
 | `--story`            | User Story band, story comments, active pivot | `#101223` | `#E6E8F2` |
@@ -40,7 +39,6 @@ Stored as oklch; hex here for reference. Use tokens, never raw values.
 | `--lane-head`        | The band with the story's name on it          | `#D6DAEA` | `#2A2D3B` |
 | `--hours`            | Mint fill: hours done, progress               | `#00A884` | `#2FE0B5` |
 | `--hours-text`       | Mint text on ground, cards, `--hours-soft`    | `#00755C` | `#5CF2CF` |
-| `--hours-bright`     | Mint on a blue fill                           | `#5CF2CF` | `#5CF2CF` |
 | `--track`            | The empty part of a bar or ring               | `#DFE3EA` | `#2F333F` |
 | `--alert`            | Coral fill: new counts and dots, dark text    | `#F04B37` | `#FF7A66` |
 | `--alert-text`       | Coral text and bug icons                      | `#BF2F1C` | `#FF9F90` |
@@ -90,7 +88,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
   - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
-  - **Log time**: half-hour steps or typing, with the effect shown before saving. Over-runs are explained, not blocked.
+  - **Log time**: a slider or typing, with the effect shown before saving. Over-runs are explained, not blocked.
 - **Follow** (`useFollow`, `FollowButton`) is Azure DevOps' own follow, so the website shows it too and emails come with it; the toast says so. It's a labelled button on every task screen and an entry in the row menu. **Pin** is different: it keeps an item on this phone and tells nobody.
 - **Undo** is on every quick save (`useWorkItemUpdate`).
 
@@ -146,16 +144,16 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 Full screen on phones, a side sheet from `md`. One item, in the order people need it:
 
-1. **Header band** (`--story`): back, the User Story (tap to open it) with its comment count, and a menu (open in Azure DevOps, copy link, delete).
-2. **Blue block**: the full title, type, ID and owner, the state (opens **Move to**), Follow, and hours left of the estimate.
-3. **Log time row**, still in the blue: `LogTimeForm` with `compact`. One tap logs. It grows only for a mistake, an over-run, or to ask about work left.
+1. **Header** in the story's pale colour: back, the User Story (tap to open it) with its comment count, and a menu (open in Azure DevOps, copy link, delete).
+2. **Summary**, on the same colour: the full title, type, ID and owner, the state (opens **Move to**), Follow, and hours left of the estimate. **The colour rises from below as hours are logged** (`--tone-fill`, `doneShare`), instead of a bar; it is decoration, because the hours are written on it. Items without a story stay grey.
+3. **Log time** (`LogTimeForm`), the same here and in its sheet: the number (tap to type), what it leaves, and one button, over a slider of half hours up to 8. Taller ticks are whole hours. A scroll that starts on it puts the hours back. It grows only for a mistake, an over-run, or to ask about work left.
 4. **Long texts**: Description, Repro steps, Acceptance criteria. Each shows three lines with Show more, so comments stay in view, and is skipped when empty.
 5. **Child items**, when there are any.
 6. **Comments** (with a coral "Waiting for your reply" until I answer the newest comment that names me) for the current target, oldest first, mine on the right. The latest 4, with a button for earlier ones. **Reactions** sit under the bubble as counts: tap one to add mine or take it back. The smiley in the bubble opens all six and says who reacted. They show at once and go back if saving fails.
 7. **Disclosures**: Details (the full form), Attachments, Linked items, History. Closed at first; their data loads on opening.
 
 - **The dock** is always at the bottom. Normally it's the comment box; with unsaved details it becomes Discard / Save changes. Never both.
-- **Comment target**: a switch between this item and its User Story. It and the quick replies show only while writing, or while the target is the story, so the thread gets the room until then. They close on a tap outside, never on blur: iPhones blur the box before a tapped button gets its click. The active tab, the box's border, the send button, and my bubbles all take the target's colour (blue or ink). Each target keeps its own draft, even after closing the screen.
+- **Comment target**: a switch between this item and its User Story. It and the quick replies show only while writing, or while the target is the story, so the thread gets the room until then. They close on a tap outside, never on blur: iPhones blur the box before a tapped button gets its click. The active tab, the box's border, the send button, and my bubbles all take the target's colour (blue, or the story's; the box's border stays ink). Each target keeps its own draft, even after closing the screen.
 - **Edits survive**: the form holds only changed fields (`useWorkItemForm`), so a quick update can reload the item without losing typed text. Closing with unsaved details asks first.
 - **Rich text** (`RichText`): rebuilt from an allowlist, never inserted as HTML. Pasted ADO images load through the proxy. Markdown goes through `markdownToHtml`, then the same allowlist. A formatted description is edited in Azure DevOps, because the app would flatten it.
 - **History says what changed** ("Logged 1.5 h", "Moved to Done"), not revision numbers.

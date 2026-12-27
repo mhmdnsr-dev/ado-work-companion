@@ -18,8 +18,7 @@
   --popover-foreground: oklch(0.19 0.035 277.5);
   --primary: oklch(0.502 0.279 266.3);
   --primary-foreground: oklch(1 0 0);
-  /* Blue as a fill's lighter step, and blue as text or icons on the ground. */
-  --primary-soft: oklch(0.556 0.245 269.7);
+  /* Blue as text or icons on the ground. */
   --action: oklch(0.502 0.279 266.3);
   /* User Story band and story comments: ink on light, near-white on dark. */
   --story: oklch(0.19 0.035 277.5);
@@ -31,7 +30,6 @@
   --hours: oklch(0.651 0.128 170.4);
   --hours-text: oklch(0.501 0.098 171.1);
   --hours-soft: oklch(0.945 0.035 176.7);
-  --hours-bright: oklch(0.872 0.137 174.6);
   --track: oklch(0.915 0.01 261.8);
   --alert: oklch(0.644 0.205 30.4);
   --alert-foreground: oklch(0.19 0.035 277.5);
@@ -86,6 +84,9 @@
   --state-completed-soft: oklch(0.947 0.032 174.3);
 
   /* Stories and people: a dark tile behind white, and a pale ground. */
+  --tone-deep: oklch(0.4 0.028 272);
+  --tone-soft: var(--secondary);
+  --tone-fill-share: 18%;
   --tone-1-deep: oklch(0.466 0.199 297.4);
   --tone-1-soft: oklch(0.939 0.032 303.5);
   --tone-2-deep: oklch(0.455 0.078 215.9);
@@ -108,8 +109,7 @@
   --popover-foreground: oklch(0.971 0.007 277.2);
   --primary: oklch(0.537 0.257 268.5);
   --primary-foreground: oklch(1 0 0);
-  /* Blue as a fill's lighter step, and blue as text or icons on the ground. */
-  --primary-soft: oklch(0.575 0.233 270.5);
+  /* Blue as text or icons on the ground. */
   --action: oklch(0.741 0.134 275.2);
   /* User Story band and story comments: ink on light, near-white on dark. */
   --story: oklch(0.932 0.014 277.1);
@@ -174,6 +174,8 @@
   --state-completed-soft: oklch(0.31 0.046 175);
 
   /* Stories and people: a dark tile behind white, and a pale ground. */
+  --tone-soft: var(--secondary);
+  --tone-fill-share: 50%;
   --tone-1-deep: oklch(0.418 0.173 298);
   --tone-1-soft: oklch(0.281 0.065 297.4);
   --tone-2-deep: oklch(0.415 0.07 215.8);
@@ -200,7 +202,6 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary-soft: var(--primary-soft);
   --color-action: var(--action);
   --color-story: var(--story);
   --color-story-foreground: var(--story-foreground);
@@ -209,7 +210,6 @@
   --color-hours: var(--hours);
   --color-hours-text: var(--hours-text);
   --color-hours-soft: var(--hours-soft);
-  --color-hours-bright: var(--hours-bright);
   --color-track: var(--track);
   --color-alert: var(--alert);
   --color-alert-foreground: var(--alert-foreground);
@@ -261,8 +261,9 @@
   --color-state-in-progress-soft: var(--state-in-progress-soft);
   --color-state-resolved-soft: var(--state-resolved-soft);
   --color-state-completed-soft: var(--state-completed-soft);
-  --color-tone-deep: var(--tone-deep, var(--muted-foreground));
-  --color-tone-soft: var(--tone-soft, var(--secondary));
+  --color-tone-deep: var(--tone-deep);
+  --color-tone-soft: var(--tone-soft);
+  --color-tone-fill: var(--tone-fill);
 
   /*
    * Type (DESIGN.md): eight styles, three weights (400, 600, 800). A style sets
@@ -362,6 +363,14 @@
 
 @layer base {
   /* One of five colours for a User Story or a person (`useStoryColors`, `PersonAvatar`). */
+  [data-tone],
+  .tone-none {
+    --tone-fill: color-mix(
+      in oklab,
+      var(--tone-deep) var(--tone-fill-share),
+      var(--tone-soft)
+    );
+  }
   [data-tone='1'] {
     --tone-deep: var(--tone-1-deep);
     --tone-soft: var(--tone-1-soft);
@@ -421,6 +430,42 @@
 
   .dark .wit-custom-glyph {
     color: oklch(from var(--wit-custom) clamp(0.72, l, 0.86) c h);
+  }
+
+  /* A thumb that is easy to grab. `HoursSlider` draws the ticks behind it. */
+  .hours-slider {
+    --thumb: 28px;
+    appearance: none;
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 44px;
+    margin: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    background: none;
+  }
+
+  .hours-slider:active {
+    cursor: grabbing;
+  }
+
+  .hours-slider::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--thumb);
+    block-size: 40px;
+    border: 3px solid var(--card);
+    border-radius: 10px;
+    background: var(--primary);
+  }
+
+  .hours-slider::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--thumb);
+    block-size: 40px;
+    border: 3px solid var(--card);
+    border-radius: 10px;
+    background: var(--primary);
   }
 
   /* Horizontal chip/tab rails: swipeable without a visible scrollbar. */
