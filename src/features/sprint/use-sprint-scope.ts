@@ -16,8 +16,11 @@ import {
 import { useDefaultTeam } from '@/features/sprint/use-default-team';
 import { useCurrentUser } from '@/hooks';
 
-/** Whose sprint is shown: a team, and one member or everyone. Remembered per project. */
-export function useSprintScope() {
+/**
+ * Whose sprint is shown: a team, and one member or everyone. Remembered per
+ * project. `startAsMe` shows mine first, whoever was shown last.
+ */
+export function useSprintScope(startAsMe = false) {
   const { api, settings, hydrated } = useConnection();
   const organization = settings.organization;
   const project = settings.project?.trim() ?? '';
@@ -82,6 +85,8 @@ export function useSprintScope() {
   const effectiveMemberKey = useMemo(() => {
     if (memberId === TEAM_OVERVIEW) return TEAM_OVERVIEW;
     if (memberId && members.some((member) => member.id === memberId)) return memberId;
+    if (startAsMe && members.some((member) => member.id === currentUserId))
+      return currentUserId!;
     if (storedMember === TEAM_OVERVIEW) return TEAM_OVERVIEW;
     if (storedMember && members.some((member) => member.id === storedMember)) {
       return storedMember;
@@ -90,7 +95,7 @@ export function useSprintScope() {
       return currentUserId;
     }
     return TEAM_OVERVIEW;
-  }, [memberId, storedMember, currentUserId, members]);
+  }, [memberId, startAsMe, storedMember, currentUserId, members]);
 
   /** Me, if I'm on this team. */
   const myKey = members.some((member) => member.id === currentUserId)

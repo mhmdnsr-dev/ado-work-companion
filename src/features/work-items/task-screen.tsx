@@ -26,7 +26,6 @@ import { SinceLastLook } from '@/features/work-items/changed-since';
 import { CommentThread, WaitingForMe } from '@/features/work-items/comment-thread';
 import { DetailsForm } from '@/features/work-items/details-form';
 import { Disclosure } from '@/features/work-items/disclosure';
-import { doneShare } from '@/features/work-items/hours-meter';
 import { HistoryList } from '@/features/work-items/history-list';
 import { LinkedItems, linkedItems } from '@/features/work-items/linked-items';
 import { LogTimeForm } from '@/features/work-items/log-time-form';
@@ -123,17 +122,8 @@ export function TaskScreen({
           onClose={onClose}
           onDelete={() => setConfirmDelete(true)}
         />
-        {/* The colour rises as hours are logged. */}
-        <div className="relative bg-tone-soft px-4 pt-2 pb-9">
-          {logsHours ? (
-            <div
-              aria-hidden
-              data-slot="hours-fill"
-              className="absolute inset-x-0 bottom-0 bg-tone-fill transition-[height] duration-500 ease-(--ease-emphasized)"
-              style={{ height: `${doneShare(item) ?? 0}%` }}
-            />
-          ) : null}
-          <div className="relative space-y-3">
+        <div className="bg-tone-soft px-4 pt-2 pb-10">
+          <div className="space-y-3">
             <TaskSummary
               item={item}
               stateLookup={stateLookup}

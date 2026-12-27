@@ -1,9 +1,11 @@
 'use client';
 
 import {
+  sprintDays,
   sprintTimeLeft,
   workingDaysFor,
   type HoursSource,
+  type SprintDay,
   type SprintTimeLeft,
 } from '@core/domain';
 import { useDaysOff } from '@/features/sprint/use-days-off';
@@ -15,6 +17,8 @@ import { useWorkDayChoices } from '@/hooks';
 export interface SprintCapacity {
   /** Null while loading. */
   time: SprintTimeLeft | null;
+  /** The sprint's days and which are off. */
+  days: SprintDay[];
   hoursPerDay: number;
   hoursSource: HoursSource;
   /** Set by me in Settings, instead of the team's. */
@@ -37,29 +41,37 @@ export function useSprintCapacity(data: SprintData, scope: SprintScope): SprintC
 
   const daysOffQuery = useDaysOff({ project, team, sprintId: sprint?.id, enabled: isMe });
 
+  const workingDays = workingDaysFor(
+    data.sprintQuery.data?.teamSettings.workingDays,
+    choices,
+  );
+  const azure = [...(daysOffQuery.data?.mine ?? []), ...(daysOffQuery.data?.team ?? [])];
+  const now = new Date();
+
   const loading = hoursLoading || daysOffQuery.isPending || timesheet.isPending;
   return {
     time:
       !isMe || loading
         ? null
         : sprintTimeLeft({
-            now: new Date(),
+            now,
             finishDate: sprint?.attributes?.finishDate,
-            workingDays: workingDaysFor(
-              data.sprintQuery.data?.teamSettings.workingDays,
-              choices,
-            ),
-            daysOff: [
-              ...(daysOffQuery.data?.mine ?? []),
-              ...(daysOffQuery.data?.team ?? []),
-              ...choices.added,
-            ],
+            workingDays,
+            daysOff: [...azure, ...choices.added],
             hoursPerDay,
             loggedToday: (timesheet.data ?? []).reduce(
               (sum, { hours }) => sum + hours,
               0,
             ),
           }),
+    days: sprintDays({
+      now,
+      startDate: sprint?.attributes?.startDate,
+      finishDate: sprint?.attributes?.finishDate,
+      workingDays,
+      azure,
+      mine: choices.added,
+    }),
     hoursPerDay,
     hoursSource,
     ownWorkingDays: choices.workingDays !== null,
