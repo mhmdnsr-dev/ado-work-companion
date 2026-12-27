@@ -13,7 +13,7 @@ function parseAllowedOrigins(raw: string): string[] {
     .filter((entry) => entry.length > 0);
 }
 
-function resolveAllowedOrigin(request: NextRequest): string | null {
+export function resolveAllowedOrigin(request: NextRequest): string | null {
   const origin = request.headers.get('origin');
   if (!origin) return null;
 

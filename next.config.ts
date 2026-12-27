@@ -184,8 +184,13 @@ const nextConfig: NextConfig = {
       {
         source: '/api/:path*',
         headers: [
-          { key: 'Cache-Control', value: 'no-store, max-age=0' },
           ...securityHeaders,
+          { key: 'Cache-Control', value: 'no-store, max-age=0' },
+          // Data for the app, never a page: a file from Azure DevOps can't run here.
+          {
+            key: 'Content-Security-Policy',
+            value: "default-src 'none'; frame-ancestors 'none'; sandbox",
+          },
         ],
       },
     ];

@@ -1,5 +1,6 @@
 import type { BrowserContext, Page, Route } from '@playwright/test';
 
+import { isAllowedAdoRequest } from '../../src/lib/server/ado-allowed';
 import {
   ALEX,
   CURRENT_SPRINT,
@@ -58,6 +59,11 @@ export async function installAdoMocks(page: Page) {
   await page.route('**/api/ado/**', async (route) => {
     const url = new URL(route.request().url());
     const path = decodeURIComponent(url.pathname);
+
+    // The real proxy forwards only these, so a new request needs a line there.
+    const segments = url.pathname.split('/').slice(3).map(decodeURIComponent);
+    if (!isAllowedAdoRequest(route.request().method(), segments))
+      return json(route, { message: `The proxy refuses ${path}` }, 403);
 
     if (path.includes('/_apis/connectiondata')) {
       return json(route, {
