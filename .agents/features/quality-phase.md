@@ -40,10 +40,10 @@ Check and improve security, SEO, performance and accessibility, one pull request
 
 - A real screen reader (TalkBack, VoiceOver, NVDA), Safari and Firefox are not tested.
 - The large picture on `/` shows after 3.7 s on the simulated slow phone. Only new visitors load it.
-- Compare the weight of the pages before and after a change to packages or shared imports. No test does it yet, and #139 added 60 KB unnoticed.
 
 ## Progress log
 
+- 2026-12-27: `e2e/page-size.spec.ts` limits the scripts of each page, after #139 added 60 KB unnoticed.
 - 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release (#141). Step 3 merged (#142). Step 4 merged (#144). Step 5 merged (#146). All live with #147.
 
 ## Verification evidence
