@@ -25,7 +25,7 @@ export default function HelpPage() {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-background">
       <JsonLd data={buildHelpPageSchema()} />
-      <main id="main-content" className="flex-1 px-4 py-10 sm:px-6">
+      <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-10 sm:px-6">
         <HelpView />
       </main>
       <AppFooter />

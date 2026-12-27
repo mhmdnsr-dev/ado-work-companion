@@ -42,15 +42,18 @@ export function AccessFields({ connection }: { connection: ConnectionForm }) {
             <Input
               {...field}
               id="organization"
+              aria-describedby="organization-hint organization-error"
               placeholder="contoso"
               autoComplete="organization"
               aria-invalid={fieldState.invalid}
               className="touch-target h-11"
             />
-            <FieldDescription className="wrap-anywhere">
+            <FieldDescription id="organization-hint" className="wrap-anywhere">
               {`The name in https://dev.azure.com/{organization}`}
             </FieldDescription>
-            {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+            {fieldState.invalid ? (
+              <FieldError id="organization-error" errors={[fieldState.error]} />
+            ) : null}
           </Field>
         )}
       />
@@ -81,7 +84,9 @@ export function AccessFields({ connection }: { connection: ConnectionForm }) {
                 <ExternalLink className="size-3.5 opacity-70" aria-hidden />
               </a>
             </FieldDescription>
-            {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+            {fieldState.invalid ? (
+              <FieldError id="pat-error" errors={[fieldState.error]} />
+            ) : null}
           </Field>
         )}
       />
@@ -207,14 +212,17 @@ export function MoreConnectionFields({
               <Input
                 {...field}
                 id="apiVersion"
+                aria-describedby="apiVersion-hint apiVersion-error"
                 placeholder={ADO_API.DEFAULT_VERSION}
                 aria-invalid={fieldState.invalid}
                 className="touch-target h-11 font-mono"
               />
-              <FieldDescription>
+              <FieldDescription id="apiVersion-hint">
                 Keep {ADO_API.DEFAULT_VERSION} unless an API requires another version.
               </FieldDescription>
-              {fieldState.invalid ? <FieldError errors={[fieldState.error]} /> : null}
+              {fieldState.invalid ? (
+                <FieldError id="apiVersion-error" errors={[fieldState.error]} />
+              ) : null}
             </Field>
           )}
         />

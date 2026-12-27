@@ -186,7 +186,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Rich text** (`RichText`): rebuilt from an allowlist, never inserted as HTML. Pasted ADO images load through the proxy. Markdown goes through `markdownToHtml`, then the same allowlist. A formatted description is edited in Azure DevOps, because the app would flatten it.
 - **History says what changed** ("Logged 1.5 h", "Moved to Done"), not revision numbers.
 - **Undo or confirm, not both**: quick saves and comments offer Undo. Only delete, removing an attachment, and discarding edits ask first (`ConfirmDialog`).
-- **Sheets and dialogs** share one header: title and one line on the left, a round 44px close button on the right.
+- **Sheets and dialogs** share one header: title and one line on the left, a round 44px close button on the right. Closing puts the focus back on what opened them, or on the page; `ui/sheet` and `ui/dialog` do it, so features don't.
 - **Toasts over modals**: `[data-sonner-toaster]` keeps pointer events, and Sheet/Dialog ignore outside-interactions on toasts, so toast actions work while a sheet is open.
 
 ### App shell (`src/components/layout`)

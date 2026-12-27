@@ -31,13 +31,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           <MobileAppBar onOpenMenu={() => setMenuOpen(true)} />
           <AppTopbar />
 
-          <main id="main-content" className="flex min-h-0 flex-1 flex-col">
+          <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col">
             <div className="mx-auto w-full max-w-7xl flex-1 px-3.5 pt-1 pb-28 md:px-6 md:py-6 md:pb-6">
               <OfflineLine queue className="mb-3" />
               <TimerLine className="mb-3" />
               {children}
             </div>
-            <div className="hidden md:block">
+            {/* The room is for the bar of selected items. Phones have it for the tab bar. */}
+            <div className="hidden md:block [body:has([data-selection-bar])_&]:pb-24">
               <AppFooter />
             </div>
           </main>

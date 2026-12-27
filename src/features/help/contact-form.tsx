@@ -66,10 +66,11 @@ export function ContactForm() {
             placeholder="you@example.com"
             className="touch-target h-11"
             aria-invalid={Boolean(errors.replyEmail) || undefined}
+            aria-describedby="help-message-email-error"
             disabled={isSubmitting}
             {...register('replyEmail')}
           />
-          <FieldError errors={[errors.replyEmail]} />
+          <FieldError id="help-message-email-error" errors={[errors.replyEmail]} />
         </Field>
         <Field data-invalid={Boolean(errors.subject) || undefined}>
           <FieldLabel htmlFor="help-message-subject">Subject</FieldLabel>
@@ -79,10 +80,11 @@ export function ContactForm() {
             className="touch-target h-11"
             autoComplete="off"
             aria-invalid={Boolean(errors.subject) || undefined}
+            aria-describedby="help-message-subject-error"
             disabled={isSubmitting}
             {...register('subject')}
           />
-          <FieldError errors={[errors.subject]} />
+          <FieldError id="help-message-subject-error" errors={[errors.subject]} />
         </Field>
         <Field data-invalid={Boolean(errors.message) || undefined}>
           <FieldLabel htmlFor="help-message-body">Message</FieldLabel>
@@ -91,10 +93,11 @@ export function ContactForm() {
             rows={4}
             placeholder="Describe your question or issue."
             aria-invalid={Boolean(errors.message) || undefined}
+            aria-describedby="help-message-body-error"
             disabled={isSubmitting}
             {...register('message')}
           />
-          <FieldError errors={[errors.message]} />
+          <FieldError id="help-message-body-error" errors={[errors.message]} />
         </Field>
       </FieldGroup>
 

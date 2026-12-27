@@ -20,6 +20,8 @@ Check and improve security, SEO, performance and accessibility, one pull request
 
 - **`/` is a real page for someone new**, with one button to setup. It used to send everyone on, so search engines found nothing. Someone who is set up still goes straight to My Work. Its pictures are the README's made-up ones, in `public/noprecache/`, so the service worker leaves them out.
 
+- **`ui/sheet` and `ui/dialog` give the focus back themselves** (`use-return-focus.ts`). Radix does it only for its own `Trigger`, and our sheets open from ordinary buttons, so a keyboard or screen reader started again at the top of the page. When the button is gone, the focus goes to `main`.
+
 ## Plan
 
 1. Site address and packages.
@@ -40,7 +42,7 @@ Check and improve security, SEO, performance and accessibility, one pull request
 
 ## Progress log
 
-- 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release (#141). Step 3 merged (#142). Step 4 built.
+- 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release (#141). Step 3 merged (#142). Step 4 merged (#144). Step 5 built.
 
 ## Verification evidence
 
@@ -52,3 +54,5 @@ Check and improve security, SEO, performance and accessibility, one pull request
 - Scripts asked for by each page (gzip), before #139, after it, and with `zod/mini`: `/my-work` 388, 450, 371 KB; `/settings` 380, 442, 363 KB; `/help` 368, 427, 348 KB; `/sprint` 344, 406, 327 KB.
 - Step 3, local, slow phone (processor 4 times slower), old to new. First visit at 1.6 Mbit/s, 150 ms: first text 2.9 to 0.9 s, ready about 3.0 s in both. Later visits at 300 ms, scripts already stored, middle of 7: first text 1.0 to 0.4 s, ready 1.02 to 0.73 s.
 - After #140, live: every page has the script rules and says `x-opennext-cache: HIT`. Middle time to the first byte of 12: `/my-work` 160 to 130 ms, `/help` 191 to 112 ms.
+- After #143, live, slow phone, middle of 3, before and after steps 2 and 3: first text on `/` 4.2 to 1.9 s, `/settings` 3.7 to 2.0 s, `/help` 1.7 s in both.
+- Step 5, 17 screens and sheets at 360 and 1280px with the keyboard: no unnamed control, no missing ring, no skipped heading level, no sideways scroll at 320px with wide text spacing. Found and fixed: focus lost after closing any sheet, focus behind the tab bar or the selection bar, no ring in high contrast mode, form errors not tied to their field. Not tested with a real screen reader.

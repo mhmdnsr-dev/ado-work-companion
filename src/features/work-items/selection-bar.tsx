@@ -38,8 +38,6 @@ export function SelectionBar({
 
   return (
     <>
-      {/* Lets the last row scroll clear of the bar. Phones have room for the tab bar. */}
-      <div aria-hidden className="hidden h-20 md:block" />
       <div
         role="region"
         aria-label="Selected items"
