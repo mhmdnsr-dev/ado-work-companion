@@ -112,6 +112,15 @@ export {
   lastActiveDay,
   type StandupDay,
 } from './standup';
+export {
+  buildWeekText,
+  hoursByStory,
+  shownDays,
+  startOfWeek,
+  weekSummary,
+  type StoryHours,
+  type WeekSummary,
+} from './weekly-summary';
 export { pickDefaultTeam, type TeamSprint } from './default-team';
 export {
   buildWorkItemEditPatches,

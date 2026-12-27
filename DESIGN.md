@@ -108,6 +108,15 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - **What's on today?** Closed at first, with the number chosen, so the text stays in view. Its ticks add or remove a line under Today: tasks in progress start ticked, tasks not started are there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
 - The text is made once per opening, so a background refresh never undoes an edit. Nothing is sent or stored.
 
+### My week (`src/features/weekly-summary`)
+
+- Opens beside Standup: from the Today sheet, and from the My Work header on desktop. This week or last.
+- **In order**: total hours, a mint column per day, a bar per User Story in its colour, then the report as text to edit, copy or share (`ShareableText`, also used by Standup). Every number is written out, so the bars only compare.
+- **The week starts after the longest break** in my working days (`startOfWeek`): Monday for Monday to Friday, Sunday for Sunday to Thursday. Other days show only when they have hours.
+- **Finished** means I moved it to a resolved or completed state that week, whatever happened since. Resolved names its state, because it still waits for someone. Hours left, Next and Blocked are about now, so last week leaves them out.
+- **History is one request per item**, so six are read at a time with "Reading 12 of 40 items…". At most 200 items; past that it says some hours may be missing.
+- Edits are kept per week while the sheet is open. Nothing is sent or stored.
+
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)
 
 - ARIA tree: `ul[role=tree]` > `li[role=treeitem]` with `aria-level`, `aria-setsize`, `aria-posinset`, `aria-expanded` (parents only), and `aria-selected` (the open item). Roving tabindex: one row is tabbable. ↑/↓ move, → expands or enters, ← collapses or goes to the parent, Home/End jump, Enter/Space opens.
