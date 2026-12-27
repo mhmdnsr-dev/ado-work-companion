@@ -54,6 +54,7 @@ export function TaskScreen({
   focusComments,
   onChanged,
   onOpenItem,
+  onBack,
   onClose,
   onDeleted,
   onDirtyChange,
@@ -69,6 +70,8 @@ export function TaskScreen({
   focusComments: boolean;
   onChanged: () => void;
   onOpenItem: (id: number) => void;
+  /** To the item this one was opened from. Missing on the first. */
+  onBack?: () => void;
   onClose: () => void;
   /** Closes right away: there is nothing left to save. */
   onDeleted: () => void;
@@ -119,6 +122,7 @@ export function TaskScreen({
           story={story}
           adoUrl={adoUrl}
           onOpenItem={onOpenItem}
+          onBack={onBack}
           onClose={onClose}
           onDelete={() => setConfirmDelete(true)}
         />
