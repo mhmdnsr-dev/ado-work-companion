@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } fro
 import { ChevronRight, Paperclip } from 'lucide-react';
 
 import {
-  fieldNumber,
+  remainingHours,
   fieldString,
   flattenVisibleHierarchy,
   identityDisplayName,
@@ -223,7 +223,7 @@ function WorkItemTreeRow({
   const state = fieldString(item, 'System.State') || '—';
   const assignee =
     identityDisplayName(item.fields?.['System.AssignedTo']) || 'Unassigned';
-  const ownRemaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const ownRemaining = remainingHours(item);
   const attachmentCount = listWorkItemAttachments(item.relations).length;
   const visual = workItemTypeVisual(type, typeLookup?.get(type.trim().toLowerCase()));
   const TypeIcon = visual.icon;

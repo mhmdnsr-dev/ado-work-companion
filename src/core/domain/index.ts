@@ -43,6 +43,7 @@ export {
 export {
   buildIdentityMentionHtml,
   fieldNumber,
+  remainingHours,
   fieldString,
   fieldValue,
   identityDisplayName,

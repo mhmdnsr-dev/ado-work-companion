@@ -1,3 +1,5 @@
+import { fieldNumber } from '@core/domain';
+import type { WorkItem } from '@core/types';
 import type { ComponentType, SVGProps } from 'react';
 import {
   Asterisk,
@@ -151,4 +153,10 @@ export function formatHours(hours: number): string {
 export function tasksAndHoursLeft(count: number, hours: number): string {
   const tasks = `${count} task${count === 1 ? '' : 's'}`;
   return hours > 0 ? `${tasks}, ${formatHours(hours)} h left` : tasks;
+}
+
+/** For an item without hours left: what was planned, if anything. */
+export function noHoursText(item: WorkItem): string {
+  const estimate = fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate');
+  return estimate ? `${formatHours(estimate)} h estimated` : 'No estimate';
 }

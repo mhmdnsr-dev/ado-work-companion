@@ -40,7 +40,7 @@ test('follows a User Story, and a task from its row menu', async ({ page }) => {
   const actions = page.getByRole('button', { name: 'Actions for Fix login' });
   await actions.click({ timeout: 20_000 });
   await page.getByRole('menuitem', { name: 'Follow' }).click();
-  await expect(page.getByText('Following #102')).toBeVisible();
+  await expect(page.getByText('Following #102', { exact: true })).toBeVisible();
   // Tapping while the menu still fades out would only close it.
   await expect(page.getByRole('menu')).toHaveCount(0);
   await actions.click();

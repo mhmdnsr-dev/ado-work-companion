@@ -20,6 +20,7 @@ import { gotNoAnswer, useOfflineQueue } from '@/features/offline/use-offline-que
 import { useComments } from '@/features/work-items/comment-thread';
 import { workItemQuery } from '@/features/work-items/item-queries';
 import { useCurrentUser } from '@/hooks';
+import { toastWhile } from '@/lib/toast-while';
 
 interface Draft {
   text: string;
@@ -176,13 +177,13 @@ export function useCommentDraft({
             : {
                 label: 'Undo',
                 onClick: () =>
-                  void api
-                    .deleteWorkItemComment({ id, commentId, project })
-                    .then(refresh)
-                    .then(
-                      () => toast.success('Comment removed'),
-                      () => toast.error('Could not remove the comment'),
-                    ),
+                  void toastWhile(
+                    'Removing the comment…',
+                    api.deleteWorkItemComment({ id, commentId, project }).then(refresh),
+                  ).then(
+                    () => toast.success('Comment removed'),
+                    () => toast.error('Could not remove the comment'),
+                  ),
               },
       });
       return true;

@@ -76,12 +76,12 @@ export function TaskRow({
     icon: CommentIcon,
     run: () => onComment(id),
   };
-  const { following, saving, setFollowing } = useFollow(id);
+  const { following, saving, followFromMenu } = useFollow(id);
   const follow: SwipeAction = {
     label: following ? 'Stop following' : 'Follow',
     icon: FollowIcon,
     run: () => {
-      if (!saving) setFollowing(!following);
+      if (!saving) followFromMenu(!following);
     },
   };
   const logsHours = hasHourFields(item);

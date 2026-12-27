@@ -42,7 +42,9 @@ function describe(before: WorkItem | undefined, after: WorkItem): string[] {
 
   const remaining = 'Microsoft.VSTS.Scheduling.RemainingWork';
   const left = fieldNumber(after, remaining);
-  if (logged === 0 && left !== fieldNumber(before, remaining))
+  // Closing an item empties its hours, which says nothing more.
+  const emptied = left == null && oldState !== newState;
+  if (logged === 0 && !emptied && left !== fieldNumber(before, remaining))
     changes.push(left == null ? 'Cleared remaining hours' : `Set ${hours(left)} h left`);
 
   const [oldOwner, newOwner] = text('System.AssignedTo');

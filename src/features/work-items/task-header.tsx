@@ -14,6 +14,7 @@ import { toast } from 'sonner';
 
 import {
   fieldNumber,
+  remainingHours,
   fieldString,
   identityDisplayName,
   MAX_PINS,
@@ -34,7 +35,7 @@ import { FollowButton } from '@/features/work-items/follow-button';
 import { StateDot } from '@/features/work-items/state-dot';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
-import { formatHours } from '@/features/work-items/work-item-visuals';
+import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
 
 /** Back, the User Story the item belongs to, and rare actions. */
 export function TaskHeader({
@@ -156,7 +157,7 @@ export function TaskSummary({
   const title = fieldString(item, 'System.Title') || 'Untitled';
   const state = fieldString(item, 'System.State');
   const owner = identityDisplayName(item.fields?.['System.AssignedTo']);
-  const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const remaining = remainingHours(item);
   const estimate = fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate');
   const logsHours = hasHourFields(item);
   return (
@@ -185,7 +186,7 @@ export function TaskSummary({
         {logsHours ? (
           <p className="ms-auto shrink-0 text-meta">
             {remaining == null ? (
-              'No estimate'
+              noHoursText(item)
             ) : (
               <>
                 <span className="text-heading tabular-nums">

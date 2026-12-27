@@ -3,7 +3,7 @@
 import { Check } from 'lucide-react';
 
 import {
-  fieldNumber,
+  remainingHours,
   fieldString,
   workItemStateCategory,
   type WorkItemStateLookup,
@@ -51,7 +51,7 @@ export function WorkItemRow({
   const id = item.id!;
   const type = fieldString(item, 'System.WorkItemType');
   const title = fieldString(item, 'System.Title') || 'Untitled';
-  const remaining = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const remaining = remainingHours(item);
   const state = fieldString(item, 'System.State');
   const facts = meta.filter(Boolean);
   const others = facts.filter((fact) => fact !== state).join(' · ');

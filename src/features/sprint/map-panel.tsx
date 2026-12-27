@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 
 import {
-  fieldNumber,
+  remainingHours,
   fieldString,
   identityDisplayName,
   type WorkItemStateLookup,
@@ -54,7 +54,7 @@ export function MapPanel({
   const statesRef = useRef<HTMLDivElement>(null);
   const type = fieldString(item, 'System.WorkItemType');
   const current = fieldString(item, 'System.State');
-  const left = fieldNumber(item, 'Microsoft.VSTS.Scheduling.RemainingWork');
+  const left = remainingHours(item);
   const statesQuery = useTypeStates(project, type);
   const states = statesQuery.data?.data ?? [];
   const { pending, changeState } = useWorkItemUpdate({

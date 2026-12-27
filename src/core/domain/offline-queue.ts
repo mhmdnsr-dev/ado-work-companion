@@ -127,7 +127,7 @@ export function planChange(
   }
   const remaining = fieldNumber(latest, REMAINING_WORK);
   // Hours add up whatever happened since. A typed "still left" doesn't.
-  if (change.left != null && remaining !== (change.leftSeen ?? null))
+  if (change.left != null && (remaining ?? 0) !== (change.leftSeen ?? 0))
     return { kind: 'conflict', theirs: remaining };
   const plan = planLogWork(latest, change.hours, change.left);
   return {
@@ -154,7 +154,11 @@ export function saveArrived(
       const author = revision.fields?.['System.ChangedBy'] as { id?: string } | undefined;
       if (author?.id !== userId) return false;
       const holds = (item: WorkItem) =>
-        Object.entries(expect).every(([field, value]) => item.fields?.[field] === value);
+        Object.entries(expect).every(([field, value]) => {
+          const held = item.fields?.[field];
+          // Azure DevOps may turn 0 into empty, and the save still arrived.
+          return held === value || (field === REMAINING_WORK && !held && !value);
+        });
       return holds(revision) && !holds(before);
     }),
   );

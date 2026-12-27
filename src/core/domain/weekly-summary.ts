@@ -3,11 +3,10 @@ import { storyIdOf } from './new-task';
 import { changesByDay, itemLine, roundHours, type StandupEntry } from './standup';
 import { startOfDay } from './timesheet';
 import { WEEKDAYS } from './work-days';
-import { fieldNumber, fieldString } from './work-item-fields';
+import { remainingHours, fieldString } from './work-item-fields';
 import { workItemStateCategory, type WorkItemStateLookup } from './work-item-hierarchy';
 import { isTaggedBlocked } from './work-item-nudge';
 
-const REMAINING_WORK = 'Microsoft.VSTS.Scheduling.RemainingWork';
 /** Tasks offered under Next, so the text stays short. */
 const NEXT = 5;
 
@@ -146,7 +145,7 @@ export function buildWeekText(params: {
   const date = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' });
   const weekday = new Intl.DateTimeFormat('en', { weekday: 'short' });
   const left = (item: WorkItem) => {
-    const hours = open ? fieldNumber(item, REMAINING_WORK) : null;
+    const hours = open ? remainingHours(item) : null;
     return hours ? `${roundHours(hours)} h left` : '';
   };
   const line = (item: WorkItem, facts: string[]) => itemLine(item, facts.filter(Boolean));
