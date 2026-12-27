@@ -97,6 +97,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_TEAM);
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_MEMBER);
       await storage.removeItem(STORAGE_KEYS.NUDGES_DISMISSED);
+      await storage.removeItem(STORAGE_KEYS.STORY_COLORS);
       setDailyTarget(null);
       saveWorkDays(null);
       toast.success('Local preferences cleared');

@@ -93,6 +93,7 @@ export {
   iterationLabel,
   recentlyEndedIterations,
   type MyWork,
+  type MyWorkFolder,
   type MyWorkGroup,
 } from './my-work';
 export {
@@ -202,6 +203,13 @@ export {
   storyTypeNames,
   takesTasks,
 } from './new-task';
+export {
+  assignStoryColors,
+  parseStoryColors,
+  personColor,
+  STORY_COLOR_COUNT,
+  type StoryColors,
+} from './story-colors';
 export {
   markItemOpened,
   MAX_PINS,

@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
-import { identityDisplayName, mentionEntry, nameInitials } from '@core/domain';
+import { identityDisplayName, mentionEntry } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { PersonAvatar } from '@/components/shared/person-avatar';
 import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -120,14 +121,7 @@ export function CommentThread({
           const who = identityDisplayName(comment.createdBy) || 'Someone';
           return (
             <li key={comment.id} className={cn('flex gap-2', mine && 'justify-end')}>
-              {mine ? null : (
-                <span
-                  aria-hidden
-                  className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-accent text-micro text-action"
-                >
-                  {nameInitials(who)}
-                </span>
-              )}
+              {mine ? null : <PersonAvatar name={who} className="mt-0.5" />}
               <div
                 className={cn('flex max-w-[85%] min-w-0 flex-col', mine && 'items-end')}
               >

@@ -76,7 +76,7 @@ describe('buildMyWork', () => {
   });
 
   it('groups by story, with orphans last, and adds up the hours', () => {
-    const { next, nextHours } = build([
+    const { next, hours } = build([
       task(1, 'New', { hours: 1.5 }),
       task(2, 'New', { parent: 10, hours: 2 }),
       task(3, 'New', { parent: 20 }),
@@ -87,7 +87,7 @@ describe('buildMyWork', () => {
       [20, 1],
       [undefined, 1],
     ]);
-    expect(nextHours).toBe(7.5);
+    expect(hours).toBe(7.5);
   });
 
   it('keeps work from other sprints apart', () => {
@@ -114,16 +114,12 @@ describe('buildMyWork', () => {
       task(4, 'New', { sprint: 'Shop\\Sprint 6' }),
       task(5, 'Active', { sprint: 'Shop\\Sprint 4' }),
     ];
-    const { focus, next, later, leftover, nextHours } = build(
-      items,
-      new Set([NOW]),
-      ended,
-    );
+    const { focus, next, later, leftover, hours } = build(items, new Set([NOW]), ended);
     const ids = (groups: typeof next) =>
       groups.flatMap((group) => group.items.map((item) => item.id)).sort();
     expect(ids(next)).toEqual([1, 2]);
     expect([...leftover]).toEqual([2]);
-    expect(nextHours).toBe(2);
+    expect(hours).toBe(2);
     expect(ids(later)).toEqual([3, 4]);
     expect(focus.map((item) => item.id)).toEqual([5]);
     expect(build(items).leftover.size).toBe(0);
@@ -137,6 +133,39 @@ describe('buildMyWork', () => {
   it('shows my story as a heading only, unless it has no tasks of mine', () => {
     const { focus } = build([story(10), story(20), task(1, 'Active', { parent: 10 })]);
     expect(focus.map((item) => item.id).sort()).toEqual([1, 20]);
+  });
+});
+
+describe('folders', () => {
+  const build = (items: WorkItem[]) =>
+    buildMyWork({
+      items,
+      parents: new Map([10, 20].map((id) => [id, story(id)])),
+      currentIterations: new Set([NOW]),
+      stateLookup: buildWorkItemStateLookup([]),
+    });
+
+  it('keeps a story together: what I am on, what is next, then resolved', () => {
+    const { folders, hours } = build([
+      task(1, 'Resolved', { parent: 10, hours: 1 }),
+      task(2, 'New', { parent: 10, hours: 2 }),
+      task(3, 'Active', { parent: 10, hours: 3 }),
+    ]);
+    expect(folders).toHaveLength(1);
+    expect(folders[0]!.items.map(({ id }) => id)).toEqual([3, 2, 1]);
+    expect(folders[0]!.current?.id).toBe(3);
+    expect(folders[0]!.hours).toBe(6);
+    expect(hours).toBe(6);
+  });
+
+  it('puts stories I am working on first, and keeps items without a story', () => {
+    const { folders } = build([
+      task(1, 'New', { parent: 10 }),
+      task(2, 'New'),
+      task(3, 'Active', { parent: 20 }),
+    ]);
+    expect(folders.map((folder) => folder.story?.id ?? null)).toEqual([20, 10, null]);
+    expect(folders[1]!.current).toBeNull();
   });
 });
 

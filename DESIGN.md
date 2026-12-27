@@ -52,7 +52,9 @@ Stored as oklch; hex here for reference. Use tokens, never raw values.
 
 Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Measured contrast: text pairs at least 4.5:1, bars and rings at least 3:1 against the card. The sun dot is lower on white, so it always sits beside the state's name.
 
-**States** use one set of dots everywhere (`StateDot`): grey not started, blue in progress, sun resolved, mint done. Custom states take the colour of their category, not their ADO colour, so a dot always means the same thing. **Types**: tasks blue, bugs coral, stories ink; epics and features keep a hue of their own.
+**States** use one set of dots everywhere (`StateDot`): grey not started, blue in progress, sun resolved, mint done. Custom states take the colour of their category, not their ADO colour, so a dot always means the same thing. Lists show it as a `StateLabel`: the dot and name on a pale tint (`--state-*-soft`). **Types**: tasks blue, bugs coral, stories ink; epics and features keep a hue of their own. My Work leaves out the task icon, because nearly every row has it; anything else keeps a small mark (`TypeGlyph`).
+
+**Stories and people** share five colours (`--tone-1` to `5`: violet, cyan, pink, olive, copper), set with `data-tone` and used as `bg-tone-soft` (pale ground) and `bg-tone-deep` (tile behind white). Five, because a sixth was too close to another for colour-blind people. A story gets the colour its neighbours don't have and keeps it on this device (`useStoryColors`); past five, colours repeat, so the name is always there. Stories are square tiles; people are round initials (`PersonAvatar`), coloured by name. These colours are never text and never mean a state.
 
 **Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Eight styles and three weights (400, 600, 800), set in `globals.css`. Each sets size, line height and weight together; ESLint rejects any other size.
 
@@ -77,10 +79,12 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### My Work (`src/features/my-work`)
 
-- **Three sections** (`buildMyWork`): a card for each started item, from any sprint; **Up next**, not started and in a running sprint, plus what's left from the sprint that just ended (within 14 days, marked "From Sprint 3"); **Other sprints**, everything else, collapsed into one line. Other sprints opens by itself when nothing is up next. An empty section keeps its heading and says why it's empty; it never just disappears.
-- **Focus card**: the User Story band in `--story` (tap to comment on the story), then a blue body with the title (3 lines), the state, hours left, Log time, and Comment, both labelled. With several cards, a slice of the next one shows there is more to swipe. From `md` they form a grid. A mint bar shows hours done against hours left once something is logged (`HoursMeter`, also on the task screen).
-- **Nudge** (`Nudge`, rules in `workItemNudge`): one coral line on a started card when it's tagged Blocked, has no hours left, or hasn't changed for 4 days, in that order. Tapping it opens the matching sheet, so nothing changes by itself. Dismissing hides it on this device until the item changes. On the board, only my own cards get one.
-- **Story group**: the story as a heading with its comment count, my tasks as 56px rows below it. A story of mine that holds my tasks is a heading only. Items without a story go last.
+- **One folder per User Story** (`StoryFolder`): a pale panel in the story's colour that frames its tasks, with a dark tile, the name (2 lines), "3 tasks, 6.5 h left", the story's comments, and a + to add tasks. Stories I'm working on come first; items without a story go last, on a plain card.
+- **Inside a folder** (`buildMyWork`, `TaskFolder`): the latest task in progress in full (`CurrentTask`: title, state, hours, Log time, Comment), then the rest as rows: others in progress, not started, and last the resolved ones, which wait for someone else. A mint bar shows hours done against hours left once something is logged (`HoursMeter`).
+- **What counts as now**: started work from any sprint, plus what isn't started in a running sprint, or left from the sprint that just ended (within 14 days, marked "From Sprint 3"). **Other sprints** holds everything else, collapsed into one line; it opens by itself when nothing is left to start. An empty section says why; it never just disappears.
+- **Selecting** turns every task into a row to tick, the current one included.
+- **Nudge** (`Nudge`, rules in `workItemNudge`): one coral line on a started task when it's tagged Blocked, has no hours left, or hasn't changed for 4 days, in that order. Tapping it opens the matching sheet, so nothing changes by itself. Dismissing hides it on this device until the item changes. On the board, only my own cards get one.
+- A story of mine that holds my tasks is a folder only, not one more task.
 - **Row actions** (`TaskRow`): every row has a ⋯ menu with Log time, Move to, Comment, and Follow. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
 - **Menus that open sheets are not modal** (`modal={false}`), so they never hide the page from screen readers.
 - **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
@@ -105,7 +109,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 - Opens from the Today sheet, and from the My Work header on desktop. Plain text in an editable box, with Copy, and Share where the device has it.
 - **Last active day**, not "yesterday": the last day before today with hours, a move, a comment or a new item of mine. That skips weekends and holidays without a setting. It looks back 7 days.
 - **Today** is what's in progress, or the first three up next when nothing is. Resolved work waits for someone else, so it's left out. **Blocked** goes by the tag.
-- **What's on today?** Closed at first, with the number chosen, so the text stays in view. Its ticks add or remove a line under Today: tasks in progress start ticked, Up next is there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
+- **What's on today?** Closed at first, with the number chosen, so the text stays in view. Its ticks add or remove a line under Today: tasks in progress start ticked, tasks not started are there to add. The text decides what is ticked, so edits by hand are never lost. Nothing changes in Azure DevOps.
 - The text is made once per opening, so a background refresh never undoes an edit. Nothing is sent or stored.
 
 ### Work item tree-table (`src/features/work-items/work-item-tree.tsx`)

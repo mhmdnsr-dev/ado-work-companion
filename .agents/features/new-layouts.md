@@ -1,6 +1,6 @@
 # new-layouts
 
-Branch: refactor/type-scale, then feat/new-layouts · Started: 2026-12-27 · Status: in progress
+Branch: feat/new-layouts (parts merge there first) · Started: 2026-12-27 · Status: in progress
 
 ## Goal
 
@@ -15,14 +15,16 @@ New layouts on the same brand (logo, blue, ink, typeface): disciplined type, col
   - Not taken: one stream of comments, hours and moves per story, because it needs more requests and could open slowly.
 - **Five story colours, not six**: a sixth was too close to another for colour-blind people. The story's name is always beside its colour, because colours repeat after five.
 - **Eight type styles, three weights**, enforced by ESLint, because the app had grown to 18 sizes and 5 weights.
+- **My Work has one list, by story**, instead of a card row, Up next and headings: the task I'm on sits with the others of its story, so nothing is hidden to the side. Only the latest task in progress per story is shown in full, or a long list would push the rest away; the others keep their swipe, menu and nudge.
 - No daily job may take more taps than before.
 
 ## Open questions
 
-- At 125% text on a 360px phone, the My Work title is cut and the focus card's Log time wraps. Older than this work; fix with the My Work layout.
+- None.
 
 ## Progress log (dated)
 
-- 2026-12-27: mockups chosen; type scale built.
+- 2026-12-27: mockups chosen; type scale built (#102).
+- 2026-12-27: My Work in story folders, story and person colours, state labels.
 
 ## Verification evidence (commands run, scores, screenshots)
