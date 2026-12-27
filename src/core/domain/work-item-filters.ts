@@ -1,4 +1,4 @@
-import { z } from '../zod';
+import * as z from '../zod';
 
 import type { StorageAdapter } from '../ports/storage';
 import { STORAGE_KEYS } from '../constants/storage-keys';
@@ -6,15 +6,15 @@ import { STORAGE_KEYS } from '../constants/storage-keys';
 export const workItemFiltersSchema = z.object({
   organization: z.string(),
   project: z.string(),
-  typeFilter: z.string().default('all'),
-  stateFilter: z.enum(['open', 'all', 'closed']).default('open'),
-  teamId: z.string().default(''),
-  sprintPath: z.string().default(''),
-  assignedTo: z.string().default('@Me'),
-  search: z.string().default(''),
-  displayMode: z.enum(['list', 'hierarchy']).default('hierarchy'),
-  scope: z.enum(['all', 'following', 'mentioned', 'activity']).default('all'),
-  includeChildren: z.boolean().default(true),
+  typeFilter: z._default(z.string(), 'all'),
+  stateFilter: z._default(z.enum(['open', 'all', 'closed']), 'open'),
+  teamId: z._default(z.string(), ''),
+  sprintPath: z._default(z.string(), ''),
+  assignedTo: z._default(z.string(), '@Me'),
+  search: z._default(z.string(), ''),
+  displayMode: z._default(z.enum(['list', 'hierarchy']), 'hierarchy'),
+  scope: z._default(z.enum(['all', 'following', 'mentioned', 'activity']), 'all'),
+  includeChildren: z._default(z.boolean(), true),
 });
 
 export type WorkItemFiltersState = z.infer<typeof workItemFiltersSchema>;
@@ -83,7 +83,7 @@ export async function clearWorkItemFilters(storage: StorageAdapter): Promise<voi
 const collapsedTreeSchema = z.object({
   organization: z.string(),
   project: z.string(),
-  ids: z.array(z.number().int().positive()),
+  ids: z.array(z.int().check(z.positive())),
 });
 
 /** Reads the collapsed tree rows saved for this organization and project. */
