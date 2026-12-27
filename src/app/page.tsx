@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { APP_INFO } from '@core/constants';
+import { FirstScreen } from '@/components/layout/first-screen';
 import { HomeGate } from '@/components/providers/home-gate';
 import { SOCIAL_IMAGE } from '@/lib/seo/social-image';
 
@@ -21,5 +22,5 @@ export const metadata: Metadata = {
  * Org prefs live in localStorage; PAT lives in an HttpOnly cookie.
  */
 export default function HomePage() {
-  return <HomeGate />;
+  return <HomeGate fallback={<FirstScreen title="My Work" />} />;
 }

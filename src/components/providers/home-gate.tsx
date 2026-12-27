@@ -1,17 +1,16 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
 import { useConnection } from '@/components/providers';
-import { Skeleton } from '@/components/ui/skeleton';
 
 /**
  * `/` gate after hydration:
  * - configured (org + PAT in session) → `/my-work`
  * - otherwise → `/settings`
  */
-export function HomeGate() {
+export function HomeGate({ fallback }: { fallback: ReactNode }) {
   const router = useRouter();
   const { hydrated, isConfigured } = useConnection();
 
@@ -20,14 +19,5 @@ export function HomeGate() {
     router.replace(isConfigured ? '/my-work' : '/settings');
   }, [hydrated, isConfigured, router]);
 
-  return (
-    <div className="flex min-h-dvh items-center justify-center p-6" role="status">
-      <div className="w-full max-w-sm space-y-3">
-        <Skeleton className="h-6 w-40" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-3/4" />
-      </div>
-      <span className="sr-only">Checking saved configuration…</span>
-    </div>
-  );
+  return fallback;
 }

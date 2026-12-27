@@ -15,6 +15,9 @@ Check and improve security, SEO, performance and accessibility, one pull request
 - **Cloudflare serves the pages made at build time** (`staticAssetsIncrementalCache` and cache interception). Before, no store was set, so the Worker rendered each static page again on every visit, without the tag.
 - **Zod is `zod/mini`, through `src/core/zod.ts`** (`import * as z`). The usual style pulls in all of Zod, and #139 made that worse: 60 KB more per page. It runs with `jitless`, or it tests for `eval` and the browser reports it. It has no messages of its own, so each one a person can see is written out and tested.
 
+- **The first screen is in the HTML, and the sign-in check no longer holds it up.** Someone with a saved organization starts at once; the answer about the token comes after. If it is gone, their work leaves memory and the device, and setup opens.
+- **No further splitting of scripts.** About 130 KB of a page's scripts are React and Next.js, and sheets already load when needed.
+
 ## Plan
 
 1. Site address and packages.
@@ -35,7 +38,7 @@ Check and improve security, SEO, performance and accessibility, one pull request
 
 ## Progress log
 
-- 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release.
+- 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release (#141). Step 3 built.
 
 ## Verification evidence
 
@@ -45,3 +48,4 @@ Check and improve security, SEO, performance and accessibility, one pull request
 - Step 2, on the Cloudflare build run locally: all 11 pages and the 404 page have the tag, a script added to the page doesn't run, and 39 end-to-end tests pass. Middle time to the first byte of 12 requests: `/my-work` 11.7 to 4.4 ms, `/help` 16.1 to 5.5 ms. The gain on the live site is not measured yet.
 - Step 2, on the normal build: 304 unit tests, 194 end-to-end tests.
 - Scripts asked for by each page (gzip), before #139, after it, and with `zod/mini`: `/my-work` 388, 450, 371 KB; `/settings` 380, 442, 363 KB; `/help` 368, 427, 348 KB; `/sprint` 344, 406, 327 KB.
+- Step 3, local, slow phone (processor 4 times slower), old to new. First visit at 1.6 Mbit/s, 150 ms: first text 2.9 to 0.9 s, ready about 3.0 s in both. Later visits at 300 ms, scripts already stored, middle of 7: first text 1.0 to 0.4 s, ready 1.02 to 0.73 s.

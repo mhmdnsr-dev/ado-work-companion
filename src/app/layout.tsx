@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Atkinson_Hyperlegible_Mono, Atkinson_Hyperlegible_Next } from 'next/font/google';
 import type { ReactNode } from 'react';
 
-import { APP_INFO, AUTHOR } from '@core/constants';
+import { APP_INFO, AUTHOR, STORAGE_KEYS } from '@core/constants';
 import { AppProviders } from '@/components/providers';
 import { JsonLd } from '@/components/seo/json-ld';
 import { buildSiteGraph } from '@/lib/seo/schema';
@@ -26,6 +26,9 @@ const atkinsonMono = Atkinson_Hyperlegible_Mono({
   adjustFontFallback: false,
   display: 'swap',
 });
+
+/** Runs before the page is drawn, for the `returning:` styles. */
+const MARK_RETURNING = `try{if(localStorage.getItem('${STORAGE_KEYS.ORGANIZATION}'))document.documentElement.dataset.returning=''}catch{}`;
 
 const siteUrl = getSiteUrl();
 const description =
@@ -114,6 +117,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${atkinson.variable} ${atkinsonMono.variable}`}
     >
       <body className="min-h-dvh font-sans">
+        <script dangerouslySetInnerHTML={{ __html: MARK_RETURNING }} />
         <JsonLd data={buildSiteGraph()} />
         <a
           href="#main-content"
