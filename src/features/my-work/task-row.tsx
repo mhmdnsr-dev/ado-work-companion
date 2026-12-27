@@ -87,6 +87,7 @@ export function TaskRow({
           typeLookup={typeLookup}
           stateLookup={stateLookup}
           meta={[state, sprint]}
+          plain
           onOpen={selection.toggle}
           selected={selection.ids.has(id)}
           className="pe-4"
@@ -102,6 +103,7 @@ export function TaskRow({
           typeLookup={typeLookup}
           stateLookup={stateLookup}
           meta={[state, sprint]}
+          plain
           onOpen={onOpen}
         />
         {/* Not modal: its items open sheets, which a closing modal menu would hide. */}

@@ -101,9 +101,7 @@ export function CommentBox({
           disabled={!ready}
           className={cn(
             'grid size-12.5 shrink-0 place-items-center rounded-full transition-opacity focus-visible:rounded-full disabled:opacity-40',
-            toStory
-              ? 'bg-story text-story-foreground'
-              : 'bg-primary text-primary-foreground',
+            toStory ? 'bg-tone-deep text-white' : 'bg-primary text-primary-foreground',
           )}
         >
           {sending ? (

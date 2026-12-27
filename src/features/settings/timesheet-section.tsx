@@ -1,6 +1,6 @@
 'use client';
 
-import { Minus, Plus } from 'lucide-react';
+import { Clock, Minus, Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { DaysOff } from '@/features/settings/days-off';
@@ -15,8 +15,9 @@ export function TimesheetSection() {
   const teamDays = useTeamDays();
   return (
     <SettingsSection
+      icon={Clock}
       title="Timesheet"
-      description="Your hours and days, from Azure DevOps. What you change here stays on this device, and sets your time left in the sprint."
+      description="From Azure DevOps, until you change it here. Changes stay on this device."
       labelledBy="settings-timesheet"
     >
       <div className="space-y-5 divide-y divide-border [&>*:not(:last-child)]:pb-5">

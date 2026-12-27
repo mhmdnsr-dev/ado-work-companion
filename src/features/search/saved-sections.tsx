@@ -19,6 +19,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { searchRowMeta } from '@/features/search/search-row-meta';
 import { fetchWorkItemsByIds } from '@/features/work-items/fetch-work-items';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
+import { useStories } from '@/features/work-items/use-stories';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
 
 /** Pinned items, then the ones opened last. Shown while the search box is empty. */
@@ -56,6 +57,7 @@ export function SavedSections({
     wanted.map((id) => byId.get(id)).filter((item): item is WorkItem => item != null);
   const pinnedItems = load(pinned);
   const openedItems = load(others);
+  const { storyLine } = useStories([...pinnedItems, ...openedItems], project);
   // ADO leaves out items that are gone, instead of failing.
   const missing =
     query.isSuccess && !query.isPlaceholderData
@@ -79,6 +81,8 @@ export function SavedSections({
 
   const row = (item: WorkItem, className?: string) => (
     <WorkItemRow
+      plain
+      story={storyLine(item)}
       item={item}
       typeLookup={typeLookup}
       stateLookup={stateLookup}

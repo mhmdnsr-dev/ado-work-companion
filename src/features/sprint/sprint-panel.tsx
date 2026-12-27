@@ -98,25 +98,30 @@ export function SprintPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Scope first, in one row above everything it filters. */}
-      <SprintScopeBar
-        scope={scope}
-        refreshing={itemsQuery.isFetching || burndownQuery.isFetching}
-        onRefresh={() => {
-          void sprintQuery.refetch();
-          void refresh();
-          void scope.membersQuery.refetch();
-        }}
-      />
-
-      <SprintViewSwitch view={view} onChange={changeView} scope={scope} />
-
       {currentSprint && team ? (
-        <p className="-mt-1 px-1.5 text-meta text-muted-foreground">
+        <p className="px-1 text-meta text-muted-foreground md:-mt-4 md:px-0">
           <span className="font-semibold text-foreground">{currentSprint.name}</span> ·{' '}
           {sprintDates(currentSprint)}
+          {/* The button that picks these is only an icon on phones. */}
+          <span className="md:hidden">
+            {teams.length > 1 ? ` · ${team}` : ''}
+            {scope.isMemberView && !scope.isMe ? ` · ${scope.memberLabel}` : ''}
+          </span>
         </p>
       ) : null}
+
+      {/* What it shows and whose, in one row above everything it filters. */}
+      <SprintViewSwitch view={view} onChange={changeView} scope={scope}>
+        <SprintScopeBar
+          scope={scope}
+          refreshing={itemsQuery.isFetching || burndownQuery.isFetching}
+          onRefresh={() => {
+            void sprintQuery.refetch();
+            void refresh();
+            void scope.membersQuery.refetch();
+          }}
+        />
+      </SprintViewSwitch>
 
       {teamsQuery.isError ? (
         <ErrorState
@@ -164,7 +169,7 @@ export function SprintPanel() {
       {itemsQuery.isSuccess ? (
         view === 'board' ? (
           <SprintBoardView
-            // A new scope starts again from its own busiest column.
+            // A new scope starts again from its top.
             key={`${team}::${scope.memberKey}`}
             data={data}
             scope={scope}

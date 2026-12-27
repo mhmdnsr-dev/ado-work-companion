@@ -99,7 +99,7 @@ export function CommentComposer({
                   WorkIcon,
                   'bg-primary text-primary-foreground [--icon-cut:var(--primary)]',
                 ],
-                ['story', storyLabel, StoryIcon, 'bg-story text-story-foreground'],
+                ['story', storyLabel, StoryIcon, 'bg-tone-deep text-white'],
               ] as const
             ).map(([value, text, Icon, active]) => (
               <button

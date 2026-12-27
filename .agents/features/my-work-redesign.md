@@ -9,7 +9,7 @@ Put one person's day first: see my tasks, update hours and state, and comment on
 ## Decisions (with why)
 
 - **Tabs: My Work, Inbox, Search, Sprint**; Queries, Settings, and Help behind the profile button (user, 2026-12-26). Dashboard and Work Items both listed my tasks, and mentions were hidden in a tab.
-- **Direction D with E's typeface** (user, 2026-12-26), from five mockups: https://claude.ai/artifact/MCxD5e3QDyCpR93o5DVWRf
+- **Direction D with E's typeface** (user, 2026-12-26), from five mockups
 - **This phase also adds** the Today timesheet and row quick actions. The other ideas stay in `next-features-can-we-add/`.
 - **Slice 2 reuses the existing list** for My Work, Inbox, and Search, so every tab is useful before slices 3 and 7 rebuild them. Saved filters apply to Search only, so they can't hide someone's own tasks.
 - **`--action` next to `--primary`**: the blue that works as a button on black is too dark as text.

@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
-import { identityDisplayName, mentionEntry, nameInitials } from '@core/domain';
+import { identityDisplayName, mentionEntry } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { PersonAvatar } from '@/components/shared/person-avatar';
 import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -120,14 +121,7 @@ export function CommentThread({
           const who = identityDisplayName(comment.createdBy) || 'Someone';
           return (
             <li key={comment.id} className={cn('flex gap-2', mine && 'justify-end')}>
-              {mine ? null : (
-                <span
-                  aria-hidden
-                  className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-accent text-micro text-action"
-                >
-                  {nameInitials(who)}
-                </span>
-              )}
+              {mine ? null : <PersonAvatar name={who} className="mt-0.5" />}
               <div
                 className={cn('flex max-w-[85%] min-w-0 flex-col', mine && 'items-end')}
               >
@@ -136,8 +130,8 @@ export function CommentThread({
                     'max-w-full min-w-0 rounded-lg px-3.5 py-2.5 text-body',
                     !mine && 'bg-card',
                     mine && tone === 'task' && 'bg-primary text-primary-foreground',
-                    mine && tone === 'story' && 'bg-story text-story-foreground',
-                    // Code and quotes on my bubbles: darker blue, or a tint of the ink.
+                    mine && tone === 'story' && 'bg-tone-deep text-white',
+                    // Code and quotes on my bubbles: darker blue, or a tint of the white.
                     mine &&
                       tone === 'task' &&
                       '[&_blockquote]:bg-black/25 [&_code]:bg-black/25 [&_pre]:bg-black/25',

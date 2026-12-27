@@ -65,6 +65,7 @@ export {
   followedEntry,
   isNewEntry,
   markSeen,
+  groupInboxByStory,
   mentionEntry,
   parseInboxSeen,
   type InboxEntry,
@@ -93,6 +94,7 @@ export {
   iterationLabel,
   recentlyEndedIterations,
   type MyWork,
+  type MyWorkFolder,
   type MyWorkGroup,
 } from './my-work';
 export {
@@ -200,8 +202,16 @@ export {
   buildNewTaskPatches,
   findTaskType,
   storyTypeNames,
+  storyIdOf,
   takesTasks,
 } from './new-task';
+export {
+  assignStoryColors,
+  parseStoryColors,
+  personColor,
+  STORY_COLOR_COUNT,
+  type StoryColors,
+} from './story-colors';
 export {
   markItemOpened,
   MAX_PINS,

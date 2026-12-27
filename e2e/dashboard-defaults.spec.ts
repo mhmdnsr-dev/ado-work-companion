@@ -102,7 +102,7 @@ test.describe('sprint defaults and layout', () => {
     await expect(summary).toContainText('work left');
     await expect(summary.getByRole('definition').first()).toHaveText('6 h');
 
-    const open = page.getByRole('region', { name: 'Items' });
+    const open = page.getByRole('region', { name: 'Tasks' });
     await expect(open.getByRole('listitem').getByRole('button')).toHaveCount(2);
     // In-progress work comes first.
     await expect(

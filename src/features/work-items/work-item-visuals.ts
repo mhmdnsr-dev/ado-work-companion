@@ -146,3 +146,9 @@ export function workItemTypeVisual(
 export function formatHours(hours: number): string {
   return String(Math.round(hours * 100) / 100);
 }
+
+/** "2 tasks, 6.5 h left" */
+export function tasksAndHoursLeft(count: number, hours: number): string {
+  const tasks = `${count} task${count === 1 ? '' : 's'}`;
+  return hours > 0 ? `${tasks}, ${formatHours(hours)} h left` : tasks;
+}

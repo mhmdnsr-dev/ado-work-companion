@@ -66,7 +66,7 @@ export function TodayPicker({
           onClick={() => setShowAll(true)}
           className="min-h-11 text-label text-action"
         >
-          Show {hidden} more from Up next
+          Show {hidden} not started
         </button>
       ) : null}
     </Disclosure>

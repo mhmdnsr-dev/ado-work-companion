@@ -7,6 +7,7 @@ import type { AzureDevOpsApi } from '@core/api/azure-devops-api';
 import { adoQueryKeys } from '@core/constants';
 import {
   buildIterationBurndownChartPath,
+  buildSprintBoard,
   buildSprintBurndownApply,
   buildSprintBurndownFromWorkItems,
   buildSprintBurndownModel,
@@ -200,6 +201,16 @@ export function useSprintData(scope: SprintScope, withBurndown: boolean) {
     () => selectOpenSprintWork(scopedItems, stateLookup),
     [scopedItems, stateLookup],
   );
+  const board = useMemo(
+    () =>
+      buildSprintBoard({
+        items: sprintItems,
+        scoped: scopedItems,
+        parents,
+        stateLookup,
+      }),
+    [sprintItems, scopedItems, parents, stateLookup],
+  );
   const breakdown = useMemo(
     () => buildSprintStateBreakdown(scopedItems, stateLookup),
     [scopedItems, stateLookup],
@@ -229,8 +240,7 @@ export function useSprintData(scope: SprintScope, withBurndown: boolean) {
           })
         : undefined,
     items: sprintItems,
-    scopedItems,
-    parents,
+    board,
     openWork,
     breakdown,
     workSummary,

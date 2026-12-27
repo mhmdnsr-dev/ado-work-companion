@@ -15,6 +15,8 @@ interface ProjectComboboxProps {
   projects: TeamProjectReference[];
   loading?: boolean;
   error?: string | null;
+  /** Off when the message is already on screen. */
+  showError?: boolean;
   onRefresh?: () => void;
   disabled?: boolean;
   id?: string;
@@ -27,6 +29,7 @@ export function ProjectCombobox({
   projects,
   loading = false,
   error = null,
+  showError = true,
   onRefresh,
   disabled = false,
   id = 'project-combobox',
@@ -213,7 +216,7 @@ export function ProjectCombobox({
         </button>
       ) : null}
 
-      {error ? (
+      {error && showError ? (
         <p className="text-meta text-destructive" role="alert">
           {error}
         </p>
