@@ -16,6 +16,7 @@ Check and improve security, SEO, performance and accessibility, one pull request
 - **The first screen is in the HTML, and the sign-in check no longer holds it up.** Someone with a saved organization starts at once; the answer about the token comes after. If it is gone, their work leaves memory and the device, and setup opens.
 - **No further splitting of scripts.** About 130 KB of a page's scripts are React and Next.js, and sheets already load when needed.
 - **`/` is a real page for someone new**, with one button to setup. It used to send everyone on, so search engines found nothing. Someone who is set up still goes straight to My Work. Its pictures are the README's made-up ones, in `public/noprecache/`, so the service worker leaves them out.
+- **Private pages stay out of search results by `noindex` only, not `robots.txt`.** Closed there, a search engine never reads the `noindex`, and could list the bare address. `/settings` stays private too: it is only a form, and the home page says what the app is.
 - **`ui/sheet` and `ui/dialog` give the focus back themselves** (`use-return-focus.ts`). Radix does it only for its own `Trigger`, and our sheets open from ordinary buttons, so a keyboard or screen reader started again at the top of the page. When the button is gone, the focus goes to `main`.
 
 ## Plan
@@ -43,6 +44,7 @@ Check and improve security, SEO, performance and accessibility, one pull request
 
 ## Progress log
 
+- 2026-12-27: `robots.txt` closes only the API, and private pages no longer name the home page as their original.
 - 2026-12-27: `e2e/page-size.spec.ts` limits the scripts of each page, after #139 added 60 KB unnoticed.
 - 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release (#141). Step 3 merged (#142). Step 4 merged (#144). Step 5 merged (#146). All live with #147.
 

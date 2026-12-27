@@ -99,3 +99,36 @@ test('asks to connect again when the token is gone', async ({ page }) => {
   await page.goto('/settings');
   await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeVisible();
 });
+
+test('search engines list the public pages and can read that the others are private', async ({
+  request,
+}) => {
+  const robots = await (await request.get('/robots.txt')).text();
+  expect(robots.match(/^Disallow: .*$/gm)).toEqual(['Disallow: /api/']);
+
+  const read = async (path: string) => {
+    const html = await (await request.get(path)).text();
+    return {
+      robots: /<meta name="robots" content="([^"]*)"/.exec(html)?.[1],
+      canonical: /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1],
+    };
+  };
+  for (const path of ['/', '/help']) {
+    const { robots, canonical } = await read(path);
+    expect(robots).toBe('index, follow');
+    expect(new URL(canonical!).pathname).toBe(path);
+  }
+  for (const path of [
+    '/settings',
+    '/my-work',
+    '/inbox',
+    '/search',
+    '/sprint',
+    '/queries',
+    '/offline',
+  ])
+    expect(await read(path), path).toEqual({
+      robots: 'noindex, nofollow',
+      canonical: undefined,
+    });
+});
