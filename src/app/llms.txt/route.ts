@@ -24,7 +24,7 @@ Public pages are for onboarding and product context. Authenticated app routes re
 - [Robots](${site}/robots.txt): Crawl allow/disallow for public vs authenticated surfaces
 
 ## Product
-- [Home](${site}/): Entry gate — configured users go to the dashboard; others to Settings
+- [Home](${site}/): What the app does and how to start. Someone already connected goes to My Work
 - [Azure DevOps REST API](https://learn.microsoft.com/en-us/rest/api/azure/devops/?view=azure-devops-rest-7.2): Upstream API (default api-version ${APP_INFO.adoApiVersion})
 
 ## Optional

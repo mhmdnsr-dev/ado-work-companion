@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { test } from '@playwright/test';
 
 const OUT = 'docs/screenshots';
+const HOME = 'public/noprecache/home';
 
 test('hero', async ({ page }) => {
   const image = (name: string) =>
@@ -19,4 +20,25 @@ test('hero', async ({ page }) => {
       .map((name) => `<img src="${image(name)}">`)
       .join('')}`);
   writeFileSync(`${OUT}/hero.png`, await page.screenshot());
+});
+
+/** Small copies for the home page. The browser makes them, so no package is needed. */
+test('home page pictures', async ({ page }) => {
+  for (const name of ['my-work', 'timesheet', 'inbox', 'board'])
+    for (const theme of ['light', 'dark']) {
+      const png = readFileSync(`${OUT}/${name}-${theme}.png`).toString('base64');
+      const webp = await page.evaluate(async (data) => {
+        const image = new Image();
+        image.src = `data:image/png;base64,${data}`;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = 560;
+        canvas.height = Math.round((560 * image.height) / image.width);
+        const context = canvas.getContext('2d')!;
+        context.imageSmoothingQuality = 'high';
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/webp', 0.82).split(',')[1]!;
+      }, png);
+      writeFileSync(`${HOME}/${name}-${theme}.webp`, Buffer.from(webp, 'base64'));
+    }
 });

@@ -18,6 +18,8 @@ Check and improve security, SEO, performance and accessibility, one pull request
 - **The first screen is in the HTML, and the sign-in check no longer holds it up.** Someone with a saved organization starts at once; the answer about the token comes after. If it is gone, their work leaves memory and the device, and setup opens.
 - **No further splitting of scripts.** About 130 KB of a page's scripts are React and Next.js, and sheets already load when needed.
 
+- **`/` is a real page for someone new**, with one button to setup. It used to send everyone on, so search engines found nothing. Someone who is set up still goes straight to My Work. Its pictures are the README's made-up ones, in `public/noprecache/`, so the service worker leaves them out.
+
 ## Plan
 
 1. Site address and packages.
@@ -38,7 +40,7 @@ Check and improve security, SEO, performance and accessibility, one pull request
 
 ## Progress log
 
-- 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release (#141). Step 3 built.
+- 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release (#141). Step 3 merged (#142). Step 4 built.
 
 ## Verification evidence
 
@@ -49,3 +51,4 @@ Check and improve security, SEO, performance and accessibility, one pull request
 - Step 2, on the normal build: 304 unit tests, 194 end-to-end tests.
 - Scripts asked for by each page (gzip), before #139, after it, and with `zod/mini`: `/my-work` 388, 450, 371 KB; `/settings` 380, 442, 363 KB; `/help` 368, 427, 348 KB; `/sprint` 344, 406, 327 KB.
 - Step 3, local, slow phone (processor 4 times slower), old to new. First visit at 1.6 Mbit/s, 150 ms: first text 2.9 to 0.9 s, ready about 3.0 s in both. Later visits at 300 ms, scripts already stored, middle of 7: first text 1.0 to 0.4 s, ready 1.02 to 0.73 s.
+- After #140, live: every page has the script rules and says `x-opennext-cache: HIT`. Middle time to the first byte of 12: `/my-work` 160 to 130 ms, `/help` 191 to 112 ms.
