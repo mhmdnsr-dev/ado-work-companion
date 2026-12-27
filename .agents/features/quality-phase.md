@@ -13,7 +13,7 @@ Check and improve security, SEO, performance and accessibility, one pull request
 
 - **Script rules are a tag in each page**, written after the build by `scripts/lock-inline-scripts.mjs` with the hashes of that page's own scripts. The header is one for all pages, and Next.js' nonces would render every page again per visit. The header keeps `unsafe-inline` as a fallback for a page without the tag.
 - **Cloudflare serves the pages made at build time** (`staticAssetsIncrementalCache` and cache interception). Before, no store was set, so the Worker rendered each static page again on every visit, without the tag.
-- **Zod runs with `jitless`** (`src/core/zod.ts`; import `z` from there), or it tests for `eval` and the browser reports it.
+- **Zod is `zod/mini`, through `src/core/zod.ts`** (`import * as z`). The usual style pulls in all of Zod, and #139 made that worse: 60 KB more per page. It runs with `jitless`, or it tests for `eval` and the browser reports it. It has no messages of its own, so each one a person can see is written out and tested.
 
 ## Plan
 
@@ -35,7 +35,7 @@ Check and improve security, SEO, performance and accessibility, one pull request
 
 ## Progress log
 
-- 2026-12-27: Step 1 merged (#137). Step 2 built.
+- 2026-12-27: Step 1 merged (#137). Step 2 merged (#139). It made pages heavier, corrected before its release.
 
 ## Verification evidence
 
@@ -44,3 +44,4 @@ Check and improve security, SEO, performance and accessibility, one pull request
 - 304 unit tests, 192 end-to-end tests.
 - Step 2, on the Cloudflare build run locally: all 11 pages and the 404 page have the tag, a script added to the page doesn't run, and 39 end-to-end tests pass. Middle time to the first byte of 12 requests: `/my-work` 11.7 to 4.4 ms, `/help` 16.1 to 5.5 ms. The gain on the live site is not measured yet.
 - Step 2, on the normal build: 304 unit tests, 194 end-to-end tests.
+- Scripts asked for by each page (gzip), before #139, after it, and with `zod/mini`: `/my-work` 388, 450, 371 KB; `/settings` 380, 442, 363 KB; `/help` 368, 427, 348 KB; `/sprint` 344, 406, 327 KB.

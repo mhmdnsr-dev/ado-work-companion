@@ -1,4 +1,4 @@
-import { z } from '../zod';
+import * as z from '../zod';
 
 import type { WorkItemComment } from '../types/metadata';
 import type { WorkItem } from '../types/work-items';
