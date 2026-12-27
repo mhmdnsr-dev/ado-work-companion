@@ -42,6 +42,13 @@ test.describe('inbox', () => {
     const waiting = page.getByRole('button', { name: /^New\. Blair Smith/ });
     await expect(waiting).toContainText('@Alex Doe which date do we show?');
     await expect(waiting).not.toContainText('Build is green');
+    // Each story is a folder, and says how much waits in it.
+    const story = page.getByRole('region', { name: 'Search experience' });
+    await expect(story).toContainText('1 waiting for you');
+    await expect(story.getByRole('button', { name: /^New\. Blair/ })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Authentication' })).toContainText(
+      'Nothing waiting for you',
+    );
     await expect(page.getByRole('button', { name: /Fix login/ })).toContainText(
       'You replied',
     );

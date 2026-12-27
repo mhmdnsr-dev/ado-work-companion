@@ -24,7 +24,11 @@ test.describe('work item hierarchy', () => {
       timeout: 20_000,
     });
     await expect(page.getByText('Implement search', { exact: true })).toBeVisible();
-    await expect(page.getByText('Search experience', { exact: true })).toHaveCount(0);
+    // The list has only the matches. Each one names its story.
+    await expect(page.getByRole('button', { name: /^Open User Story/ })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: /^Open Task 101: .*in Search experience/ }),
+    ).toBeVisible();
 
     await page.getByRole('button', { name: 'Tree' }).click();
 

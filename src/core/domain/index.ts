@@ -65,6 +65,7 @@ export {
   followedEntry,
   isNewEntry,
   markSeen,
+  groupInboxByStory,
   mentionEntry,
   parseInboxSeen,
   type InboxEntry,
@@ -201,6 +202,7 @@ export {
   buildNewTaskPatches,
   findTaskType,
   storyTypeNames,
+  storyIdOf,
   takesTasks,
 } from './new-task';
 export {
