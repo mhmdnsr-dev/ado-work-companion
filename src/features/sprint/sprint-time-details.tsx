@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import type { SprintTimeLeft } from '@core/domain';
+import { MyDaysOff } from '@/features/sprint/my-days-off';
 import { counted, hoursText } from '@/features/sprint/sprint-text';
 import type { SprintCapacity } from '@/features/sprint/use-sprint-capacity';
 import { hoursSourceText } from '@/features/timesheet';
@@ -30,6 +31,7 @@ export function SprintTimeDetails({
             : ''}{' '}
           Hours you already logged today are taken out.
         </p>
+        <MyDaysOff />
         <Link
           href="/settings"
           className="inline-flex min-h-11 items-center font-semibold text-action underline"

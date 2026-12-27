@@ -202,7 +202,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       <SettingsSection
         icon={Eraser}
         title="Local data"
-        description="Clears what this device remembers: filters, sprint picks, story colours, your daily target and working days. Your connection, theme, task templates and offline copy stay."
+        description="Clears what this device remembers: filters, sprint picks, story colours, your daily target, working days and days off. Your connection, theme, task templates and offline copy stay."
         labelledBy="settings-local-data"
       >
         <Button

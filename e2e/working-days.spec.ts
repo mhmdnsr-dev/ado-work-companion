@@ -62,18 +62,42 @@ async function expectSum(page: Page, sum: string) {
   await expect(page.getByText(sum)).toBeVisible();
 }
 
-test('days off added in older versions no longer count', async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem(
-      'ado.workDays',
-      JSON.stringify({
-        workingDays: null,
-        added: [{ start: '2026-12-21', end: '2026-12-22' }],
-        worked: ['2026-12-18/2026-12-18'],
-      }),
-    ),
-  );
+test('takes out the leave I add, and puts it back', async ({ page }) => {
+  // From an older version: a past day, and an ADO day off marked as worked.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('ado.workDays'))
+      localStorage.setItem(
+        'ado.workDays',
+        JSON.stringify({
+          workingDays: null,
+          added: [{ start: '2026-12-11', end: '2026-12-11' }],
+          worked: ['2026-12-18/2026-12-18'],
+        }),
+      );
+  });
   await expectSum(page, '3 working days × 8 h + 8 h today.');
+  const days = page.getByRole('list', { name: 'Your days off' });
+  await expect(days).toHaveCount(0);
+
+  const open = page.getByRole('button', { name: 'I’m off on…' });
+  await open.click();
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(open).toBeFocused();
+  await open.click();
+  await page.getByLabel('First day').fill('2026-12-21');
+  await page.getByLabel('Last day, if longer').fill('2026-12-22');
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(page.getByText('1 working day × 8 h + 8 h today.')).toBeVisible();
+  await expect(page.getByText(/3 days off not counted/)).toBeVisible();
+
+  // It stays, and can go back.
+  await expectSum(page, '1 working day × 8 h + 8 h today.');
+  await expect(days.getByRole('listitem')).toHaveCount(1);
+  const remove = days.getByRole('button', { name: /^Remove: Dec 21/ });
+  await remove.click();
+  await expect(page.getByText('3 working days × 8 h + 8 h today.')).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(remove).toBeVisible();
 });
 
 test('starts from Azure DevOps, and my changes reach the sprint', async ({ page }) => {

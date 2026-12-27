@@ -233,9 +233,11 @@ export {
   type SavedItems,
 } from './saved-items';
 export {
+  dayRangeKey,
   parseWorkDayChoices,
   WEEKDAYS,
   workingDaysFor,
+  type DayRange,
   type WorkDayChoices,
 } from './work-days';
 export {

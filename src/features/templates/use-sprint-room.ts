@@ -46,7 +46,7 @@ export function useSprintRoom(
     now: upcoming ? start : now,
     finishDate: sprint.attributes?.finishDate,
     workingDays: workingDaysFor(workingDays, choices),
-    daysOff: [...daysOff.data.mine, ...daysOff.data.team],
+    daysOff: [...daysOff.data.mine, ...daysOff.data.team, ...choices.added],
     hoursPerDay,
     loggedToday: upcoming
       ? 0

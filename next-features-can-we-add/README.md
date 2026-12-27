@@ -45,7 +45,7 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 - Weekly summary (2026-12): this week or last, hours by day and User Story, and a report to edit, copy or share. Ticks to leave things out were dropped: the text can be edited.
 - Task templates (2026-12), kept on the device. Filling up to a total number of hours was left out; it shows whether the tasks fit in your time instead.
 - Changing several items at once (2026-12), with a visible Select button instead of press and hold.
-- Working days in Settings (2026-12), from Azure DevOps until changed. Changing days off there was removed again; the ones in Azure DevOps still count.
+- Working days in Settings (2026-12), from Azure DevOps until changed. Days off come from Azure DevOps, and your own go in under the sum in Sprint > Progress.
 - Reply from the Inbox (2026-12).
 - Follow and unfollow (2026-12), the same follow as on the Azure DevOps site.
 - My sprint capacity (2026-12), as "Your hours" in Sprint > Progress.

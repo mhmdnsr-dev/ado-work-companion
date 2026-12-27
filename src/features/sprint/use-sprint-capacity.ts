@@ -52,6 +52,7 @@ export function useSprintCapacity(data: SprintData, scope: SprintScope): SprintC
             daysOff: [
               ...(daysOffQuery.data?.mine ?? []),
               ...(daysOffQuery.data?.team ?? []),
+              ...choices.added,
             ],
             hoursPerDay,
             loggedToday: (timesheet.data ?? []).reduce(

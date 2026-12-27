@@ -23,7 +23,7 @@ export function WorkingDays({ teamDays }: { teamDays: ReturnType<typeof useTeamD
   const loading = !own && teamDays.weekLoading;
 
   function change(workingDays: string[] | null) {
-    if (!save({ workingDays }))
+    if (!save({ ...choices, workingDays }))
       toast.error('Could not save your working days on this device.');
   }
 

@@ -13,19 +13,25 @@ describe('workingDaysFor', () => {
 });
 
 describe('parseWorkDayChoices', () => {
-  it('reads what was stored, without the days off kept by older versions', () => {
+  it('reads what was stored, without what only older versions used', () => {
     const old = {
       workingDays: ['monday'],
       added: [{ start: '2026-12-16', end: '2026-12-17' }],
       worked: ['2026-12-18/2026-12-18'],
     };
-    expect(parseWorkDayChoices(JSON.stringify(old))).toEqual({ workingDays: ['monday'] });
+    expect(parseWorkDayChoices(JSON.stringify(old))).toEqual({
+      workingDays: ['monday'],
+      added: old.added,
+    });
   });
 
   it('drops what makes no sense', () => {
     expect(parseWorkDayChoices(null)).toEqual(NO_WORK_DAY_CHOICES);
     expect(parseWorkDayChoices('{')).toEqual(NO_WORK_DAY_CHOICES);
-    const odd = { workingDays: ['someday'] };
+    const odd = {
+      workingDays: ['someday'],
+      added: [{ start: '2026-12-17', end: '2026-12-16' }, { start: 'x', end: 'y' }, null],
+    };
     expect(parseWorkDayChoices(JSON.stringify(odd))).toEqual(NO_WORK_DAY_CHOICES);
   });
 });
