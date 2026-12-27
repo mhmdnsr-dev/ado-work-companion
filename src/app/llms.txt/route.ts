@@ -15,13 +15,13 @@ export function GET() {
 
 ${APP_INFO.shortName} is a Next.js Progressive Web App for daily Azure DevOps task work. Authentication uses a Personal Access Token stored in an encrypted HttpOnly cookie (never in the address bar). Organization and project preferences stay in browser localStorage. Work items and queries sync through the Azure DevOps REST API; comments and attachments are managed inside each work item.
 
-Public pages are for onboarding and product context. Authenticated app routes require a saved connection and are crawl-disallowed.
+Public pages are for onboarding and product context. App pages need a saved connection and ask not to be indexed.
 
 ## Docs
 - [Help & About](${site}/help): PAT setup, daily workflow, installation, and contact
 - [Settings](${site}/settings): Connect organization and PAT, then manage device preferences
 - [Sitemap](${site}/sitemap.xml): Indexable public URLs (sitemaps.org protocol)
-- [Robots](${site}/robots.txt): Crawl allow/disallow for public vs authenticated surfaces
+- [Robots](${site}/robots.txt): Everything but the API may be crawled; app pages say noindex themselves
 
 ## Product
 - [Home](${site}/): What the app does and how to start. Someone already connected goes to My Work
