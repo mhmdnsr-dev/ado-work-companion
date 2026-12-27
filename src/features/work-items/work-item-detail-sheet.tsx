@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { adoQueryKeys } from '@core/constants';
 import { getWorkItemParentId } from '@core/domain';
 import { useConnection } from '@/components/providers';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
@@ -17,6 +16,8 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { OfflineLine } from '@/features/offline';
+import { workItemQuery } from '@/features/work-items/item-queries';
 import { TaskScreen } from '@/features/work-items/task-screen';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
 import { useOpenItem } from '@/hooks';
@@ -24,14 +25,8 @@ import { useProjectOptions } from '@/features/work-items/use-project-options';
 
 function useWorkItem(id: number, project: string) {
   const { api, settings } = useConnection();
-  return useQuery({
-    queryKey: adoQueryKeys.workItems.detail(settings.organization, id),
-    enabled: Boolean(api && id),
-    queryFn: async ({ signal }) => {
-      if (!api) throw new Error('Connection is not ready.');
-      return api.getWorkItem({ id, project, expand: 'Relations', signal });
-    },
-  });
+  const { organization } = settings;
+  return useQuery(workItemQuery({ api, organization, project }, id));
 }
 
 /**
@@ -113,6 +108,7 @@ export function WorkItemDetailSheet({
             <SheetDescription className="sr-only">
               {itemQuery.isError ? 'Could not load this work item.' : 'Loading…'}
             </SheetDescription>
+            <OfflineLine />
             {itemQuery.isError ? (
               <ErrorState
                 title="Could not load this work item"

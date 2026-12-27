@@ -39,6 +39,7 @@ import { useCreateItem } from '@/features/work-items/create-item-provider';
 import { SelectionBar } from '@/features/work-items/selection-bar';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
 import { useLaunchAction, useOpenItem, useSelection } from '@/hooks';
+import { KeepOfflineOffer } from '@/features/offline';
 import { cn } from '@/lib/utils';
 
 export function MyWorkView() {
@@ -259,6 +260,7 @@ function MyWorkContent({
         onWeek={() => setSummary('week')}
         hours={hoursButton}
       />
+      <KeepOfflineOffer />
       {content}
 
       {action && actionItem ? (

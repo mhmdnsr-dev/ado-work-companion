@@ -7,19 +7,27 @@ import { useState, type ReactNode } from 'react';
 import { PwaInstallProvider } from '@/components/pwa/pwa-install-provider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { failWithoutConnection, watchConnection } from '@/lib/connectivity';
 
 import { ConnectionProvider } from './connection-provider';
 
 function makeQueryClient(): QueryClient {
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 30_000,
         retry: 1,
         refetchOnWindowFocus: false,
       },
+      // Waiting for a connection would send a change later without a word.
+      mutations: { networkMode: 'always' },
     },
   });
+  if (typeof window !== 'undefined') {
+    watchConnection();
+    failWithoutConnection(client);
+  }
+  return client;
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {

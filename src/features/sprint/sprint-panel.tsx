@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { FolderKanban, Users } from 'lucide-react';
 
@@ -47,7 +47,6 @@ function sprintDates({ attributes }: TeamSettingsIteration): string {
 export function SprintPanel() {
   const { hydrated } = useConnection();
   const queryClient = useQueryClient();
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const openItem = useOpenItem();
@@ -74,7 +73,7 @@ export function SprintPanel() {
     if (next === 'board') params.delete('view');
     else params.set('view', next);
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
   }
 
   if (!hydrated) {

@@ -1,6 +1,7 @@
 import type { HttpClient, HttpHeaders, HttpRequest, HttpResponse } from '@core/types';
 import { AdoClientError } from '@core/types';
 import { isAbortError } from '@core/utils';
+import { checkConnection, OFFLINE_MESSAGE } from '@/lib/connectivity';
 
 function headersToRecord(headers: Headers): HttpHeaders {
   const record: Record<string, string> = {};
@@ -8,6 +9,11 @@ function headersToRecord(headers: Headers): HttpHeaders {
     record[key] = value;
   });
   return record;
+}
+
+/** Trying again right away won't help, so the caller can stop. */
+function offlineError(cause: unknown) {
+  return new AdoClientError({ message: OFFLINE_MESSAGE, kind: 'network', cause });
 }
 
 /**
@@ -64,6 +70,7 @@ export function createFetchHttpClient(): HttpClient {
       } catch (error) {
         if (isAbortError(error)) {
           const timedOut = !request.signal?.aborted;
+          if (timedOut && !(await checkConnection())) throw offlineError(error);
           throw new AdoClientError({
             message: timedOut
               ? `Request timed out after ${timeoutMs}ms`
@@ -74,6 +81,7 @@ export function createFetchHttpClient(): HttpClient {
           });
         }
 
+        if (!(await checkConnection())) throw offlineError(error);
         throw new AdoClientError({
           message: error instanceof Error ? error.message : 'Network request failed',
           kind: 'network',

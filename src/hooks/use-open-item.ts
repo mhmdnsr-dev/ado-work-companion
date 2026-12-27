@@ -1,16 +1,16 @@
 'use client';
 
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 
 /** Where the task screen starts: its own comments, or its User Story's. */
 export type ItemFocus = 'comments' | 'story';
 
 /**
  * The work item in the URL (`?item=123`), so links and the back button work.
- * Other parameters stay as they are.
+ * Other parameters stay as they are. The page is the same one, so only the
+ * address changes: asking the server for it would fail without a connection.
  */
 export function useOpenItem() {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const itemParam = searchParams.get('item');
@@ -20,7 +20,7 @@ export function useOpenItem() {
     next.set('item', String(id));
     if (focus) next.set('focus', focus);
     else next.delete('focus');
-    router.push(`${pathname}?${next.toString()}`, { scroll: false });
+    window.history.pushState(null, '', `${pathname}?${next.toString()}`);
   }
 
   function close() {
@@ -28,7 +28,7 @@ export function useOpenItem() {
     next.delete('item');
     next.delete('focus');
     const query = next.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    window.history.replaceState(null, '', query ? `${pathname}?${query}` : pathname);
   }
 
   return {

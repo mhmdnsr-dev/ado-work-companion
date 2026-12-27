@@ -30,6 +30,8 @@ export async function fetchPatStatus(): Promise<AdoPatStatus> {
     method: 'GET',
     credentials: 'include',
     cache: 'no-store',
+    // The app waits for this before it shows anything.
+    signal: AbortSignal.timeout(5_000),
   });
   return parsePatStatus(response);
 }

@@ -3,50 +3,26 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { adoQueryKeys } from '@core/constants';
 import { identityDisplayName, mentionEntry } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { formatWhen } from '@/components/shared/format-when';
 import { PersonAvatar } from '@/components/shared/person-avatar';
 import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AddReaction, CommentReactions } from '@/features/work-items/comment-reactions';
+import { commentsQuery } from '@/features/work-items/item-queries';
 import { RichText } from '@/features/work-items/rich-text';
 import { useCurrentUser } from '@/hooks';
 import { cn } from '@/lib/utils';
 
 const RECENT = 4;
 
-export function formatWhen(iso?: string): string {
-  const date = new Date(iso ?? '');
-  if (Number.isNaN(date.getTime())) return '';
-  const now = new Date();
-  return new Intl.DateTimeFormat(
-    undefined,
-    date.toDateString() === now.toDateString()
-      ? { timeStyle: 'short' }
-      : {
-          day: 'numeric',
-          month: 'short',
-          year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric',
-          hour: 'numeric',
-          minute: '2-digit',
-        },
-  ).format(date);
-}
-
 /** An item's comments, oldest first, like a chat. Mine sit on the right. */
 export function useComments(id: number | null, project: string) {
   const { api, settings } = useConnection();
-  return useQuery({
-    queryKey: adoQueryKeys.workItems.comments(settings.organization, id ?? 0),
-    enabled: Boolean(api && id),
-    queryFn: async ({ signal }) => {
-      if (!api || !id) throw new Error('Connection is not ready.');
-      const result = await api.listWorkItemComments({ id, project, top: 50, signal });
-      return [...result.data].reverse();
-    },
-  });
+  const { organization } = settings;
+  return useQuery(commentsQuery({ api, organization, project }, id ?? 0));
 }
 
 /** Shown while the newest comment that names me has no answer from me. */
