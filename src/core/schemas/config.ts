@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from '../zod';
 
 import { ADO_API } from '../constants/api';
 import { DEFAULT_PAT_COOKIE_LIFETIME } from '../constants/pat-cookie';
@@ -13,11 +13,13 @@ export const patCookieLifetimeSchema = z.enum(['7d', '14d', '30d', '90d', 'forev
 export const adoConnectionSchema = z.object({
   organization: z
     .string()
-    .trim()
-    .min(1, 'Organization is required')
-    .regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$/, 'Invalid organization name'),
+    .check(
+      z.trim(),
+      z.minLength(1, 'Organization is required'),
+      z.regex(/^[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$/, 'Invalid organization name'),
+    ),
   project: z.string(),
-  apiVersion: z.string().trim().min(1, 'API version is required'),
+  apiVersion: z.string().check(z.trim(), z.minLength(1, 'API version is required')),
   pat: z.string(),
   /** How long to keep the encrypted PAT cookie on this device. */
   patCookieLifetime: patCookieLifetimeSchema,
@@ -36,10 +38,10 @@ export const themePreferenceSchema = z.enum(['light', 'dark', 'system']);
 
 export const adoPersistedSettingsSchema = z.object({
   organization: z.string(),
-  project: z.string().optional(),
-  apiVersion: z.string().min(1).default(ADO_API.DEFAULT_VERSION),
-  theme: themePreferenceSchema.default('system'),
-  patCookieLifetime: patCookieLifetimeSchema.default(DEFAULT_PAT_COOKIE_LIFETIME),
+  project: z.optional(z.string()),
+  apiVersion: z._default(z.string().check(z.minLength(1)), ADO_API.DEFAULT_VERSION),
+  theme: z._default(themePreferenceSchema, 'system'),
+  patCookieLifetime: z._default(patCookieLifetimeSchema, DEFAULT_PAT_COOKIE_LIFETIME),
 });
 
 export type AdoPersistedSettings = z.infer<typeof adoPersistedSettingsSchema>;
@@ -47,10 +49,10 @@ export type AdoPersistedSettings = z.infer<typeof adoPersistedSettingsSchema>;
 /** Response from /api/config — PAT never included. */
 export const adoPatStatusSchema = z.object({
   hasPat: z.boolean(),
-  configured: z.boolean().optional(),
-  reset: z.boolean().optional(),
-  kept: z.boolean().optional(),
-  message: z.string().optional(),
+  configured: z.optional(z.boolean()),
+  reset: z.optional(z.boolean()),
+  kept: z.optional(z.boolean()),
+  message: z.optional(z.string()),
 });
 
 export type AdoPatStatus = z.infer<typeof adoPatStatusSchema>;
