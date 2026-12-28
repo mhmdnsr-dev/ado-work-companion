@@ -116,11 +116,12 @@ export function BulkChangeSheet({
             </p>
           ) : null}
 
-          <div className="sticky bottom-0 -mx-5 -mb-5 flex gap-2 bg-card px-5 pt-2 pb-5">
+          <div className="sticky bottom-0 -mx-panel -mb-panel flex gap-2 bg-card px-panel pt-2 pb-5">
             <Button
               type="button"
               variant="outline"
-              className="h-12 px-4"
+              size="md"
+              className="px-4"
               disabled={saving}
               onClick={() => {
                 setFailures([]);
@@ -132,7 +133,8 @@ export function BulkChangeSheet({
             </Button>
             <Button
               type="button"
-              className="h-12 min-w-0 flex-1"
+              size="md"
+              className="min-w-0 flex-1"
               disabled={saving || plan.steps.length === 0}
               onClick={() => void submit()}
             >

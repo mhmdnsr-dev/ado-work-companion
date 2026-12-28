@@ -10,11 +10,12 @@ import {
   travelBack,
   type BackEntry,
 } from '@/lib/back-stack';
+import { from } from '@/lib/screens';
 
 const HOME = '/my-work';
 const isTab = (path: string) => TAB_ITEMS.some((item) => item.href === path);
 /** Tailwind's `md`: from there up it behaves like a website, one step per page. */
-const isPhone = () => window.matchMedia('(max-width: 767px)').matches;
+const isPhone = () => !window.matchMedia(from('md')).matches;
 
 /**
  * Goes to a page. On phones there is never more than one tab on top of My Work,

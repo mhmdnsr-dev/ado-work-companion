@@ -29,7 +29,7 @@ const MODES = [
   { mode: 'hierarchy', label: 'Tree', Icon: ListTree },
 ] as const;
 
-const menuItem = 'min-h-12 gap-3 text-item';
+const menuItem = 'min-h-control-md gap-3 text-item';
 
 /** The result count, list or tree, and refresh: in one menu on phones. */
 export function ResultsToolbar({
@@ -57,8 +57,8 @@ export function ResultsToolbar({
   select: ReactNode;
 }) {
   return (
-    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 px-1.5">
-      <div className="me-auto min-w-[min(100%,7.5rem)] flex-1">
+    <div className="flex min-h-control flex-wrap items-center justify-between gap-x-2 px-1.5">
+      <div className="me-auto min-w-[min(100%,--spacing(30))] flex-1">
         {recent ? (
           <h2 id="results-heading" tabIndex={-1} className="text-heading outline-none">
             Recent activity
@@ -78,7 +78,7 @@ export function ResultsToolbar({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 md:hidden"
+            className="md:hidden"
             aria-label="List options"
           >
             <Ellipsis className="size-5.5" />
@@ -120,7 +120,7 @@ export function ResultsToolbar({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 text-muted-foreground"
+            className="text-muted-foreground"
             aria-label={allCollapsed ? 'Expand all' : 'Collapse all'}
             onClick={onToggleAll}
           >
@@ -134,7 +134,7 @@ export function ResultsToolbar({
         <div
           role="group"
           aria-label="Display"
-          className="flex flex-wrap rounded-[1.75rem] bg-secondary p-0.5"
+          className="flex flex-wrap rounded-bar bg-secondary p-0.5"
         >
           {MODES.map(({ mode, label, Icon }) => (
             <button
@@ -144,7 +144,7 @@ export function ResultsToolbar({
               aria-pressed={displayMode === mode}
               onClick={() => onDisplayMode(mode)}
               className={cn(
-                'grid size-11 place-items-center rounded-full text-muted-foreground transition-colors focus-visible:rounded-full',
+                'grid size-control place-items-center rounded-full text-muted-foreground transition-colors focus-visible:rounded-full',
                 displayMode === mode && 'bg-card text-foreground',
               )}
             >
@@ -156,7 +156,7 @@ export function ResultsToolbar({
           type="button"
           variant="ghost"
           size="icon"
-          className="size-11 text-muted-foreground"
+          className="text-muted-foreground"
           aria-label="Refresh"
           disabled={refreshing}
           onClick={onRefresh}

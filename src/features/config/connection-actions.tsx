@@ -21,7 +21,7 @@ export function ConnectionActions({
         <Button
           type="button"
           variant="outline"
-          className="h-11"
+
           aria-label="Test connection"
           onClick={() => void onTestConnection()}
           disabled={testing || !canCallApi}
@@ -33,7 +33,7 @@ export function ConnectionActions({
           )}
           Test
         </Button>
-        <Button type="submit" form={formId} className="h-11" disabled={saving}>
+        <Button type="submit" form={formId} disabled={saving}>
           {saving ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
@@ -61,7 +61,7 @@ export function ResetButton({ connection }: { connection: ConnectionForm }) {
       <Button
         type="button"
         variant="ghost"
-        className="h-11 w-full gap-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+        className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
         disabled={resetting}
         onClick={() => {
           if (changes.length > 0) setConfirm(true);

@@ -53,7 +53,7 @@ export function SearchView() {
         title="Choose a project first"
         description="Search looks inside one project. Pick it in Settings."
         action={
-          <Button asChild className="touch-target h-11">
+          <Button asChild>
             <Link href="/settings">Open Settings</Link>
           </Button>
         }
@@ -142,7 +142,7 @@ function SearchContent({
     <div className="flex flex-col gap-3 md:gap-5">
       <header className="hidden items-center justify-between gap-4 md:flex">
         <h1 className="text-title">Search</h1>
-        <Button type="button" className="h-11 px-5" onClick={create}>
+        <Button type="button" className="px-5" onClick={create}>
           <Plus className="size-4" aria-hidden />
           New work item
         </Button>
@@ -231,7 +231,7 @@ function SearchContent({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+
                 onClick={clearFilters}
               >
                 Clear filters
@@ -240,7 +240,7 @@ function SearchContent({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+
                 onClick={() => patchFilters({ stateFilter: 'all' })}
               >
                 Include done items
@@ -272,7 +272,7 @@ function SearchContent({
               typeLookup={typeLookup}
             />
           ) : rows.length === 0 ? (
-            <p className="rounded-xl bg-card px-4 py-3.5 text-meta text-muted-foreground">
+            <p className="rounded-xl bg-card px-card py-3.5 text-meta text-muted-foreground">
               Your other recent items are all listed above.
             </p>
           ) : (
@@ -301,7 +301,7 @@ function SearchContent({
             <Button
               type="button"
               variant="outline"
-              className="h-11 w-full"
+              className="w-full"
               onClick={search.showMore}
             >
               Show more ({hidden})

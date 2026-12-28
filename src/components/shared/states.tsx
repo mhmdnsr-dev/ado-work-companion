@@ -59,7 +59,7 @@ export function ErrorState({
   const message = error instanceof Error ? error.message : 'Something went wrong.';
   const suggestions = error instanceof AdoClientError ? error.suggestions : [];
   return (
-    <div role="alert" className={cn('flex gap-3 rounded-xl bg-card p-4', className)}>
+    <div role="alert" className={cn('flex gap-3 rounded-xl bg-card p-card', className)}>
       <span className="grid size-10 shrink-0 place-items-center rounded-md bg-destructive/12 text-destructive">
         <TriangleAlert className="size-5" aria-hidden />
       </span>
@@ -77,7 +77,7 @@ export function ErrorState({
           <Button
             type="button"
             variant="secondary"
-            className="mt-2 h-11 w-fit gap-2"
+            className="mt-2 w-fit"
             disabled={retrying}
             onClick={onRetry}
           >

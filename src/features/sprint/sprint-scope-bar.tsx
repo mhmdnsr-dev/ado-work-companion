@@ -25,7 +25,7 @@ export function SprintScopeBar({
       <Button
         type="button"
         variant="outline"
-        className={cn('h-11 min-w-0 gap-2', team && 'max-md:w-11 max-md:px-0')}
+        className={cn('min-w-0', team && 'max-md:w-control max-md:px-0')}
         onClick={() => setOpen(true)}
         aria-label={`Change team and member. Now ${team || 'no team'}, ${memberLabel}`}
       >
@@ -44,7 +44,7 @@ export function SprintScopeBar({
         type="button"
         variant="ghost"
         size="icon"
-        className="size-11 shrink-0 text-muted-foreground max-md:hidden"
+        className="text-muted-foreground max-md:hidden"
         aria-label="Refresh"
         title="Refresh"
         disabled={refreshing || !team}

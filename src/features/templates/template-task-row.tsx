@@ -34,12 +34,12 @@ export function TemplateTaskRow({
         aria-checked={ticked || Boolean(id)}
         disabled={disabled || Boolean(id)}
         onClick={onToggle}
-        className="flex min-h-13 w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
+        className="flex min-h-control-lg w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
         <span
           aria-hidden
           className={cn(
-            'grid size-6 shrink-0 place-items-center rounded-[0.4rem] border-2',
+            'grid size-6 shrink-0 place-items-center rounded-check border-2',
             ticked || id
               ? 'border-primary bg-primary text-primary-foreground'
               : 'border-muted-foreground',

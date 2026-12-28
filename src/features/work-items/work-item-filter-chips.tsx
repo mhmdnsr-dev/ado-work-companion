@@ -23,7 +23,7 @@ export function WorkItemFilterChips({
   return (
     <ul
       aria-label="Active filters"
-      className="-mx-3.5 flex scrollbar-none gap-2 overflow-x-auto px-3.5 py-1 md:mx-0 md:flex-wrap md:px-0"
+      className="-mx-page flex scrollbar-none gap-2 overflow-x-auto px-page py-1 md:mx-0 md:flex-wrap md:px-0"
     >
       {chips.map((chip) => (
         <li key={chip.key} className="shrink-0">

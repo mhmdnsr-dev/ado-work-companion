@@ -24,7 +24,7 @@ export function StartFrame({ title }: { title?: string }) {
   return (
     <CreateItemContext value={NOT_YET}>
       <div className="flex min-h-dvh w-full overflow-x-clip bg-background">
-        <AppSidebar className="fixed inset-y-0 left-0 z-40 hidden md:flex" />
+        <AppSidebar className="fixed inset-y-0 left-0 z-bar hidden md:flex" />
         <div className="flex min-h-dvh min-w-0 flex-1 flex-col md:pt-14 md:pl-64">
           <header className="safe-top md:hidden">
             <div className="flex h-15 items-center gap-2 ps-4 pe-3.5">
@@ -35,12 +35,12 @@ export function StartFrame({ title }: { title?: string }) {
           <main
             id="main-content"
             tabIndex={-1}
-            className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-3.5 pt-1 pb-28 md:px-6 md:py-6"
+            className="mx-auto w-full max-w-7xl flex-1 space-y-4 px-page pt-1 pb-28 md:py-6"
           >
             <h1 className="hidden text-title md:block">{name}</h1>
             <div role="status" className="space-y-4">
-              <Skeleton className="h-52 w-full rounded-[1.375rem]" />
-              <Skeleton className="h-40 w-full rounded-[1.375rem]" />
+              <Skeleton className="h-52 w-full rounded-xl" />
+              <Skeleton className="h-40 w-full rounded-xl" />
               <span className="sr-only">Loading…</span>
             </div>
           </main>

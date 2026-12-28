@@ -108,7 +108,7 @@ export function QueryRow({
         isFolder ? `${expanded ? 'Collapse' : 'Expand'} ${item.name}` : undefined
       }
       className={cn(
-        'flex min-h-13 w-full items-center gap-2.5 pe-4 text-left text-body transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
+        'flex min-h-control-lg w-full items-center gap-2.5 pe-4 text-left text-body transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset',
         isFolder && 'font-semibold',
         selected && 'bg-accent font-semibold',
       )}

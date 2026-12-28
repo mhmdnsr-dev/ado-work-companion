@@ -51,7 +51,7 @@ export function EntryRow({
               <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full border-2 border-card bg-alert" />
             ) : null}
           </span>
-          <span className="min-w-[5rem] flex-1 truncate text-label">
+          <span className="min-w-20 flex-1 truncate text-label">
             {fresh ? <span className="sr-only">New. </span> : null}
             {person || label}
           </span>
@@ -76,7 +76,7 @@ export function EntryRow({
           type="button"
           onClick={onReply}
           aria-label={`Reply to ${person}`}
-          className="ms-4 -mt-1 mb-3.5 flex h-11 items-center gap-2 rounded-full bg-accent px-4 text-label text-action transition-colors hover:bg-accent/80 focus-visible:rounded-full"
+          className="ms-4 -mt-1 mb-3.5 flex h-control items-center gap-2 rounded-full bg-accent px-4 text-label text-action transition-colors hover:bg-accent/80 focus-visible:rounded-full"
         >
           <ReplyIcon className="size-4.5" />
           Reply

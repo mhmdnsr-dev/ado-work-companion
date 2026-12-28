@@ -66,9 +66,9 @@ function StateValues({
     return (
       <div role="status" className="space-y-2">
         <span className="sr-only">Loading the states…</span>
-        <Skeleton className="h-13 rounded-lg" />
-        <Skeleton className="h-13 rounded-lg" />
-        <Skeleton className="h-13 rounded-lg" />
+        <Skeleton className="h-control-lg rounded-lg" />
+        <Skeleton className="h-control-lg rounded-lg" />
+        <Skeleton className="h-control-lg rounded-lg" />
       </div>
     );
 
@@ -95,7 +95,7 @@ function StateValues({
               <button
                 type="button"
                 onClick={() => onPick({ value: name, label: name })}
-                className="flex min-h-13 w-full items-center gap-3 rounded-lg px-4 text-left text-item transition-colors hover:bg-muted"
+                className="flex min-h-control-lg w-full items-center gap-3 rounded-lg px-4 text-left text-item transition-colors hover:bg-muted"
               >
                 <StateDot category={category} className="size-3" />
                 <span className="min-w-0 break-words">{name}</span>

@@ -54,7 +54,7 @@ export function SprintItems({
 
   return (
     <section aria-labelledby="sprint-items-heading" className="space-y-2.5">
-      <div className="space-y-3 rounded-xl bg-card px-4 py-5">
+      <div className="space-y-3 rounded-xl bg-card px-card py-5">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 id="sprint-items-heading" className="text-heading">
             Tasks

@@ -25,6 +25,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { useMediaQuery } from '@/hooks';
 import { cn } from '@/lib/utils';
+import { from } from '@/lib/screens';
 
 export interface FilterOption {
   value: string;
@@ -77,7 +78,7 @@ export function WorkItemFiltersSheet({
   onReset: () => void;
   onSave: () => void;
 }) {
-  const desktop = useMediaQuery('(min-width: 768px)');
+  const desktop = useMediaQuery(from('md'));
   const side = desktop ? 'right' : 'bottom';
 
   return (
@@ -108,7 +109,7 @@ export function WorkItemFiltersSheet({
               type="button"
               variant="ghost"
               size="icon"
-              className="touch-target -me-2 -mt-1 shrink-0"
+              className="-me-2 -mt-1"
               aria-label="Close filters"
             >
               <X className="size-5" />
@@ -140,7 +141,7 @@ export function WorkItemFiltersSheet({
                 onChange({ stateFilter: value as WorkItemFiltersState['stateFilter'] })
               }
             >
-              <SelectTrigger id="work-items-state" className="touch-target h-11 w-full">
+              <SelectTrigger id="work-items-state" className="w-full">
                 <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
@@ -208,7 +209,7 @@ export function WorkItemFiltersSheet({
           </div>
 
           {filters.displayMode === 'hierarchy' ? (
-            <div className="flex min-h-11 shrink-0 items-center justify-between gap-3 rounded-lg border border-border px-4 py-3">
+            <div className="flex min-h-control shrink-0 items-center justify-between gap-3 rounded-lg border border-border px-4 py-3">
               <div className="space-y-0.5">
                 <Label htmlFor="work-items-include-children" className="font-normal">
                   Show all children
@@ -236,7 +237,7 @@ export function WorkItemFiltersSheet({
           <Button
             type="button"
             variant="ghost"
-            className="touch-target h-11 gap-2"
+
             onClick={onReset}
           >
             <RotateCcw className="size-4" />
@@ -245,14 +246,14 @@ export function WorkItemFiltersSheet({
           <Button
             type="button"
             variant="outline"
-            className="touch-target h-11 gap-2"
+
             onClick={onSave}
           >
             <Save className="size-4" />
             Save filters
           </Button>
           <SheetClose asChild>
-            <Button type="button" className="touch-target col-span-2 h-11">
+            <Button type="button" className="col-span-2">
               Show work items
             </Button>
           </SheetClose>

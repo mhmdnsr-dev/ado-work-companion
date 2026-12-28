@@ -26,7 +26,7 @@ export function NavLink({ item, onNavigate, className, count = 0 }: NavLinkProps
       onClick={onNavigate}
       aria-current={active ? 'page' : undefined}
       className={cn(
-        'touch-target flex w-full items-center gap-3 rounded-full px-4 text-label transition-colors focus-visible:rounded-full focus-visible:ring-white focus-visible:ring-offset-sidebar',
+        'touch-target flex w-full items-center gap-3 rounded-full px-4 text-label transition-colors focus-visible:rounded-full focus-visible:ring-on-fill focus-visible:ring-offset-sidebar',
         active
           ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'
           : 'text-sidebar-foreground [--icon-cut:var(--sidebar)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',

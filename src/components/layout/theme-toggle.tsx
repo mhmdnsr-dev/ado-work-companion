@@ -55,7 +55,7 @@ export function ThemeToggle() {
           type="button"
           variant="outline"
           size="icon"
-          className="touch-target size-11 shrink-0"
+
           aria-label="Change theme"
         >
           <TriggerIcon className="size-4" />

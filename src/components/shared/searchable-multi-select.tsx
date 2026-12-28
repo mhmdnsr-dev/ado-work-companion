@@ -108,7 +108,7 @@ export function SearchableMultiSelect({
             aria-haspopup="dialog"
             aria-label={`${label}: ${summary}`}
             disabled={disabled}
-            className="touch-target h-11 w-full justify-between border-input px-4 font-normal"
+            className="w-full justify-between border-input px-4 font-normal"
           >
             <span
               className={cn('truncate', selected.length === 0 && 'text-muted-foreground')}
@@ -147,7 +147,7 @@ export function SearchableMultiSelect({
                 className="h-9 gap-1 ps-3 pe-1"
                 title={option.label}
               >
-                <span className="max-w-[14rem] truncate" title={option.label}>
+                <span className="max-w-56 truncate" title={option.label}>
                   {option.label}
                 </span>
                 <button

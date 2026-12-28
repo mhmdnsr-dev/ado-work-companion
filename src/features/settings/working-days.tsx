@@ -52,7 +52,7 @@ export function WorkingDays({ teamDays }: { teamDays: ReturnType<typeof useTeamD
                 )
               }
               className={cn(
-                'flex h-11 items-center justify-center gap-1 rounded-full text-label transition-colors focus-visible:rounded-full',
+                'flex h-control items-center justify-center gap-1 rounded-full text-label transition-colors focus-visible:rounded-full',
                 on
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-secondary text-muted-foreground hover:text-foreground',
@@ -78,7 +78,7 @@ export function WorkingDays({ teamDays }: { teamDays: ReturnType<typeof useTeamD
         <Button
           type="button"
           variant="outline"
-          className="mt-3 h-11 w-full sm:w-auto"
+          className="mt-3 w-full sm:w-auto"
           onClick={() => change(null)}
         >
           Use my team’s days

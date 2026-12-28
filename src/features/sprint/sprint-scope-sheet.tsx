@@ -17,6 +17,7 @@ import {
 import type { SprintScope } from '@/features/sprint/use-sprint-scope';
 import { useMediaQuery } from '@/hooks';
 import { cn } from '@/lib/utils';
+import { from } from '@/lib/screens';
 
 export function SprintScopeSheet({
   scope,
@@ -31,7 +32,7 @@ export function SprintScopeSheet({
   onRefresh: () => void;
   onOpenChange: (open: boolean) => void;
 }) {
-  const desktop = useMediaQuery('(min-width: 768px)');
+  const desktop = useMediaQuery(from('md'));
   const { teams, teamsQuery, membersQuery, team, teamOptions, memberKey, memberOptions } =
     scope;
   return (
@@ -44,13 +45,13 @@ export function SprintScopeSheet({
           desktop ? 'w-full sm:max-w-md' : 'mobile-safe-bottom max-h-[88dvh]',
         )}
       >
-        <SheetHeader className="px-5 pt-5 pb-2">
+        <SheetHeader className="px-panel pt-5 pb-2">
           <SheetTitle className="text-heading">Sprint scope</SheetTitle>
           <SheetDescription>
             Pick the team whose current sprint to show, and whose work.
           </SheetDescription>
         </SheetHeader>
-        <div className="grid gap-4 px-5 py-3">
+        <div className="grid gap-4 px-panel py-3">
           <div className="space-y-2">
             <Label htmlFor="dashboard-team">Team</Label>
             <SearchableSelect
@@ -84,11 +85,12 @@ export function SprintScopeSheet({
             />
           </div>
         </div>
-        <SheetFooter className="flex-row gap-2 px-5 pt-3 pb-5">
+        <SheetFooter className="flex-row gap-2 px-panel pt-3 pb-5">
           <Button
             type="button"
             variant="outline"
-            className="h-13 flex-1 md:hidden"
+            size="lg"
+            className="flex-1 md:hidden"
             disabled={refreshing || !team}
             onClick={onRefresh}
           >
@@ -99,7 +101,7 @@ export function SprintScopeSheet({
             Refresh
           </Button>
           <SheetClose asChild>
-            <Button type="button" className="h-13 flex-1 text-item">
+            <Button type="button" size="lg" className="flex-1">
               Done
             </Button>
           </SheetClose>

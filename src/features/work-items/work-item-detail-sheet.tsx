@@ -128,19 +128,19 @@ export function WorkItemDetailSheet({
               />
             ) : (
               <>
-                <Skeleton className="h-11 rounded-full" />
+                <Skeleton className="h-control rounded-full" />
                 <Skeleton className="h-28 rounded-xl" />
                 <Skeleton className="h-44 rounded-xl" />
               </>
             )}
             <div className="flex gap-2">
               {canGoBack ? (
-                <Button type="button" variant="outline" className="h-11" onClick={back}>
+                <Button type="button" variant="outline" onClick={back}>
                   Back
                 </Button>
               ) : null}
               <SheetClose asChild>
-                <Button type="button" variant="outline" className="h-11">
+                <Button type="button" variant="outline">
                   Close
                 </Button>
               </SheetClose>

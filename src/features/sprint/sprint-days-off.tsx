@@ -140,7 +140,7 @@ function Day({
       disabled={!free}
       onClick={onToggle}
       style={{ gridColumnStart: column }}
-      className="group grid h-11 place-items-center rounded-full focus-visible:rounded-full"
+      className="group grid h-control place-items-center rounded-full focus-visible:rounded-full"
     >
       <span
         className={cn(

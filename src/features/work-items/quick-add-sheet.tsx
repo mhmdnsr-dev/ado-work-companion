@@ -158,7 +158,7 @@ export function QuickAddSheet({
               // Not disabled while saving: that would close the phone's keyboard.
               readOnly={saving}
               onChange={(event) => setTitle(event.target.value)}
-              className="h-12"
+              className="h-control-md"
             />
           </div>
           <div className="w-20 shrink-0 space-y-2">
@@ -174,7 +174,7 @@ export function QuickAddSheet({
               aria-invalid={Boolean(hoursError)}
               aria-describedby={hoursError ? 'quick-add-hours-error' : undefined}
               onChange={(event) => setHours(event.target.value)}
-              className="h-12 text-center font-semibold tabular-nums"
+              className="h-control-md text-center font-semibold tabular-nums"
             />
           </div>
         </div>
@@ -197,7 +197,8 @@ export function QuickAddSheet({
 
         <Button
           type="submit"
-          className="h-13 w-full text-item"
+          size="lg"
+          className="w-full"
           disabled={!title.trim() || !taskType || Boolean(hoursError) || saving}
         >
           {saving ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
@@ -210,7 +211,7 @@ export function QuickAddSheet({
           <Button
             type="button"
             variant="ghost"
-            className="touch-target -me-3 h-11 shrink-0 font-semibold text-action"
+            className="-me-3 font-semibold text-action"
             disabled={saving}
             onClick={() => setFullForm(true)}
           >
@@ -222,7 +223,8 @@ export function QuickAddSheet({
       <Button
         type="button"
         variant="outline"
-        className="mt-3 h-12 w-full"
+        size="md"
+        className="mt-3 w-full"
         disabled={saving}
         onClick={() => setFromTemplate(true)}
       >

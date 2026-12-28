@@ -190,7 +190,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
         <div
           role="region"
           aria-label="Install app"
-          className="fixed inset-x-0 bottom-[calc(--spacing(16)+env(safe-area-inset-bottom))] z-50 border-t border-border bg-background p-3 shadow-lg md:inset-x-auto md:right-4 md:bottom-4 md:w-full md:max-w-sm md:rounded-xl md:border"
+          className="fixed inset-x-0 bottom-[calc(--spacing(16)+env(safe-area-inset-bottom))] z-overlay border-t border-border bg-background p-3 shadow-floating md:inset-x-auto md:right-4 md:bottom-4 md:w-full md:max-w-sm md:rounded-xl md:border"
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1 space-y-1">
@@ -204,7 +204,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
               type="button"
               variant="ghost"
               size="icon"
-              className="size-9 shrink-0"
+
               aria-label="Dismiss install prompt"
               onClick={dismissBanner}
             >
@@ -212,11 +212,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
             </Button>
           </div>
           <div className="mt-3 flex gap-2">
-            <Button
-              type="button"
-              className="touch-target h-11 flex-1 gap-2"
-              onClick={handleBannerInstall}
-            >
+            <Button type="button" className="flex-1" onClick={handleBannerInstall}>
               {capability === 'native-prompt' ? (
                 <Download className="size-4" aria-hidden />
               ) : (
@@ -227,7 +223,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
             <Button
               type="button"
               variant="outline"
-              className="touch-target h-11"
+
               onClick={dismissBanner}
             >
               Not now
@@ -257,7 +253,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
               <Button
                 type="button"
                 variant="outline"
-                className="touch-target h-11 w-full gap-2"
+                className="w-full"
                 onClick={() => void copyCurrentUrl()}
               >
                 {copyState === 'copied' ? (

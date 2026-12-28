@@ -90,7 +90,7 @@ export function WorkItemRow({
         <span aria-hidden className="grid size-10 shrink-0 place-items-center">
           <span
             className={cn(
-              'grid size-6 place-items-center rounded-[0.4rem] border-2',
+              'grid size-6 place-items-center rounded-check border-2',
               selected
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-muted-foreground',
@@ -120,7 +120,7 @@ export function WorkItemRow({
             data-tone={story.color}
             className="mt-1.5 flex items-center gap-1.5 text-meta text-muted-foreground"
           >
-            <span className="grid size-5 shrink-0 place-items-center rounded-[0.35rem] bg-tone-deep text-white">
+            <span className="grid size-5 shrink-0 place-items-center rounded-check bg-tone-deep text-on-fill">
               <StoryIcon className="size-3" />
             </span>
             <span dir="auto" className="min-w-0 truncate">

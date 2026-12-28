@@ -54,7 +54,7 @@ export function Nudge({
       <button
         type="button"
         onClick={run}
-        className="min-h-11 min-w-0 flex-1 py-2 ps-3.5 text-left focus-visible:rounded-lg focus-visible:ring-current focus-visible:ring-offset-0 focus-visible:ring-inset"
+        className="min-h-control min-w-0 flex-1 py-2 ps-3.5 text-left focus-visible:rounded-lg focus-visible:ring-current focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
         {text} <span className="font-semibold underline underline-offset-3">{ask}</span>
       </button>
@@ -63,7 +63,7 @@ export function Nudge({
         onClick={() => dismiss(item)}
         aria-label={`Dismiss: ${text}`}
         title="Dismiss"
-        className="grid w-11 shrink-0 place-items-center focus-visible:rounded-lg focus-visible:ring-current focus-visible:ring-offset-0 focus-visible:ring-inset"
+        className="grid w-control shrink-0 place-items-center focus-visible:rounded-lg focus-visible:ring-current focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
         <X className="size-4" aria-hidden />
       </button>

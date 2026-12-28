@@ -49,14 +49,14 @@ export function QueryLibrary({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search saved queries"
-            className="h-12.5 ps-11.5 text-body"
+            className="h-control-md ps-11.5 text-body"
           />
         </div>
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="size-12.5 shrink-0 text-muted-foreground"
+          className="size-control-md text-muted-foreground"
           aria-label="Refresh queries"
           title="Refresh queries"
           disabled={listQuery.isFetching}
@@ -90,7 +90,7 @@ export function QueryLibrary({
             <Button
               type="button"
               variant="outline"
-              className="touch-target h-11"
+
               onClick={() => setSearch('')}
             >
               Clear search

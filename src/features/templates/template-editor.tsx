@@ -157,7 +157,7 @@ export function TemplateEditor({
           maxLength={80}
           placeholder="New screen"
           onChange={(event) => edit({ name: event.target.value })}
-          className="h-12"
+          className="h-control-md"
         />
       </div>
       <div className="space-y-2">
@@ -172,7 +172,7 @@ export function TemplateEditor({
           onChange={(event) => edit({ text: event.target.value })}
           className="min-h-36"
         />
-        <div className="flex min-h-11 items-center justify-between gap-2">
+        <div className="flex min-h-control items-center justify-between gap-2">
           <p
             id="template-count"
             role="status"
@@ -190,7 +190,7 @@ export function TemplateEditor({
             <Button
               type="button"
               variant="ghost"
-              className="-me-3 h-11 text-action"
+              className="-me-3 text-action"
               onClick={() =>
                 void navigator.clipboard.writeText(formatTaskLines(tasks)).then(
                   () => toast.success('Copied. Anyone can paste it into a template.'),
@@ -222,19 +222,20 @@ export function TemplateEditor({
         <Button
           type="button"
           variant="ghost"
-          className="-ms-3 h-11 text-destructive"
+          className="-ms-3 text-destructive"
           onClick={() => remove(template)}
         >
           Delete template
         </Button>
       ) : null}
-      <div className="sticky bottom-0 -mx-5 -mb-5 flex gap-2 bg-card px-5 pt-2 pb-5">
-        <Button type="button" variant="outline" className="h-12 px-5" onClick={onBack}>
+      <div className="sticky bottom-0 -mx-panel -mb-panel flex gap-2 bg-card px-panel pt-2 pb-5">
+        <Button type="button" variant="outline" size="md" onClick={onBack}>
           Back
         </Button>
         <Button
           type="submit"
-          className="h-12 flex-1"
+          size="md"
+          className="flex-1"
           disabled={!name.trim() || tasks.length === 0 || tooMany || copying}
         >
           {copying ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}

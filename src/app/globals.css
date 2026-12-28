@@ -9,6 +9,14 @@
 @custom-variant returning (html[data-returning] &);
 
 @layer base {
+  :root {
+    --page-edge: --spacing(3.5);
+
+    @variant md {
+      --page-edge: --spacing(6);
+    }
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

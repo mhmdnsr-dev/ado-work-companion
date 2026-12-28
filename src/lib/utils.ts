@@ -17,7 +17,21 @@ const TYPE_STYLES = [
   'micro',
 ];
 
-const twMerge = extendTailwindMerge({ extend: { theme: { text: TYPE_STYLES } } });
+/** Our other names in theme.css. `design-standard.test.ts` keeps these the same. */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: TYPE_STYLES,
+      radius: ['check', 'sheet', 'bar', 'bar-item'],
+      shadow: ['raised', 'floating', 'sheet', 'marker'],
+      spacing: ['page', 'card', 'panel', 'control', 'control-md', 'control-lg'],
+    },
+    classGroups: {
+      duration: [{ duration: ['quick', 'moderate', 'slow'] }],
+      z: [{ z: ['raised', 'sticky', 'header', 'bar', 'overlay'] }],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));

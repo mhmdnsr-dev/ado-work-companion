@@ -51,7 +51,7 @@ export function SetupPlaceholder() {
         <div role="status" className="space-y-5">
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-32 w-full" />
-          <Skeleton className="h-13 w-full rounded-full" />
+          <Skeleton className="h-control-lg w-full rounded-full" />
           <span className="sr-only">Loading…</span>
         </div>
       </ConnectStep>
@@ -78,7 +78,7 @@ export function SetupStep({
         <h1 className="text-title text-balance">{title}</h1>
         <p className="text-balance text-muted-foreground">{description}</p>
       </header>
-      <div className="space-y-5 rounded-xl bg-card p-5">{children}</div>
+      <div className="space-y-5 rounded-xl bg-card p-panel">{children}</div>
     </div>
   );
 }

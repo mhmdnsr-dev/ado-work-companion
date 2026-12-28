@@ -78,8 +78,8 @@ export function TaskHeader({
   }
 
   return (
-    <header className="safe-top sticky top-0 z-10 bg-tone-soft [--icon-cut:var(--tone-soft)]">
-      <div className="flex min-h-13 items-center gap-0.5 px-1.5">
+    <header className="safe-top sticky top-0 z-raised bg-tone-soft [--icon-cut:var(--tone-soft)]">
+      <div className="flex min-h-control-lg items-center gap-0.5 px-1.5">
         {onBack ? (
           <HeaderButton label="Back to the previous item" onClick={onBack}>
             <ArrowLeft className="size-5.5" aria-hidden />
@@ -94,9 +94,9 @@ export function TaskHeader({
             type="button"
             onClick={() => onOpenItem(story.id!)}
             aria-label={`Open ${storyType}: ${storyTitle}`}
-            className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 text-left text-label"
+            className="flex min-h-control min-w-0 flex-1 items-center gap-2.5 text-left text-label"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-white">
+            <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-on-fill">
               <StoryIcon className="size-4" />
             </span>
             <span dir="auto" className="min-w-0 flex-1 truncate">
@@ -119,17 +119,17 @@ export function TaskHeader({
             </HeaderButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-56">
-            <DropdownMenuItem className="min-h-11" onSelect={togglePin}>
+            <DropdownMenuItem className="min-h-control" onSelect={togglePin}>
               {isPinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
               {isPinned ? 'Unpin from Search' : 'Pin to Search'}
             </DropdownMenuItem>
-            <DropdownMenuItem asChild className="min-h-11">
+            <DropdownMenuItem asChild className="min-h-control">
               <a href={adoUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink aria-hidden /> Open in Azure DevOps
               </a>
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="min-h-11"
+              className="min-h-control"
               onSelect={() =>
                 void navigator.clipboard.writeText(adoUrl).then(
                   () => toast.success('Link copied'),
@@ -140,14 +140,14 @@ export function TaskHeader({
               <Copy aria-hidden /> Copy link
             </DropdownMenuItem>
             {onBack ? (
-              <DropdownMenuItem className="min-h-11" onSelect={onClose}>
+              <DropdownMenuItem className="min-h-control" onSelect={onClose}>
                 <X aria-hidden /> Close all items
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuSeparator />
             <DropdownMenuItem
               variant="destructive"
-              className="min-h-11"
+              className="min-h-control"
               onSelect={onDelete}
             >
               <Trash2 aria-hidden /> Delete
@@ -193,7 +193,7 @@ export function TaskSummary({
           type="button"
           onClick={onChangeState}
           aria-label={`State: ${state}. Change`}
-          className="flex h-11 min-w-0 items-center gap-2 rounded-full bg-card ps-4 pe-3 text-label focus-visible:rounded-full"
+          className="flex h-control min-w-0 items-center gap-2 rounded-full bg-card ps-4 pe-3 text-label focus-visible:rounded-full"
         >
           <StateDot category={workItemStateCategory(item, stateLookup)} />
           <span className="truncate">{state}</span>
@@ -219,7 +219,7 @@ export function TaskSummary({
         <div aria-hidden className="h-2 overflow-hidden rounded-full bg-card">
           <div
             data-slot="hours-fill"
-            className="h-full rounded-full bg-tone-deep transition-[width] duration-500 ease-(--ease-emphasized) dark:bg-foreground/60"
+            className="h-full rounded-full bg-tone-deep transition-[width] duration-slow ease-emphasized dark:bg-foreground/60"
             style={{ width: `${share}%` }}
           />
         </div>
@@ -237,7 +237,7 @@ function HeaderButton({
     <button
       type="button"
       aria-label={label}
-      className="grid size-11 shrink-0 place-items-center rounded-full focus-visible:rounded-full"
+      className="grid size-control shrink-0 place-items-center rounded-full focus-visible:rounded-full"
       {...props}
     >
       {children}

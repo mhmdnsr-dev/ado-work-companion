@@ -78,7 +78,7 @@ export function InboxView() {
         <div
           role="group"
           aria-label="Show"
-          className="flex flex-wrap rounded-[1.75rem] bg-secondary p-0.5"
+          className="flex flex-wrap rounded-bar bg-secondary p-0.5"
         >
           {TABS.map((tab) => (
             <button
@@ -87,7 +87,7 @@ export function InboxView() {
               aria-pressed={kind === tab.kind}
               onClick={() => setKind(tab.kind)}
               className={cn(
-                'h-11 rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
+                'h-control rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
                 kind === tab.kind && 'bg-story text-story-foreground',
               )}
             >
@@ -99,7 +99,7 @@ export function InboxView() {
           <Button
             type="button"
             variant="ghost"
-            className="h-11 px-3 text-action"
+            className="px-3 text-action"
             onClick={() => markRead(fresh)}
           >
             Mark all read
@@ -166,7 +166,7 @@ export function InboxView() {
         <Button
           type="button"
           variant="ghost"
-          className="h-11 self-center text-muted-foreground"
+          className="self-center text-muted-foreground"
           disabled={inbox.isFetching}
           onClick={() => void inbox.refetch()}
         >
