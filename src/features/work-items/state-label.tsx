@@ -22,7 +22,7 @@ export function StateLabel({
 }) {
   return (
     <span className={cn('inline-flex max-w-full items-center gap-1.5', className)}>
-      <StateDot category={category} />
+      <StateDot category={category} state={state} />
       <span className="truncate">{state}</span>
     </span>
   );

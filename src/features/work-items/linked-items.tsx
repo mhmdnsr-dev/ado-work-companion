@@ -10,12 +10,16 @@ import {
   fieldString,
   isWorkItemLinkRelation,
   parseWorkItemIdFromRelationUrl,
+  workItemStateCategory,
+  type WorkItemStateLookup,
+  type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { Skeleton } from '@/components/ui/skeleton';
 import { fetchWorkItemsByIds } from '@/features/work-items/fetch-work-items';
-import { workItemTypeVisual } from '@/features/work-items/work-item-visuals';
+import { StateLabel } from '@/features/work-items/state-label';
+import { TypeChip } from '@/features/work-items/type-chip';
 
 const LABELS: Record<string, string> = {
   [HIERARCHY_PARENT_REL]: 'Parent',
@@ -56,11 +60,15 @@ export function LinkedItems({
   links,
   pages = [],
   project,
+  typeLookup,
+  stateLookup,
   onOpen,
 }: {
   links: LinkedItem[];
   pages?: string[];
   project: string;
+  typeLookup?: WorkItemTypeLookup;
+  stateLookup?: WorkItemStateLookup;
   onOpen: (id: number) => void;
 }) {
   const { api, settings } = useConnection();
@@ -87,7 +95,6 @@ export function LinkedItems({
         const item = byId.get(id);
         const title = item ? fieldString(item, 'System.Title') : `#${id}`;
         const type = item ? fieldString(item, 'System.WorkItemType') : '';
-        const Icon = workItemTypeVisual(type).icon;
         return (
           <li key={`${label}-${id}`}>
             <button
@@ -97,19 +104,23 @@ export function LinkedItems({
               onClick={() => onOpen(id)}
               className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left focus-visible:rounded-lg enabled:hover:bg-muted/60"
             >
-              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-action [--icon-cut:var(--accent)]">
-                <Icon className="size-5" aria-hidden />
-              </span>
+              <TypeChip type={type} typeLookup={typeLookup} />
               <span className="min-w-0 flex-1">
                 <span dir="auto" className="line-clamp-2 text-item break-words">
                   {title}
                 </span>
-                <span className="mt-0.5 block text-meta text-muted-foreground">
-                  {item
-                    ? [label, type, fieldString(item, 'System.State')]
-                        .filter(Boolean)
-                        .join(' · ')
-                    : `${label} · ${query.data ? 'can’t be opened with your access' : 'could not be loaded'}`}
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-meta text-muted-foreground">
+                  {item ? (
+                    <>
+                      {[label, type].filter(Boolean).join(' · ')}
+                      <StateLabel
+                        state={fieldString(item, 'System.State')}
+                        category={workItemStateCategory(item, stateLookup)}
+                      />
+                    </>
+                  ) : (
+                    `${label} · ${query.data ? 'can’t be opened with your access' : 'could not be loaded'}`
+                  )}
                 </span>
               </span>
             </button>

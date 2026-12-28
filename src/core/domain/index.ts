@@ -311,3 +311,5 @@ export {
   timerHours,
   type TaskTimer,
 } from './task-timer';
+
+export { stateKind, type StateKind } from './state-kind';

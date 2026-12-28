@@ -9,6 +9,7 @@ import {
   takesTasks,
   workItemLongTexts,
   type WorkItemStateLookup,
+  type WorkItemTypeLookup,
 } from '@core/domain';
 import type { IdentityRef, WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
@@ -52,6 +53,7 @@ export function TaskScreen({
   people,
   iterations,
   stateLookup,
+  typeLookup,
   initialTarget,
   focusComments,
   onOpenItem,
@@ -67,6 +69,7 @@ export function TaskScreen({
   people: IdentityRef[];
   iterations: SearchableSelectOption[];
   stateLookup?: WorkItemStateLookup;
+  typeLookup?: WorkItemTypeLookup;
   initialTarget: CommentTarget;
   focusComments: boolean;
   onOpenItem: (id: number) => void;
@@ -121,6 +124,7 @@ export function TaskScreen({
         <TaskHeader
           item={item}
           color={tone}
+          typeLookup={typeLookup}
           adoUrl={adoUrl}
           onBack={onBack}
           onClose={onClose}
@@ -177,7 +181,13 @@ export function TaskScreen({
                 </h3>
                 <AddTask story={item} project={project} label className="-me-3" />
               </div>
-              <LinkedItems links={links.children} project={project} onOpen={onOpenItem} />
+              <LinkedItems
+                links={links.children}
+                project={project}
+                typeLookup={typeLookup}
+                stateLookup={stateLookup}
+                onOpen={onOpenItem}
+              />
             </section>
           ) : null}
 
@@ -225,6 +235,8 @@ export function TaskScreen({
                   links={links.others}
                   pages={links.pages}
                   project={project}
+                  typeLookup={typeLookup}
+                  stateLookup={stateLookup}
                   onOpen={onOpenItem}
                 />
               </Disclosure>

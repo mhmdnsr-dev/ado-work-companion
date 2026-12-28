@@ -97,7 +97,7 @@ function StateValues({
                 onClick={() => onPick({ value: name, label: name })}
                 className="flex min-h-control-lg w-full items-center gap-3 rounded-lg px-4 text-left text-item transition-colors hover:bg-muted"
               >
-                <StateDot category={category} className="size-5" />
+                <StateDot category={category} state={name} className="size-5" />
                 <span className="min-w-0 break-words">{name}</span>
               </button>
             </li>

@@ -231,7 +231,12 @@ function WorkItemTreeRow({
   // Context parents roll up too: with "all children" off, that is your share
   // of the story (only your tasks are loaded under it).
   const summary = isParent ? summarizeHierarchyNode(row.node, stateLookup) : null;
-  const stateDot = <StateDot category={workItemStateCategory(item, stateLookup)} />;
+  const stateDot = (
+    <StateDot
+      category={workItemStateCategory(item, stateLookup)}
+      state={fieldString(item, 'System.State')}
+    />
+  );
   const progress = summary && summary.total > 0 ? summary.completed / summary.total : 0;
   const childCount = row.node.children.length;
   const remaining = summary ? summary.remainingHours : ownRemaining;

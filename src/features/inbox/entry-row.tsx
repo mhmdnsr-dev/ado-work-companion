@@ -3,6 +3,7 @@ import {
   fieldString,
   identityDisplayName,
   type InboxEntry,
+  type WorkItemTypeLookup,
 } from '@core/domain';
 import { ReplyIcon } from '@/components/icons';
 import { formatWhen } from '@/components/shared/format-when';
@@ -17,6 +18,7 @@ export function EntryRow({
   kind,
   fresh,
   story,
+  typeLookup,
   onOpen,
   onOpenStory,
   onReply,
@@ -26,6 +28,7 @@ export function EntryRow({
   fresh: boolean;
   /** Null without one. `loading` keeps its place. */
   story: { title: string; color?: number } | 'loading' | null;
+  typeLookup?: WorkItemTypeLookup;
   onOpen: () => void;
   onOpenStory: () => void;
   /** Missing when there's no comment to answer. */
@@ -72,7 +75,7 @@ export function EntryRow({
             {text}
           </span>
           <span className="flex gap-1.5 text-meta text-muted-foreground">
-            <TypeGlyph type={type} />
+            <TypeGlyph type={type} typeLookup={typeLookup} />
             <span className="sr-only">{type}: </span>
             <span dir="auto" className="line-clamp-2 min-w-0 break-words">
               {title}

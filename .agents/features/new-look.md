@@ -24,6 +24,7 @@ A completely new look with the same brand, phone first and around `@me`. **No fe
 - **Board slots fill to their full height with the Done colour**, instead of a thin line at the bottom. Resolved stays amber, chosen by the owner.
 - **Progress has no task list**, only the counts and a button to the Board, which shows the same tasks. Opening a task from Progress takes one more tap.
 - **Several members in Sprint scope**, as a list to tick. Showing one other person now takes two taps (tick them, untick me). Nobody ticked is everyone.
+- **Each of a team's own states has its own sign** (`stateKind`), found by words in its name. A real User Story had eleven states and ten of them looked the same. Resolved changed from a pause sign to a ringed tick, so that On Hold could have the pause sign.
 - **The Task icon is a hammer**, chosen from four. The first one looked like a tick box, and the clipboard wasn't liked.
 - **Inbox**: messages first, "Waiting for your reply" on top, not grouped by story.
 
@@ -47,6 +48,7 @@ None.
 - 2026-12-28: step 8, ideas for later: the app compared with a developer's day on the Azure DevOps site, and six missing jobs stored in `next-features-can-we-add/`.
 - 2026-12-28: step 9, one card: `TaskCard`, `HoursRing` and `Ring` replace `CurrentTask`, `BusyTask` and `TaskRow`; the hammer.
 - 2026-12-28: step 10, Sprint: `MemberPicker`, `sprint-people.ts`, `SprintTasks` (replaces `SprintItems`), `TickBox`, filled slots in `MapRow`.
+- 2026-12-28: step 11, from the owner's check on real data: signs for custom states, and the team's own type icons on the task screen, Child items, Inbox and Today, which had never used them.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -124,3 +126,9 @@ Step 10, 2026-12-28:
 - Types, lint, format and 401 unit tests pass. Playwright, Chromium: all 259 pass, 3 of them new. Firefox and WebKit run on GitHub.
 - axe on Board and Progress, for me and for three people, and on Sprint scope, at 360, 412, 768 and 1280px, light and dark, and at 360px with 200% text: nothing found. Targets at least 44px, no sideways scroll.
 - Not run: Lighthouse, because it needs mocked data. Not tried on a real phone, with real Azure DevOps data, or with a team too large for one screen.
+
+Step 11, 2026-12-28:
+
+- Types, lint, format and 416 unit tests pass, 15 of them new. Playwright, Chromium: all 263 in the run pass, with 2 new tests in `type-and-state-icons.spec.ts`. Firefox and WebKit run on GitHub.
+- Looked at a story with Child items and at Move to with twelve states, at 360px, light and dark.
+- Not tried with real Azure DevOps data since the change, or on a real phone. Lighthouse not run.
