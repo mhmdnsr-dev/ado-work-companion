@@ -1,6 +1,6 @@
 /* Our own classes, next to the ones Tailwind makes. */
 @layer utilities {
-  /* Buttons in the app bar stop growing with it. */
+  /* Buttons in the app bar stop growing with it, and the hours in their ring. */
   .app-bar-text {
     font-size: min(var(--text-label), 4.2vw);
   }

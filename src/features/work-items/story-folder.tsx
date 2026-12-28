@@ -7,6 +7,7 @@ import type { WorkItem } from '@core/types';
 import { CommentIcon } from '@/components/icons';
 import { StoryMark } from '@/components/shared/story-mark';
 import { AddTask } from '@/features/work-items/add-task';
+import { cn } from '@/lib/utils';
 
 /** A User Story as a folder in its own colour, with what belongs to it inside. */
 export function StoryFolder({
@@ -17,6 +18,7 @@ export function StoryFolder({
   add = true,
   name = '',
   extra,
+  separate = false,
   onOpenStory,
   opens = 'comments',
   children,
@@ -33,6 +35,8 @@ export function StoryFolder({
   name?: string;
   /** Beside the name, where there's room. */
   extra?: ReactNode;
+  /** What's inside has cards of its own, so the folder adds none. */
+  separate?: boolean;
   onOpenStory: () => void;
   /** What a tap on the name shows: the story's comments, or all of it. */
   opens?: 'comments' | 'story';
@@ -42,7 +46,7 @@ export function StoryFolder({
     return (
       <section
         aria-label={name || 'No User Story'}
-        className="tone-none overflow-hidden rounded-folder bg-card"
+        className={cn('tone-none', !separate && 'overflow-hidden rounded-folder bg-card')}
       >
         {name ? (
           <div className="flex min-h-control-md flex-wrap items-center gap-x-4 px-4">
@@ -93,7 +97,11 @@ export function StoryFolder({
         {extra}
         {add ? <AddTask story={story} project={project} label={extra != null} /> : null}
       </div>
-      <div className="overflow-hidden rounded-lg bg-card [--icon-cut:var(--card)]">
+      <div
+        className={cn(
+          !separate && 'overflow-hidden rounded-lg bg-card [--icon-cut:var(--card)]',
+        )}
+      >
         {children}
       </div>
     </section>

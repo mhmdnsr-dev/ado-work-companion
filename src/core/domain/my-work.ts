@@ -23,8 +23,8 @@ export interface MyWorkFolder extends MyWorkGroup {
 
 export interface MyWork {
   /**
-   * The one task shown large: the one with a running timer, else the first in
-   * `focus` that is in progress. It leads its folder, and its folder leads.
+   * The task I'm on: the one with a running timer, else the first in `focus`
+   * that is in progress. It leads its folder, and its folder leads.
    */
   current: WorkItem | null;
   /** `focus` and `next` together, by story. Stories I'm working on come first. */

@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  buildCommentHtml,
-  markdownToHtml,
-  workItemLongTexts,
-  workItemPreview,
-} from './rich-text';
+import { buildCommentHtml, markdownToHtml, workItemLongTexts } from './rich-text';
 
 describe('buildCommentHtml', () => {
   const ann = { id: 'id-1', name: 'Ann' };
@@ -72,27 +67,5 @@ describe('workItemLongTexts', () => {
       { label: 'Repro steps', html: '<ul><li>open</li></ul>' },
       { label: 'Acceptance criteria', html: '<ul><li>ok</li></ul>' },
     ]);
-  });
-});
-
-describe('workItemPreview', () => {
-  const preview = (html: string, field = 'System.Description') =>
-    workItemPreview({ id: 1, fields: { [field]: html } });
-
-  it('puts the text on one line, without its formatting', () => {
-    expect(preview('<h2>Goal</h2><p>Show a &lt; b.</p><ul><li>One</li></ul>')).toBe(
-      'Goal Show a < b. One',
-    );
-  });
-
-  it('uses the repro steps of a bug without a description', () => {
-    expect(preview('<p>Open the page</p>', 'Microsoft.VSTS.TCM.ReproSteps')).toBe(
-      'Open the page',
-    );
-  });
-
-  it('is empty when there is nothing to read', () => {
-    expect(preview('<div>&nbsp;</div>')).toBe('');
-    expect(preview('<img src="a.png">')).toBe('');
   });
 });

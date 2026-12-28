@@ -35,13 +35,11 @@ export const WorkIcon = icon(
   <path d="M7.8 12.3l3 3 5.6-6" />,
 );
 
-/** A clipboard, so a task never looks like a tick box. */
+/** A hammer: work to do. Never a box, which looks like something to tick. */
 export const TaskIcon = icon(
-  <>
-    <rect x="5" y="4" width="14" height="17" rx="3" />
-    <rect x="8.5" y="2.3" width="7" height="4" rx="1.6" />
-  </>,
-  <path d="M8.8 11.5h6.4M8.8 15.5h4" />,
+  <rect x="7.6" y="4.8" width="14" height="7" rx="2" transform="rotate(45 14.6 8.3)" />,
+  null,
+  <path d="M5 19.2l6.8-6.8" strokeWidth={3.8} />,
 );
 
 export const InboxIcon = icon(

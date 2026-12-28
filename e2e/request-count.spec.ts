@@ -113,7 +113,11 @@ test('My Work: hours, undo and a state', async ({ page }) => {
   await choose('Move to');
   expectAtMost(3, await requests(page, () => moveTo(page, 'Active'), /#102 moved to/));
   // From the answer, before the list is loaded again.
-  await expect(page.getByRole('article', { name: 'Fix login' })).toBeVisible();
+  await expect(
+    page
+      .getByRole('article', { name: 'Fix login' })
+      .getByRole('button', { name: 'State: Active. Change' }),
+  ).toBeVisible();
 });
 
 test('Today: hours on two tasks', async ({ page }) => {

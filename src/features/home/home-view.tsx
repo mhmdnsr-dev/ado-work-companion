@@ -97,7 +97,7 @@ export function HomeView() {
             <Screenshot
               name="my-work"
               first
-              alt="My Work: a coloured folder for each User Story, with the current task and its hours first"
+              alt="My Work: a coloured folder for each User Story, each task with its state and hours left"
               className="h-96 md:mt-16 md:h-auto md:max-h-136 md:self-end"
             />
           </div>
