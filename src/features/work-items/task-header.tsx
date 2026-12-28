@@ -2,7 +2,6 @@
 
 import {
   ArrowLeft,
-  ChevronDown,
   Copy,
   Ellipsis,
   ExternalLink,
@@ -13,17 +12,8 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import {
-  fieldNumber,
-  remainingHours,
-  fieldString,
-  identityDisplayName,
-  MAX_PINS,
-  workItemStateCategory,
-  type WorkItemStateLookup,
-} from '@core/domain';
+import { fieldString, identityDisplayName, MAX_PINS } from '@core/domain';
 import type { WorkItem } from '@core/types';
-import { CommentIcon } from '@/components/icons';
 import { StoryMark } from '@/components/shared/story-mark';
 import {
   DropdownMenu,
@@ -32,30 +22,23 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
+import { SheetDescription } from '@/components/ui/sheet';
 import { FollowButton } from '@/features/work-items/follow-button';
-import { StateDot } from '@/features/work-items/state-dot';
+import { TypeGlyph } from '@/features/work-items/type-chip';
 import { useSavedItems } from '@/features/work-items/use-saved-items';
-import { hasHourFields } from '@/features/work-items/use-work-item-update';
-import { doneShare } from '@/features/work-items/hours-meter';
-import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
 
-/** Back, the User Story the item belongs to, and rare actions. */
+/** Back, which item this is and whose, Follow, and rare actions. */
 export function TaskHeader({
   item,
-  story,
   color,
   adoUrl,
-  onOpenItem,
   onBack,
   onClose,
   onDelete,
 }: {
   item: WorkItem;
-  story: WorkItem | null;
   adoUrl: string;
-  onOpenItem: (id: number) => void;
-  /** The story's colour, from `useStoryColors`. */
+  /** A story's own colour, from `useStoryColors`. */
   color?: number;
   /** To the item this one was opened from. Missing on the first. */
   onBack?: () => void;
@@ -63,8 +46,7 @@ export function TaskHeader({
   onDelete: () => void;
 }) {
   const type = fieldString(item, 'System.WorkItemType') || 'Work item';
-  const storyType = story ? fieldString(story, 'System.WorkItemType') : '';
-  const storyTitle = story ? fieldString(story, 'System.Title') || 'Untitled' : '';
+  const owner = identityDisplayName(item.fields?.['System.AssignedTo']);
   const { pinned, pin, unpin } = useSavedItems();
   const isPinned = pinned.includes(item.id!);
 
@@ -82,7 +64,7 @@ export function TaskHeader({
   }
 
   return (
-    <header className="safe-top sticky top-0 z-raised bg-tone-soft [--icon-cut:var(--tone-soft)]">
+    <header className="safe-top sticky top-0 z-raised bg-background">
       <div className="flex min-h-control-lg items-center gap-0.5 px-1.5">
         {onBack ? (
           <HeaderButton label="Back to the previous item" onClick={onBack}>
@@ -93,27 +75,23 @@ export function TaskHeader({
             <X className="size-5.5" aria-hidden />
           </HeaderButton>
         )}
-        {story ? (
-          <button
-            type="button"
-            onClick={() => onOpenItem(story.id!)}
-            aria-label={`Open ${storyType}: ${storyTitle}`}
-            className="flex min-h-control min-w-0 flex-1 items-center gap-2.5 text-left text-label"
-          >
+        <SheetDescription className="flex min-w-0 flex-1 items-center gap-2 text-foreground">
+          {type.trim().toLowerCase() === 'user story' ? (
             <StoryMark color={color} />
-            <span dir="auto" className="min-w-0 flex-1 truncate">
-              {storyTitle}
+          ) : (
+            <TypeGlyph type={type} className="size-5.5" />
+          )}
+          <span className="min-w-0">
+            <span className="app-bar-text block truncate text-label">
+              {type} {item.id}
+              <span className="sr-only">, </span>
             </span>
-            <CommentIcon className="size-5 shrink-0" />
-            <span className="pe-1 tabular-nums">
-              {fieldNumber(story, 'System.CommentCount') ?? 0}
+            <span className="bar-text block truncate text-muted-foreground">
+              {owner || 'Unassigned'}
             </span>
-          </button>
-        ) : (
-          <p className="flex-1 text-label">
-            {type} {item.id}
-          </p>
-        )}
+          </span>
+        </SheetDescription>
+        <FollowButton id={item.id!} className="app-bar-text" />
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <HeaderButton label="More actions">
@@ -158,75 +136,6 @@ export function TaskHeader({
         </DropdownMenu>
       </div>
     </header>
-  );
-}
-
-/** What the item is, its state, and the hours left. */
-export function TaskSummary({
-  item,
-  stateLookup,
-  onChangeState,
-}: {
-  item: WorkItem;
-  stateLookup?: WorkItemStateLookup;
-  onChangeState: () => void;
-}) {
-  const type = fieldString(item, 'System.WorkItemType') || 'Work item';
-  const title = fieldString(item, 'System.Title') || 'Untitled';
-  const state = fieldString(item, 'System.State');
-  const owner = identityDisplayName(item.fields?.['System.AssignedTo']);
-  const remaining = remainingHours(item);
-  const estimate = fieldNumber(item, 'Microsoft.VSTS.Scheduling.OriginalEstimate');
-  const logsHours = hasHourFields(item);
-  const share = logsHours ? doneShare(item) : null;
-  return (
-    <div className="space-y-2.5">
-      <div className="space-y-1">
-        <SheetTitle dir="auto" className="text-heading break-words">
-          {title}
-        </SheetTitle>
-        <SheetDescription className="text-meta break-words text-foreground">
-          {type} {item.id}
-          {owner ? `, ${owner}` : ', unassigned'}
-        </SheetDescription>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={onChangeState}
-          aria-label={`State: ${state}. Change`}
-          className="flex h-control min-w-0 items-center gap-2 rounded-full bg-card ps-4 pe-3 text-label focus-visible:rounded-full"
-        >
-          <StateDot category={workItemStateCategory(item, stateLookup)} />
-          <span className="truncate">{state}</span>
-          <ChevronDown className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
-        </button>
-        <FollowButton id={item.id!} />
-        {logsHours ? (
-          <p className="ms-auto shrink-0 text-meta">
-            {remaining == null ? (
-              noHoursText(item)
-            ) : (
-              <>
-                <span className="text-heading tabular-nums">
-                  {formatHours(remaining)}
-                </span>{' '}
-                h left{estimate ? ` of ${formatHours(estimate)}` : ''}
-              </>
-            )}
-          </p>
-        ) : null}
-      </div>
-      {share != null ? (
-        <div aria-hidden className="h-2 overflow-hidden rounded-full bg-card">
-          <div
-            data-slot="hours-fill"
-            className="h-full rounded-full bg-tone-deep transition-[width] duration-slow ease-emphasized dark:bg-foreground/60"
-            style={{ width: `${share}%` }}
-          />
-        </div>
-      ) : null}
-    </div>
   );
 }
 

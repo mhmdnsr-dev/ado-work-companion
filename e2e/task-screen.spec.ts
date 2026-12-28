@@ -68,13 +68,31 @@ test.describe('task screen', () => {
         },
       ];
     });
-    const fill = sheet.locator('[data-slot=hours-fill]');
+    const fill = sheet.locator('[data-slot=hours-meter] > div');
     await expect(fill).toHaveAttribute('style', /width: 50%/);
     await expect(sheet.getByText('Waiting for your reply')).toBeVisible();
 
     await sheet.getByLabel('Comment on this task').fill('The first one');
     await sheet.getByRole('button', { name: 'Send comment' }).click();
     await expect(sheet.getByText('Waiting for your reply')).toBeHidden();
+  });
+
+  test('shows the comments without scrolling, under a task with a short description', async ({
+    page,
+  }) => {
+    const { sheet } = await open(page, 101, (items) => {
+      items[101]!.fields['System.Title'] =
+        'Show the delivery estimate on the checkout page for guests';
+      items[101]!.fields['System.Description'] =
+        '<p>Show the earliest and latest date under each delivery option.</p>';
+      items[101]!.fields['Microsoft.VSTS.Scheduling.CompletedWork'] = 4;
+    });
+    const dock = (await sheet.getByLabel('Comment on this task').boundingBox())!;
+    const heading = sheet.getByRole('heading', { name: 'Comments' });
+    await expect(async () => {
+      const box = (await heading.boundingBox())!;
+      expect(box.y + box.height).toBeLessThan(dock.y);
+    }).toPass();
   });
 
   for (const height of [800, 480])

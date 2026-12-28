@@ -10,13 +10,10 @@ import {
 import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import {
-  SOFT_BUTTON,
-  StartTimerButton,
-  StateButton,
-} from '@/features/my-work/task-actions';
+import { SOFT_BUTTON, StartTimerButton } from '@/features/my-work/task-actions';
 import { TaskRow, type TaskRowActions } from '@/features/my-work/task-row';
 import { useTaskTimers } from '@/features/timer/use-task-timers';
+import { StateButton } from '@/features/work-items/state-button';
 import { TypeGlyph } from '@/features/work-items/type-chip';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 
