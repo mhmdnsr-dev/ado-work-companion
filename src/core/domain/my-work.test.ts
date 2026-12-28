@@ -45,12 +45,14 @@ function build(
   items: WorkItem[],
   currentIterations = new Set([NOW]),
   endedIterations = new Map<string, number>(),
+  runningId?: number,
 ) {
   return buildMyWork({
     items,
     parents: new Map([10, 20].map((id) => [id, story(id)])),
     currentIterations,
     endedIterations,
+    runningId,
     stateLookup: buildWorkItemStateLookup([
       {
         name: 'Task',
@@ -133,6 +135,41 @@ describe('buildMyWork', () => {
   it('shows my story as a heading only, unless it has no tasks of mine', () => {
     const { focus } = build([story(10), story(20), task(1, 'Active', { parent: 10 })]);
     expect(focus.map((item) => item.id).sort()).toEqual([1, 20]);
+  });
+});
+
+describe('the one current task', () => {
+  const items = [
+    task(1, 'Active', { parent: 10, changed: '2026-02-01' }),
+    task(2, 'Active', { parent: 20 }),
+    task(3, 'New', { parent: 20 }),
+    task(4, 'Ready for UAT', { parent: 20, changed: '2026-03-01' }),
+  ];
+  const withTimer = (id?: number) => build(items, new Set([NOW]), new Map(), id);
+  const order = ({ folders }: ReturnType<typeof build>) =>
+    folders.map((folder) => folder.items.map(({ id }) => id));
+
+  it('is the latest in progress when no timer runs', () => {
+    expect(withTimer().current?.id).toBe(1);
+    expect(order(withTimer())).toEqual([[1], [2, 3, 4]]);
+  });
+
+  it('is the one with the running timer, whose story then leads', () => {
+    expect(withTimer(2).current?.id).toBe(2);
+    expect(order(withTimer(2))).toEqual([[2, 3, 4], [1]]);
+  });
+
+  it('can be a task that is not started, or resolved, while its timer runs', () => {
+    expect(order(withTimer(3))).toEqual([[3, 2, 4], [1]]);
+    expect(order(withTimer(4))).toEqual([[4, 2, 3], [1]]);
+  });
+
+  it('ignores a timer on a task that is not here', () => {
+    expect(withTimer(99).current?.id).toBe(1);
+  });
+
+  it('is nothing when nothing is in progress', () => {
+    expect(build([task(1, 'New'), task(2, 'Ready for UAT')]).current).toBeNull();
   });
 });
 

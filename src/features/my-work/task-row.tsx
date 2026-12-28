@@ -23,6 +23,9 @@ import { useFollow } from '@/features/work-items/use-follow';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { WorkItemRow } from '@/features/work-items/work-item-row';
 import type { Selection } from '@/hooks';
+import { cn } from '@/lib/utils';
+
+type MenuAction = SwipeAction & { color: string };
 
 export interface TaskRowActions {
   onOpen: (id: number) => void;
@@ -43,6 +46,7 @@ export function TaskRow({
   typeLookup,
   stateLookup,
   sprint,
+  bare,
   onOpen,
   onComment,
   onChangeState,
@@ -55,6 +59,8 @@ export function TaskRow({
   stateLookup?: WorkItemStateLookup;
   /** The item's sprint, where it isn't obvious. Empty to leave it out. */
   sprint: string;
+  /** Leaves out type and state, which `BusyTask` shows as buttons. */
+  bare?: boolean;
 } & TaskRowActions) {
   const id = item.id!;
   const title = fieldString(item, 'System.Title') || 'Untitled';
@@ -62,34 +68,39 @@ export function TaskRow({
 
   const news = changeSummary(changed.get(id) ?? []);
 
-  const move: SwipeAction = {
+  const move: MenuAction = {
     label: 'Move to',
     icon: MoveIcon,
+    color: 'text-action',
     run: () => onChangeState(id),
   };
-  const log: SwipeAction = {
+  const log: MenuAction = {
     label: 'Log time',
     icon: ClockIcon,
+    color: 'icon-time',
     run: () => onLogTime(id),
   };
-  const comment: SwipeAction = {
+  const comment: MenuAction = {
     label: 'Comment',
     icon: CommentIcon,
+    color: 'icon-talk',
     run: () => onComment(id),
   };
   const { following, saving, followFromMenu } = useFollow(id);
-  const follow: SwipeAction = {
+  const follow: MenuAction = {
     label: following ? 'Stop following' : 'Follow',
     icon: FollowIcon,
+    color: 'icon-watch',
     run: () => {
       if (!saving) followFromMenu(!following);
     },
   };
   const timers = useTaskTimers();
   const running = (timers.timerOf(id)?.startedAt ?? null) !== null;
-  const time: SwipeAction = {
+  const time: MenuAction = {
     label: running ? 'Stop timer' : 'Start timer',
     icon: Timer,
+    color: 'icon-time',
     run: () => {
       if (!running) return timers.start(id);
       if (timers.stop(id)) onLogTime(id);
@@ -124,6 +135,7 @@ export function TaskRow({
           meta={[state, sprint]}
           changed={news}
           plain
+          bare={bare}
           onOpen={onOpen}
         />
         {/* Not modal: its items open sheets, which a closing modal menu would hide. */}
@@ -141,13 +153,13 @@ export function TaskRow({
             {(logsHours
               ? [log, time, move, comment, follow]
               : [move, comment, follow]
-            ).map(({ label, icon: Icon, run }) => (
+            ).map(({ label, icon: Icon, color, run }) => (
               <DropdownMenuItem
                 key={label}
                 className="min-h-control-md gap-3 px-3 text-item [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
                 onSelect={run}
               >
-                <Icon className="size-5 text-action" />
+                <Icon className={cn('size-5', color)} />
                 {label}
               </DropdownMenuItem>
             ))}

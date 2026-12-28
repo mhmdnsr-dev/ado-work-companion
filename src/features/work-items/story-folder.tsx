@@ -53,20 +53,25 @@ export function StoryFolder({
           type="button"
           onClick={onOpenStory}
           aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
-          className="flex min-h-control-lg min-w-0 flex-1 items-center gap-2.5 py-2 ps-3 pe-2 text-left focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
+          className="flex min-h-control-lg min-w-0 flex-1 items-center gap-2 py-2 ps-3 pe-1 text-left focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
         >
           <StoryMark color={color} />
           {/* With large text the count goes under the name, which needs the width. */}
-          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5">
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
             <span className="min-w-[min(100%,--spacing(30))] flex-1">
-              <span dir="auto" className="line-clamp-3 text-item break-words">
+              <span
+                dir="auto"
+                className="line-clamp-3 text-label break-words text-tone-text"
+              >
                 {title}
               </span>
-              <span className="block text-meta tabular-nums">{summary}</span>
+              <span className="block text-micro text-muted-foreground tabular-nums">
+                {summary}
+              </span>
             </span>
             <span className="flex shrink-0 items-center gap-1.5 text-label text-action tabular-nums">
               <CommentIcon className="size-5" />
-              {comments}
+              {comments > 0 ? comments : null}
             </span>
           </span>
         </button>

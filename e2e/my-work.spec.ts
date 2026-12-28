@@ -30,17 +30,57 @@ test.describe('My Work', () => {
 
     const story = page.getByRole('region', { name: 'Authentication' });
     await expect(story.getByRole('button', { name: /^Open Bug 102/ })).toBeVisible();
-    // What isn't started says so, and what is started needs no heading.
+    // Each row says its type and state.
     await expect(
-      story
-        .getByRole('list', { name: 'Up next' })
-        .getByRole('button', { name: /^Open Bug 102/ }),
-    ).toBeVisible();
-    await expect(story.getByRole('heading', { name: 'Up next' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Up next' })).toHaveCount(1);
+      story.getByRole('listitem').filter({ hasText: 'Fix login' }),
+    ).toContainText(/Bug\s*New/);
     await expect(page.getByText('2 tasks, 6 h left')).toBeVisible();
     // Other people's tasks under my stories stay out.
     await expect(page.getByText('QA search')).toHaveCount(0);
+  });
+
+  test('shows one task large, and the others in progress with their actions', async ({
+    page,
+  }) => {
+    await open(page, (store) => {
+      store[102]!.fields['System.State'] = 'Active';
+      store[102]!.fields['System.ChangedDate'] = '2020-01-01T00:00:00Z';
+    });
+    const large = page.getByRole('article', { name: 'Implement search' });
+    const other = page.getByRole('article', { name: 'Fix login' });
+    await expect(large).toContainText('4 h left');
+    await expect(other).not.toContainText('h left');
+    await expect(page.getByRole('article').first()).toHaveAccessibleName(
+      'Implement search',
+    );
+
+    await other.getByRole('button', { name: 'State: Active. Change' }).click();
+    await expect(page.getByRole('dialog', { name: 'Move to' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await other.getByRole('button', { name: 'Log time' }).click();
+    await expect(page.getByRole('dialog', { name: 'Log time' })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // The task being timed is the one I'm on.
+    await other.getByRole('button', { name: 'Start timer' }).click();
+    await expect(page.getByRole('article').first()).toHaveAccessibleName('Fix login');
+    await expect(other.getByRole('button', { name: /^Stop timer/ })).toBeVisible();
+    await expect(large).not.toContainText('h left');
+
+    await large.getByRole('button', { name: /^Comment on this item/ }).click();
+    await expect(page).toHaveURL(/item=101&focus=comments/);
+  });
+
+  test('shows the start of the description where there is room', async ({ page }) => {
+    await open(page, (store) => {
+      store[101]!.fields['System.Description'] = '<p>Search by <b>title</b> first.</p>';
+    });
+    const card = page.getByRole('article', { name: 'Implement search' });
+    const text = card.getByText('Search by title first.');
+    await expect(card).toBeVisible();
+    await expect(text).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(text).toBeVisible();
   });
 
   test('gives each story its own colour and keeps it', async ({ page }) => {

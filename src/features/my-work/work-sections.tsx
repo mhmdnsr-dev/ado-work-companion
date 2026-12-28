@@ -80,6 +80,7 @@ export function WorkSections({
                 <TaskFolder
                   key={folder.story?.id ?? 0}
                   folder={folder}
+                  large={work.current}
                   color={colorOf(folder)}
                   leftover={work.leftover}
                   {...folderProps}
