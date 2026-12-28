@@ -22,27 +22,57 @@ The app serves one person's day. The task you are on comes first and large, with
 
 ## Tokens (`src/app/styles/colors.css` and `theme.css`)
 
-Stored as oklch; hex here for reference. Use tokens, never raw values.
+The values live only in the CSS. This file says which one to use and why, so nobody has to guess.
 
-| Token                | Use                                           | Light     | Dark      |
-| -------------------- | --------------------------------------------- | --------- | --------- |
-| `--background`       | Ground                                        | `#F1F2F5` | `#000000` |
-| `--card`             | Cards, lists, inputs, bottom sheets           | `#FFFFFF` | `#17191F` |
-| `--popover`          | Menus above cards                             | `#FFFFFF` | `#1F222A` |
-| `--foreground`       | Text                                          | `#101223` | `#F4F5FA` |
-| `--muted-foreground` | Secondary text                                | `#5A5F70` | `#A7ACBD` |
-| `--primary`          | Blue **fills**: main action, current task     | `#1F3DFF` | `#3650FF` |
-| `--action`           | Blue **text and icons** on ground or cards    | `#1F3DFF` | `#93A3FF` |
-| `--accent`           | Blue tint behind icons, hover                 | `#E4E8FF` | `#262B45` |
-| `--story`            | User Story band, story comments, active pivot | `#101223` | `#E6E8F2` |
-| `--hours`            | Mint fill: hours done, progress               | `#00A884` | `#2FE0B5` |
-| `--hours-text`       | Mint text on ground, cards, `--hours-soft`    | `#00755C` | `#5CF2CF` |
-| `--track`            | The empty part of a bar or ring               | `#DFE3EA` | `#2F333F` |
-| `--alert`            | Coral fill: new counts and dots, dark text    | `#F04B37` | `#FF7A66` |
-| `--alert-text`       | Coral text and bug icons                      | `#BF2F1C` | `#FF9F90` |
-| `--alert-soft`       | Behind coral text and bug icons               | `#FFE3DE` | `#46201B` |
-| `--state-resolved`   | Sun: resolved, waiting for review             | `#E09B00` | `#FFC94D` |
-| `--sidebar`          | Phone tab bar and desktop sidebar             | `#101223` | `#1D2028` |
+### Which value do I use?
+
+| I need                             | Use                                                                                                                                |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| A button                           | `<Button>`: 44px, no size class                                                                                                    |
+| The actions on a card or panel     | `<Button size="md">`: 48px                                                                                                         |
+| The one main action                | `<Button size="lg">`: 52px, and a long name wraps                                                                                  |
+| A button with only an icon         | `<Button size="icon">` with an `aria-label`                                                                                        |
+| A text field or a select           | `<Input>`, `<SelectTrigger>`: 44px, no size class                                                                                  |
+| Something else to tap              | `min-h-control`, or `min-h-control-lg` for a row in a list                                                                         |
+| Space from the screen's edge       | `px-page`: right on phones and on desktop. A panel narrower than the page doesn't use it                                           |
+| Space inside a card                | `p-card` in lists of work, `p-panel` in sheets, dialogs and sections to read or fill in                                            |
+| Gaps inside a component            | Steps of 4px: `gap-2` between an icon and its text, `gap-3` in a row, `space-y-4` between blocks                                   |
+| Text                               | One of the eight styles under **Type**                                                                                             |
+| Text or an icon on strong colour   | `text-on-fill`, or the colour's own `-foreground`                                                                                  |
+| The shade behind a sheet           | `bg-scrim/50`                                                                                                                      |
+| Corners                            | `xl` cards, `lg` a box inside one, `md` menus and blocks, `sm` icon tiles, `check` tick boxes, `xs` charts                         |
+| Corners of what floats             | `sheet` from the bottom, `bar` for floating bars and pill groups, `bar-item` inside them, `full` pills                             |
+| A shadow                           | None, unless it floats: `raised` menus, `floating` bars and dialogs, `sheet` at the bottom edge                                    |
+| A layer                            | `z-raised`, `z-sticky`, `z-header`, `z-bar`, `z-overlay`, lowest first                                                             |
+| Motion                             | `duration-quick` for colours, `moderate` for what moves, `slow` for bars that fill; `ease-standard`, or `ease-emphasized` for bars |
+| A different layout on wide screens | `md:` from tablets (the sidebar shows), `lg:` two columns, `xl:` every board column                                                |
+| The screen's size in code          | `useMediaQuery(from('md'))` from `src/lib/screens.ts`. Prefer classes: they are right on first paint                               |
+
+**Nothing fits?** Use the nearest name. If that is really wrong, add a name to `theme.css`, `cn` (`src/lib/utils.ts`) and this table in the same PR. Never a one-off, and never a disabled rule. Sizes that come from data (a chart's bar) or from the screen (`calc` with a safe area, `vw`) are fine where they are.
+
+`npm run verify` checks this: ESLint (`eslint/design-rules.mjs`) refuses made-up values and names the right one, and `design-standard.test.ts` finds classes that don't exist, copies that differ from the CSS, and text under 4.5:1.
+
+### Colours
+
+| Token                | Use                                           |
+| -------------------- | --------------------------------------------- |
+| `--background`       | Ground                                        |
+| `--card`             | Cards, lists, inputs, bottom sheets           |
+| `--popover`          | Menus above cards                             |
+| `--foreground`       | Text                                          |
+| `--muted-foreground` | Secondary text                                |
+| `--primary`          | Blue **fills**: main action, current task     |
+| `--action`           | Blue **text and icons** on ground or cards    |
+| `--accent`           | Blue tint behind icons, hover                 |
+| `--story`            | User Story band, story comments, active pivot |
+| `--hours`            | Mint fill: hours done, progress               |
+| `--hours-text`       | Mint text on ground, cards, `--hours-soft`    |
+| `--track`            | The empty part of a bar or ring               |
+| `--alert`            | Coral fill: new counts and dots, dark text    |
+| `--alert-text`       | Coral text and bug icons                      |
+| `--alert-soft`       | Behind coral text and bug icons               |
+| `--state-resolved`   | Sun: resolved, waiting for review             |
+| `--sidebar`          | Phone tab bar and desktop sidebar             |
 
 `--primary` is too dark for text on black, so blue text always uses `text-action`, never `text-primary`.
 
@@ -54,18 +84,18 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 **Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Eight styles and three weights (400, 600, 800), set in `theme.css`. Each sets size, line height and weight together; ESLint rejects any other size.
 
-| Style          | Size / line | Weight | For                              |
-| -------------- | ----------- | ------ | -------------------------------- |
-| `text-display` | 40 / 44     | 800    | The one big number               |
-| `text-title`   | 26 / 32     | 800    | Page title                       |
-| `text-heading` | 20 / 26     | 800    | Section, current task, sheet     |
-| `text-item`    | 16 / 22     | 600    | Task and story titles in lists   |
-| `text-body`    | 16 / 24     | 400    | Descriptions, comments, inputs   |
-| `text-label`   | 14 / 20     | 600    | Buttons, tabs, state             |
-| `text-meta`    | 14 / 20     | 400    | Secondary text                   |
-| `text-micro`   | 12 / 16     | 600    | Tab bar, badges. Nothing smaller |
+| Style          | For                              |
+| -------------- | -------------------------------- |
+| `text-display` | The one big number               |
+| `text-title`   | Page title                       |
+| `text-heading` | Section, current task, sheet     |
+| `text-item`    | Task and story titles in lists   |
+| `text-body`    | Descriptions, comments, inputs   |
+| `text-label`   | Buttons, tabs, state             |
+| `text-meta`    | Secondary text                   |
+| `text-micro`   | Tab bar, badges. Nothing smaller |
 
-**Shape**: buttons, inputs, and pivots are pills. Corners, shadows, layers, screen sizes and the heights of controls have names in `theme.css`, each with what it's for; Tailwind's own colours, corners and shadows are switched off. `<Button>`, `<Input>` and `<SelectTrigger>` are 44px without a size class; `size="md"` is for the actions on a card, `size="lg"` for the one main action. Cards have no border or shadow; the ground separates them. Only floating things cast a shadow.
+**Shape**: buttons, inputs, and pivots are pills. Cards have no border or shadow; the ground separates them. Only floating things cast a shadow.
 
 **Cursor**: everything clickable shows the hand, from one rule in `globals.css`. Don't set `cursor-default` on something that can be clicked.
 

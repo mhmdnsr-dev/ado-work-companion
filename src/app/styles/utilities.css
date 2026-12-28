@@ -65,6 +65,11 @@
     background: none;
   }
 
+  /* The middle of the thumb, less half a tick. */
+  .hours-ticks {
+    inset-inline: 13px;
+  }
+
   .hours-slider:active {
     cursor: grabbing;
   }
