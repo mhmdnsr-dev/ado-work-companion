@@ -44,7 +44,14 @@ async function expectToFit(page: Page, name: string) {
 
 test('public pages fit with text at 200%', async ({ page }) => {
   await enlargeText(page);
-  for (const path of ['/', '/help', '/settings']) {
+  for (const path of [
+    '/',
+    '/help',
+    '/settings',
+    '/help/azure-devops-token',
+    '/help/log-hours-azure-devops',
+    '/help/azure-devops-on-phone',
+  ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
     await expectToFit(page, path);

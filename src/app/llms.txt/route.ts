@@ -1,4 +1,5 @@
 import { APP_INFO, AUTHOR } from '@core/constants';
+import { GUIDES, guidePath } from '@/features/guides/guides';
 import { getSiteUrl } from '@/lib/site-url';
 
 export const dynamic = 'force-static';
@@ -19,6 +20,7 @@ Public pages are for onboarding and product context. App pages need a saved conn
 
 ## Docs
 - [Help & About](${site}/help): PAT setup, daily workflow, installation, and contact
+${GUIDES.map(({ slug, title, description }) => `- [${title}](${site}${guidePath(slug)}): ${description}`).join('\n')}
 - [Settings](${site}/settings): Connect organization and PAT, then manage device preferences
 - [Sitemap](${site}/sitemap.xml): Indexable public URLs (sitemaps.org protocol)
 - [Robots](${site}/robots.txt): Everything but the API may be crawled; app pages say noindex themselves
@@ -30,7 +32,7 @@ Public pages are for onboarding and product context. App pages need a saved conn
 ## Optional
 - [llms.txt specification](https://llmstxt.org/): Format used by this file
 - [Chrome Lighthouse llms.txt](https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt): Agent expectations for /llms.txt
-- [Schema.org](https://schema.org/): Structured data on public pages (SoftwareApplication, WebSite, HowTo, AboutPage)
+- [Schema.org](https://schema.org/): Structured data on public pages (SoftwareApplication, WebSite, HowTo, AboutPage, TechArticle)
 - [Author's portfolio](${AUTHOR.portfolio})
 - [Author on GitHub](${AUTHOR.github})
 - [Author on LinkedIn](${AUTHOR.linkedin})
