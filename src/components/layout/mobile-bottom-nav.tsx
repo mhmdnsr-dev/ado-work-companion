@@ -2,11 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { createElement, Fragment } from 'react';
+import { Fragment } from 'react';
 import { Plus } from 'lucide-react';
 
 import { TAB_ITEMS } from '@core/constants';
-import { getNavIcon } from '@/components/layout/nav-icons';
+import { NAV_ICONS } from '@/components/layout/nav-icons';
 import { useCreateItem } from '@/features/work-items/create-item-provider';
 import { cn } from '@/lib/utils';
 
@@ -22,6 +22,7 @@ export function MobileBottomNav({ newMentions }: { newMentions: number }) {
     >
       {TAB_ITEMS.map((item, index) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const { Icon } = NAV_ICONS[item.icon];
         return (
           <Fragment key={item.id}>
             {canCreate && index === TAB_ITEMS.length / 2 ? (
@@ -49,7 +50,7 @@ export function MobileBottomNav({ newMentions }: { newMentions: number }) {
                   : '[--icon-cut:var(--sidebar)] active:bg-sidebar-accent',
               )}
             >
-              {createElement(getNavIcon(item.icon), { className: 'size-5.25' })}
+              <Icon className="size-5.25" />
               <span className="max-w-full truncate">{item.label}</span>
               {item.id === 'inbox' && newMentions > 0 ? (
                 <span

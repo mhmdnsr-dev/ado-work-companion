@@ -23,7 +23,7 @@ export function PersonAvatar({
       aria-hidden
       data-tone={name ? personColor(name) : undefined}
       className={cn(
-        'grid shrink-0 place-items-center rounded-full bg-tone-soft text-foreground',
+        'grid shrink-0 place-items-center rounded-full bg-tone-soft text-tone-text',
         SIZES[size],
         className,
       )}

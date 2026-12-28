@@ -1,14 +1,15 @@
-import { createElement, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ExternalLink, House, KeyRound, Mail, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 
 import { APP_INFO, AUTHOR, NAV_ITEMS, type NavItemId } from '@core/constants';
 import { BrandLockup } from '@/components/brand';
-import { getNavIcon } from '@/components/layout/nav-icons';
+import { NAV_ICONS } from '@/components/layout/nav-icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { GuideLinks } from '@/features/guides';
 import { ContactForm } from '@/features/help/contact-form';
+import { cn } from '@/lib/utils';
 
 const PAT_PERMISSIONS = [
   'Work Items — Read & write',
@@ -156,20 +157,20 @@ export function HelpView() {
 
         <HelpSection id="workflow" title="Daily workflow">
           <dl className="space-y-4">
-            {NAV_ITEMS.filter(({ id }) => SCREENS[id]).map(({ id, label, icon }) => (
-              <div key={id} className="grid grid-cols-[auto_1fr] gap-x-3">
-                <dt className="contents">
-                  <span className="row-span-2 grid size-10 place-items-center rounded-md bg-accent text-action [--icon-cut:var(--accent)]">
-                    {createElement(getNavIcon(icon), {
-                      className: 'size-5',
-                      'aria-hidden': true,
-                    })}
-                  </span>
-                  <span className="text-item">{label}</span>
-                </dt>
-                <dd className="text-meta text-muted-foreground">{SCREENS[id]}</dd>
-              </div>
-            ))}
+            {NAV_ITEMS.filter(({ id }) => SCREENS[id]).map(({ id, label, icon }) => {
+              const { Icon, color } = NAV_ICONS[icon];
+              return (
+                <div key={id} className="grid grid-cols-[auto_1fr] gap-x-3">
+                  <dt className="contents">
+                    <span className="row-span-2 grid size-10 place-items-center rounded-md bg-accent">
+                      <Icon className={cn('size-5.5', color)} />
+                    </span>
+                    <span className="text-item">{label}</span>
+                  </dt>
+                  <dd className="text-meta text-muted-foreground">{SCREENS[id]}</dd>
+                </div>
+              );
+            })}
           </dl>
         </HelpSection>
 

@@ -10,7 +10,7 @@ import {
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
-import { StoryIcon } from '@/components/icons';
+import { StoryMark } from '@/components/shared/story-mark';
 import { useItemWaiting } from '@/features/offline/use-offline-queue';
 import { WaitingMark } from '@/features/offline/waiting-changes';
 import { ChangedMark } from '@/features/work-items/changed-since';
@@ -120,9 +120,7 @@ export function WorkItemRow({
             data-tone={story.color}
             className="mt-1.5 flex items-center gap-1.5 text-meta text-muted-foreground"
           >
-            <span className="grid size-5 shrink-0 place-items-center rounded-badge bg-tone-deep text-on-fill">
-              <StoryIcon className="size-3" />
-            </span>
+            <StoryMark color={story.color} className="h-4.5 w-4" />
             <span dir="auto" className="min-w-0 truncate">
               {story.title}
             </span>

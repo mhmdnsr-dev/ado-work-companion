@@ -121,6 +121,7 @@ export function TaskScreen({
         <TaskHeader
           item={item}
           story={story}
+          color={tone}
           adoUrl={adoUrl}
           onOpenItem={onOpenItem}
           onBack={onBack}

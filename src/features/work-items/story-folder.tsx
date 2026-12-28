@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 
 import { fieldNumber, fieldString } from '@core/domain';
 import type { WorkItem } from '@core/types';
-import { CommentIcon, StoryIcon } from '@/components/icons';
+import { CommentIcon } from '@/components/icons';
+import { StoryMark } from '@/components/shared/story-mark';
 import { AddTask } from '@/features/work-items/add-task';
 
 /** A User Story as a folder in its own colour, with what belongs to it inside. */
@@ -54,9 +55,7 @@ export function StoryFolder({
           aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
           className="flex min-h-control-lg min-w-0 flex-1 items-center gap-2.5 py-2 ps-3 pe-2 text-left focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-on-fill">
-            <StoryIcon className="size-4" />
-          </span>
+          <StoryMark color={color} />
           {/* With large text the count goes under the name, which needs the width. */}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5">
             <span className="min-w-[min(100%,--spacing(30))] flex-1">

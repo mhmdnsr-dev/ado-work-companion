@@ -82,7 +82,7 @@
 }
 
 @layer base {
-  /* One of five colours for a User Story or a person (`useStoryColors`, `PersonAvatar`). */
+  /* One of eight colours for a User Story or a person (`useStoryColors`, `PersonAvatar`). */
   [data-tone],
   .tone-none {
     --tone-fill: color-mix(
@@ -92,24 +92,52 @@
     );
   }
   [data-tone='1'] {
+    --tone-mark: var(--tone-1-mark);
     --tone-deep: var(--tone-1-deep);
     --tone-soft: var(--tone-1-soft);
+    --tone-text: var(--tone-1-text);
   }
   [data-tone='2'] {
+    --tone-mark: var(--tone-2-mark);
     --tone-deep: var(--tone-2-deep);
     --tone-soft: var(--tone-2-soft);
+    --tone-text: var(--tone-2-text);
   }
   [data-tone='3'] {
+    --tone-mark: var(--tone-3-mark);
     --tone-deep: var(--tone-3-deep);
     --tone-soft: var(--tone-3-soft);
+    --tone-text: var(--tone-3-text);
   }
   [data-tone='4'] {
+    --tone-mark: var(--tone-4-mark);
     --tone-deep: var(--tone-4-deep);
     --tone-soft: var(--tone-4-soft);
+    --tone-text: var(--tone-4-text);
   }
   [data-tone='5'] {
+    --tone-mark: var(--tone-5-mark);
     --tone-deep: var(--tone-5-deep);
     --tone-soft: var(--tone-5-soft);
+    --tone-text: var(--tone-5-text);
+  }
+  [data-tone='6'] {
+    --tone-mark: var(--tone-6-mark);
+    --tone-deep: var(--tone-6-deep);
+    --tone-soft: var(--tone-6-soft);
+    --tone-text: var(--tone-6-text);
+  }
+  [data-tone='7'] {
+    --tone-mark: var(--tone-7-mark);
+    --tone-deep: var(--tone-7-deep);
+    --tone-soft: var(--tone-7-soft);
+    --tone-text: var(--tone-7-text);
+  }
+  [data-tone='8'] {
+    --tone-mark: var(--tone-8-mark);
+    --tone-deep: var(--tone-8-deep);
+    --tone-soft: var(--tone-8-soft);
+    --tone-text: var(--tone-8-text);
   }
 }
 

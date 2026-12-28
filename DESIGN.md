@@ -45,7 +45,7 @@ The values live only in the CSS. This file says which one to use and why, so nob
 | A shadow                           | None, unless it floats: `raised` menus, `floating` bars and dialogs, `panel` and `dock` at the bottom edge                                                                                                                                          |
 | A layer                            | `z-raised`, `z-sticky`, `z-header`, `z-bar`, `z-overlay`, lowest first                                                                                                                                                                              |
 | Motion                             | `duration-quick` colours and chevrons, `short` dialogs, `moderate` what moves, `long` and `slow` a sheet closing and opening, `slow` bars that fill; `ease-standard`, `ease-emphasized` for bars, `ease-slide` for sheets, `ease-turn` for the tree |
-| A different layout on wide screens | `md:` from tablets (the sidebar shows), `lg:` two columns, `xl:` every board column                                                                                                                                                                 |
+| A different layout on wide screens | `md:` from tablets (the bar at the top) , `lg:` two columns, `xl:` every board column                                                                                                                                                               |
 | The screen's size in code          | `useMediaQuery(from('md'))` from `src/lib/screens.ts`. Prefer classes: they are right on first paint                                                                                                                                                |
 
 **Nothing fits?** Use the nearest name. If that is really wrong, add a name to `theme.css`, `cn` (`src/lib/utils.ts`) and this table in the same PR. Never a one-off, and never a disabled rule. Sizes that come from data (a chart's bar) or from the screen (`calc` with a safe area, `vw`) are fine where they are.
@@ -74,15 +74,15 @@ The values live only in the CSS. This file says which one to use and why, so nob
 | `--alert-text`       | Coral text and bug icons                      |
 | `--alert-soft`       | Behind coral text and bug icons               |
 | `--state-resolved`   | Sun: resolved, waiting for review             |
-| `--sidebar`          | Phone tab bar and desktop sidebar             |
+| `--sidebar`          | Phone tab bar and other floating bars         |
 
 `--primary` is too dark for text on black, so blue text always uses `text-action`, never `text-primary`.
 
 Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Measured contrast: text pairs at least 4.5:1, bars and rings at least 3:1 against the card. The sun dot is lower on white, so it always sits beside the state's name.
 
-**States** use one set of dots everywhere (`StateDot`): grey not started, blue in progress, sun resolved, mint done. Custom states take the colour of their category, not their ADO colour, so a dot always means the same thing. Lists show it as a `StateLabel`: the dot and name on a pale tint (`--state-*-soft`). **Types**: tasks blue, bugs coral, stories ink; epics and features keep a hue of their own. My Work leaves out the task icon, because nearly every row has it; anything else keeps a small mark (`TypeGlyph`).
+**States** use one set of dots everywhere (`StateDot`): grey not started, blue in progress, sun resolved, mint done. Custom states take the colour of their category, not their ADO colour, so a dot always means the same thing. Lists show it as a `StateLabel`: the dot and name on a pale tint (`--state-*-soft`). **Types**: tasks blue, bugs coral, stories teal; epics and features keep a hue of their own. My Work leaves out the task icon, because nearly every row has it; anything else keeps a small mark (`TypeGlyph`).
 
-**Stories and people** share five colours (`--tone-1` to `5`: violet, cyan, pink, olive, copper), set with `data-tone` and used as `bg-tone-soft` (pale ground) and `bg-tone-deep` (tile behind white). Five, because a sixth was too close to another for colour-blind people. A story gets the colour its neighbours don't have and keeps it on this device (`useStoryColors`); past five, colours repeat, so the name is always there. Stories are square tiles; people are round initials (`PersonAvatar`), coloured by name. These colours are never text and never mean a state.
+**Stories and people** share eight colours, the "Sea" set beside the brand blue (`--tone-1` to `8`: violet, teal, plum, sky, green, navy, lilac, slate), set with `data-tone`: `tone-soft` is the pale ground, `tone-text` a name on it or on a card, `tone-mark` the bookmark, and `tone-deep` goes behind white text. The bookmark has its own shade because sky is too light behind text. A story gets the colour its neighbours don't have and keeps it on this device (`useStoryColors`); the order means nothing. Each colour has its own symbol in the bookmark (`StoryMark`), and the name is always there, so colour is never the only sign. People are round initials (`PersonAvatar`), coloured by name. These colours never mean a state.
 
 **Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Eight styles and three weights (400, 600, 800), set in `theme.css`. Each sets size, line height and weight together; ESLint rejects any other size.
 
@@ -101,7 +101,18 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 **Cursor**: everything clickable shows the hand, from one rule in `globals.css`. Don't set `cursor-default` on something that can be clicked.
 
-**Icons** (`src/components/icons.tsx`): solid shapes with details cut out in `--icon-cut`, used for the daily screens and work item types. Lucide outlines are for utility actions (refresh, close, chevrons).
+**Icons** (`src/components/icons.tsx`): solid, rounded shapes with one detail, for the daily screens and work item types. Lucide outlines are for utility actions (refresh, close, chevrons). On a card or the ground an icon may take the colour of its job, the same one everywhere:
+
+| Class         | For                                    |
+| ------------- | -------------------------------------- |
+| `icon-work`   | My Work, tasks, search                 |
+| `icon-talk`   | Comments, queries, text                |
+| `icon-time`   | Logging time, the timer                |
+| `icon-sprint` | The sprint, board, dates, User Stories |
+| `icon-watch`  | Follow, pin                            |
+| `icon-inbox`  | Inbox                                  |
+
+On a strong colour leave the class out: the icon takes the text colour and its detail is cut out in `--icon-cut`. A task is a clipboard, never a box with a tick, because that looks like something to tick.
 
 ## Patterns
 
@@ -234,7 +245,7 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 - **Task templates** (`TemplateSheet`), from the board, from My Work when nothing is up next, and from a story's Add tasks. A template is written as text, one task per line with its hours at the end, so pasting shares it. Adding shows the story, the sprint (running or next), ticks, and the hours against my time left. Titles the story already has start unticked.
 - **Creating** (`useCreateItem`): one form in the shell, opened from the tab bar or a desktop page header. Type, title, hours, person and description are in view; sprint, priority, tags and links are under More options, which names the sprint. Create stays in view on phones. The new item opens on the screen you're on.
 - **Phone header**: the page title is the phone `<h1>` (page headers are `hidden` below `md`, so each breakpoint has exactly one visible `<h1>`). The profile button shows initials, opens the menu sheet, and gets a red dot when the connection fails.
-- **Sidebar (md+)**: same colours as the tab bar; tabs first, then the menu items.
+- **Bar at the top (md+)** (`AppTopbar`): every page in one row, the open one on white with its icon in colour, so the width goes to the work. Settings, Help and the theme are icons; the account button (`AccountMenu`) says what the app is connected to and gets a red dot when that fails. Below `lg` the pages show only their names.
 - **Motion tokens** (`@theme`): `--ease-standard`, `--ease-emphasized`, `--duration-quick` (150ms), `--duration-moderate` (220ms). Use them as `duration-(--duration-moderate) ease-(--ease-standard)`.
 
 ### Back (`src/lib/back-stack.ts`)
@@ -321,5 +332,15 @@ Next phase, "fresh and board" (2026-12):
 - [x] 5. Quick add (#59)
 - [x] 6. App icon shortcuts (#60)
 - [x] 7. README with generated screenshots (#61)
+
+Next phase, "new look" (2026-12, on `feat/new-look`, see `.agents/features/new-look.md`):
+
+- [ ] 1. Foundation: Sea colours, story bookmarks, icons, the bar at the top
+- [ ] 2. My Work: one large task
+- [ ] 3. Sprint board with titles on phones
+- [ ] 4. Task screen
+- [ ] 5. Inbox and Search
+- [ ] 6. Everything else, and the README pictures
+- [ ] 7. Fewer requests per save
 
 Ideas for what comes after are in `next-features-can-we-add/README.md`.

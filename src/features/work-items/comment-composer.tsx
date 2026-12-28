@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { IdentityRef } from '@core/types';
-import { StoryIcon, WorkIcon } from '@/components/icons';
+import { StoryIcon, TaskIcon } from '@/components/icons';
 import { CommentBox } from '@/features/work-items/comment-box';
 import { useCommentDraft } from '@/features/work-items/use-comment-draft';
 import { cn } from '@/lib/utils';
@@ -96,7 +96,7 @@ export function CommentComposer({
                 [
                   'item',
                   `This ${itemLabel}`,
-                  WorkIcon,
+                  TaskIcon,
                   'bg-primary text-primary-foreground [--icon-cut:var(--primary)]',
                 ],
                 ['story', storyLabel, StoryIcon, 'bg-tone-deep text-on-fill'],
