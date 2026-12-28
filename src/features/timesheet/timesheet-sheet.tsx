@@ -18,6 +18,8 @@ import {
 import type { WorkItem } from '@core/types';
 import { StandupIcon, WeekIcon } from '@/components/icons';
 import { useConnection } from '@/components/providers';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
+import type { SavedItem } from '@/features/work-items/item-changes';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -53,7 +55,6 @@ export function TimesheetSheet({
   onOpenItem,
   onStandup,
   onWeek,
-  onUpdated,
   onClose,
 }: {
   timesheet: ReturnType<typeof useTimesheet>;
@@ -65,11 +66,11 @@ export function TimesheetSheet({
   onOpenItem: (id: number) => void;
   onStandup: () => void;
   onWeek: () => void;
-  onUpdated: () => Promise<void>;
   onClose: () => void;
 }) {
   const { api } = useConnection();
   const queue = useOfflineQueue();
+  const changes = useItemChanges(project);
   const timers = useTaskTimers();
   const { hours: target, source, loading: targetLoading } = useHoursPerDay();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
@@ -143,7 +144,7 @@ export function TimesheetSheet({
           error instanceof Error ? error.message : 'Could not log time here.';
       }
     }
-    await onUpdated();
+    changes.saved('hours', saved);
     // Only what failed stays filled in, ready to try again.
     setDrafts((current) =>
       Object.fromEntries(Object.entries(current).filter(([id]) => Number(id) in failed)),
@@ -175,7 +176,7 @@ export function TimesheetSheet({
 
   async function undo(saved: Logged[]) {
     if (!api) return;
-    let failures = 0;
+    const undone: SavedItem[] = [];
     for (const { before, after, timer } of saved) {
       await api
         .updateWorkItemFrom({
@@ -184,13 +185,15 @@ export function TimesheetSheet({
           operations: buildUndoLogPatches(before, after),
         })
         .then(
-          () => timer && timers.restore(timer),
-          () => {
-            failures += 1;
+          ({ data }) => {
+            undone.push({ before: after, after: data });
+            if (timer) timers.restore(timer);
           },
+          () => undefined,
         );
     }
-    await onUpdated();
+    changes.saved('hours', undone);
+    const failures = saved.length - undone.length;
     if (failures > 0)
       toast.error(
         `Could not undo ${failures} task${failures === 1 ? '' : 's'}. Check the hours there.`,

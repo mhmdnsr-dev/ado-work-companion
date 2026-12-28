@@ -1,12 +1,11 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-import { adoQueryKeys } from '@core/constants';
 import { findCurrentIterationPath } from '@core/domain';
 import { useConnection } from '@/components/providers';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { WorkItemCreateDialog } from '@/features/work-items/work-item-create-dialog';
 import { useOpenItem } from '@/hooks';
@@ -22,7 +21,7 @@ export function CreateItemForm({
 }) {
   const { settings } = useConnection();
   const project = settings.project?.trim() ?? '';
-  const queryClient = useQueryClient();
+  const changes = useItemChanges(project);
   const openItem = useOpenItem();
   const goTo = useGoTo();
   const pathname = usePathname();
@@ -42,7 +41,7 @@ export function CreateItemForm({
       workItemTypes={options.workItemTypes.map((type) => type.name)}
       defaultIterationPath={findCurrentIterationPath(options.iterations)}
       onCreated={(item) => {
-        void queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
+        changes.listed('new');
         if (!item.id) return;
         toast.success(`Created #${item.id}`);
         // Settings has the tab bar too, but nowhere to show an item.

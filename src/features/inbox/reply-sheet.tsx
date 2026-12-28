@@ -21,7 +21,6 @@ export function ReplySheet({
   person,
   project,
   onSent,
-  onChanged,
   onClose,
 }: {
   entry: InboxEntry;
@@ -30,7 +29,6 @@ export function ReplySheet({
   person: CommentMention;
   project: string;
   onSent: () => void;
-  onChanged: () => void;
   onClose: () => void;
 }) {
   const { item } = entry;
@@ -42,7 +40,6 @@ export function ReplySheet({
     project,
     label: `${fieldString(item, 'System.WorkItemType')} ${id}`,
     people,
-    onChanged,
   });
   const { boxRef } = comment;
 

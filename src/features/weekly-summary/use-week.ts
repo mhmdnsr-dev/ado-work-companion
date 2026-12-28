@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
 import {
@@ -33,6 +33,7 @@ export interface Week {
 export function useWeek(project: string, start: Date | null) {
   const { api, settings } = useConnection();
   const { currentUserId } = useCurrentUser();
+  const client = useQueryClient();
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
 
   const query = useQuery({
@@ -44,6 +45,7 @@ export function useWeek(project: string, start: Date | null) {
     enabled: Boolean(api && project && currentUserId && start),
     queryFn: async ({ signal }): Promise<Week> => {
       if (!api || !currentUserId || !start) throw new Error('Connection is not ready.');
+      const scope = { api, organization: settings.organization, project };
       setProgress(null);
       const daysBack = Math.round((Date.now() - start.getTime()) / 86_400_000);
       const found = await api.queryByWiql({
@@ -59,7 +61,7 @@ export function useWeek(project: string, start: Date | null) {
       let done = 0;
       setProgress({ done, total: items.length });
       const histories = await mapLimited(items, AT_ONCE, async (item) => {
-        const revisions = await revisionsSince(api, item, project, start, signal);
+        const revisions = await revisionsSince(client, scope, item, start);
         done += 1;
         setProgress({ done, total: items.length });
         return { item, revisions };

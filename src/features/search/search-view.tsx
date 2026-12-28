@@ -367,14 +367,9 @@ function SearchContent({
         onSave={() => void search.saveFilters()}
       />
 
-      <SelectionBar
-        selection={selection}
-        items={visible}
-        project={project}
-        onUpdated={refresh}
-      />
+      <SelectionBar selection={selection} items={visible} project={project} />
 
-      <OpenItemSheet project={project} onChanged={() => void refresh()} />
+      <OpenItemSheet project={project} />
     </div>
   );
 }

@@ -22,6 +22,10 @@ A completely new look with the same brand, phone first and around `@me`. **No fe
 - **The Task icon is a clipboard**: the old one looked like a tick box.
 - **Inbox**: messages first, "Waiting for your reply" on top, not grouped by story.
 
+- **What a change reloads is in one table** (`RELOADS` in `item-changes.ts`), not in each screen. The item from the save's answer goes into every loaded list. Lists that aren't reloaded are marked old, so they catch up when opened or on returning to the app.
+- **After a status change the User Story reloads too**, because a team can let Azure DevOps move it by rule.
+- **My own save is no news**: when the answer is the very next revision, nobody else changed the item, so its history and comments aren't read again. Otherwise they are.
+
 ## Open questions
 
 None.
@@ -34,6 +38,7 @@ None.
 - 2026-12-28: step 4, task screen: neutral header with Follow, the task inside its `StoryFolder`, pale bubbles. `StateButton` is shared with My Work.
 - 2026-12-28: step 5, Inbox and Search: messages by whether they wait for a reply, `ViewTabs`, quick filters. `groupInboxByStory` is gone.
 - 2026-12-28: step 6, everything else: `SearchField`, `ViewTabs` in My week, own icons in Settings and the Today sheet, equal field text, larger switch, README and home page pictures.
+- 2026-12-28: step 7, faster saves: `useItemChanges`, `placeItem`, histories read once per revision, request limits in e2e. The `onUpdated` and `onChanged` props are gone.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -78,3 +83,21 @@ Step 6, 2026-12-28:
 - Queries, an open query, Settings, setup, Help, a guide, the home page, offline, the menu, Today, Standup, My week, new work item, filters, Move to, quick add, templates and the template editor, at 360 and 1280px, light and dark, and at 360px with 200% text: axe finds nothing, no sideways scroll.
 - All 27 README pictures and 8 home page pictures remade from made-up data and looked at.
 - Lighthouse, mobile, home page and Help: Accessibility 100, Best Practices 100. Not run on the signed-in pages, because they need mocked data. The crash screen didn't change and wasn't pictured. Not tried on a real phone or with real Azure DevOps data.
+
+Step 7, 2026-12-28, counted on made-up data with "Keep my work on this device" on:
+
+| Action                       | Requests before | Now |
+| ---------------------------- | --------------- | --- |
+| Status, from My Work         | 13              | 3   |
+| Status, on a task            | 15              | 4   |
+| Hours, from My Work          | 13              | 4   |
+| Hours, on a task             | 15              | 4   |
+| Hours on two tasks, in Today | 19              | 6   |
+| Comment on a task            | 16              | 5   |
+| Comment on its User Story    | 14              | 5   |
+| New task from the board      | 15              | 7   |
+
+- The message came about 640 ms after the save with answers of 150 ms, because it waited for the lists. Now about 40 ms: the e2e test holds every reload back until the message shows.
+- Opening a screen asks as much as before: 20 for My Work, 27 for a task, 18 for Sprint, 8 for the Inbox, 10 for Search. Limits keep it there.
+- Types, lint, format and 400 unit tests pass, 17 of them new. Playwright, Chromium: all 256 pass, 10 of them new. Firefox and WebKit run on GitHub.
+- Not tried with real Azure DevOps data. The rows now rely on the save's answer holding all of the item's fields: check that on a real task before the release.

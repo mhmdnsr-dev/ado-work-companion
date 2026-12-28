@@ -2,10 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, FolderKanban, Plus, RefreshCw } from 'lucide-react';
 
-import { adoQueryKeys } from '@core/constants';
 import {
   buildMyWork,
   currentIterationPaths,
@@ -116,7 +114,6 @@ function MyWorkContent({
   project: string;
 }) {
   const { open } = useOpenItem();
-  const queryClient = useQueryClient();
   const [action, setAction] = useState<{ kind: 'state' | 'log'; id: number } | null>(
     null,
   );
@@ -160,10 +157,6 @@ function MyWorkContent({
   );
   const { changed, markAllSeen } = useChangedItems(data?.items, project);
   const actionItem = data?.items.find((item) => item.id === action?.id);
-
-  async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
-  }
 
   // Resolved work waits for someone else, so it isn't today's plan.
   const started = work?.focus.filter(
@@ -273,14 +266,12 @@ function MyWorkContent({
           <StateSheet
             item={actionItem}
             project={project}
-            onUpdated={refresh}
             onClose={() => setAction(null)}
           />
         ) : (
           <LogTimeSheet
             item={actionItem}
             project={project}
-            onUpdated={refresh}
             onClose={() => setAction(null)}
           />
         )
@@ -300,7 +291,6 @@ function MyWorkContent({
           onOpenItem={(id) => open(id)}
           onStandup={() => setSummary('standup')}
           onWeek={() => setSummary('week')}
-          onUpdated={refresh}
           onClose={() => setTimesheetOpen(false)}
         />
       ) : null}
@@ -338,10 +328,9 @@ function MyWorkContent({
           (group) => group.items,
         )}
         project={project}
-        onUpdated={refresh}
       />
 
-      <OpenItemSheet project={project} onChanged={() => void refresh()} />
+      <OpenItemSheet project={project} />
     </>
   );
 }

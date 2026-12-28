@@ -14,14 +14,7 @@ const WorkItemDetailSheet = dynamic(
 );
 
 /** The task screen for the item in the URL. Every list screen renders one. */
-export function OpenItemSheet({
-  project,
-  onChanged,
-}: {
-  project: string;
-  /** Refreshes the list behind the sheet. */
-  onChanged: () => void;
-}) {
+export function OpenItemSheet({ project }: { project: string }) {
   const { selectedId, close } = useOpenItem();
   return (
     <WorkItemDetailSheet
@@ -31,7 +24,6 @@ export function OpenItemSheet({
       }}
       workItemId={selectedId}
       project={project}
-      onChanged={onChanged}
     />
   );
 }

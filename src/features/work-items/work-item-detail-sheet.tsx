@@ -40,14 +40,11 @@ export function WorkItemDetailSheet({
   onOpenChange,
   workItemId,
   project,
-  onChanged,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   workItemId: number | null;
   project: string;
-  /** Refreshes the list behind the sheet. */
-  onChanged: () => void;
 }) {
   const { settings } = useConnection();
   const organization = settings.organization;
@@ -102,7 +99,6 @@ export function WorkItemDetailSheet({
             stateLookup={stateLookup}
             initialTarget={focus === 'story' ? 'story' : 'item'}
             focusComments={focus !== null}
-            onChanged={onChanged}
             onOpenItem={(next) => leave(() => openItem(next))}
             onBack={canGoBack ? () => leave(back) : undefined}
             onClose={requestClose}

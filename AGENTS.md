@@ -37,7 +37,7 @@ GitHub runs `verify` and the e2e tests in Chromium, Firefox and WebKit (Safari's
 - `src/app/`: routes only; `(app)` routes require a configured connection, `(setup)` routes do not. `src/app/api/ado/[...path]` proxies ADO and reads the PAT from an encrypted HttpOnly cookie. **Never expose, log, or persist a PAT client-side.**
 - **File size: 500 lines at most**, for every code and `css` file, tests included. ESLint (`max-lines`) fails `npm run verify` above that. Never raise the limit or disable the rule: split by responsibility. Aim for under 300 in new files.
   - Data loading and state go in a `use-*.ts` hook, each screen section in its own component, and stored preferences in a small helper. The view file only puts them together.
-  - Reuse before adding: `useOpenItem` (the item in the URL), `OpenItemSheet` (the task screen on any list), `NewWorkItem` (floating button and create form), `useProjectOptions` (types, people, sprints), `useGoTo` (page changes in code), `afterClosing` and `useBackLayer` (Back closes what opened last, see `DESIGN.md`).
+  - Reuse before adding: `useOpenItem` (the item in the URL), `OpenItemSheet` (the task screen on any list), `NewWorkItem` (floating button and create form), `useProjectOptions` (types, people, sprints), `useGoTo` (page changes in code), `useItemChanges` (call it after every save: it shows the change on all screens and reloads only what it can affect), `afterClosing` and `useBackLayer` (Back closes what opened last, see `DESIGN.md`).
 - Theme tokens are oklch CSS variables in `src/app/styles/colors.css` (light `:root` + `.dark`), surfaced to Tailwind via `@theme inline` in `theme.css`; our own classes are in `utilities.css`, and `globals.css` imports them all. **Never make up a style value**: look it up in `DESIGN.md` › Which value do I use? `npm run verify` refuses the rest.
 
 ## Design
@@ -81,7 +81,8 @@ Branch: feat/<feature-name> · Started: YYYY-MM-DD · Status: in progress
 3. Lighthouse (mobile, navigation) on touched routes: **Accessibility ≥ 0.9, Best Practices ≥ 0.9**. Fix all Critical/Serious a11y failures. Write reports to `.lighthouse/` (gitignored); do not commit them.
 4. Respect `prefers-reduced-motion` (a global rule in `globals.css` already shortens animations; don't fight it).
 5. Keyboard accessible: visible focus, correct ARIA roles (e.g. tree pattern for hierarchies), no keyboard traps.
-6. Page weight: `e2e/page-size.spec.ts` limits the scripts of each page. When it fails, find what an import or package brought along before raising a number.
+6. Requests: `e2e/request-count.spec.ts` limits what each screen and action asks of Azure DevOps. What a change reloads is decided in one table, `RELOADS` in `features/work-items/item-changes.ts`; never invalidate lists from a screen.
+7. Page weight: `e2e/page-size.spec.ts` limits the scripts of each page. When it fails, find what an import or package brought along before raising a number.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

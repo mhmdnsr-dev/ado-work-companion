@@ -27,7 +27,6 @@ export function CommentComposer({
   project,
   people,
   autoFocus,
-  onSent,
 }: {
   itemId: number;
   /** "task", "bug", … */
@@ -40,7 +39,6 @@ export function CommentComposer({
   project: string;
   people: IdentityRef[];
   autoFocus: boolean;
-  onSent: () => void;
 }) {
   const toStory = target === 'story' && storyId != null;
   const comment = useCommentDraft({
@@ -48,7 +46,6 @@ export function CommentComposer({
     project,
     label: toStory ? `the ${storyLabel}` : `this ${itemLabel}`,
     people,
-    onChanged: onSent,
   });
   const { boxRef, draft, talking } = comment;
 

@@ -184,7 +184,6 @@ export function SprintPanel() {
             key={`${team}::${scope.memberKey}`}
             data={data}
             scope={scope}
-            onUpdated={refresh}
           />
         ) : (
           <SprintProgress
@@ -197,7 +196,7 @@ export function SprintPanel() {
         )
       ) : null}
 
-      <OpenItemSheet project={project} onChanged={() => void refresh()} />
+      <OpenItemSheet project={project} />
     </div>
   );
 }

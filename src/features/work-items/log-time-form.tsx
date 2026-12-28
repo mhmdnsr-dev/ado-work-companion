@@ -27,12 +27,10 @@ import { formatHours } from '@/features/work-items/work-item-visuals';
 export function LogTimeForm({
   item,
   project,
-  onUpdated,
   onSaved,
 }: {
   item: WorkItem;
   project: string;
-  onUpdated: () => Promise<void>;
   /** After a successful save. */
   onSaved?: () => void;
 }) {
@@ -51,7 +49,6 @@ export function LogTimeForm({
     item,
     project,
     states,
-    onUpdated,
   });
 
   const input = parseHoursInput(draft);
