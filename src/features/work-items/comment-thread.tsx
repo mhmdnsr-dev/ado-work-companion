@@ -86,7 +86,7 @@ export function CommentThread({
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="min-h-11 px-1 text-label text-action"
+          className="min-h-control px-1 text-label text-action"
         >
           Show {hidden} earlier comment{hidden === 1 ? '' : 's'}
         </button>
@@ -106,11 +106,11 @@ export function CommentThread({
                     'max-w-full min-w-0 rounded-lg px-3.5 py-2.5 text-body',
                     !mine && 'bg-card',
                     mine && tone === 'task' && 'bg-primary text-primary-foreground',
-                    mine && tone === 'story' && 'bg-tone-deep text-white',
+                    mine && tone === 'story' && 'bg-tone-deep text-on-fill',
                     // Code and quotes on my bubbles: darker blue, or a tint of the white.
                     mine &&
                       tone === 'task' &&
-                      '[&_blockquote]:bg-black/25 [&_code]:bg-black/25 [&_pre]:bg-black/25',
+                      '[&_blockquote]:bg-scrim/25 [&_code]:bg-scrim/25 [&_pre]:bg-scrim/25',
                     mine &&
                       tone === 'story' &&
                       '[&_blockquote]:bg-current/15 [&_code]:bg-current/15 [&_pre]:bg-current/15',

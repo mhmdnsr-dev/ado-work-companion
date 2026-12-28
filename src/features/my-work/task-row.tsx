@@ -132,7 +132,7 @@ export function TaskRow({
             <button
               type="button"
               aria-label={`Actions for ${title}`}
-              className="grid h-14 w-11 shrink-0 place-items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
+              className="grid h-14 w-control shrink-0 place-items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
             >
               <Ellipsis className="size-5" aria-hidden />
             </button>
@@ -144,7 +144,7 @@ export function TaskRow({
             ).map(({ label, icon: Icon, run }) => (
               <DropdownMenuItem
                 key={label}
-                className="min-h-12 gap-3 px-3 text-item [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
+                className="min-h-control-md gap-3 px-3 text-item [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]"
                 onSelect={run}
               >
                 <Icon className="size-5 text-action" />

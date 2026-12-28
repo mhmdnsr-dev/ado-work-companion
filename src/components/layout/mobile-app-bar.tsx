@@ -26,14 +26,14 @@ export function MobileAppBar({ onOpenMenu }: { onOpenMenu: () => void }) {
     : (NAV_ITEMS.find((item) => item.href === pathname)?.label ?? APP_INFO.shortName);
 
   return (
-    <header className="safe-top sticky top-0 z-30 bg-background/90 backdrop-blur-md md:hidden">
+    <header className="safe-top sticky top-0 z-header bg-background/90 backdrop-blur-md md:hidden">
       <div className="flex h-15 items-center gap-2 ps-4 pe-3.5">
         {hasDetail ? (
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="touch-target -ms-2 size-11"
+            className="-ms-2"
             onClick={() => router.back()}
             aria-label="Go back"
           >

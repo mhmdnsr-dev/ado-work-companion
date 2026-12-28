@@ -203,7 +203,7 @@ export function RichText({
           type="button"
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
-          className="flex min-h-11 items-center text-label underline underline-offset-2"
+          className="flex min-h-control items-center text-label underline underline-offset-2"
         >
           {expanded ? 'Show less' : 'Show more'}
         </button>

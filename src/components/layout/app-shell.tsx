@@ -23,7 +23,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <QueueSender />
       <div className="flex min-h-dvh w-full overflow-x-clip bg-background">
         <AppSidebar
-          className="fixed inset-y-0 left-0 z-40 hidden md:flex"
+          className="fixed inset-y-0 left-0 z-bar hidden md:flex"
           newMentions={newMentions}
         />
 
@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <AppTopbar />
 
           <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col">
-            <div className="mx-auto w-full max-w-7xl flex-1 px-3.5 pt-1 pb-28 md:px-6 md:py-6 md:pb-6">
+            <div className="mx-auto w-full max-w-7xl flex-1 px-page pt-1 pb-28 md:py-6 md:pb-6">
               <OfflineLine queue className="mb-3" />
               <TimerLine className="mb-3" />
               {children}

@@ -56,10 +56,11 @@ export function ShareableText({
         onChange={(event) => onChange(event.target.value)}
         className="min-h-48"
       />
-      <div className="sticky bottom-0 -mx-5 flex gap-2 bg-card px-5 pt-3 pb-1">
+      <div className="sticky bottom-0 -mx-panel flex gap-2 bg-card px-panel pt-3 pb-1">
         <Button
           type="button"
-          className="h-13 flex-1 text-item"
+          size="lg"
+          className="flex-1"
           disabled={!text.trim()}
           onClick={() => void copy()}
         >
@@ -70,7 +71,8 @@ export function ShareableText({
           <Button
             type="button"
             variant="outline"
-            className="h-13 flex-1 text-item"
+            size="lg"
+            className="flex-1"
             disabled={!text.trim()}
             onClick={() => void share()}
           >

@@ -86,7 +86,7 @@ export function MapPanel({
       onKeyDown={(event) => {
         if (event.key === 'Escape') onClose();
       }}
-      className="fixed inset-x-0 bottom-0 z-40 max-h-[75dvh] animate-in space-y-3 overflow-y-auto rounded-t-[1.625rem] bg-card px-4 pt-3.5 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-6px_28px_rgb(0_0_0/0.18)] duration-(--duration-moderate) outline-none slide-in-from-bottom-4 md:right-6 md:bottom-6 md:left-auto md:w-104 md:rounded-[1.625rem] md:pb-4"
+      className="fixed inset-x-0 bottom-0 z-bar max-h-[75dvh] animate-in space-y-3 overflow-y-auto rounded-t-sheet bg-card px-card pt-3.5 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] shadow-sheet duration-moderate outline-none slide-in-from-bottom-4 md:right-6 md:bottom-6 md:left-auto md:w-104 md:rounded-sheet md:pb-4"
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -103,7 +103,7 @@ export function MapPanel({
           size="icon"
           aria-label="Close"
           onClick={onClose}
-          className="-me-2 -mt-1.5 size-11 shrink-0"
+          className="-me-2 -mt-1.5"
         >
           <X className="size-5" />
         </Button>
@@ -128,7 +128,7 @@ export function MapPanel({
             />
           ) : null}
           {statesQuery.isLoading ? (
-            <Skeleton className="h-11 rounded-full" />
+            <Skeleton className="h-control rounded-full" />
           ) : statesQuery.isError ? (
             <ErrorState
               title="Could not load the states"
@@ -141,7 +141,7 @@ export function MapPanel({
               ref={statesRef}
               role="group"
               aria-label="Move to"
-              className="flex flex-wrap gap-0.5 rounded-[1.625rem] bg-secondary p-0.5"
+              className="flex flex-wrap gap-0.5 rounded-sheet bg-secondary p-0.5"
             >
               {states
                 // "Removed" takes an item off every board, so it isn't a quick action.
@@ -154,7 +154,7 @@ export function MapPanel({
                     disabled={pending != null}
                     onClick={() => void changeState(name)}
                     className={cn(
-                      'flex h-11 max-w-full flex-auto items-center justify-center gap-1.5 rounded-full px-3 text-label transition-colors focus-visible:rounded-full',
+                      'flex h-control max-w-full flex-auto items-center justify-center gap-1.5 rounded-full px-3 text-label transition-colors focus-visible:rounded-full',
                       name === current
                         ? 'bg-story text-story-foreground'
                         : 'hover:bg-card',
@@ -172,7 +172,8 @@ export function MapPanel({
             {hasHourFields(item) ? (
               <Button
                 type="button"
-                className="h-12 flex-1 [--icon-cut:var(--primary)]"
+                size="md"
+                className="flex-1 [--icon-cut:var(--primary)]"
                 onClick={() => setLogging(true)}
               >
                 <ClockIcon className="size-5" />
@@ -181,7 +182,8 @@ export function MapPanel({
             ) : (
               <Button
                 type="button"
-                className="h-12 flex-1 [--icon-cut:var(--primary)]"
+                size="md"
+                className="flex-1 [--icon-cut:var(--primary)]"
                 onClick={onComment}
               >
                 <CommentIcon className="size-5" />
@@ -191,7 +193,8 @@ export function MapPanel({
             <Button
               type="button"
               variant="ghost"
-              className="h-12 flex-1 bg-accent text-action hover:bg-accent/80"
+              size="md"
+              className="flex-1 bg-accent text-action hover:bg-accent/80"
               onClick={onOpen}
             >
               Open

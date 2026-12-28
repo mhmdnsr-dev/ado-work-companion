@@ -267,7 +267,7 @@ export function SprintBurndownChart({
         {active && focusIndex != null ? (
           <div
             aria-live="polite"
-            className="pointer-events-none absolute top-0 z-10 min-w-32 rounded-md border border-border bg-popover px-2.5 py-2 text-meta shadow-md"
+            className="pointer-events-none absolute top-0 z-raised min-w-32 rounded-md border border-border bg-popover px-2.5 py-2 text-meta shadow-raised"
             style={
               xAt(focusIndex) > width / 2
                 ? { right: width - xAt(focusIndex) + 8 }

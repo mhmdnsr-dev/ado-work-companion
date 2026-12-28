@@ -88,7 +88,7 @@ function Change({
           ) : null}
         </div>
         {asks ? null : sending ? (
-          <span className="flex min-h-11 shrink-0 items-center gap-2 text-label">
+          <span className="flex min-h-control shrink-0 items-center gap-2 text-label">
             <Loader2 className="size-4 animate-spin" aria-hidden />
             Sending
           </span>
@@ -96,7 +96,7 @@ function Change({
           <Button
             type="button"
             variant="ghost"
-            className="-me-3 h-11 shrink-0 px-3 text-action"
+            className="-me-3 px-3 text-action"
             aria-label={`Cancel: ${describe(change)}`}
             onClick={() => void cancelChange(change.id)}
           >
@@ -114,7 +114,7 @@ function Change({
                 key={label}
                 type="button"
                 variant="secondary"
-                className="h-11 px-4"
+                className="px-4"
                 onClick={() => void run()}
               >
                 {label}
@@ -153,7 +153,7 @@ export function WaitingChanges({
     <section
       // A task shows its comments apart from the rest.
       aria-label={kinds?.includes('comment') ? `Comments: ${label}` : label}
-      className={cn(!plain && 'rounded-xl bg-card p-4')}
+      className={cn(!plain && 'rounded-xl bg-card p-card')}
     >
       {plain ? null : (
         <h3 className="mb-2 flex items-center gap-2 text-label text-muted-foreground">

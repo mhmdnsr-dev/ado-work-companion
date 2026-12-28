@@ -39,7 +39,7 @@ export function AppFooter({ className }: { className?: string }) {
       >
         <a
           href={`mailto:${AUTHOR.email}`}
-          className="inline-flex min-h-11 max-w-full items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+          className="inline-flex min-h-control max-w-full items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
         >
           <Mail className="size-3.5 shrink-0" aria-hidden />
           <span className="min-w-0 break-all">{AUTHOR.email}</span>
@@ -48,7 +48,7 @@ export function AppFooter({ className }: { className?: string }) {
           href={AUTHOR.portfolio}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+          className="inline-flex min-h-control items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
         >
           <Globe className="size-3.5 shrink-0" aria-hidden />
           Portfolio
@@ -57,7 +57,7 @@ export function AppFooter({ className }: { className?: string }) {
           href={AUTHOR.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+          className="inline-flex min-h-control items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
         >
           <LinkedInIcon className="size-3.5 shrink-0" />
           LinkedIn
@@ -66,7 +66,7 @@ export function AppFooter({ className }: { className?: string }) {
           href={AUTHOR.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+          className="inline-flex min-h-control items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
         >
           <GitHubIcon className="size-3.5 shrink-0" />
           GitHub

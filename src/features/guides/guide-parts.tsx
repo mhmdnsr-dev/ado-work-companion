@@ -44,7 +44,7 @@ export function GuideSteps({ steps }: { steps: { title: string; text?: ReactNode
 /** A name and what it means, one under the other on every screen. */
 export function GuideTerms({ terms }: { terms: { name: string; text: ReactNode }[] }) {
   return (
-    <dl className="divide-y rounded-xl bg-card px-4 md:px-5">
+    <dl className="divide-y rounded-xl bg-card px-card md:px-5">
       {terms.map(({ name, text }) => (
         <div key={name} className="py-3.5">
           <dt className="text-item">{name}</dt>

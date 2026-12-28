@@ -65,7 +65,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 | `text-meta`    | 14 / 20     | 400    | Secondary text                   |
 | `text-micro`   | 12 / 16     | 600    | Tab bar, badges. Nothing smaller |
 
-**Shape**: buttons, inputs, and pivots are pills. Radii: `sm` 8, `md` 14, `lg` 18, `xl` 24 (cards and lists), bottom sheets 28. Cards have no border or shadow; the ground separates them. Only floating things cast a shadow.
+**Shape**: buttons, inputs, and pivots are pills. Corners, shadows, layers, screen sizes and the heights of controls have names in `theme.css`, each with what it's for; Tailwind's own colours, corners and shadows are switched off. `<Button>`, `<Input>` and `<SelectTrigger>` are 44px without a size class; `size="md"` is for the actions on a card, `size="lg"` for the one main action. Cards have no border or shadow; the ground separates them. Only floating things cast a shadow.
 
 **Cursor**: everything clickable shows the hand, from one rule in `globals.css`. Don't set `cursor-default` on something that can be clicked.
 

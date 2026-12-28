@@ -41,7 +41,7 @@ function DailyTarget() {
             type="button"
             variant="secondary"
             size="icon"
-            className="size-11"
+
             aria-label="Half an hour less"
             disabled={loading || target <= 0.5}
             onClick={() => step(-0.5)}
@@ -58,7 +58,7 @@ function DailyTarget() {
             type="button"
             variant="secondary"
             size="icon"
-            className="size-11"
+
             aria-label="Half an hour more"
             disabled={loading || target >= 24}
             onClick={() => step(0.5)}
@@ -76,7 +76,7 @@ function DailyTarget() {
         <Button
           type="button"
           variant="outline"
-          className="mt-3 h-11 w-full sm:w-auto"
+          className="mt-3 w-full sm:w-auto"
           onClick={() => setTarget(null)}
         >
           Use my sprint capacity

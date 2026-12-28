@@ -49,7 +49,7 @@ export function CommentBox({
           className={cn(
             'overflow-y-auto rounded-lg bg-popover p-1 ring-1 ring-border',
             floatingPeople
-              ? 'absolute inset-x-3 bottom-full mb-1 max-h-64 shadow-lg'
+              ? 'absolute inset-x-3 bottom-full mb-1 max-h-64 shadow-floating'
               : 'max-h-44',
           )}
         >
@@ -57,7 +57,7 @@ export function CommentBox({
             <li key={person.id}>
               <button
                 type="button"
-                className="flex min-h-12 w-full flex-col justify-center rounded-md px-3 text-left hover:bg-accent"
+                className="flex min-h-control-md w-full flex-col justify-center rounded-md px-3 text-left hover:bg-accent"
                 onClick={() =>
                   comment.pick({ id: person.id!, name: identityDisplayName(person) })
                 }
@@ -91,7 +91,7 @@ export function CommentBox({
             if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void submit();
           }}
           className={cn(
-            'field-sizing-content max-h-36 min-h-12.5 min-w-0 flex-1 resize-none rounded-[1.5625rem] border-2 bg-transparent px-4 py-2.5 text-body outline-none placeholder:text-muted-foreground focus-visible:rounded-[1.5625rem]',
+            'field-sizing-content max-h-36 min-h-control-md min-w-0 flex-1 resize-none rounded-xl border-2 bg-transparent px-4 py-2.5 text-body outline-none placeholder:text-muted-foreground focus-visible:rounded-xl',
             toStory ? 'border-story' : 'border-primary',
           )}
         />
@@ -100,8 +100,8 @@ export function CommentBox({
           aria-label="Send comment"
           disabled={!ready}
           className={cn(
-            'grid size-12.5 shrink-0 place-items-center rounded-full transition-opacity focus-visible:rounded-full disabled:opacity-40',
-            toStory ? 'bg-tone-deep text-white' : 'bg-primary text-primary-foreground',
+            'grid size-control-md shrink-0 place-items-center rounded-full transition-opacity focus-visible:rounded-full disabled:opacity-40',
+            toStory ? 'bg-tone-deep text-on-fill' : 'bg-primary text-primary-foreground',
           )}
         >
           {sending ? (

@@ -71,14 +71,14 @@ export function MapBlock({
         .filter(Boolean)
         .join(', ')}
       className={cn(
-        'relative isolate flex min-h-12 w-full scroll-mt-40 scroll-mb-80 flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 overflow-hidden rounded-md bg-tone-soft p-1 text-label tabular-nums [--icon-cut:var(--tone-soft)] focus-visible:rounded-md md:justify-start md:p-2.5',
+        'relative isolate flex min-h-control-md w-full scroll-mt-40 scroll-mb-80 flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 overflow-hidden rounded-md bg-tone-soft p-1 text-label tabular-nums [--icon-cut:var(--tone-soft)] focus-visible:rounded-md md:justify-start md:p-2.5',
         selected && 'ring-3 ring-foreground ring-offset-2 ring-offset-card',
       )}
     >
       <span
         aria-hidden
         data-slot="hours-fill"
-        className="absolute inset-x-0 bottom-0 -z-10 bg-tone-fill transition-[height] duration-500 ease-(--ease-emphasized)"
+        className="absolute inset-x-0 bottom-0 -z-raised bg-tone-fill transition-[height] duration-slow ease-emphasized"
         style={{ height: `${done ? 100 : (doneShare(item) ?? 0)}%` }}
       />
       {/* Wide enough for the title only from md. */}

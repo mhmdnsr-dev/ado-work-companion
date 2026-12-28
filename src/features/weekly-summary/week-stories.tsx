@@ -20,7 +20,7 @@ export function WeekStories({ stories }: { stories: StoryHours[] }) {
         >
           <span
             aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-white"
+            className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-on-fill"
           >
             <StoryIcon className="size-4" />
           </span>

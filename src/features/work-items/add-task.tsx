@@ -39,11 +39,7 @@ export function AddTask({
         type="button"
         variant="ghost"
         size={label ? 'default' : 'icon'}
-        className={cn(
-          'touch-target h-11 shrink-0 font-semibold text-action',
-          !label && 'w-11',
-          className,
-        )}
+        className={cn('text-action', className)}
         aria-label={`Add a task to ${fieldString(story, 'System.Title')}`}
         title="Add a task"
         onClick={() => setOpen(true)}

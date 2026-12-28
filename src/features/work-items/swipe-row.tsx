@@ -86,7 +86,7 @@ export function SwipeRow({
         <div
           aria-hidden
           className={cn(
-            'absolute inset-0 flex items-center gap-2 px-4 text-label transition-colors duration-(--duration-quick)',
+            'absolute inset-0 flex items-center gap-2 px-4 text-label transition-colors duration-quick',
             offset < 0 && 'justify-end',
             armed
               ? 'bg-primary text-primary-foreground [--icon-cut:var(--primary)]'
@@ -101,8 +101,7 @@ export function SwipeRow({
         // Vertical drags still scroll the page; the browser then cancels ours.
         className={cn(
           'relative touch-pan-y bg-card',
-          !dragging &&
-            'transition-transform duration-(--duration-moderate) ease-(--ease-standard)',
+          !dragging && 'transition-transform duration-moderate ease-standard',
         )}
         style={offset === 0 ? undefined : { transform: `translateX(${offset}px)` }}
         onPointerDown={onPointerDown}

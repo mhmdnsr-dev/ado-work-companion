@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks';
 import { useDiscardGuard } from '@/hooks/use-discard-guard';
+import { from } from '@/lib/screens';
 
 /** One small job on one item: from the bottom on phones, the side on desktop. */
 export function ActionSheet({
@@ -33,7 +34,7 @@ export function ActionSheet({
   initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
 }) {
-  const wide = useMediaQuery('(min-width: 768px)');
+  const wide = useMediaQuery(from('md'));
   const { requestClose, question } = useDiscardGuard(unsaved, onClose);
   return (
     <Sheet open onOpenChange={(open) => !open && requestClose()}>
@@ -51,7 +52,7 @@ export function ActionSheet({
         }}
         className="mobile-safe-bottom max-h-[94dvh] gap-0 overflow-y-auto bg-card p-0 md:max-h-dvh"
       >
-        <div className="sticky top-0 z-10 flex items-start gap-2 bg-card px-5 pt-4 pb-1">
+        <div className="sticky top-0 z-raised flex items-start gap-2 bg-card px-panel pt-4 pb-1">
           <div className="min-w-0 flex-1">
             <SheetTitle className="text-heading">{title}</SheetTitle>
             <SheetDescription dir="auto" className="line-clamp-2 break-words">
@@ -63,14 +64,14 @@ export function ActionSheet({
               type="button"
               variant="ghost"
               size="icon"
-              className="touch-target -me-2 size-11"
+              className="-me-2"
               aria-label="Close"
             >
               <X className="size-5" />
             </Button>
           </SheetClose>
         </div>
-        <div className="px-5 pt-3 pb-5">{children}</div>
+        <div className="px-panel pt-3 pb-5">{children}</div>
         {question}
       </SheetContent>
     </Sheet>

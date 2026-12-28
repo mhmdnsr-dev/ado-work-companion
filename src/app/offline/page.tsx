@@ -36,7 +36,7 @@ export default function OfflinePage() {
       </div>
       <Link
         href="/"
-        className="inline-flex h-13 items-center justify-center rounded-full bg-primary px-8 text-item text-primary-foreground focus-visible:rounded-full"
+        className="inline-flex h-control-lg items-center justify-center rounded-full bg-primary px-8 text-item text-primary-foreground focus-visible:rounded-full"
       >
         Try again
       </Link>

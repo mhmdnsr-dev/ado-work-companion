@@ -60,7 +60,7 @@ export function CurrentTask({
         type="button"
         onClick={() => onOpen(id)}
         aria-label={[`Open ${type} ${id}: ${title}`, news].filter(Boolean).join(', ')}
-        className="flex min-h-11 flex-col justify-center gap-1.5 text-left"
+        className="flex min-h-control flex-col justify-center gap-1.5 text-left"
       >
         <span dir="auto" className="line-clamp-3 text-heading break-words">
           {title}
@@ -68,14 +68,14 @@ export function CurrentTask({
         <ChangedMark text={news} />
       </button>
 
-      <div className="flex min-h-11 flex-wrap items-center gap-2">
+      <div className="flex min-h-control flex-wrap items-center gap-2">
         <TypeGlyph type={type} />
         <button
           type="button"
           onClick={() => onChangeState(id)}
           aria-label={`State: ${state}. Change`}
           className={cn(
-            'flex h-11 min-w-0 items-center gap-2 rounded-full ps-4 pe-3 text-label focus-visible:rounded-full',
+            'flex h-control min-w-0 items-center gap-2 rounded-full ps-4 pe-3 text-label focus-visible:rounded-full',
             STATE_TINT_CLASS[category],
           )}
         >
@@ -105,7 +105,7 @@ export function CurrentTask({
                 size="icon"
                 onClick={() => timers.start(id)}
                 aria-label={timer ? 'Continue timer' : 'Start timer'}
-                className="size-11 shrink-0 bg-accent text-action hover:bg-accent/80 hover:text-action"
+                className="bg-accent text-action hover:bg-accent/80 hover:text-action"
               >
                 <Play className="size-4 fill-current" aria-hidden />
               </Button>
@@ -135,7 +135,7 @@ export function CurrentTask({
               // The hours are filled in there, to check and log.
               if (timers.stop(id)) onLogTime(id);
             }}
-            className="h-12 flex-1 px-3 tabular-nums"
+            className="h-control-md flex-1 px-3 tabular-nums"
           >
             <Square className="size-4 fill-current" aria-hidden />
             {elapsed}
@@ -144,7 +144,7 @@ export function CurrentTask({
           <Button
             type="button"
             onClick={() => onLogTime(id)}
-            className="h-12 flex-1 px-3 [--icon-cut:var(--primary)]"
+            className="h-control-md flex-1 px-3 [--icon-cut:var(--primary)]"
           >
             <ClockIcon className="size-5" />
             Log time
@@ -155,7 +155,7 @@ export function CurrentTask({
           variant="ghost"
           onClick={() => onComment(id)}
           aria-label={`Comment on this item. ${comments} comment${comments === 1 ? '' : 's'}`}
-          className="h-12 flex-1 bg-accent px-3 text-action [--icon-cut:var(--accent)] hover:bg-accent/80 hover:text-action"
+          className="h-control-md flex-1 bg-accent px-3 text-action [--icon-cut:var(--accent)] hover:bg-accent/80 hover:text-action"
         >
           <CommentIcon className="size-5" />
           Comment

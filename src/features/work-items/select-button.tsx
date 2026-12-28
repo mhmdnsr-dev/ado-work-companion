@@ -36,7 +36,7 @@ export function SelectButton({
       variant="ghost"
       aria-label={`${label}: ${list}`}
       onClick={() => (active ? selection.setAll(ids, !all) : selection.start())}
-      className="-me-1 h-11 shrink-0 px-3 text-action"
+      className="-me-1 h-control shrink-0 px-3 text-action"
     >
       {label}
     </Button>

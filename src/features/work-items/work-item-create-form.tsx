@@ -243,7 +243,7 @@ export function CreateWorkItemForm({
             id="create-title"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
-            className="touch-target h-11"
+            className="touch-target h-control"
             placeholder="What needs to be done?"
             autoFocus
           />
@@ -260,7 +260,7 @@ export function CreateWorkItemForm({
               inputMode="decimal"
               value={estimate}
               onChange={(event) => setEstimate(event.target.value)}
-              className="touch-target h-11"
+              className="touch-target h-control"
               placeholder="e.g. 4"
             />
           </div>
@@ -319,10 +319,7 @@ export function CreateWorkItemForm({
               <div className="space-y-2">
                 <Label htmlFor="create-priority">Priority</Label>
                 <Select value={priority} onValueChange={setPriority}>
-                  <SelectTrigger
-                    id="create-priority"
-                    className="touch-target h-11 w-full"
-                  >
+                  <SelectTrigger id="create-priority" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -341,7 +338,7 @@ export function CreateWorkItemForm({
                 id="create-tags"
                 value={tags}
                 onChange={(event) => setTags(event.target.value)}
-                className="touch-target h-11"
+                className="touch-target h-control"
                 placeholder="tag1; tag2"
               />
             </div>
@@ -360,11 +357,11 @@ export function CreateWorkItemForm({
         </Disclosure>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-5 mt-auto grid grid-cols-[auto_1fr] gap-2 border-t border-border bg-card px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:justify-end sm:border-0 sm:p-0">
+      <div className="sticky bottom-0 z-raised -mx-panel mt-auto grid grid-cols-[auto_1fr] gap-2 border-t border-border bg-card px-panel pt-3 pb-[max(--spacing(4),env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:justify-end sm:border-0 sm:p-0">
         <Button
           type="button"
           variant="outline"
-          className="touch-target h-11"
+
           onClick={onCancel}
           disabled={submitting}
         >
@@ -372,7 +369,7 @@ export function CreateWorkItemForm({
         </Button>
         <Button
           type="button"
-          className="touch-target h-11 gap-2"
+
           onClick={() => void onSubmit()}
           disabled={submitting}
         >

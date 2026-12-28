@@ -27,9 +27,9 @@ export function StoryHeading({
         type="button"
         onClick={() => onOpen(story.id!)}
         aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
-        className="flex min-h-12 min-w-0 flex-1 items-center gap-2.5 py-1.5 ps-3 pe-2 text-left text-item focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
+        className="flex min-h-control-md min-w-0 flex-1 items-center gap-2.5 py-1.5 ps-3 pe-2 text-left text-item focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-white">
+        <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-on-fill">
           <StoryIcon className="size-4" />
         </span>
         <span dir="auto" className="line-clamp-3 min-w-0 flex-1 break-words">

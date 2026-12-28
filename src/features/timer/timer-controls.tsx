@@ -21,7 +21,7 @@ export function RunningTimer({
         <span className="block text-title tabular-nums">{time}</span>
         <span className="block text-meta">Timer running</span>
       </p>
-      <Button type="button" className="ms-auto h-12 px-5" onClick={onStop}>
+      <Button type="button" size="md" className="ms-auto" onClick={onStop}>
         <Square className="size-4 fill-current" aria-hidden />
         Stop timer
       </Button>
@@ -30,7 +30,7 @@ export function RunningTimer({
 }
 
 const LINK =
-  'flex min-h-11 items-center gap-2 text-label underline-offset-4 hover:underline';
+  'flex min-h-control items-center gap-2 text-label underline-offset-4 hover:underline';
 
 export function StartTimer({ onStart }: { onStart: () => void }) {
   return (

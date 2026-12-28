@@ -77,7 +77,7 @@ export function QueryResults({
   return (
     <>
       <div className="flex items-start gap-3">
-        <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent">
+        <span className="grid size-control shrink-0 place-items-center rounded-full bg-accent">
           <QueryTypeGlyph type={selectedQuery.queryType} className="size-5 text-action" />
         </span>
         <div className="min-w-0 flex-1">
@@ -99,7 +99,7 @@ export function QueryResults({
           type="button"
           variant="ghost"
           size="icon"
-          className="touch-target size-11 shrink-0 text-muted-foreground"
+          className="text-muted-foreground"
           aria-label="Run again"
           title="Run again"
           disabled={!canRun || runQuery.isFetching}
@@ -168,7 +168,7 @@ export function QueryResults({
                 <Button
                   type="button"
                   variant="outline"
-                  className="h-11 w-full"
+                  className="w-full"
                   onClick={() => setShown(shown + PAGE_SIZE)}
                 >
                   Show more ({results.length - shown})

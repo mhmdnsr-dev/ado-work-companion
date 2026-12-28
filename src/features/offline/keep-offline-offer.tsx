@@ -44,7 +44,7 @@ export function KeepOfflineOffer() {
   return (
     <section
       aria-labelledby="keep-offline-offer"
-      className="space-y-3 rounded-xl bg-card p-4"
+      className="space-y-3 rounded-xl bg-card p-card"
     >
       <div className="space-y-1">
         <h2 id="keep-offline-offer" className="text-item">
@@ -59,7 +59,7 @@ export function KeepOfflineOffer() {
       <div className="flex flex-wrap gap-2">
         <Button
           type="button"
-          className="h-11"
+
           onClick={() => {
             write('answered');
             setKeepOffline(true);
@@ -70,7 +70,7 @@ export function KeepOfflineOffer() {
         <Button
           type="button"
           variant="ghost"
-          className="h-11"
+
           onClick={() => write('answered')}
         >
           No, thanks

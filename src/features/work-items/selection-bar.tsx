@@ -42,13 +42,13 @@ export function SelectionBar({
         role="region"
         aria-label="Selected items"
         data-selection-bar
-        className="fixed inset-x-3 bottom-[calc(--spacing(3)+env(safe-area-inset-bottom))] z-40 mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-[1.75rem] bg-sidebar p-[5px] text-sidebar-foreground shadow-lg [--icon-cut:var(--sidebar)] md:left-[--spacing(67)]"
+        className="fixed inset-x-3 bottom-[calc(--spacing(3)+env(safe-area-inset-bottom))] z-bar mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-bar bg-sidebar p-1.25 text-sidebar-foreground shadow-floating [--icon-cut:var(--sidebar)] md:left-[--spacing(67)]"
       >
         <button
           type="button"
           aria-label="Stop selecting"
           onClick={selection.stop}
-          className="grid h-full w-[44px] shrink-0 place-items-center rounded-[1.45rem] transition-colors hover:bg-sidebar-accent focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar"
+          className="grid h-full w-control shrink-0 place-items-center rounded-bar-item transition-colors hover:bg-sidebar-accent focus-visible:rounded-bar-item focus-visible:ring-on-fill focus-visible:ring-offset-sidebar"
         >
           <X className="size-5" aria-hidden />
         </button>
@@ -61,9 +61,9 @@ export function SelectionBar({
             type="button"
             disabled={none}
             onClick={() => setKind(action)}
-            className="bar-text flex h-full min-w-[52px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-[1.45rem] px-1 transition-colors hover:bg-sidebar-accent focus-visible:rounded-[1.45rem] focus-visible:ring-white focus-visible:ring-offset-sidebar disabled:pointer-events-none disabled:opacity-50"
+            className="bar-text flex h-full min-w-control-lg shrink-0 flex-col items-center justify-center gap-0.5 rounded-bar-item px-1 transition-colors hover:bg-sidebar-accent focus-visible:rounded-bar-item focus-visible:ring-on-fill focus-visible:ring-offset-sidebar disabled:pointer-events-none disabled:opacity-50"
           >
-            <Icon className="size-[21px]" aria-hidden />
+            <Icon className="size-5.25" aria-hidden />
             {label}
           </button>
         ))}

@@ -51,7 +51,7 @@ export function BoardMap({
   return (
     <div className="space-y-2.5">
       <div
-        className="sticky top-[calc(--spacing(15)+env(safe-area-inset-top))] z-20 -mx-3.5 grid gap-1.5 bg-background px-5.5 py-2 text-center text-micro md:top-14 md:mx-0 md:px-2"
+        className="sticky top-[calc(--spacing(15)+env(safe-area-inset-top))] z-sticky -mx-page grid gap-1.5 bg-background px-5.5 py-2 text-center text-micro md:top-14 md:mx-0 md:px-2"
         style={grid}
       >
         {board.columns.map((category) => (
@@ -84,7 +84,7 @@ export function BoardMap({
                 className="-mx-2"
               />
             ) : (
-              <p className="flex min-h-12 items-center px-1.5 text-item">
+              <p className="flex min-h-control-md items-center px-1.5 text-item">
                 {boardStoryName(group)}
               </p>
             )}

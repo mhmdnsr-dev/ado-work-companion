@@ -65,7 +65,7 @@ export function WeeklySummarySheet({
       <div
         role="group"
         aria-label="Week"
-        className="mb-4 flex w-fit flex-wrap rounded-[1.75rem] bg-secondary p-0.5"
+        className="mb-4 flex w-fit flex-wrap rounded-bar bg-secondary p-0.5"
       >
         {WEEKS.map((label, index) => (
           <button
@@ -74,7 +74,7 @@ export function WeeklySummarySheet({
             aria-pressed={weeksBack === index}
             onClick={() => setWeeksBack(index)}
             className={cn(
-              'h-11 rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
+              'h-control rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
               weeksBack === index && 'bg-story text-story-foreground',
             )}
           >
@@ -103,7 +103,7 @@ export function WeeklySummarySheet({
               <Button
                 type="button"
                 variant="outline"
-                className="h-11"
+
                 onClick={() => setWeeksBack(1)}
               >
                 See last week

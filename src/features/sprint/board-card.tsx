@@ -106,7 +106,7 @@ export function BoardCard({
           onClick={() => onMove(id)}
           aria-label={`Move ${type} ${id}: ${title}`}
           title="Move to"
-          className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full text-muted-foreground hover:bg-accent hover:text-action focus-visible:rounded-full"
+          className="flex h-control min-w-control shrink-0 items-center justify-center gap-1.5 rounded-full text-muted-foreground hover:bg-accent hover:text-action focus-visible:rounded-full"
         >
           <MoveIcon className="size-5" />
         </button>

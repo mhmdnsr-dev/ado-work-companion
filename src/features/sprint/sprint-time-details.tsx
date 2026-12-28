@@ -32,7 +32,7 @@ export function SprintTimeDetails({
         </p>
         <Link
           href="/settings"
-          className="inline-flex min-h-11 items-center font-semibold text-action underline"
+          className="inline-flex min-h-control items-center font-semibold text-action underline"
         >
           Change my hours and days
         </Link>

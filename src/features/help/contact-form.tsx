@@ -64,7 +64,6 @@ export function ContactForm() {
             type="email"
             autoComplete="email"
             placeholder="you@example.com"
-            className="touch-target h-11"
             aria-invalid={Boolean(errors.replyEmail) || undefined}
             aria-describedby="help-message-email-error"
             disabled={isSubmitting}
@@ -77,7 +76,6 @@ export function ContactForm() {
           <Input
             id="help-message-subject"
             placeholder="What do you need help with?"
-            className="touch-target h-11"
             autoComplete="off"
             aria-invalid={Boolean(errors.subject) || undefined}
             aria-describedby="help-message-subject-error"
@@ -111,7 +109,7 @@ export function ContactForm() {
         />
       </div>
 
-      <Button type="submit" className="touch-target h-11 gap-2" disabled={isSubmitting}>
+      <Button type="submit" disabled={isSubmitting}>
         {isSubmitting ? (
           <Loader2 className="size-4 animate-spin" aria-hidden />
         ) : (

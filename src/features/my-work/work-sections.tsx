@@ -25,7 +25,7 @@ const FOLDERS = 'grid-cols-1 items-start gap-2.5 md:grid-cols-2 md:gap-4 xl:grid
 /** Says why a section is empty, so it never just disappears. */
 function EmptySection({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-xl bg-card px-5 py-6 text-center text-muted-foreground">
+    <p className="rounded-xl bg-card px-panel py-6 text-center text-muted-foreground">
       {children}
     </p>
   );
@@ -64,7 +64,7 @@ export function WorkSections({
         </h2>
         {nowIds.length > 0 ? (
           <>
-            <div className="-my-1.5 flex min-h-11 items-center justify-between gap-3 px-1">
+            <div className="-my-1.5 flex min-h-control items-center justify-between gap-3 px-1">
               <p className="text-meta text-muted-foreground tabular-nums">
                 {tasksAndHoursLeft(nowIds.length, work.hours)}
                 {work.folders.some(({ current }) => current) ? '' : '. None in progress.'}
@@ -99,7 +99,8 @@ export function WorkSections({
             <Button
               type="button"
               variant="outline"
-              className="h-12 w-full md:w-auto md:px-6"
+              size="md"
+              className="w-full md:w-auto md:px-6"
               onClick={onTemplates}
             >
               <ListChecks className="size-4.5" aria-hidden />
@@ -117,7 +118,7 @@ export function WorkSections({
               aria-expanded={showLater}
               aria-controls="later-list"
               onClick={() => setLaterOpen(!showLater)}
-              className="flex min-h-13 w-full items-center gap-2 rounded-xl bg-card px-4 text-left text-item focus-visible:rounded-xl"
+              className="flex min-h-control-lg w-full items-center gap-2 rounded-xl bg-card px-card text-left text-item focus-visible:rounded-xl"
             >
               Other sprints
               <span className="ms-auto text-meta text-muted-foreground tabular-nums">
@@ -125,7 +126,7 @@ export function WorkSections({
               </span>
               <ChevronDown
                 className={cn(
-                  'size-5 text-muted-foreground transition-transform duration-(--duration-quick)',
+                  'size-5 text-muted-foreground transition-transform duration-quick',
                   showLater && 'rotate-180',
                 )}
                 aria-hidden
@@ -156,7 +157,7 @@ export function WorkSections({
       ) : (
         <section
           aria-labelledby="later-heading"
-          className="flex min-h-13 items-center justify-between gap-2 rounded-xl bg-card px-4"
+          className="flex min-h-control-lg items-center justify-between gap-2 rounded-xl bg-card px-card"
         >
           <h2 id="later-heading" className="text-item">
             Other sprints

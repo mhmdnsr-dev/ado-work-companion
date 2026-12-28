@@ -36,7 +36,7 @@ export function ConnectionSetup({ connection }: { connection: ConnectionForm }) 
       >
         <AccessFields connection={connection} />
         <MoreConnectionFields level={2} connection={connection} />
-        <Button type="submit" className="h-13 w-full text-item" disabled={saving}>
+        <Button type="submit" size="lg" className="w-full" disabled={saving}>
           {saving ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
           {saving ? 'Connecting…' : saved ? 'Try again' : 'Connect'}
         </Button>
@@ -84,7 +84,8 @@ function ContinueButton({
     <Button
       type="button"
       variant={variant}
-      className="h-13 w-full text-item"
+      size="lg"
+      className="w-full"
       onClick={() => void connection.saveChosenProject().then(() => goTo('/my-work'))}
     >
       Continue to My Work

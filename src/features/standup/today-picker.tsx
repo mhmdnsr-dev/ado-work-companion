@@ -41,7 +41,7 @@ export function TodayPicker({
       <ul aria-label="Tasks for today">
         {[...started, ...shown].map((item) => (
           <li key={item.id}>
-            <label className="flex min-h-11 cursor-pointer items-center gap-3 py-1.5 text-body">
+            <label className="flex min-h-control cursor-pointer items-center gap-3 py-1.5 text-body">
               <input
                 type="checkbox"
                 className="size-5 shrink-0 cursor-pointer accent-action"
@@ -64,7 +64,7 @@ export function TodayPicker({
         <button
           type="button"
           onClick={() => setShowAll(true)}
-          className="min-h-11 text-label text-action"
+          className="min-h-control text-label text-action"
         >
           Show {hidden} not started
         </button>
