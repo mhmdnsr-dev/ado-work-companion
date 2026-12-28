@@ -16,17 +16,14 @@ import {
 import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
-import {
-  SOFT_BUTTON,
-  StartTimerButton,
-  StateButton,
-} from '@/features/my-work/task-actions';
+import { SOFT_BUTTON, StartTimerButton } from '@/features/my-work/task-actions';
 import type { TaskRowActions } from '@/features/my-work/task-row';
 import { WaitingMark } from '@/features/offline/waiting-changes';
 import { useElapsed, useTaskTimers } from '@/features/timer/use-task-timers';
 import { ChangedMark } from '@/features/work-items/changed-since';
 import { HoursMeter } from '@/features/work-items/hours-meter';
 import { Nudge } from '@/features/work-items/nudge';
+import { StateButton } from '@/features/work-items/state-button';
 import { TypeGlyph } from '@/features/work-items/type-chip';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';

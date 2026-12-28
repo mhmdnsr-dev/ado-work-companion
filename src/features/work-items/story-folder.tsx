@@ -18,6 +18,7 @@ export function StoryFolder({
   name = '',
   extra,
   onOpenStory,
+  opens = 'comments',
   children,
 }: {
   story: WorkItem | null;
@@ -32,8 +33,9 @@ export function StoryFolder({
   name?: string;
   /** Beside the name, where there's room. */
   extra?: ReactNode;
-  /** Opens the story's comments. */
   onOpenStory: () => void;
+  /** What a tap on the name shows: the story's comments, or all of it. */
+  opens?: 'comments' | 'story';
   children: ReactNode;
 }) {
   if (story?.id == null)
@@ -53,6 +55,7 @@ export function StoryFolder({
     );
 
   const title = fieldString(story, 'System.Title') || 'Untitled';
+  const type = fieldString(story, 'System.WorkItemType');
   const comments = fieldNumber(story, 'System.CommentCount') ?? 0;
   return (
     <section
@@ -64,7 +67,7 @@ export function StoryFolder({
         <button
           type="button"
           onClick={onOpenStory}
-          aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
+          aria-label={`${opens === 'story' ? 'Open' : 'Comment on'} ${type}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
           className="flex min-h-control-lg min-w-0 flex-1 items-center gap-2 py-2 ps-3 pe-1 text-left focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
         >
           <StoryMark color={color} />

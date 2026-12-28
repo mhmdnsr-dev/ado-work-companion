@@ -223,6 +223,8 @@ describe('text can be read', () => {
     ['alert-text', 'card'],
     ['alert-text', 'alert-soft'],
     ['destructive', 'card'],
+    ['foreground', 'warning-soft'],
+    ['muted-foreground', 'accent'],
     ['card', 'state-proposed'],
     ['card', 'state-in-progress'],
     ['warning-foreground', 'state-resolved'],

@@ -12,6 +12,7 @@ import {
 } from '@core/domain';
 import type { IdentityRef, WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
+import { CommentIcon } from '@/components/icons';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import type { SearchableSelectOption } from '@/components/shared/searchable-select';
 import { Button } from '@/components/ui/button';
@@ -31,7 +32,8 @@ import { LinkedItems, linkedItems } from '@/features/work-items/linked-items';
 import { LogTimeForm } from '@/features/work-items/log-time-form';
 import { RichText } from '@/features/work-items/rich-text';
 import { StateSheet } from '@/features/work-items/state-sheet';
-import { TaskHeader, TaskSummary } from '@/features/work-items/task-header';
+import { TaskHeader } from '@/features/work-items/task-header';
+import { InStory, TaskSummary } from '@/features/work-items/task-summary';
 import { useTaskEdits } from '@/features/work-items/use-task-edits';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useStoryColors } from '@/hooks';
@@ -115,33 +117,29 @@ export function TaskScreen({
   return (
     <div
       data-tone={tone}
-      className={cn('flex min-h-0 flex-1 flex-col', !tone && 'tone-none')}
+      className={cn('flex min-h-0 flex-1 flex-col bg-background', !tone && 'tone-none')}
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <TaskHeader
           item={item}
-          story={story}
           color={tone}
           adoUrl={adoUrl}
-          onOpenItem={onOpenItem}
           onBack={onBack}
           onClose={onClose}
           onDelete={() => setConfirmDelete(true)}
         />
-        <div className="bg-tone-soft px-4 pt-2 pb-10">
-          <div className="space-y-3">
+        <div className="space-y-3 px-3.5 pt-1 pb-5">
+          <InStory story={story} color={tone} project={project} onOpenItem={onOpenItem}>
             <TaskSummary
               item={item}
               stateLookup={stateLookup}
               onChangeState={() => setStateOpen(true)}
-            />
-            {logsHours ? (
-              <LogTimeForm item={item} project={project} onUpdated={refresh} />
-            ) : null}
-          </div>
-        </div>
-
-        <div className="relative -mt-6 space-y-4 rounded-t-panel bg-background px-3.5 pt-4 pb-5">
+            >
+              {logsHours ? (
+                <LogTimeForm item={item} project={project} onUpdated={refresh} />
+              ) : null}
+            </TaskSummary>
+          </InStory>
           <OfflineLine />
           <WaitingChanges itemId={id} kinds={['state', 'hours']} />
           <SinceLastLook item={item} project={project} />
@@ -192,8 +190,9 @@ export function TaskScreen({
             aria-label="Comments"
             className="scroll-mt-[calc(--spacing(16)+env(safe-area-inset-top))] space-y-2.5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
-              <h3 className="text-heading">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1">
+              <h3 className="flex items-center gap-2 text-heading">
+                <CommentIcon className="icon-talk size-6 shrink-0" />
                 {toStory ? `Comments on the ${storyType}` : 'Comments'}
               </h3>
               <WaitingForMe item={toStory ? story : item} project={project} />

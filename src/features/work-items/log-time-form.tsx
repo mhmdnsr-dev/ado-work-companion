@@ -108,7 +108,7 @@ export function LogTimeForm({
         {warning ? (
           <div
             role="status"
-            className="flex items-start gap-2.5 rounded-xl bg-card px-card py-3 text-foreground"
+            className="flex items-start gap-2.5 rounded-lg bg-warning-soft px-3.5 py-3 text-foreground"
           >
             <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
             <div className="min-w-0">

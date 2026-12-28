@@ -23,7 +23,10 @@ export function HoursMeter({ item, className }: { item: WorkItem; className?: st
       data-slot="hours-meter"
       className={cn('h-2 overflow-hidden rounded-full', 'bg-track', className)}
     >
-      <div className={'h-full rounded-full bg-hours'} style={{ width: `${share}%` }} />
+      <div
+        className="h-full rounded-full bg-hours transition-[width] duration-slow ease-emphasized"
+        style={{ width: `${share}%` }}
+      />
     </div>
   );
 }
