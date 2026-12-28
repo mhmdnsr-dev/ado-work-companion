@@ -21,6 +21,9 @@ A completely new look with the same brand, phone first and around `@me`. **No fe
 - **Rows on the phone board** go by state, in progress first, as on My Work.
 - **Page headers stay neutral.** A story's colour belongs to the story, not the page.
 - **A bar at the top replaces the desktop sidebar**, so the board gets the width. The connection details moved from the bar to the account button.
+- **Board slots fill to their full height with the Done colour**, instead of a thin line at the bottom. Resolved stays amber, chosen by the owner.
+- **Progress has no task list**, only the counts and a button to the Board, which shows the same tasks. Opening a task from Progress takes one more tap.
+- **Several members in Sprint scope**, as a list to tick. Showing one other person now takes two taps (tick them, untick me). Nobody ticked is everyone.
 - **The Task icon is a hammer**, chosen from four. The first one looked like a tick box, and the clipboard wasn't liked.
 - **Inbox**: messages first, "Waiting for your reply" on top, not grouped by story.
 
@@ -43,6 +46,7 @@ None.
 - 2026-12-28: step 7, faster saves: `useItemChanges`, `placeItem`, histories read once per revision, request limits in e2e. The `onUpdated` and `onChanged` props are gone.
 - 2026-12-28: step 8, ideas for later: the app compared with a developer's day on the Azure DevOps site, and six missing jobs stored in `next-features-can-we-add/`.
 - 2026-12-28: step 9, one card: `TaskCard`, `HoursRing` and `Ring` replace `CurrentTask`, `BusyTask` and `TaskRow`; the hammer.
+- 2026-12-28: step 10, Sprint: `MemberPicker`, `sprint-people.ts`, `SprintTasks` (replaces `SprintItems`), `TickBox`, filled slots in `MapRow`.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -114,3 +118,9 @@ Step 9, 2026-12-28:
 - **Fixed on the way**: the ⋯ menu closed at once when opened while a message with Undo had the focus.
 - The word "Task" or "Bug" is no longer written on a My Work card, only its icon and its accessible name. Selecting still shows the word.
 - Not run: Lighthouse, because it needs mocked data. Not tried on a real phone or with real Azure DevOps data.
+
+Step 10, 2026-12-28:
+
+- Types, lint, format and 401 unit tests pass. Playwright, Chromium: all 259 pass, 3 of them new. Firefox and WebKit run on GitHub.
+- axe on Board and Progress, for me and for three people, and on Sprint scope, at 360, 412, 768 and 1280px, light and dark, and at 360px with 200% text: nothing found. Targets at least 44px, no sideways scroll.
+- Not run: Lighthouse, because it needs mocked data. Not tried on a real phone, with real Azure DevOps data, or with a team too large for one screen.

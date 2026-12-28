@@ -17,7 +17,6 @@ import {
   isCountedSprintWork,
   isLeafWork,
   isSprintWorkDone,
-  selectOpenSprintWork,
   summarizeSprintWork,
   type AnalyticsODataResponse,
   type SprintBurndownModel,
@@ -60,7 +59,7 @@ async function loadSprintWorkItems(
  */
 export function useSprintData(scope: SprintScope, withBurndown: boolean) {
   const { api, settings } = useConnection();
-  const { organization, project, team, selectedMember, isMemberView } = scope;
+  const { organization, project, team, memberKey, isMemberView } = scope;
   const { stateLookup, typeLookup } = useProjectOptions({
     organization,
     project,
@@ -179,9 +178,8 @@ export function useSprintData(scope: SprintScope, withBurndown: boolean) {
   ]);
 
   const memberItems = useMemo(
-    () =>
-      selectedMember?.id ? filterWorkItemsByAssignee(sprintItems, selectedMember.id) : [],
-    [sprintItems, selectedMember],
+    () => filterWorkItemsByAssignee(sprintItems, memberKey.split(',')),
+    [sprintItems, memberKey],
   );
 
   const memberModel = useMemo(() => {
@@ -197,10 +195,6 @@ export function useSprintData(scope: SprintScope, withBurndown: boolean) {
   }, [isMemberView, itemsQuery.data, memberItems, sprintStart, sprintEnd, stateLookup]);
 
   const scopedItems = isMemberView ? memberItems : sprintItems;
-  const openWork = useMemo(
-    () => selectOpenSprintWork(scopedItems, stateLookup),
-    [scopedItems, stateLookup],
-  );
   const board = useMemo(
     () =>
       buildSprintBoard({
@@ -241,7 +235,6 @@ export function useSprintData(scope: SprintScope, withBurndown: boolean) {
         : undefined,
     items: sprintItems,
     board,
-    openWork,
     breakdown,
     workSummary,
   };

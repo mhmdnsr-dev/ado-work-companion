@@ -196,7 +196,6 @@ export {
   isCountedSprintWork,
   isLeafWork,
   isSprintWorkDone,
-  selectOpenSprintWork,
   summarizeSprintWork,
   type SprintWorkSummary,
   type SprintProgressCategory,

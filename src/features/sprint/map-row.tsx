@@ -61,6 +61,9 @@ export function MapRow({
   const title = fieldString(item, 'System.Title') || 'Untitled';
   const left = remainingHours(item);
   const done = category === 'completed';
+  const hours = done ? 'Done' : left == null ? '–' : `${formatHours(left)} h`;
+  // Resolved keeps its own colour: it waits for someone else, whatever is logged.
+  const share = done || category === 'resolved' ? 0 : (doneShare(item) ?? 0);
   const stuck = mine && workItemNudge(item, stateLookup) != null && !isDismissed(item);
 
   return (
@@ -111,14 +114,17 @@ export function MapRow({
                 BLOCK_CLASS[category],
               )}
             >
-              {done ? 'Done' : left == null ? '–' : `${formatHours(left)} h`}
-              {done ? null : (
+              {hours}
+              {share > 0 ? (
+                // The same words again, in a colour that can be read on the fill.
                 <span
                   data-slot="hours-fill"
-                  className="absolute bottom-0 left-0 h-1 bg-hours transition-[width] duration-slow ease-emphasized dark:bg-card"
-                  style={{ width: `${doneShare(item) ?? 0}%` }}
-                />
-              )}
+                  className="absolute inset-0 grid place-items-center bg-hours text-warning-foreground transition-[clip-path] duration-slow ease-emphasized"
+                  style={{ clipPath: `inset(0 ${100 - share}% 0 0)` }}
+                >
+                  {hours}
+                </span>
+              ) : null}
             </span>
           ) : (
             <span key={column} className="min-h-7 rounded-full bg-muted" />

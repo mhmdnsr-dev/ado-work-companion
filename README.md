@@ -54,7 +54,7 @@
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-board-dark.png"><img src="docs/screenshots/desktop-board-light.png" alt="The sprint board on a computer: four columns side by side, one row per User Story" width="100%"></picture>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-progress-dark.png"><img src="docs/screenshots/desktop-progress-light.png" alt="Sprint progress on a computer: hours left, items and the burndown chart" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-progress-dark.png"><img src="docs/screenshots/desktop-progress-light.png" alt="Sprint progress on a computer: hours left, tasks by state and the burndown chart" width="100%"></picture>
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/days-off-dark.png"><img src="docs/screenshots/days-off-light.png" alt="A small calendar of the sprint with one day off from Azure DevOps and one of your own" width="250"></picture><br><b>Days off</b><br>Tap the days you're off, and see the hours you have left in the sprint.</p>
 

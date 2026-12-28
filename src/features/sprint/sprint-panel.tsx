@@ -24,7 +24,7 @@ import {
 import { useSprintData } from '@/features/sprint/use-sprint-data';
 import { useSprintScope } from '@/features/sprint/use-sprint-scope';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
-import { useLaunchAction, useOpenItem } from '@/hooks';
+import { useLaunchAction } from '@/hooks';
 import { afterClosing, currentEntry } from '@/lib/back-stack';
 
 /** "day 8 of 14 · ends Dec 22". ADO keeps a sprint "current" after it has ended. */
@@ -51,7 +51,6 @@ export function SprintPanel() {
   const queryClient = useQueryClient();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const openItem = useOpenItem();
   const forDaysOff = useLaunchAction() === 'days-off';
   const [showDaysOff, setShowDaysOff] = useState(forDaysOff);
   const daysOffShown = useCallback(() => setShowDaysOff(false), []);
@@ -189,7 +188,10 @@ export function SprintPanel() {
           <SprintProgress
             data={data}
             scope={scope}
-            onOpen={openItem.open}
+            onSeeBoard={() => {
+              changeView('board');
+              window.scrollTo({ top: 0 });
+            }}
             showDaysOff={showDaysOff}
             onDaysOffShown={daysOffShown}
           />
