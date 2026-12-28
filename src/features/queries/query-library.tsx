@@ -49,14 +49,14 @@ export function QueryLibrary({
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search saved queries"
-            className="h-control-md ps-11.5 text-body"
+            className="h-control-field ps-11.5 text-body"
           />
         </div>
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          className="size-control-md text-muted-foreground"
+          className="size-control-field text-muted-foreground"
           aria-label="Refresh queries"
           title="Refresh queries"
           disabled={listQuery.isFetching}

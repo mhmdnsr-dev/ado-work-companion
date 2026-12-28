@@ -248,6 +248,7 @@ describe('text can be read', () => {
 
 /** A colour of colors.css in linear light, 0 to 1. Dark falls back to light, as in CSS. */
 function rgb(name: string, mode: 'light' | 'dark'): number[] {
+  if (name === 'on-fill') return [1, 1, 1];
   const [light, dark] = colors.split(/^\.dark \{/m);
   const find = (block: string) =>
     new RegExp(`^  --${name}: oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`, 'm').exec(block);

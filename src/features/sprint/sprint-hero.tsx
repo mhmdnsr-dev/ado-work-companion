@@ -19,7 +19,7 @@ function Hero({
   return (
     <section
       aria-label={label}
-      className="space-y-4 rounded-xl bg-primary p-panel text-primary-foreground"
+      className="space-y-4 rounded-bar bg-primary p-panel text-primary-foreground"
     >
       <div>
         <h2 className="text-display text-balance">{title}</h2>
@@ -43,7 +43,7 @@ export function MySprintHero({
     return (
       <div role="status">
         <span className="sr-only">Working out your time left…</span>
-        <Skeleton className="h-44 rounded-xl" />
+        <Skeleton className="h-44 rounded-bar" />
       </div>
     );
   const { remainingHours, unplannedCount } = summary;

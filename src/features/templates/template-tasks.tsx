@@ -286,6 +286,7 @@ export function TemplateTasks({
             type="button"
             variant="outline"
             size="md"
+            className="px-5"
             disabled={progress !== null}
             onClick={onBack}
           >

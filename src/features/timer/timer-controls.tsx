@@ -21,7 +21,7 @@ export function RunningTimer({
         <span className="block text-title tabular-nums">{time}</span>
         <span className="block text-meta">Timer running</span>
       </p>
-      <Button type="button" size="md" className="ms-auto" onClick={onStop}>
+      <Button type="button" size="md" className="ms-auto px-5" onClick={onStop}>
         <Square className="size-4 fill-current" aria-hidden />
         Stop timer
       </Button>

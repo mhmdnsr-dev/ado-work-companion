@@ -31,7 +31,10 @@ export function StoryFolder({
 }) {
   if (story?.id == null)
     return (
-      <section aria-label="No User Story" className="overflow-hidden rounded-xl bg-card">
+      <section
+        aria-label="No User Story"
+        className="overflow-hidden rounded-folder bg-card"
+      >
         {children}
       </section>
     );
@@ -42,7 +45,7 @@ export function StoryFolder({
     <section
       aria-label={title}
       data-tone={color}
-      className="rounded-xl bg-tone-soft p-1 pt-0 [--icon-cut:var(--tone-soft)]"
+      className="rounded-folder bg-tone-soft p-1 pt-0 [--icon-cut:var(--tone-soft)]"
     >
       <div className="flex items-center">
         <button

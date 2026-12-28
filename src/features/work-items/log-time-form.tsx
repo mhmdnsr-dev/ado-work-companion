@@ -200,7 +200,7 @@ export function LogTimeForm({
             <Button
               type="submit"
               size="md"
-              className="ms-auto"
+              className="ms-auto px-5"
               aria-label={
                 plan
                   ? `Log ${formatHours(amount)} hour${amount === 1 ? '' : 's'}`

@@ -71,7 +71,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          'mobile-safe-bottom fixed inset-x-0 bottom-0 z-overlay grid max-h-[92dvh] w-full gap-4 overflow-y-auto rounded-t-sheet bg-card p-panel shadow-floating duration-moderate outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom sm:top-[50%] sm:bottom-auto sm:left-[50%] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-xl sm:p-6 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95',
+          'mobile-safe-bottom fixed inset-x-0 bottom-0 z-overlay grid max-h-[92dvh] w-full gap-4 overflow-y-auto rounded-t-sheet bg-card p-panel shadow-floating duration-short outline-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom sm:top-[50%] sm:bottom-auto sm:left-[50%] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-xl sm:p-6 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95',
           className,
         )}
         onInteractOutside={(event) => {
@@ -123,7 +123,12 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button
+            variant="outline"
+            className="relative h-9 before:absolute before:-inset-1"
+          >
+            Close
+          </Button>
         </DialogPrimitive.Close>
       )}
     </div>

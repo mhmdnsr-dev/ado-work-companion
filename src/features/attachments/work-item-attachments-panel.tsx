@@ -240,7 +240,7 @@ export function WorkItemAttachmentsPanel({
                     <Button
                       type="button"
                       variant="outline"
-
+                      className="px-3 has-[>svg]:px-2.5"
                       disabled={!attachment.attachmentId || downloading || removing}
                       onClick={() => void onDownload(attachment)}
                     >
@@ -254,7 +254,7 @@ export function WorkItemAttachmentsPanel({
                     <Button
                       type="button"
                       variant="outline"
-                      className="text-destructive hover:text-destructive"
+                      className="px-3 text-destructive hover:text-destructive has-[>svg]:px-2.5"
                       disabled={removing || downloading}
                       onClick={() => setConfirming(attachment)}
                     >

@@ -29,11 +29,21 @@ export function CrashScreen() {
         </p>
       </div>
       <div className="flex w-full max-w-64 flex-col gap-2.5">
-        <Button type="button" size="lg" onClick={() => window.location.reload()}>
+        <Button
+          type="button"
+          size="lg"
+          className="h-auto min-h-control-lg whitespace-normal"
+          onClick={() => window.location.reload()}
+        >
           <RotateCcw aria-hidden />
           Reload
         </Button>
-        <Button asChild variant="outline" size="lg">
+        <Button
+          asChild
+          variant="outline"
+          size="lg"
+          className="h-auto min-h-control-lg whitespace-normal"
+        >
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- loads the app again */}
           <a href="/">Go to the start page</a>
         </Button>

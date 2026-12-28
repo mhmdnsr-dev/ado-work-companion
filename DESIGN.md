@@ -26,31 +26,33 @@ The values live only in the CSS. This file says which one to use and why, so nob
 
 ### Which value do I use?
 
-| I need                             | Use                                                                                                                                |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| A button                           | `<Button>`: 44px, no size class                                                                                                    |
-| The actions on a card or panel     | `<Button size="md">`: 48px                                                                                                         |
-| The one main action                | `<Button size="lg">`: 52px, and a long name wraps                                                                                  |
-| A button with only an icon         | `<Button size="icon">` with an `aria-label`                                                                                        |
-| A text field or a select           | `<Input>`, `<SelectTrigger>`: 44px, no size class                                                                                  |
-| Something else to tap              | `min-h-control`, or `min-h-control-lg` for a row in a list                                                                         |
-| Space from the screen's edge       | `px-page`: right on phones and on desktop. A panel narrower than the page doesn't use it                                           |
-| Space inside a card                | `p-card` in lists of work, `p-panel` in sheets, dialogs and sections to read or fill in                                            |
-| Gaps inside a component            | Steps of 4px: `gap-2` between an icon and its text, `gap-3` in a row, `space-y-4` between blocks                                   |
-| Text                               | One of the eight styles under **Type**                                                                                             |
-| Text or an icon on strong colour   | `text-on-fill`, or the colour's own `-foreground`                                                                                  |
-| The shade behind a sheet           | `bg-scrim/50`                                                                                                                      |
-| Corners                            | `xl` cards, `lg` a box inside one, `md` menus and blocks, `sm` icon tiles, `check` tick boxes, `xs` charts                         |
-| Corners of what floats             | `sheet` from the bottom, `bar` for floating bars and pill groups, `bar-item` inside them, `full` pills                             |
-| A shadow                           | None, unless it floats: `raised` menus, `floating` bars and dialogs, `sheet` at the bottom edge                                    |
-| A layer                            | `z-raised`, `z-sticky`, `z-header`, `z-bar`, `z-overlay`, lowest first                                                             |
-| Motion                             | `duration-quick` for colours, `moderate` for what moves, `slow` for bars that fill; `ease-standard`, or `ease-emphasized` for bars |
-| A different layout on wide screens | `md:` from tablets (the sidebar shows), `lg:` two columns, `xl:` every board column                                                |
-| The screen's size in code          | `useMediaQuery(from('md'))` from `src/lib/screens.ts`. Prefer classes: they are right on first paint                               |
+| I need                             | Use                                                                                                                                                                                                                                                 |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A button                           | `<Button>`: 44px, no size class                                                                                                                                                                                                                     |
+| The actions on a card or panel     | `<Button size="md">`: 48px                                                                                                                                                                                                                          |
+| The one main action                | `<Button size="lg">`: 52px. If its name may need two lines, add `h-auto min-h-control-lg whitespace-normal`                                                                                                                                         |
+| A button with only an icon         | `<Button size="icon">` with an `aria-label`                                                                                                                                                                                                         |
+| A text field or a select           | `<Input>`, `<SelectTrigger>`: 44px, no size class. `h-control-field` (50px) for search and comments                                                                                                                                                 |
+| Something else to tap              | `min-h-control`, or `min-h-control-lg` for a row in a list                                                                                                                                                                                          |
+| Space from the screen's edge       | `px-page`: right on phones and on desktop. A panel narrower than the page doesn't use it                                                                                                                                                            |
+| Space inside a card                | `p-card` in lists of work, `p-panel` in sheets, dialogs and sections to read or fill in                                                                                                                                                             |
+| Gaps inside a component            | Steps of 4px: `gap-2` between an icon and its text, `gap-3` in a row, `space-y-4` between blocks                                                                                                                                                    |
+| Text                               | One of the eight styles under **Type**                                                                                                                                                                                                              |
+| Text or an icon on strong colour   | `text-on-fill`, or the colour's own `-foreground`                                                                                                                                                                                                   |
+| The shade behind a sheet           | `bg-scrim/50`                                                                                                                                                                                                                                       |
+| Corners                            | `xl` cards, `folder` a User Story, `lg` a box inside a card, `md` menus and blocks, `sm` icon tiles, `check` tick boxes, `badge` a tiny tile, `xs` and `column` charts                                                                              |
+| Corners of what floats             | `sheet` a sheet from the bottom, `panel` other panels there, `bar` floating bars and pill groups, `bar-item` inside them, `field` a pill that may grow, `full` pills                                                                                |
+| A shadow                           | None, unless it floats: `raised` menus, `floating` bars and dialogs, `panel` and `dock` at the bottom edge                                                                                                                                          |
+| A layer                            | `z-raised`, `z-sticky`, `z-header`, `z-bar`, `z-overlay`, lowest first                                                                                                                                                                              |
+| Motion                             | `duration-quick` colours and chevrons, `short` dialogs, `moderate` what moves, `long` and `slow` a sheet closing and opening, `slow` bars that fill; `ease-standard`, `ease-emphasized` for bars, `ease-slide` for sheets, `ease-turn` for the tree |
+| A different layout on wide screens | `md:` from tablets (the sidebar shows), `lg:` two columns, `xl:` every board column                                                                                                                                                                 |
+| The screen's size in code          | `useMediaQuery(from('md'))` from `src/lib/screens.ts`. Prefer classes: they are right on first paint                                                                                                                                                |
 
 **Nothing fits?** Use the nearest name. If that is really wrong, add a name to `theme.css`, `cn` (`src/lib/utils.ts`) and this table in the same PR. Never a one-off, and never a disabled rule. Sizes that come from data (a chart's bar) or from the screen (`calc` with a safe area, `vw`) are fine where they are.
 
 `npm run verify` checks this: ESLint (`eslint/design-rules.mjs`) refuses made-up values and names the right one, and `design-standard.test.ts` finds classes that don't exist, copies that differ from the CSS, and text under 4.5:1.
+
+**The names hold the look as it is.** Changing a value in the CSS changes the design everywhere, so do that only when a change of design is wanted.
 
 ### Colours
 

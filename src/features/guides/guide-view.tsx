@@ -68,7 +68,11 @@ export function GuideView({ guide }: { guide: Guide }) {
         <Body />
       </article>
 
-      <Button asChild size="lg" className="mt-10 w-full px-7 sm:w-auto">
+      <Button
+        asChild
+        size="lg"
+        className="mt-10 h-auto min-h-control-lg w-full px-7 whitespace-normal sm:w-auto"
+      >
         <Link href="/settings">
           Connect Azure DevOps
           <ArrowRight className="size-5" aria-hidden />

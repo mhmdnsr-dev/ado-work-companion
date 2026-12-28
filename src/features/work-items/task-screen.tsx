@@ -140,7 +140,7 @@ export function TaskScreen({
           </div>
         </div>
 
-        <div className="relative -mt-6 space-y-4 rounded-t-sheet bg-background px-3.5 pt-4 pb-5">
+        <div className="relative -mt-6 space-y-4 rounded-t-panel bg-background px-3.5 pt-4 pb-5">
           <OfflineLine />
           <WaitingChanges itemId={id} kinds={['state', 'hours']} />
           <SinceLastLook item={item} project={project} />
@@ -245,14 +245,13 @@ export function TaskScreen({
       </div>
 
       {/* One dock at a time: unsaved edits come before a new comment. */}
-      <div className="mobile-safe-bottom shrink-0 rounded-t-sheet bg-card shadow-sheet">
+      <div className="mobile-safe-bottom shrink-0 rounded-t-panel bg-card shadow-dock">
         {form.dirty ? (
           <div className="flex gap-2 p-3">
             <Button
               type="button"
               variant="outline"
-              size="md"
-              className="flex-1 text-body"
+              className="h-control-field flex-1 text-body"
               disabled={busy}
               onClick={form.discard}
             >
@@ -260,8 +259,7 @@ export function TaskScreen({
             </Button>
             <Button
               type="button"
-              size="md"
-              className="flex-2 text-item"
+              className="h-control-field flex-2 text-item"
               disabled={busy}
               onClick={() => void saveDetails()}
             >
