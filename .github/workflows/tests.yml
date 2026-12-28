@@ -32,16 +32,43 @@ jobs:
       - run: npm ci
       - run: npm run verify
 
-  e2e:
-    name: App in ${{ matrix.browser }} (${{ matrix.part }} of 2)
+  # Notes can't change the app, so they don't need its tests.
+  changes:
+    name: What changed
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+    steps:
+      # On a pull request this is the merge, so its first parent is the base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - id: files
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          app=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            echo "$files"
+            if [ -n "$files" ] && ! grep -qv '\.md$' <<< "$files"; then app=false; fi
+          fi
+          echo "app=$app" | tee -a "$GITHUB_OUTPUT"
+
+  e2e:
+    name: App in ${{ matrix.browser }} (${{ matrix.part }} of 3)
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       # One browser's problem shouldn't hide another's.
       fail-fast: false
       matrix:
         browser: [chromium, firefox, webkit]
-        part: [1, 2]
+        part: [1, 2, 3]
     env:
       E2E_BROWSER: ${{ matrix.browser }}
     steps:
@@ -53,8 +80,20 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:e2e -- --shard=${{ matrix.part }}/2
+      # Under a minute, unless GitHub's copy of the Ubuntu packages is slow: it
+      # once took 25. Then stop, and get the rest from Ubuntu itself.
+      - id: browser
+        run: timeout 180 npx playwright install --with-deps ${{ matrix.browser }}
+        continue-on-error: true
+      - if: steps.browser.outcome != 'success'
+        timeout-minutes: 8
+        run: |
+          sudo pkill -x apt-get || true
+          while pgrep -x 'apt-get|dpkg' > /dev/null; do sleep 1; done
+          sudo dpkg --configure -a
+          echo 'http://archive.ubuntu.com/ubuntu/' | sudo tee /etc/apt/apt-mirrors.txt
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:e2e -- --shard=${{ matrix.part }}/3
       # Made-up data only, so pictures and traces are safe to keep in public.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -63,13 +102,21 @@ jobs:
           path: test-results/
           retention-days: 7
 
-  # One name to require before merging, whatever the list above becomes.
+  # One name to require before merging, whatever the list above becomes. The app's
+  # tests may be skipped only when `changes` said that nothing but notes changed.
   all:
     name: All tests
     if: always()
-    needs: [verify, e2e]
+    needs: [verify, changes, e2e]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
-        run: exit 1
+      - env:
+          VERIFY: ${{ needs.verify.result }}
+          CHANGES: ${{ needs.changes.result }}
+          APP: ${{ needs.changes.outputs.app }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "verify: $VERIFY, changes: $CHANGES, app changed: $APP, app tests: $E2E"
+          [ "$VERIFY" = success ] && [ "$CHANGES" = success ] || exit 1
+          [ "$E2E" = success ] || { [ "$APP" = false ] && [ "$E2E" = skipped ]; }
