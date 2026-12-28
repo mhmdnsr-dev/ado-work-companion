@@ -42,6 +42,8 @@ async function moveTo(page: Page, state: string) {
     .getByRole('dialog', { name: 'Move to' })
     .getByRole('button', { name: state })
     .click();
+  // The closing sheet hands the focus back, away from what is typed next.
+  await expect(page.getByRole('button', { name: /^State: / }).first()).toBeFocused();
 }
 const waiting = (page: Page) => page.getByRole('region', { name: 'Waiting to be sent' });
 
@@ -140,4 +142,30 @@ test('asks before unsent changes are deleted', async ({ page }) => {
   await ask.getByRole('button', { name: 'Delete' }).click();
   await expect(toggle).not.toBeChecked();
   await expect(page.getByText(/waiting to be sent/i)).toHaveCount(0);
+});
+
+test('notices the connection at once, even while an older check is failing', async ({
+  page,
+}) => {
+  await start(page);
+  await loseConnection(page);
+  let fail = () => {};
+  const asked = new Promise<void>((resolve) => {
+    void page.route('**/api/config', async (route) => {
+      await new Promise<void>((done) => {
+        fail = done;
+        resolve();
+      });
+      await route.abort('internetdisconnected');
+    });
+  });
+  await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+  await asked;
+  // Back while that question is still open. Its answer is about the past.
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.unroute('**/api/**');
+  await page.unroute('**/api/config');
+  fail();
+  // Without asking again it takes 15 seconds.
+  await expect(page.getByText(/^Offline\./)).toHaveCount(0, { timeout: 8_000 });
 });

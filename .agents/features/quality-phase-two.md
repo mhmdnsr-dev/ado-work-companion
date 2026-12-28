@@ -49,4 +49,4 @@ A second, deeper check of security, speed, accessibility and SEO, one pull reque
   - `npm run verify` passes (343 unit tests), e2e 228 of 228. `e2e/large-text.spec.ts` fails on the old version.
   - Not tested: a real phone with its text size raised, and a screen reader.
   - Seen once: three pages without styles in one test run. Not seen again in 28 more runs, cause unknown.
-- 2026-12-28: Step 3 merged (#154). Step 4 built: crash screen and tests on GitHub. The first runs in other browsers found no app faults, only tests that didn't wait or need Chromium.
+- 2026-12-28: Step 3 merged (#154). Step 4 built: crash screen and tests on GitHub. The other browsers found one app fault: the app could stay "Offline" for 15 seconds after the connection came back, when an older check was still failing. The rest were tests that didn't wait or need Chromium.

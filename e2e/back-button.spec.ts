@@ -87,6 +87,7 @@ test('asks before typed hours or an edited standup are lost', async ({ page }) =
   await page.getByRole('button', { name: 'Discard' }).click();
   // Today is where it was, with the hours still there.
   await expect(hours).toHaveValue('1.5');
+  await page.waitForFunction(() => window.history.state.sheets === 1);
   await page.goBack();
   await page.getByRole('button', { name: 'Discard' }).click();
   await nothingOpen(page);
