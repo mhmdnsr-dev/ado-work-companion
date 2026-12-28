@@ -11,15 +11,17 @@ A completely new look with the same brand, phone first and around `@me`. **No fe
 - **Mockups first.** The owner chose the calm "colour field" look with a phone board that shows titles, after stronger colours felt tiring.
 - **Palette "Sea"**, chosen from three made from scratch: colours beside the brand blue, calm, with stories easy to tell apart.
 - **Eight story colours instead of five**, each with a symbol. The marks were picked by calculated distance for normal, protan and deutan sight, and from the state colours.
-- **One large task on My Work**, the others in progress compact with one-tap buttons.
-- **A running timer decides the large task**, agreed on 2026-12-28. Otherwise the order is as before.
+- **The same card for every task on My Work**, New ones too. After trying the new look, the owner replaced the one large task: uneven cards took room and told little. The order stays: the task being timed leads, else the latest in progress.
+- **Hours left inside a ring of hours done**, as the Log time button, so the name gets the width.
+- **Start timer is only in the ⋯ menu and in Log time**: a long state and four buttons don't fit on one line at 360px. It costs one more tap than before.
+- **Left out, agreed by the owner**: the start of the description, which only tablets and desktops showed on the large card.
 - **No "Up next" and "Resolved" headings** inside a story: each row now shows its state with its own shape.
 - **Kept from the live app**: hours ring, floating dark tab bar, rounded corners and paddings, "Your sprint so far", swipes, typing more hours than the slider holds.
 - **The phone app bar keeps the title "Sprint"**, with the sprint's name and dates on their own line. The mockup put the name in the bar, but a long one would be cut beside three buttons.
 - **Rows on the phone board** go by state, in progress first, as on My Work.
 - **Page headers stay neutral.** A story's colour belongs to the story, not the page.
 - **A bar at the top replaces the desktop sidebar**, so the board gets the width. The connection details moved from the bar to the account button.
-- **The Task icon is a clipboard**: the old one looked like a tick box.
+- **The Task icon is a hammer**, chosen from four. The first one looked like a tick box, and the clipboard wasn't liked.
 - **Inbox**: messages first, "Waiting for your reply" on top, not grouped by story.
 
 - **What a change reloads is in one table** (`RELOADS` in `item-changes.ts`), not in each screen. The item from the save's answer goes into every loaded list. Lists that aren't reloaded are marked old, so they catch up when opened or on returning to the app.
@@ -40,6 +42,7 @@ None.
 - 2026-12-28: step 6, everything else: `SearchField`, `ViewTabs` in My week, own icons in Settings and the Today sheet, equal field text, larger switch, README and home page pictures.
 - 2026-12-28: step 7, faster saves: `useItemChanges`, `placeItem`, histories read once per revision, request limits in e2e. The `onUpdated` and `onChanged` props are gone.
 - 2026-12-28: step 8, ideas for later: the app compared with a developer's day on the Azure DevOps site, and six missing jobs stored in `next-features-can-we-add/`.
+- 2026-12-28: step 9, one card: `TaskCard`, `HoursRing` and `Ring` replace `CurrentTask`, `BusyTask` and `TaskRow`; the hammer.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -102,3 +105,12 @@ Step 7, 2026-12-28, counted on made-up data with "Keep my work on this device" o
 - Opening a screen asks as much as before: 20 for My Work, 27 for a task, 18 for Sprint, 8 for the Inbox, 10 for Search. Limits keep it there.
 - Types, lint, format and 400 unit tests pass, 17 of them new. Playwright, Chromium: all 256 pass, 10 of them new. Firefox and WebKit run on GitHub.
 - Not tried with real Azure DevOps data. The rows now rely on the save's answer holding all of the item's fields: check that on a real task before the release.
+
+Step 9, 2026-12-28:
+
+- Types, lint, format and 397 unit tests pass (3 fewer: the description preview's went with it). Playwright, Chromium, all 256: 255 passed in the last full run. The other, a new test, measured the test browser's scrollbar; it passes since that test was corrected, with the app unchanged. Firefox and WebKit run on GitHub.
+- axe on My Work at 360, 412, 768 and 1280px, light and dark, and at 360px with 200% text: nothing found. Targets at least 44px, no sideways scroll.
+- Tasks in full view with demo data and long titles: 4 at 360×800 (was 3), 5 at 412×915. "Ready for UAT" and the three buttons fit on one line at 360px.
+- **Fixed on the way**: the ⋯ menu closed at once when opened while a message with Undo had the focus.
+- The word "Task" or "Bug" is no longer written on a My Work card, only its icon and its accessible name. Selecting still shows the word.
+- Not run: Lighthouse, because it needs mocked data. Not tried on a real phone or with real Azure DevOps data.

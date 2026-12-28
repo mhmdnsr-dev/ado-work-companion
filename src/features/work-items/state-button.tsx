@@ -21,7 +21,7 @@ export function StateButton({
       onClick={onClick}
       aria-label={`State: ${state}. Change`}
       className={cn(
-        'flex h-control min-w-0 items-center gap-2 rounded-full ps-3.5 pe-3 text-label focus-visible:rounded-full',
+        'flex h-control min-w-0 items-center gap-2 rounded-full ps-3 pe-2.5 text-label focus-visible:rounded-full',
         STATE_TINT_CLASS[category],
       )}
     >

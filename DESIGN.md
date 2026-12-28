@@ -112,31 +112,31 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 | `icon-watch`  | Follow, pin                            |
 | `icon-inbox`  | Inbox                                  |
 
-On a strong colour leave the class out: the icon takes the text colour and its detail is cut out in `--icon-cut`. A task is a clipboard, never a box with a tick, because that looks like something to tick.
+On a strong colour leave the class out: the icon takes the text colour and its detail is cut out in `--icon-cut`. A task is a hammer: work to do. It's never a box, because that looks like something to tick.
 
 ## Patterns
 
 ### My Work (`src/features/my-work`)
 
-- **One folder per User Story** (`StoryFolder`): a pale panel in the story's colour that frames its tasks, with its bookmark, the name in that colour, "3 tasks, 6.5 h left", the story's comments, and a + to add tasks. Stories I'm working on come first; items without a story go last, on a plain card.
-- **One large task on the whole screen** (`MyWork.current`, `CurrentTask`): title, type, state, hours left with a mint bar once something is logged (`HoursMeter`), then Log time, Comment and the timer. From `md` it also shows the start of its description. It's the task whose timer runs, else the latest in progress in a running sprint. It leads its folder, and its folder leads the page.
-- **Other tasks in progress** (`BusyTask`) are rows with the same actions as small buttons, so nothing costs an extra tap. **The rest** are plain rows: started first, then not started, resolved last. There are no headings between them, because each row says its state with a shape.
+- **One folder per User Story** (`StoryFolder`): a pale panel in the story's colour that frames its tasks, with its bookmark, the name in that colour, "3 tasks, 6.5 h left", the story's comments, and a + to add tasks. Stories I'm working on come first; items without a story go last, without a panel.
+- **Every task has the same card** (`TaskCard`), New and Resolved ones too: the type's icon and the name on top, then one row with the state (opens **Move to**), the hours ring, Comment and ⋯. Cards of one story are a small gap apart, so the story's colour separates them. The task whose timer runs, else the latest in progress in a running sprint (`MyWork.current`), leads its folder, and its folder leads the page. After it: started, not started, resolved.
+- **The hours ring** (`HoursRing`) is Log time: the number is the hours left, the ring the hours done. Without hours left to show it keeps the clock. While the timer runs, Stop takes its place, and the time stands under the name, so the row of buttons never changes size.
 - **What counts as now**: started work from any sprint, plus what isn't started in a running sprint, or left from the sprint that just ended (within 14 days, marked "From Sprint 3"). **Other sprints** holds everything else, collapsed into one line; it opens by itself when nothing is left to start. An empty section says why; it never just disappears.
 - **Selecting** turns every task into a row to tick, the current one included.
 - **Saving is always visible.** A button that waits for Azure DevOps shows a spinner in place of its icon and can't be tapped twice. When the button is gone, as in a menu or a message's Undo, `toastWhile` shows a message until it's done, and another says how it ended. Reactions are the exception: they show at once and go back if saving fails.
 - **What changed** (`useChangedItems`, rules in `seen-items.ts`): one blue line on my task when someone else changed it since I last opened it, saying who and what, state first. Opening the task clears it and shows the list once at the top, under "Since you last looked". A line above My Work counts them and clears all, with Undo. My own changes, links and board order never count. Plain text, not a pill, because pills are states; no number on the tab, because the Inbox has the one for things waiting for an answer.
 - **Nudge** (`Nudge`, rules in `workItemNudge`): one coral line on a started task when it's tagged Blocked, has no hours left, or hasn't changed for 4 days, in that order. Tapping it opens the matching sheet, so nothing changes by itself. Dismissing hides it on this device until the item changes. On the board, only my own cards get one.
 - A story of mine that holds my tasks is a folder only, not one more task.
-- **Row actions** (`TaskRow`): every row has a ⋯ menu with Log time, Move to, Comment, and Follow. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
+- **Row actions** (`TaskCard`): every card has a ⋯ menu with Log time, Start timer (Continue or Stop), Move to, Comment, and Follow. Some repeat a button on purpose, because swipes can't be seen. On touch screens, dragging right opens Move to and dragging left opens Log time (Comment, for items without hours). A swipe only opens a sheet, so a stray one changes nothing. It arms at 72px, turning blue, and ignores the screen edges, where phones use swipes to go back.
 - **Menus that open sheets are not modal** (`modal={false}`), so they never hide the page from screen readers.
 - **All tasks started is not empty**: with tasks above, My Work shows only "Add tasks from a template". An empty message appears only when this sprint has no open task of mine.
-- **No estimate is not zero**: say "No estimate" on a card and leave the hours out of a row.
+- **No estimate is not zero**: keep the clock in place of the hours ring, and leave the hours out of a row.
 - **Action sheets** (`ActionSheet`): one job on one item. From the bottom on phones, the side from `md`. The item's title is always shown.
   - **Move to** lists the type's states. It never guesses the next one, because workflows differ.
   - **First screen**: the page's name and the tabs are in the HTML (`StartFrame`), and someone new sees the first setup step (`SetupPlaceholder`). Never a screen of only grey boxes. `returning:` styles tell the two apart before the page is drawn.
   - **Home page** (`features/home`): what someone new sees at `/`. One blue area with the promise, one action and the real app; then one job per section with its own screen. No cards, no decoration, pictures only from `docs:screenshots`.
   - **Log time**: a slider or typing, with the effect shown before saving. Over-runs are explained, not blocked. When a log uses up the hours, **Hours left after logging** can say how much is still to do; empty means 0, and the line beside the hours shows the result.
-- **Timer** (`src/features/timer`, `task-timer.ts`): start it on a task's card, in its row menu or in Log time; Stop fills in the hours, to the nearest quarter, and nothing is saved without a tap on Log.
+- **Timer** (`src/features/timer`, `task-timer.ts`): start it in a task's ⋯ menu or in Log time; Stop fills in the hours, to the nearest quarter, and nothing is saved without a tap on Log.
   - One runs at a time. Starting another stops it, and it keeps its time until that is logged or discarded. A break is Stop, then Continue, so there is no Pause.
   - While it runs, Stop takes the place of Log time on the card, and of the hours in the form, so time is never counted twice. `TimerLine` shows it on every page, with any time not logged yet.
   - It never moves the task's state, because workflows differ. Under a minute isn't kept. Over 10 hours was probably forgotten, so the hours stay empty and it asks.
@@ -150,7 +150,7 @@ On a strong colour leave the class out: the icon takes the text colour and its d
   - Use spacing steps (`top-15`, `--spacing(15)`), not `rem`, for anything that lines up with a bar.
   - A single-column `grid` needs `grid-cols-1`: without it, the longest word sets the width.
   - Rows and pill groups may wrap (`flex-wrap`). A button with a long name takes `h-auto min-h-11 whitespace-normal`.
-  - Only names under icons (`bar-text`), board columns (`column-text`) and the app bar stop growing, because whole and smaller beats cut off.
+  - Only names under icons (`bar-text`), board columns (`column-text`), the app bar and the number in the hours ring (`app-bar-text`) stop growing, because whole and smaller beats cut off.
 - **The phone app bar fits 125% text at 360px**: its title, ring and menu button stop growing there, so the title isn't cut.
 - **Hours ring** in the My Work header: "5.5 of 8 h", always in view, opens the sheet. Pages add their own control to the phone app bar with `AppBarActions`.
 - **Today sheet**: the total and what's to go, a bar with one block per task (what you're adding shows lighter), the tasks logged today, then every open task with its own stepper. One button saves them all and says how much on how many tasks. Tasks from other sprints sit behind "Show N from other sprints".
@@ -340,7 +340,7 @@ Next phase, "fresh and board" (2026-12):
 Next phase, "new look" (2026-12, on `feat/new-look`, see `.agents/features/new-look.md`):
 
 - [ ] 1. Foundation: Sea colours, story bookmarks, icons, the bar at the top
-- [ ] 2. My Work: one large task
+- [ ] 2. My Work: the same card for every task
 - [ ] 3. Sprint board with titles on phones
 - [ ] 4. Task screen
 - [ ] 5. Inbox and Search

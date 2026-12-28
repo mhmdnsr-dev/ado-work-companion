@@ -87,7 +87,6 @@ export {
   buildCommentHtml,
   markdownToHtml,
   workItemLongTexts,
-  workItemPreview,
   type CommentMention,
 } from './rich-text';
 export { describeHistory, type HistoryEntry } from './work-item-history';
