@@ -91,7 +91,9 @@ export function MapBlock({
       {owner === undefined ? null : (
         <PersonAvatar name={owner} size="sm" className="size-6 bg-card" />
       )}
-      <TypeGlyph type={type} typeLookup={typeLookup} />
+      {type.trim().toLowerCase() === 'task' ? null : (
+        <TypeGlyph type={type} typeLookup={typeLookup} />
+      )}
       {done ? (
         <Check className="size-4" strokeWidth={3} aria-hidden />
       ) : (

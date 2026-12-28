@@ -60,7 +60,7 @@ export function BoardMap({
             aria-label={`${COLUMN_LABELS[category]}, ${board.counts[category]}`}
           >
             <span className="flex items-center justify-center gap-1.5 text-heading tabular-nums">
-              <StateDot category={category} className="size-2" />
+              <StateDot category={category} />
               {board.counts[category]}
             </span>
             <span className="column-text">{COLUMN_LABELS[category]}</span>

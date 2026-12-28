@@ -1,4 +1,5 @@
 import type { WorkItem } from '../types/work-items';
+import { htmlToPlainText } from './work-item-edit';
 import { buildIdentityMentionHtml, fieldString } from './work-item-fields';
 
 export function escapeHtml(text: string): string {
@@ -131,4 +132,12 @@ export function workItemLongTexts(item: WorkItem): { label: string; html: string
     ({ html }) =>
       /<img\b/i.test(html) || html.replace(/<[^>]*>|&nbsp;|\s/g, '').length > 0,
   );
+}
+
+/** The start of the item's first long text, as one line of plain text. */
+export function workItemPreview(item: WorkItem): string {
+  const first = workItemLongTexts(item)[0];
+  if (!first) return '';
+  const spaced = first.html.replace(/<\/(h[1-6]|pre|td|tr)>/gi, ' ');
+  return htmlToPlainText(spaced).replace(/\s+/g, ' ').trim().slice(0, 400);
 }

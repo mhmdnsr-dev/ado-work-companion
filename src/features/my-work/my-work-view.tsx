@@ -33,6 +33,7 @@ import { WorkSections } from '@/features/my-work/work-sections';
 import { TemplateSheet } from '@/features/templates';
 import { StandupSheet } from '@/features/standup';
 import { WeeklySummarySheet } from '@/features/weekly-summary';
+import { useTaskTimers } from '@/features/timer/use-task-timers';
 import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/timesheet';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useChangedItems } from '@/features/work-items/use-seen-items';
@@ -144,6 +145,10 @@ function MyWorkContent({
 
   const workQuery = useMyWork(organization, project);
 
+  const runningId = useTaskTimers().timers.find(
+    ({ startedAt }) => startedAt !== null,
+  )?.itemId;
+
   const { iterations, stateLookup } = options;
   const data = workQuery.data;
   const work = useMemo(
@@ -154,9 +159,10 @@ function MyWorkContent({
             currentIterations: currentIterationPaths(iterations),
             endedIterations: recentlyEndedIterations(iterations),
             stateLookup,
+            runningId,
           })
         : null,
-    [data, iterations, stateLookup],
+    [data, iterations, stateLookup, runningId],
   );
   const { changed, markAllSeen } = useChangedItems(data?.items, project);
   const actionItem = data?.items.find((item) => item.id === action?.id);

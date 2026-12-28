@@ -28,6 +28,7 @@ export function WorkItemRow({
   onOpen,
   selected,
   plain = false,
+  bare = false,
   story,
   changed,
   className,
@@ -40,8 +41,10 @@ export function WorkItemRow({
   onOpen: (id: number) => void;
   /** Set while selecting: the row becomes a tick box, and `onOpen` ticks it. */
   selected?: boolean;
-  /** Leaves out the round type icon, where nearly every row is a task. */
+  /** The type beside the state, instead of as a round icon. */
   plain?: boolean;
+  /** Leaves out type and state, where they are shown below the row. */
+  bare?: boolean;
   /** Its User Story, where rows of different stories are mixed. */
   story?: { title: string; color?: number } | null;
   /** What others changed since I last opened it. */
@@ -106,9 +109,14 @@ export function WorkItemRow({
         <span dir="auto" className="line-clamp-2 text-item break-words">
           {title}
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
-          {plain ? <TypeGlyph type={type} typeLookup={typeLookup} /> : null}
-          {facts.includes(state) ? (
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-meta text-muted-foreground empty:hidden">
+          {plain && !bare ? (
+            <span className="inline-flex items-center gap-1.5">
+              <TypeGlyph type={type} typeLookup={typeLookup} />
+              {type}
+            </span>
+          ) : null}
+          {facts.includes(state) && !bare ? (
             <StateLabel state={state} category={category} />
           ) : null}
           {others ? <span className="min-w-0 break-words">{others}</span> : null}

@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronDown, Play, Square } from 'lucide-react';
+import { Square } from 'lucide-react';
 
 import {
   changeSummary,
@@ -8,28 +8,34 @@ import {
   remainingHours,
   fieldString,
   formatElapsed,
+  workItemPreview,
   workItemStateCategory,
   type WorkItemStateLookup,
+  type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { ClockIcon, CommentIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
+import {
+  SOFT_BUTTON,
+  StartTimerButton,
+  StateButton,
+} from '@/features/my-work/task-actions';
 import type { TaskRowActions } from '@/features/my-work/task-row';
 import { WaitingMark } from '@/features/offline/waiting-changes';
 import { useElapsed, useTaskTimers } from '@/features/timer/use-task-timers';
 import { ChangedMark } from '@/features/work-items/changed-since';
 import { HoursMeter } from '@/features/work-items/hours-meter';
 import { Nudge } from '@/features/work-items/nudge';
-import { StateDot } from '@/features/work-items/state-dot';
-import { STATE_TINT_CLASS } from '@/features/work-items/state-label';
 import { TypeGlyph } from '@/features/work-items/type-chip';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
-/** The task in progress in a story, with its daily actions one tap away. */
+/** The one task I'm on, large, with its daily actions one tap away. */
 export function CurrentTask({
   item,
+  typeLookup,
   stateLookup,
   onOpen,
   onComment,
@@ -38,6 +44,7 @@ export function CurrentTask({
   changed,
 }: {
   item: WorkItem;
+  typeLookup: WorkItemTypeLookup;
   stateLookup?: WorkItemStateLookup;
 } & Omit<TaskRowActions, 'selection'>) {
   const id = item.id!;
@@ -52,10 +59,11 @@ export function CurrentTask({
   const timer = timers.timerOf(id);
   const running = timer != null && timer.startedAt !== null;
   const elapsed = formatElapsed(useElapsed(timer));
+  const preview = workItemPreview(item);
   const news = changeSummary(changed.get(id) ?? []);
 
   return (
-    <article aria-label={title} className="flex flex-col gap-3 p-4 pt-3">
+    <article aria-label={title} className="flex flex-col gap-2.5 p-4 pt-3">
       <button
         type="button"
         onClick={() => onOpen(id)}
@@ -68,50 +76,38 @@ export function CurrentTask({
         <ChangedMark text={news} />
       </button>
 
-      <div className="flex min-h-control flex-wrap items-center gap-2">
-        <TypeGlyph type={type} />
-        <button
-          type="button"
-          onClick={() => onChangeState(id)}
-          aria-label={`State: ${state}. Change`}
-          className={cn(
-            'flex h-control min-w-0 items-center gap-2 rounded-full ps-4 pe-3 text-label focus-visible:rounded-full',
-            STATE_TINT_CLASS[category],
-          )}
+      {/* Phones keep the room for the next tasks. */}
+      {preview ? (
+        <p
+          dir="auto"
+          className="hidden text-meta break-words text-muted-foreground md:line-clamp-3"
         >
-          <StateDot category={category} className="size-2" />
-          <span className="truncate">{state}</span>
-          <ChevronDown className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
-        </button>
+          {preview}
+        </p>
+      ) : null}
+
+      <div className="flex min-h-control flex-wrap items-center gap-2">
+        <TypeGlyph type={type} typeLookup={typeLookup} className="size-5.5" />
+        <StateButton
+          state={state}
+          category={category}
+          onClick={() => onChangeState(id)}
+        />
         {/* Drops to its own line before a long state would be cut. */}
-        {!logsHours ? null : (
-          <div className="ms-auto flex shrink-0 items-center gap-2">
-            <p className="shrink-0 text-meta text-muted-foreground">
-              {remaining == null ? (
-                noHoursText(item)
-              ) : (
-                <>
-                  <span className="text-heading text-foreground tabular-nums">
-                    {formatHours(remaining)}
-                  </span>{' '}
-                  h left
-                </>
-              )}
-            </p>
-            {!running ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => timers.start(id)}
-                aria-label={timer ? 'Continue timer' : 'Start timer'}
-                className="bg-accent text-action hover:bg-accent/80 hover:text-action"
-              >
-                <Play className="size-4 fill-current" aria-hidden />
-              </Button>
-            ) : null}
-          </div>
-        )}
+        {logsHours ? (
+          <p className="ms-auto shrink-0 text-meta text-muted-foreground">
+            {remaining == null ? (
+              noHoursText(item)
+            ) : (
+              <>
+                <span className="text-title text-foreground tabular-nums">
+                  {formatHours(remaining)}
+                </span>{' '}
+                h left
+              </>
+            )}
+          </p>
+        ) : null}
       </div>
 
       <WaitingMark itemId={id} />
@@ -136,7 +132,7 @@ export function CurrentTask({
               if (timers.stop(id)) onLogTime(id);
             }}
             size="md"
-            className="flex-1 px-3 tabular-nums"
+            className="flex-1 gap-1.5 px-2 tabular-nums"
           >
             <Square className="size-4 fill-current" aria-hidden />
             {elapsed}
@@ -146,7 +142,7 @@ export function CurrentTask({
             type="button"
             onClick={() => onLogTime(id)}
             size="md"
-            className="flex-1 px-3 [--icon-cut:var(--primary)]"
+            className="flex-1 gap-1.5 px-2 [--icon-cut:var(--primary)]"
           >
             <ClockIcon className="size-5" />
             Log time
@@ -158,11 +154,18 @@ export function CurrentTask({
           onClick={() => onComment(id)}
           aria-label={`Comment on this item. ${comments} comment${comments === 1 ? '' : 's'}`}
           size="md"
-          className="flex-1 bg-accent px-3 text-action [--icon-cut:var(--accent)] hover:bg-accent/80 hover:text-action"
+          className={cn('flex-1 gap-1.5 px-2', SOFT_BUTTON)}
         >
-          <CommentIcon className="size-5" />
+          <CommentIcon className="icon-talk size-5" />
           Comment
         </Button>
+        {logsHours && !running ? (
+          <StartTimerButton
+            timer={timer}
+            onStart={() => timers.start(id)}
+            className="size-control-md"
+          />
+        ) : null}
       </div>
     </article>
   );

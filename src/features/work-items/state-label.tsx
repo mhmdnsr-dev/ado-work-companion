@@ -10,7 +10,7 @@ export const STATE_TINT_CLASS: Record<WorkItemStateCategory, string> = {
   removed: 'bg-state-proposed-soft',
 };
 
-/** A state's name on its tint, with its dot. */
+/** A state's name after its shape. */
 export function StateLabel({
   state,
   category,
@@ -21,14 +21,8 @@ export function StateLabel({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        'inline-flex max-w-full items-center gap-1.5 rounded-full py-0.5 ps-2 pe-2.5 text-label text-foreground',
-        STATE_TINT_CLASS[category],
-        className,
-      )}
-    >
-      <StateDot category={category} className="size-2" />
+    <span className={cn('inline-flex max-w-full items-center gap-1.5', className)}>
+      <StateDot category={category} />
       <span className="truncate">{state}</span>
     </span>
   );

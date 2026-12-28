@@ -13,7 +13,7 @@ export interface MyWorkGroup {
   items: WorkItem[];
 }
 
-/** A story's open tasks: the one I'm on, then the rest. */
+/** A story's open tasks: started ones first, resolved ones last. */
 export interface MyWorkFolder extends MyWorkGroup {
   /** The latest task in progress. Null when none has started. */
   current: WorkItem | null;
@@ -22,6 +22,11 @@ export interface MyWorkFolder extends MyWorkGroup {
 }
 
 export interface MyWork {
+  /**
+   * The one task shown large: the one with a running timer, else the first in
+   * `focus` that is in progress. It leads its folder, and its folder leads.
+   */
+  current: WorkItem | null;
   /** `focus` and `next` together, by story. Stories I'm working on come first. */
   folders: MyWorkFolder[];
   /** Started work from any sprint: one card each. */
@@ -151,6 +156,14 @@ function toFolders(
   }));
 }
 
+/** Moves a task to the top of its folder, and the folder to the top of the list. */
+function leadWith(item: WorkItem, folders: MyWorkFolder[]): MyWorkFolder[] {
+  const own = folders.find((folder) => folder.items.includes(item));
+  if (!own) return folders;
+  const items = [item, ...own.items.filter((other) => other !== item)];
+  return [{ ...own, items }, ...folders.filter((folder) => folder !== own)];
+}
+
 /** Splits my open items into what I'm on, what's next, and everything else. */
 export function buildMyWork(params: {
   items: WorkItem[];
@@ -159,6 +172,8 @@ export function buildMyWork(params: {
   /** From `recentlyEndedIterations`. */
   endedIterations?: ReadonlyMap<string, number>;
   stateLookup?: WorkItemStateLookup;
+  /** The task whose timer runs. */
+  runningId?: number;
 }): MyWork {
   const { items, parents, currentIterations, endedIterations, stateLookup } = params;
   // A story of mine that holds my tasks is their heading, not one more task.
@@ -199,13 +214,19 @@ export function buildMyWork(params: {
   );
 
   const groups = groupByStory(next, parents);
+  const current =
+    [...focus, ...next].find((item) => item.id === params.runningId) ??
+    focus.find((item) => !resolved(item)) ??
+    null;
+  const folders = toFolders(
+    focus.filter((item) => !resolved(item)),
+    groups,
+    focus.filter(resolved),
+    parents,
+  );
   return {
-    folders: toFolders(
-      focus.filter((item) => !resolved(item)),
-      groups,
-      focus.filter(resolved),
-      parents,
-    ),
+    current,
+    folders: current ? leadWith(current, folders) : folders,
     focus,
     next: groups,
     leftover: new Set(next.filter(isLeftover).map((item) => item.id!)),
