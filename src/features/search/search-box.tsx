@@ -41,7 +41,7 @@ export function SearchBox({
           onChange={(event) => setTyped(event.target.value)}
           aria-label="Search work items"
           placeholder="Title or ID"
-          className="h-control-md ps-11.5 pe-4 text-body not-placeholder-shown:pe-12 [&::-webkit-search-cancel-button]:hidden"
+          className="h-control-field ps-11.5 pe-4 text-body not-placeholder-shown:pe-12 [&::-webkit-search-cancel-button]:hidden"
         />
         {typed ? (
           <Button
@@ -59,8 +59,7 @@ export function SearchBox({
       <Button
         type="button"
         variant="outline"
-        size="md"
-        className="relative px-4 md:px-5"
+        className="relative h-control-field px-4 md:px-5"
         onClick={onOpenFilters}
         aria-label={
           filterCount > 0 ? `Open filters, ${filterCount} active` : 'Open filters'

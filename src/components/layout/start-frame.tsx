@@ -39,8 +39,8 @@ export function StartFrame({ title }: { title?: string }) {
           >
             <h1 className="hidden text-title md:block">{name}</h1>
             <div role="status" className="space-y-4">
-              <Skeleton className="h-52 w-full rounded-xl" />
-              <Skeleton className="h-40 w-full rounded-xl" />
+              <Skeleton className="h-52 w-full rounded-folder" />
+              <Skeleton className="h-40 w-full rounded-folder" />
               <span className="sr-only">Loading…</span>
             </div>
           </main>

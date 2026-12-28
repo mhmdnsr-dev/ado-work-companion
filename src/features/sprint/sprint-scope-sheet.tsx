@@ -90,7 +90,7 @@ export function SprintScopeSheet({
             type="button"
             variant="outline"
             size="lg"
-            className="flex-1 md:hidden"
+            className="flex-1 text-label md:hidden"
             disabled={refreshing || !team}
             onClick={onRefresh}
           >

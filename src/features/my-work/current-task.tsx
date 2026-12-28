@@ -135,7 +135,8 @@ export function CurrentTask({
               // The hours are filled in there, to check and log.
               if (timers.stop(id)) onLogTime(id);
             }}
-            className="h-control-md flex-1 px-3 tabular-nums"
+            size="md"
+            className="flex-1 px-3 tabular-nums"
           >
             <Square className="size-4 fill-current" aria-hidden />
             {elapsed}
@@ -144,7 +145,8 @@ export function CurrentTask({
           <Button
             type="button"
             onClick={() => onLogTime(id)}
-            className="h-control-md flex-1 px-3 [--icon-cut:var(--primary)]"
+            size="md"
+            className="flex-1 px-3 [--icon-cut:var(--primary)]"
           >
             <ClockIcon className="size-5" />
             Log time
@@ -155,7 +157,8 @@ export function CurrentTask({
           variant="ghost"
           onClick={() => onComment(id)}
           aria-label={`Comment on this item. ${comments} comment${comments === 1 ? '' : 's'}`}
-          className="h-control-md flex-1 bg-accent px-3 text-action [--icon-cut:var(--accent)] hover:bg-accent/80 hover:text-action"
+          size="md"
+          className="flex-1 bg-accent px-3 text-action [--icon-cut:var(--accent)] hover:bg-accent/80 hover:text-action"
         >
           <CommentIcon className="size-5" />
           Comment

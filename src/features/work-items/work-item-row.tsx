@@ -120,7 +120,7 @@ export function WorkItemRow({
             data-tone={story.color}
             className="mt-1.5 flex items-center gap-1.5 text-meta text-muted-foreground"
           >
-            <span className="grid size-5 shrink-0 place-items-center rounded-check bg-tone-deep text-on-fill">
+            <span className="grid size-5 shrink-0 place-items-center rounded-badge bg-tone-deep text-on-fill">
               <StoryIcon className="size-3" />
             </span>
             <span dir="auto" className="min-w-0 truncate">

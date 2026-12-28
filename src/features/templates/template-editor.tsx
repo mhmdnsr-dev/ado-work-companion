@@ -229,7 +229,13 @@ export function TemplateEditor({
         </Button>
       ) : null}
       <div className="sticky bottom-0 -mx-panel -mb-panel flex gap-2 bg-card px-panel pt-2 pb-5">
-        <Button type="button" variant="outline" size="md" onClick={onBack}>
+        <Button
+          type="button"
+          variant="outline"
+          size="md"
+          className="px-5"
+          onClick={onBack}
+        >
           Back
         </Button>
         <Button

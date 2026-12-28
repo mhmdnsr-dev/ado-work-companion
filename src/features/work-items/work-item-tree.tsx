@@ -269,7 +269,7 @@ function WorkItemTreeRow({
         'relative cursor-pointer border-b border-border/70 transition-colors outline-none last:border-b-0 hover:bg-accent/60 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-0 focus-visible:ring-inset',
         isParent && !isContext && 'bg-muted/50',
         selected && 'bg-primary/10 shadow-marker hover:bg-primary/15',
-        row.depth > 0 && 'animate-in duration-moderate fade-in-0 slide-in-from-top-1',
+        row.depth > 0 && 'animate-in duration-short fade-in-0 slide-in-from-top-1',
       )}
     >
       {railStyles(row).map((style, index) => (
@@ -299,7 +299,7 @@ function WorkItemTreeRow({
           >
             <ChevronRight
               className={cn(
-                'size-4 transition-transform duration-moderate ease-standard',
+                'size-4 transition-transform duration-short ease-turn',
                 row.expanded && 'rotate-90',
               )}
               strokeWidth={2.4}

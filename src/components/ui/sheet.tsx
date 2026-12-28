@@ -77,7 +77,7 @@ function SheetContent({
         data-slot="sheet-content"
         className={cn(
           // Focus lands on the panel itself when it opens; that needs no ring.
-          'fixed z-overlay flex flex-col gap-4 bg-background shadow-floating transition ease-standard outline-none focus-visible:rounded-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=closed]:animate-out data-[state=closed]:duration-moderate data-[state=open]:animate-in data-[state=open]:duration-slow',
+          'fixed z-overlay flex flex-col gap-4 bg-background shadow-floating transition ease-slide outline-none focus-visible:rounded-none focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=closed]:animate-out data-[state=closed]:duration-long data-[state=open]:animate-in data-[state=open]:duration-slow',
           side === 'right' &&
             'inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm',
           side === 'left' &&

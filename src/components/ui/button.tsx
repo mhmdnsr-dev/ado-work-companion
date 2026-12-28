@@ -20,11 +20,11 @@ const buttonVariants = cva(
       },
       size: {
         /** Anything that isn't one of the two below. */
-        default: 'h-control px-4 has-[>svg]:px-3',
+        default: 'h-control px-4 py-2 has-[>svg]:px-3',
         /** The actions on a card or panel, side by side. */
-        md: 'h-control-md px-5 has-[>svg]:px-3',
-        /** The one main action of a screen or sheet. A long name wraps. */
-        lg: 'min-h-control-lg px-4 py-2 text-item whitespace-normal has-[>svg]:px-3',
+        md: 'h-control-md px-4 py-2 has-[>svg]:px-3',
+        /** The one main action of a screen or sheet. */
+        lg: 'h-control-lg px-4 py-2 text-item has-[>svg]:px-3',
         icon: 'size-control',
       },
     },

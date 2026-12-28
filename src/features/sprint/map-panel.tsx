@@ -86,7 +86,7 @@ export function MapPanel({
       onKeyDown={(event) => {
         if (event.key === 'Escape') onClose();
       }}
-      className="fixed inset-x-0 bottom-0 z-bar max-h-[75dvh] animate-in space-y-3 overflow-y-auto rounded-t-sheet bg-card px-card pt-3.5 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] shadow-sheet duration-moderate outline-none slide-in-from-bottom-4 md:right-6 md:bottom-6 md:left-auto md:w-104 md:rounded-sheet md:pb-4"
+      className="fixed inset-x-0 bottom-0 z-bar max-h-[75dvh] animate-in space-y-3 overflow-y-auto rounded-t-panel bg-card px-card pt-3.5 pb-[calc(--spacing(4)+env(safe-area-inset-bottom))] shadow-panel duration-moderate outline-none slide-in-from-bottom-4 md:right-6 md:bottom-6 md:left-auto md:w-104 md:rounded-panel md:pb-4"
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -141,7 +141,7 @@ export function MapPanel({
               ref={statesRef}
               role="group"
               aria-label="Move to"
-              className="flex flex-wrap gap-0.5 rounded-sheet bg-secondary p-0.5"
+              className="flex flex-wrap gap-0.5 rounded-panel bg-secondary p-0.5"
             >
               {states
                 // "Removed" takes an item off every board, so it isn't a quick action.

@@ -24,11 +24,11 @@ const RULES = [
   ],
   [
     `${START}rounded(-[trblse]{1,2})?-([234]xl${END}|\\[(?!inherit))`,
-    'Use a named corner: rounded-xl for cards, lg inside a card, md for menus, sheet, bar, bar-item, check, or full for pills.',
+    'Use a named corner: rounded-xl for cards, lg inside a card, md for menus, full for pills. DESIGN.md has the rest.',
   ],
   [
     `${START}shadow-((2xs|xs|sm|md|lg|xl|2xl)${END}|\\[)`,
-    'Use a named shadow, only for what floats: shadow-raised for menus, shadow-floating for bars and dialogs, shadow-sheet at the bottom edge.',
+    'Use a named shadow, only for what floats: shadow-raised for menus, shadow-floating for bars and dialogs, shadow-panel or shadow-dock at the bottom edge.',
   ],
   [
     `${START}z-(\\d|\\[|\\()`,
@@ -36,11 +36,11 @@ const RULES = [
   ],
   [
     `${START}(duration-(\\d|\\[|\\()|ease-((in|out|in-out)${END}|\\[|\\())`,
-    'Use named motion: duration-quick, moderate, or slow, with ease-standard or ease-emphasized.',
+    'Use named motion: duration-quick, short, moderate, long, or slow, with ease-standard or ease-emphasized.',
   ],
   [
     `${START}((min-)?h|size)-(1[123](\\.5)?${END}|\\[4[4-9]px)`,
-    'Use a control height: control (44px), control-md (48px), or control-lg (52px). <Button>, <Input> and <SelectTrigger> have the right one already.',
+    'Use a control height: control (44px), control-md (48px), control-field (50px), or control-lg (52px). <Button>, <Input> and <SelectTrigger> have the right one already.',
   ],
   [
     `-\\[-?[\\d.]+(px|rem|em)\\]`,

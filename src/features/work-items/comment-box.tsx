@@ -91,7 +91,7 @@ export function CommentBox({
             if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) void submit();
           }}
           className={cn(
-            'field-sizing-content max-h-36 min-h-control-md min-w-0 flex-1 resize-none rounded-xl border-2 bg-transparent px-4 py-2.5 text-body outline-none placeholder:text-muted-foreground focus-visible:rounded-xl',
+            'field-sizing-content max-h-36 min-h-control-field min-w-0 flex-1 resize-none rounded-field border-2 bg-transparent px-4 py-2.5 text-body outline-none placeholder:text-muted-foreground focus-visible:rounded-field',
             toStory ? 'border-story' : 'border-primary',
           )}
         />
@@ -100,7 +100,7 @@ export function CommentBox({
           aria-label="Send comment"
           disabled={!ready}
           className={cn(
-            'grid size-control-md shrink-0 place-items-center rounded-full transition-opacity focus-visible:rounded-full disabled:opacity-40',
+            'grid size-control-field shrink-0 place-items-center rounded-full transition-opacity focus-visible:rounded-full disabled:opacity-40',
             toStory ? 'bg-tone-deep text-on-fill' : 'bg-primary text-primary-foreground',
           )}
         >

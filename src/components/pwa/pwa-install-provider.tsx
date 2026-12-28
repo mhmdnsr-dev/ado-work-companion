@@ -204,6 +204,7 @@ export function PwaInstallProvider({ children }: { children: ReactNode }) {
               type="button"
               variant="ghost"
               size="icon"
+              className="relative size-9 before:absolute before:-inset-1"
 
               aria-label="Dismiss install prompt"
               onClick={dismissBanner}

@@ -47,7 +47,14 @@ const WIDTH = 'mx-auto w-full max-w-5xl px-5 md:px-8';
 
 function ConnectButton({ className }: { className?: string }) {
   return (
-    <Button size="lg" asChild className={cn('max-w-full shrink px-7', className)}>
+    <Button
+      size="lg"
+      asChild
+      className={cn(
+        'h-auto min-h-control-lg max-w-full shrink px-7 whitespace-normal',
+        className,
+      )}
+    >
       <Link href="/settings">
         Connect Azure DevOps
         <ArrowRight className="size-5" aria-hidden />

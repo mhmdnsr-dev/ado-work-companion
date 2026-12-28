@@ -203,8 +203,8 @@ function MyWorkContent({
       <div role="status" className="space-y-4">
         <span className="sr-only">Loading your work…</span>
         <Skeleton className="h-5 w-32" />
-        <Skeleton className="h-80 rounded-xl" />
-        <Skeleton className="h-60 rounded-xl" />
+        <Skeleton className="h-80 rounded-folder" />
+        <Skeleton className="h-60 rounded-folder" />
       </div>
     );
   } else if (work.focus.length + work.next.length + work.later.length === 0) {

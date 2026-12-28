@@ -121,7 +121,7 @@ export function BulkChangeSheet({
               type="button"
               variant="outline"
               size="md"
-              className="px-4"
+
               disabled={saving}
               onClick={() => {
                 setFailures([]);
