@@ -80,7 +80,9 @@ test.describe('task screen', () => {
   for (const height of [800, 480])
     test(`dragging sets the hours, scrolling past does not (${height}px tall)`, async ({
       browser,
+      browserName,
     }) => {
+      test.skip(browserName !== 'chromium', 'Real touches need Chromium');
       const context = await browser.newContext({
         viewport: { width: 360, height },
         hasTouch: true,

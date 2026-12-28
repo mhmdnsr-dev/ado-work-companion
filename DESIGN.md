@@ -251,6 +251,7 @@ Two views in one tab, **Board** (first) and **Progress**, kept in the address (`
 
 - **Searchable pickers** (`SearchableSelect`, `SearchableMultiSelect`): both use `SearchableList`, a search box over a listbox. Focus stays in the box; arrows move, Enter picks. Always pass `label`: it's read out with the value ("Team: Shop Team").
 - **EmptyState**: a big icon on a pale blue tile, a title that says what's missing, one line on why, and **one** action that helps (for example "Clear filters" or "New work item"). No border.
+- **CrashScreen**: when a screen stops working. It says that saved work is safe, then Reload, the start page, and an email address. The navigation stays when only the screen failed (`error.tsx`), and `global-error.tsx` covers the rest. Every way out loads the page again.
 - **ErrorState**: a card with a red icon and the message in ink, because red text was hard to read. Then ADO's suggestions when it returns any, and **Retry** (44px, shows progress).
 - **RowsSkeleton**: placeholder rows shaped like tree rows, so a list doesn't jump when it loads. Use it for every list load; refetches keep the old render dimmed instead.
 

@@ -33,7 +33,9 @@ test.describe('My Work navigation', () => {
 
     await tabs.getByRole('link', { name: 'Inbox' }).click();
     await expect(page.getByRole('button', { name: 'Mentions' })).toBeVisible();
-    expect(queries.some((query) => query.includes('@RecentMentions'))).toBe(true);
+    await expect
+      .poll(() => queries.some((query) => query.includes('@RecentMentions')))
+      .toBe(true);
     await page.getByRole('button', { name: 'Following' }).click();
     await expect.poll(latest).toContain('@Follows');
 
