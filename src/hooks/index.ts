@@ -14,4 +14,5 @@ export { useWorkDayChoices } from './use-work-day-choices';
 export { useOpenItem, type ItemFocus } from './use-open-item';
 export { useStoryColors } from './use-story-colors';
 export { useSelection, type Selection } from './use-selection';
+export { useQuickReplies } from './use-quick-replies';
 export { useTaskTemplates } from './use-task-templates';
