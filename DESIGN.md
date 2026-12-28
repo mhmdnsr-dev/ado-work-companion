@@ -201,7 +201,8 @@ On a strong colour leave the class out: the icon takes the text colour and its d
 
 ### Inbox (`src/features/inbox`)
 
-- **One folder per User Story** (`StoryFolder`, `groupInboxByStory`), the story with the newest entry first, saying how many wait for me. A row is the person, what they said, then the task's title: the message matters most here.
+- **Messages first**, newest on top, not grouped by story. In Mentions, **Waiting for your reply** (`waitsForReply`) comes before **Earlier**. A row is the person, what they said, then the item with its type's icon.
+- **The User Story is a small link** under the message, in its own colour, only when there is one. It opens the story at its comments. Its place is kept while stories load, so rows never move.
 - **Mentions** shows, for each item, the newest comment that names me, even if others wrote after it: that's the one waiting for an answer. **Following** shows the latest comment or change.
 - **You replied** marks an item I already answered.
 - **New** is a coral dot, a count on the Inbox tab, and "New" for screen readers. ADO keeps no read state, so it's remembered per device. Opening an item marks it read. My own changes, and items I answered, are never new. On first use only the last 3 days count.
@@ -209,6 +210,8 @@ On a strong colour leave the class out: the icon takes the text colour and its d
 
 ### Search (`src/features/search`)
 
+- **One field** holds the text, its clear button and the filters button with its count.
+- **Quick filters** (`QuickFilters`): My items, Bugs, This sprint, one tap each. They set the same filters as the sheet, so one that's on isn't repeated under Active filters. **This sprint** (`CURRENT_SPRINT`) is saved as itself, not as a sprint's path, so it still holds next sprint. With several teams it covers every sprint running today.
 - **Empty box**: **Pinned** (only once something is), then **Opened in this app** (the last 5), then **Recent activity** (what ADO says I viewed or changed). An item shows in the first list it fits. Typing or filtering searches the whole project instead.
 - **Pins** are set in an item's menu, up to 20. Pins and opened items are kept as IDs on the device, per organization and project (`src/core/domain/saved-items.ts`); titles load fresh. A pin whose item is gone says so and offers to unpin it.
 - **Searches while typing**, after a 400ms pause. Every word must be in the title, in any order; "quoted text" matches exactly. An ID (`4120` or `#4120`) finds its item first, whatever the filters say.

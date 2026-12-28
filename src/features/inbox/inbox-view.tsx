@@ -5,26 +5,36 @@ import { useQueryClient } from '@tanstack/react-query';
 import { AtSign, Bell, RefreshCw } from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
-import { groupInboxByStory, identityDisplayName, type InboxEntry } from '@core/domain';
+import {
+  identityDisplayName,
+  storyIdOf,
+  waitsForReply,
+  type InboxEntry,
+} from '@core/domain';
+import { FollowIcon, InboxIcon } from '@/components/icons';
+import { AppBarActions } from '@/components/layout/app-bar-actions';
 import { useConnection } from '@/components/providers';
 import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states';
+import { ViewTabs, type ViewTab } from '@/components/shared/view-tabs';
 import { Button } from '@/components/ui/button';
 import { EntryRow } from '@/features/inbox/entry-row';
 import { ReplySheet } from '@/features/inbox/reply-sheet';
 import { useInbox, useInboxSeen, type InboxKind } from '@/features/inbox/use-inbox';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
-import { StoryFolder } from '@/features/work-items/story-folder';
 import { startReply } from '@/features/work-items/use-comment-draft';
 import { useStories } from '@/features/work-items/use-stories';
 import { useCurrentUser, useOpenItem } from '@/hooks';
 import { cn } from '@/lib/utils';
 
-const TABS: { kind: InboxKind; label: string }[] = [
-  { kind: 'mentioned', label: 'Mentions' },
-  { kind: 'following', label: 'Following' },
+const WAITING = 'Waiting for your reply';
+const HEADING = 'px-1.5 text-label text-muted-foreground';
+
+const TABS: ViewTab<InboxKind>[] = [
+  { id: 'mentioned', label: 'Mentions', Icon: InboxIcon, color: 'icon-inbox' },
+  { id: 'following', label: 'Following', Icon: FollowIcon, color: 'icon-watch' },
 ];
 
-/** Who needs me: the comment that names me on each item, by User Story, newest first. */
+/** Who needs me: messages first, those still waiting for my reply on top. */
 export function InboxView() {
   const { settings } = useConnection();
   const project = settings.project?.trim() ?? '';
@@ -48,10 +58,10 @@ export function InboxView() {
     if (entry.item.id) openItem.open(entry.item.id, 'comments');
   }
 
-  /** Someone else's comment I haven't answered: who to answer, or null. */
-  function waitingFor({ comment, replied }: InboxEntry) {
-    const author = comment?.createdBy;
-    if (replied || !author?.id || author.id === currentUserId) return null;
+  /** Who to answer, or null when nothing waits for me. */
+  function waitingFor(entry: InboxEntry) {
+    const author = entry.comment?.createdBy;
+    if (!author?.id || !waitsForReply(entry, currentUserId)) return null;
     return { id: author.id, name: identityDisplayName(author) };
   }
 
@@ -62,49 +72,56 @@ export function InboxView() {
     setReplyTo(entry);
   }
 
-  function folderSummary(list: InboxEntry[]) {
-    if (kind === 'following')
-      return `${list.length} item${list.length === 1 ? '' : 's'} you follow`;
-    const waiting = list.filter(waitingFor).length;
-    return waiting > 0 ? `${waiting} waiting for you` : 'Nothing waiting for you';
+  function storyOf({ item }: InboxEntry) {
+    const id = storyIdOf(item);
+    if (id == null || id === item.id) return null;
+    return stories.storyLine(item) ?? (stories.loading ? 'loading' : null);
   }
 
+  const list = (shown: InboxEntry[], label: string) => (
+    <ul
+      aria-label={label}
+      className="divide-y divide-border overflow-hidden rounded-xl bg-card"
+    >
+      {shown.map((entry) => (
+        <li key={entry.item.id}>
+          <EntryRow
+            entry={entry}
+            kind={kind}
+            fresh={isNew(entry)}
+            story={storyOf(entry)}
+            onOpen={() => open(entry)}
+            onOpenStory={() => openItem.open(storyIdOf(entry.item)!, 'comments')}
+            onReply={waitingFor(entry) ? () => reply(entry) : undefined}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+
+  const markAll =
+    fresh.length > 0 ? (
+      <Button
+        type="button"
+        variant="ghost"
+        className="app-bar-text px-3 text-action"
+        onClick={() => markRead(fresh)}
+      >
+        Mark all read
+      </Button>
+    ) : null;
+
+  const waiting = entries.filter(waitingFor);
+  const earlier = entries.filter((entry) => !waitingFor(entry));
   const replyPerson = replyTo ? waitingFor(replyTo) : null;
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 md:gap-5">
       <h1 className="hidden text-title md:block">Inbox</h1>
+      <AppBarActions>{markAll}</AppBarActions>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          role="group"
-          aria-label="Show"
-          className="flex flex-wrap rounded-bar bg-secondary p-0.5"
-        >
-          {TABS.map((tab) => (
-            <button
-              key={tab.kind}
-              type="button"
-              aria-pressed={kind === tab.kind}
-              onClick={() => setKind(tab.kind)}
-              className={cn(
-                'h-control rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
-                kind === tab.kind && 'bg-story text-story-foreground',
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-        {fresh.length > 0 ? (
-          <Button
-            type="button"
-            variant="ghost"
-            className="px-3 text-action"
-            onClick={() => markRead(fresh)}
-          >
-            Mark all read
-          </Button>
-        ) : null}
+        <ViewTabs label="Show" tabs={TABS} value={kind} onChange={setKind} />
+        <div className="max-md:hidden">{markAll}</div>
       </div>
 
       {inbox.isError ? (
@@ -114,7 +131,7 @@ export function InboxView() {
           onRetry={() => void inbox.refetch()}
           retrying={inbox.isFetching}
         />
-      ) : !inbox.data || stories.loading ? (
+      ) : !inbox.data ? (
         <RowsSkeleton />
       ) : entries.length === 0 ? (
         kind === 'mentioned' ? (
@@ -131,35 +148,28 @@ export function InboxView() {
           />
         )
       ) : (
-        <div className="space-y-3">
-          {groupInboxByStory(entries, stories.stories).map(
-            ({ storyId, entries: list }) => (
-              <StoryFolder
-                key={storyId ?? 'none'}
-                story={storyId == null ? null : stories.stories.get(storyId)!}
-                color={storyId == null ? undefined : stories.colors.get(storyId)}
-                project={project}
-                add={false}
-                summary={folderSummary(list)}
-                onOpenStory={() => openItem.open(storyId!, 'comments')}
-              >
-                <ul className="divide-y divide-border">
-                  {list.map((entry) => (
-                    <li key={entry.item.id}>
-                      <EntryRow
-                        entry={entry}
-                        kind={kind}
-                        fresh={isNew(entry)}
-                        onOpen={() => open(entry)}
-                        onReply={waitingFor(entry) ? () => reply(entry) : undefined}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </StoryFolder>
-            ),
+        <>
+          {kind === 'following' ? (
+            <h2 className={HEADING}>
+              {entries.length} item{entries.length === 1 ? '' : 's'} you follow
+            </h2>
+          ) : (
+            <h2 className={HEADING}>
+              {waiting.length > 0 ? WAITING : 'Nothing is waiting for your reply'}
+            </h2>
           )}
-        </div>
+          {kind === 'following'
+            ? list(entries, 'Following')
+            : waiting.length > 0
+              ? list(waiting, WAITING)
+              : null}
+          {kind === 'mentioned' && earlier.length > 0 ? (
+            <>
+              <h2 className={HEADING}>Earlier</h2>
+              {list(earlier, 'Earlier')}
+            </>
+          ) : null}
+        </>
       )}
 
       {inbox.data ? (

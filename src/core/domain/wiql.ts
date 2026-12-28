@@ -41,6 +41,8 @@ export function buildWorkItemsListWiql(params: {
   /** uniqueName / display name, or `@Me` */
   assignedTo?: string;
   iterationPath?: string;
+  /** Exactly these iterations, without what is below them. */
+  iterationPaths?: readonly string[];
   areaPaths?: TeamFieldValue[];
 }): string {
   const project = escapeWiqlString(params.project.trim());
@@ -82,6 +84,13 @@ export function buildWorkItemsListWiql(params: {
   const iteration = params.iterationPath?.trim();
   if (iteration) {
     clauses.push(`[System.IterationPath] UNDER '${escapeWiqlString(iteration)}'`);
+  }
+
+  if (params.iterationPaths?.length) {
+    const parts = params.iterationPaths.map(
+      (path) => `[System.IterationPath] = '${escapeWiqlString(path)}'`,
+    );
+    clauses.push(`(${parts.join(' OR ')})`);
   }
 
   const areas = params.areaPaths?.filter((area) => area.value?.trim()) ?? [];

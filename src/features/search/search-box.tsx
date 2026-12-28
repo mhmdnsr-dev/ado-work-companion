@@ -22,7 +22,6 @@ export function SearchBox({
   return (
     <form
       role="search"
-      className="flex gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         applySearch(typed);
@@ -30,7 +29,7 @@ export function SearchBox({
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       }}
     >
-      <div className="relative min-w-0 flex-1">
+      <div className="relative">
         <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
         <Input
           type="search"
@@ -41,41 +40,43 @@ export function SearchBox({
           onChange={(event) => setTyped(event.target.value)}
           aria-label="Search work items"
           placeholder="Title or ID"
-          className="h-control-field ps-11.5 pe-4 text-body not-placeholder-shown:pe-12 [&::-webkit-search-cancel-button]:hidden"
+          className="h-control-field rounded-full border-transparent bg-card ps-11.5 pe-14 text-body not-placeholder-shown:pe-24 [&::-webkit-search-cancel-button]:hidden"
         />
-        {typed ? (
+        <div className="absolute inset-y-0 right-1 flex items-center">
+          {typed ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="text-muted-foreground"
+              aria-label="Clear search"
+              onClick={() => applySearch('')}
+            >
+              <X className="size-4" />
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
-            aria-label="Clear search"
-            onClick={() => applySearch('')}
+            className="relative"
+            onClick={onOpenFilters}
+            aria-label={
+              filterCount > 0 ? `Open filters, ${filterCount} active` : 'Open filters'
+            }
           >
-            <X className="size-4" />
+            <SlidersHorizontal className="size-5" aria-hidden />
+            {filterCount > 0 ? (
+              <span
+                aria-hidden
+                className="absolute top-0 right-0 grid size-5 place-items-center rounded-full bg-primary text-micro text-primary-foreground tabular-nums"
+              >
+                {filterCount}
+              </span>
+            ) : null}
           </Button>
-        ) : null}
+        </div>
       </div>
-      <Button
-        type="button"
-        variant="outline"
-        className="relative h-control-field px-4 md:px-5"
-        onClick={onOpenFilters}
-        aria-label={
-          filterCount > 0 ? `Open filters, ${filterCount} active` : 'Open filters'
-        }
-      >
-        <SlidersHorizontal className="size-5" aria-hidden />
-        Filter
-        {filterCount > 0 ? (
-          <span
-            aria-hidden
-            className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-primary text-micro text-primary-foreground tabular-nums md:static"
-          >
-            {filterCount}
-          </span>
-        ) : null}
-      </Button>
     </form>
   );
 }

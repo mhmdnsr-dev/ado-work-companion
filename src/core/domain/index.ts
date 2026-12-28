@@ -67,11 +67,11 @@ export {
   followedEntry,
   isNewEntry,
   markSeen,
-  groupInboxByStory,
   mentionEntry,
   parseInboxSeen,
   type InboxEntry,
   type InboxSeen,
+  waitsForReply,
 } from './inbox';
 export {
   DEFAULT_DAILY_TARGET,
@@ -157,6 +157,7 @@ export {
   type WorkItemTypeLookup,
 } from './work-item-hierarchy';
 export {
+  CURRENT_SPRINT,
   clearCollapsedTreeIds,
   clearWorkItemFilters,
   emptyWorkItemFilters,

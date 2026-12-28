@@ -3,6 +3,9 @@ import * as z from '../zod';
 import type { StorageAdapter } from '../ports/storage';
 import { STORAGE_KEYS } from '../constants/storage-keys';
 
+/** A `sprintPath` that follows the calendar: whatever sprint runs today. */
+export const CURRENT_SPRINT = '@Current';
+
 export const workItemFiltersSchema = z.object({
   organization: z.string(),
   project: z.string(),

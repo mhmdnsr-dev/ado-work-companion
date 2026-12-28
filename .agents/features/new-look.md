@@ -32,6 +32,7 @@ None.
 - 2026-12-28: step 2, My Work: `MyWork.current`, `BusyTask`, state shapes, type names in rows.
 - 2026-12-28: step 3, Sprint: `MapRow` with titles and a state track, `ViewTabs`, desktop columns in `StoryFolder`. `StoryHeading` is gone.
 - 2026-12-28: step 4, task screen: neutral header with Follow, the task inside its `StoryFolder`, pale bubbles. `StateButton` is shared with My Work.
+- 2026-12-28: step 5, Inbox and Search: messages by whether they wait for a reply, `ViewTabs`, quick filters. `groupInboxByStory` is gone.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -61,4 +62,11 @@ Step 4, 2026-12-28:
 - Types, lint, format and 381 unit tests pass. Playwright, Chromium: all 245 pass, 1 of them new. Firefox and WebKit run on GitHub.
 - **Goal met**: with a 3-line title and a 3-line description, the Comments heading ends 603px down at 360×800, and the comment box starts at 728px.
 - axe on a task, a log of too many hours, the story's comments and a story, at 360, 412, 768 and 1280px, light and dark, and at 360px with 200% text: nothing found.
+- Not run: Lighthouse, because it needs mocked data. Not tried on a real phone or with real Azure DevOps data.
+
+Step 5, 2026-12-28:
+
+- Types, lint, format and 383 unit tests pass. Playwright, Chromium: all 246 pass, 1 of them new. Firefox and WebKit run on GitHub.
+- axe on Mentions, Following, the empty search box and search results, at 360, 412, 768 and 1280px, light and dark, and at 360px with 200% text: nothing found. Targets at least 44px, no sideways scroll.
+- **Left out**: how many wait for me per story, and a story's number of comments in the Inbox. The story still opens at its comments in one tap.
 - Not run: Lighthouse, because it needs mocked data. Not tried on a real phone or with real Azure DevOps data.

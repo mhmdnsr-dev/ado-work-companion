@@ -5,6 +5,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { AzureDevOpsApi } from '@core/api/azure-devops-api';
 import { adoQueryKeys } from '@core/constants';
 import {
+  CURRENT_SPRINT,
   buildWorkItemsListWiql,
   fieldString,
   getWorkItemChildIds,
@@ -175,15 +176,19 @@ export function useSearchResults({
   teamName,
   filters,
   recent,
+  currentSprints,
 }: {
   project: string;
   teamName: string;
   filters: WorkItemFiltersState;
   recent: boolean;
+  /** Null until they're known. */
+  currentSprints: string[] | null;
 }) {
   const { api, settings } = useConnection();
   const { displayMode, includeChildren } = filters;
   const search = filters.search.trim();
+  const thisSprint = filters.sprintPath === CURRENT_SPRINT;
   const stateScope = recent ? 'all' : filters.stateFilter;
 
   return useQuery({
@@ -194,16 +199,19 @@ export function useSearchResults({
       state: stateScope,
       search,
       team: teamName,
-      sprint: filters.sprintPath,
+      sprint: thisSprint ? (currentSprints ?? []).join('|') : filters.sprintPath,
       assignedTo: filters.assignedTo,
       display: displayMode,
       includeChildren: String(includeChildren),
     }),
-    enabled: Boolean(api && project),
+    enabled: Boolean(api && project && (!thisSprint || currentSprints)),
     // Keeps the old results in place while the next ones load.
     placeholderData: keepPreviousData,
     queryFn: async ({ signal }): Promise<SearchResults> => {
       if (!api) throw new Error('Connection is not ready.');
+      // Between two sprints nothing is in this one. Without paths, all would match.
+      if (thisSprint && !currentSprints?.length)
+        return { items: [], contextIds: [], capped: false };
       const areaPaths = teamName
         ? await api
             .getTeamSettings({ project, team: teamName, signal })
@@ -220,7 +228,8 @@ export function useSearchResults({
             stateScope,
             titleContains: search.replace(/^#/, '') || undefined,
             assignedTo: filters.assignedTo || undefined,
-            iterationPath: filters.sprintPath || undefined,
+            iterationPath: thisSprint ? undefined : filters.sprintPath || undefined,
+            iterationPaths: thisSprint ? (currentSprints ?? []) : undefined,
             areaPaths,
           }),
           top: MAX_RESULTS,
