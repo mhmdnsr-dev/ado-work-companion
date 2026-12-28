@@ -337,14 +337,15 @@ Next phase, "fresh and board" (2026-12):
 - [x] 6. App icon shortcuts (#60)
 - [x] 7. README with generated screenshots (#61)
 
-Next phase, "new look" (2026-12, on `feat/new-look`, see `.agents/features/new-look.md`):
+Next phase, "new look" (2026-12, #171-#182, see `.agents/features/new-look.md`):
 
-- [ ] 1. Foundation: Sea colours, story bookmarks, icons, the bar at the top
-- [ ] 2. My Work: the same card for every task
-- [ ] 3. Sprint board with titles on phones
-- [ ] 4. Task screen
-- [ ] 5. Inbox and Search
-- [ ] 6. Everything else, and the README pictures
-- [ ] 7. Fewer requests per save
+- [x] 1. Foundation: Sea colours, story bookmarks, icons, the bar at the top
+- [x] 2. My Work: the same card for every task
+- [x] 3. Sprint board with titles on phones
+- [x] 4. Task screen
+- [x] 5. Inbox and Search
+- [x] 6. Everything else, and the README pictures
+- [x] 7. Fewer requests per save
+- [x] 8. After trying it: Board slots that fill, several members in Sprint, icons for a team's own types and states
 
 Ideas for what comes after are in `next-features-can-we-add/README.md`.

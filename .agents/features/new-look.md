@@ -1,6 +1,6 @@
 # new-look
 
-Branch: feat/new-look (one PR per step into it) · Started: 2026-12-28 · Status: in progress
+Branch: feat/new-look (one PR per step into it) · Started: 2026-12-28 · Status: shipped (2026-12-28)
 
 ## Goal
 
@@ -132,3 +132,5 @@ Step 11, 2026-12-28:
 - Types, lint, format and 416 unit tests pass, 15 of them new. Playwright, Chromium: all 263 in the run pass, with 2 new tests in `type-and-state-icons.spec.ts`. Firefox and WebKit run on GitHub.
 - Looked at a story with Child items and at Move to with twelve states, at 360px, light and dark.
 - Not tried with real Azure DevOps data since the change, or on a real phone. Lighthouse not run.
+
+Before the merge into `development`, 2026-12-28: the owner tried it with real Azure DevOps data and on their phone, and said both went well. That covers one real save with Undo.
