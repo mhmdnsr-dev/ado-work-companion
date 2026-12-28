@@ -17,13 +17,19 @@ async function open(page: Page, path = '/my-work') {
   return store;
 }
 
+const startFromMenu = async (page: Page, name = 'Start timer') => {
+  await page
+    .getByRole('button', { name: 'Actions for Fix login' })
+    .click({ timeout: 20_000 });
+  await page.getByRole('menuitem', { name }).click();
+};
 const line = (page: Page) => page.getByRole('list', { name: 'Timers' });
 const form = (page: Page) => page.getByRole('form', { name: 'Log time' });
 
 test('times a task from its card, then logs what it filled in', async ({ page }) => {
   const store = await open(page);
   const card = page.getByRole('article', { name: 'Fix login' });
-  await card.getByRole('button', { name: 'Start timer' }).click({ timeout: 20_000 });
+  await startFromMenu(page);
   await expect(page.getByText('Timer started on #102')).toBeVisible();
   await expect(line(page)).toContainText('Fix login');
 
@@ -46,6 +52,11 @@ test('times a task from its card, then logs what it filled in', async ({ page })
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(page.getByText('Logged hours removed')).toBeVisible();
   await expect(line(page)).toContainText('47 min');
+
+  // It goes on from there, and the card says so until it's logged.
+  await expect(card.getByText('47 min not logged yet')).toBeVisible();
+  await startFromMenu(page, 'Continue timer');
+  await expect(card.getByRole('button', { name: 'Stop timer, 47 min' })).toBeVisible();
 });
 
 test('runs one at a time, and the other keeps its time', async ({ page }) => {
@@ -104,12 +115,12 @@ test('does not guess the hours of a forgotten timer', async ({ page }) => {
 test('drops a stray tap, stores no task text, and goes with Reset', async ({ page }) => {
   await open(page);
   const card = page.getByRole('article', { name: 'Fix login' });
-  await card.getByRole('button', { name: 'Start timer' }).click({ timeout: 20_000 });
+  await startFromMenu(page);
   await card.getByRole('button', { name: 'Stop timer, 0 min' }).click();
   await expect(page.getByText('It ran for less than a minute.')).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 
-  await card.getByRole('button', { name: 'Start timer' }).click();
+  await startFromMenu(page);
   const stored = () => page.evaluate(() => localStorage.getItem('ado.timers'));
   expect(await stored()).toContain('102');
   expect(await stored()).not.toContain('Fix login');

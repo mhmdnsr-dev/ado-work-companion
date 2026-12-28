@@ -1,7 +1,5 @@
 'use client';
 
-import { Check } from 'lucide-react';
-
 import {
   remainingHours,
   fieldString,
@@ -10,7 +8,8 @@ import {
   type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
-import { StoryIcon } from '@/components/icons';
+import { StoryMark } from '@/components/shared/story-mark';
+import { TickBox } from '@/components/shared/tick-box';
 import { useItemWaiting } from '@/features/offline/use-offline-queue';
 import { WaitingMark } from '@/features/offline/waiting-changes';
 import { ChangedMark } from '@/features/work-items/changed-since';
@@ -40,7 +39,7 @@ export function WorkItemRow({
   onOpen: (id: number) => void;
   /** Set while selecting: the row becomes a tick box, and `onOpen` ticks it. */
   selected?: boolean;
-  /** Leaves out the round type icon, where nearly every row is a task. */
+  /** The type beside the state, instead of as a round icon. */
   plain?: boolean;
   /** Its User Story, where rows of different stories are mixed. */
   story?: { title: string; color?: number } | null;
@@ -88,16 +87,7 @@ export function WorkItemRow({
       {selecting ? (
         // Takes the type icon's place, so titles don't move.
         <span aria-hidden className="grid size-10 shrink-0 place-items-center">
-          <span
-            className={cn(
-              'grid size-6 place-items-center rounded-check border-2',
-              selected
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-muted-foreground',
-            )}
-          >
-            {selected ? <Check className="size-4" strokeWidth={3.5} /> : null}
-          </span>
+          <TickBox checked={selected} />
         </span>
       ) : plain ? null : (
         <TypeChip type={type} typeLookup={typeLookup} />
@@ -106,8 +96,13 @@ export function WorkItemRow({
         <span dir="auto" className="line-clamp-2 text-item break-words">
           {title}
         </span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
-          {plain ? <TypeGlyph type={type} typeLookup={typeLookup} /> : null}
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-meta text-muted-foreground empty:hidden">
+          {plain ? (
+            <span className="inline-flex items-center gap-1.5">
+              <TypeGlyph type={type} typeLookup={typeLookup} />
+              {type}
+            </span>
+          ) : null}
           {facts.includes(state) ? (
             <StateLabel state={state} category={category} />
           ) : null}
@@ -120,9 +115,7 @@ export function WorkItemRow({
             data-tone={story.color}
             className="mt-1.5 flex items-center gap-1.5 text-meta text-muted-foreground"
           >
-            <span className="grid size-5 shrink-0 place-items-center rounded-badge bg-tone-deep text-on-fill">
-              <StoryIcon className="size-3" />
-            </span>
+            <StoryMark color={story.color} className="h-4.5 w-4" />
             <span dir="auto" className="min-w-0 truncate">
               {story.title}
             </span>

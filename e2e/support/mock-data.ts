@@ -8,7 +8,7 @@ export const ALEX = {
   displayName: 'Alex Doe',
   uniqueName: 'alex@example.com',
 };
-const BLAIR = {
+export const BLAIR = {
   id: 'user-2',
   displayName: 'Blair Smith',
   uniqueName: 'blair@example.com',

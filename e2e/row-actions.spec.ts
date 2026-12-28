@@ -103,8 +103,11 @@ test.describe('row quick actions', () => {
       .getByRole('button', { name: 'Active' })
       .click();
     await expect(page.getByText('#102 moved to Active')).toBeVisible();
-    // Started work becomes a card.
-    await expect(page.getByRole('article', { name: 'Fix login' })).toBeVisible();
+    await expect(
+      page
+        .getByRole('article', { name: 'Fix login' })
+        .getByRole('button', { name: 'State: Active. Change' }),
+    ).toBeVisible();
     expect(store[102]!.fields['System.State']).toBe('Active');
   });
 

@@ -33,7 +33,7 @@ export function WaitingForMe({ item, project }: { item: WorkItem; project: strin
   const { comment, replied } = mentionEntry(item, [...data].reverse(), currentUserId);
   if (!comment || replied) return null;
   return (
-    <span className="shrink-0 rounded-full bg-alert-soft px-3 py-1 text-label text-alert-text">
+    <span className="shrink-0 rounded-full bg-alert-soft px-2.5 py-1 text-label text-alert-text">
       Waiting for your reply
     </span>
   );
@@ -46,7 +46,7 @@ export function CommentThread({
 }: {
   id: number;
   project: string;
-  /** Matches the comment box: blue for the task, ink for the User Story. */
+  /** Matches the comment box: pale blue for the task, the story's own colour for the story. */
   tone: 'task' | 'story';
 }) {
   const { settings } = useConnection();
@@ -105,21 +105,13 @@ export function CommentThread({
                   className={cn(
                     'max-w-full min-w-0 rounded-lg px-3.5 py-2.5 text-body',
                     !mine && 'bg-card',
-                    mine && tone === 'task' && 'bg-primary text-primary-foreground',
-                    mine && tone === 'story' && 'bg-tone-deep text-on-fill',
-                    // Code and quotes on my bubbles: darker blue, or a tint of the white.
-                    mine &&
-                      tone === 'task' &&
-                      '[&_blockquote]:bg-scrim/25 [&_code]:bg-scrim/25 [&_pre]:bg-scrim/25',
-                    mine &&
-                      tone === 'story' &&
-                      '[&_blockquote]:bg-current/15 [&_code]:bg-current/15 [&_pre]:bg-current/15',
+                    mine && (tone === 'task' ? 'bg-accent' : 'bg-tone-soft'),
                   )}
                 >
                   <div className="flex items-start gap-1">
                     <p className="min-w-0 flex-1 text-meta">
                       <strong>{mine ? 'You' : who}</strong>{' '}
-                      <span className={mine ? undefined : 'text-muted-foreground'}>
+                      <span className="text-muted-foreground">
                         {formatWhen(comment.createdDate)}
                       </span>
                     </p>
@@ -129,7 +121,7 @@ export function CommentThread({
                         comment={comment}
                         project={project}
                         who={mine ? 'You' : who}
-                        className={cn('-my-3 -me-3', !mine && 'text-muted-foreground')}
+                        className="-my-3 -me-3 text-muted-foreground"
                       />
                     ) : null}
                   </div>

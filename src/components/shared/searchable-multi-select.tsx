@@ -108,7 +108,7 @@ export function SearchableMultiSelect({
             aria-haspopup="dialog"
             aria-label={`${label}: ${summary}`}
             disabled={disabled}
-            className="w-full justify-between border-input px-4 font-normal"
+            className="w-full justify-between border-input text-body has-[>svg]:px-4"
           >
             <span
               className={cn('truncate', selected.length === 0 && 'text-muted-foreground')}

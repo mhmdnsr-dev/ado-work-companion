@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 /**
- * Authenticated app shell: desktop sidebar / top bar and mobile bottom navigation.
+ * Authenticated app shell: desktop top bar and mobile bottom navigation.
  * Settings and public Help live outside this configured app group.
  */
 export default function AppGroupLayout({ children }: { children: ReactNode }) {

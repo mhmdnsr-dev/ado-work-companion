@@ -71,7 +71,7 @@ export function ProjectCombobox({
               aria-expanded={open}
               aria-controls={`${id}-listbox`}
               disabled={disabled}
-              className="flex-1 justify-between font-normal"
+              className="flex-1 justify-between border-input text-body has-[>svg]:px-4"
             >
               <span className={cn('truncate', !value && 'text-muted-foreground')}>
                 {value || 'Select project (optional)'}

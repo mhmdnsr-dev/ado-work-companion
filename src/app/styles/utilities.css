@@ -1,6 +1,6 @@
 /* Our own classes, next to the ones Tailwind makes. */
 @layer utilities {
-  /* Buttons in the app bar stop growing with it. */
+  /* Buttons in the app bar stop growing with it, and the hours in their ring. */
   .app-bar-text {
     font-size: min(var(--text-label), 4.2vw);
   }
@@ -12,15 +12,56 @@
     line-height: 1.33;
   }
 
-  /* "In progress" over a third of a phone screen, without splitting the word. */
+  /* "In progress" over a quarter of a phone screen, on one line. */
   .column-text {
     display: block;
-    font-size: min(var(--text-micro), 4.6vw);
+    font-size: min(var(--text-micro), 3.3vw);
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
+
+  /* Two tabs with icons stay side by side on a phone with large text. */
+  .tab-text {
+    font-size: min(var(--text-label), 6.6vw);
   }
 
   /* The app bar's title stops growing at 125% text on a 360px phone, so it isn't cut. */
   h1.app-bar-title {
     font-size: min(var(--text-title), 7.5vw);
+  }
+
+  /*
+   * An icon in the colour of its job (DESIGN.md > Icons), on a card or the ground.
+   * On a strong colour leave these out, and the icon takes the text colour.
+   */
+  .icon-work {
+    --icon-cut: var(--icon-work-detail);
+    color: var(--icon-work);
+  }
+
+  .icon-talk {
+    --icon-cut: var(--icon-talk-detail);
+    color: var(--icon-talk);
+  }
+
+  .icon-time {
+    --icon-cut: var(--icon-time-detail);
+    color: var(--icon-time);
+  }
+
+  .icon-sprint {
+    --icon-cut: var(--icon-sprint-detail);
+    color: var(--icon-sprint);
+  }
+
+  .icon-watch {
+    --icon-cut: var(--icon-watch-detail);
+    color: var(--icon-watch);
+  }
+
+  .icon-inbox {
+    --icon-cut: var(--icon-inbox-detail);
+    color: var(--icon-inbox);
   }
 
   /* WCAG 2.5.5 / platform HIG minimum interactive target. */

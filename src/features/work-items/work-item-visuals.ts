@@ -46,7 +46,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { BugIcon, StoryIcon, WorkIcon } from '@/components/icons';
+import { BugIcon, PeopleIcon, StoryIcon, TaskIcon } from '@/components/icons';
 import type { WorkItemTypeInfo } from '@core/domain';
 
 export interface WorkItemTypeVisual {
@@ -107,7 +107,7 @@ const ADO_ICONS: Record<string, LucideIcon> = {
 const STORY: WorkItemTypeVisual = {
   icon: StoryIcon,
   className: 'text-wit-story',
-  chipClassName: 'bg-secondary text-foreground [--icon-cut:var(--secondary)]',
+  chipClassName: 'bg-secondary text-wit-story [--icon-cut:var(--secondary)]',
 };
 const OTHER: WorkItemTypeVisual = { icon: FileText, className: 'text-wit-other' };
 
@@ -117,7 +117,7 @@ const TYPE_VISUALS: Record<string, WorkItemTypeVisual> = {
   'user story': STORY,
   'product backlog item': STORY,
   requirement: STORY,
-  task: { icon: WorkIcon, className: 'text-wit-task' },
+  task: { icon: TaskIcon, className: 'text-wit-task' },
   bug: {
     icon: BugIcon,
     className: 'text-wit-bug',
@@ -138,7 +138,9 @@ export function workItemTypeVisual(
 ): WorkItemTypeVisual {
   const known = TYPE_VISUALS[type.trim().toLowerCase()];
   if (known) return known;
-  const icon = (info?.iconId && ADO_ICONS[info.iconId]) || OTHER.icon;
+  const icon =
+    (info?.iconId && ADO_ICONS[info.iconId]) ||
+    (/\bmeetings?\b/i.test(type) ? PeopleIcon : OTHER.icon);
   return info?.color
     ? { icon, className: 'wit-custom-glyph', customColor: info.color }
     : { ...OTHER, icon };

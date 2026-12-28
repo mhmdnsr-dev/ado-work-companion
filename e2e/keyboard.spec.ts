@@ -15,8 +15,8 @@ async function open(page: Page, path = '/my-work') {
 test.describe('closing a sheet puts the focus back where it was', () => {
   for (const [name, path] of [
     ['State: Active. Change', '/my-work'],
-    ['Log time', '/my-work'],
-    ['Open Task 101: Implement search', '/my-work'],
+    ['Log time, 4 h left', '/my-work'],
+    ['Open Task 101: Implement search, Active, 4 hours left', '/my-work'],
     ['New work item', '/my-work'],
     ['Open menu', '/my-work'],
     ['Open filters', '/search'],
@@ -78,7 +78,7 @@ test('the focus shows in high contrast mode', async ({ page }) => {
 
 test('the hours slider says what its number means', async ({ page }) => {
   await open(page);
-  await page.getByRole('button', { name: 'Log time', exact: true }).click();
+  await page.getByRole('button', { name: 'Log time, 4 h left' }).click();
   await expect(page.getByRole('slider', { name: 'Choose hours' })).toHaveAttribute(
     'aria-valuetext',
     /hour/,

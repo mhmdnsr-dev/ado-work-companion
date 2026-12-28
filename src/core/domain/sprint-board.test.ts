@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WorkItem } from '../types/work-items';
-import { buildSprintBoard, limitBoardStories } from './sprint-board';
+import { boardRows, buildSprintBoard, limitBoardStories } from './sprint-board';
 import { HIERARCHY_CHILD_REL, HIERARCHY_PARENT_REL } from './work-item-hierarchy';
 
 const url = (id: number) => `https://dev.azure.com/contoso/_apis/wit/workItems/${id}`;
@@ -103,5 +103,21 @@ describe('limitBoardStories', () => {
     expect(shown.map(({ id }) => id)).toEqual([20]);
     expect(shown[0]!.cells.proposed.map(({ id }) => id)).toEqual([2, 3]);
     expect(limitBoardStories(stories, ['proposed', 'completed'], 10)).toHaveLength(2);
+  });
+});
+
+describe('boardRows', () => {
+  it('lists what is in progress first and finished work last', () => {
+    const board = build([item(1, 'Closed'), item(2, 'New'), item(3, 'Active')]);
+    expect(
+      boardRows(board.stories[0]!.cells).map(({ item: { id }, category }) => [
+        id,
+        category,
+      ]),
+    ).toEqual([
+      [3, 'inProgress'],
+      [2, 'proposed'],
+      [1, 'completed'],
+    ]);
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import type { StoryHours } from '@core/domain';
-import { StoryIcon } from '@/components/icons';
+import { StoryMark } from '@/components/shared/story-mark';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 import { useStoryColors } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -18,12 +18,7 @@ export function WeekStories({ stories }: { stories: StoryHours[] }) {
           data-tone={id === null ? undefined : colors.get(id)}
           className={cn('flex items-center gap-3', id === null && 'tone-none')}
         >
-          <span
-            aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-on-fill"
-          >
-            <StoryIcon className="size-4" />
-          </span>
+          <StoryMark color={id === null ? undefined : colors.get(id)} />
           <span className="min-w-0 flex-1">
             <span className="flex items-baseline gap-3">
               <span dir="auto" className="line-clamp-2 min-w-0 flex-1 break-words">
@@ -38,7 +33,7 @@ export function WeekStories({ stories }: { stories: StoryHours[] }) {
               className="mt-1 block h-2 overflow-hidden rounded-full bg-tone-soft"
             >
               <span
-                className="block h-full rounded-full bg-tone-deep"
+                className="block h-full rounded-full bg-tone-mark"
                 style={{ width: `${(100 * hours) / most}%` }}
               />
             </span>

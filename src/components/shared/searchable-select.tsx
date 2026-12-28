@@ -72,7 +72,7 @@ export function SearchableSelect({
           aria-haspopup="dialog"
           aria-label={`${label}: ${displayLabel}`}
           disabled={disabled}
-          className="w-full justify-between border-input px-4 font-normal"
+          className="w-full justify-between border-input text-body has-[>svg]:px-4"
         >
           <span className={cn('truncate', !selected && 'text-muted-foreground')}>
             {displayLabel}

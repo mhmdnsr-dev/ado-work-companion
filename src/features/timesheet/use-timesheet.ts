@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
 import {
@@ -19,6 +19,7 @@ import { useCurrentUser } from '@/hooks';
 export function useTimesheet(project: string) {
   const { api, settings } = useConnection();
   const { currentUserId } = useCurrentUser();
+  const client = useQueryClient();
   const since = startOfDay(new Date());
 
   return useQuery({
@@ -32,6 +33,7 @@ export function useTimesheet(project: string) {
     refetchOnWindowFocus: true,
     queryFn: async ({ signal }): Promise<TimesheetEntry[]> => {
       if (!api || !currentUserId) throw new Error('Connection is not ready.');
+      const scope = { api, organization: settings.organization, project };
       const found = await api.queryByWiql({
         query: buildTimesheetWiql(project),
         top: 200,
@@ -50,7 +52,7 @@ export function useTimesheet(project: string) {
           .map(async (item) => ({
             item,
             hours: hoursLoggedSince(
-              await revisionsSince(api, item, project, since, signal),
+              await revisionsSince(client, scope, item, since),
               currentUserId,
               since,
             ),

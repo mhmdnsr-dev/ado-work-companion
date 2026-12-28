@@ -26,6 +26,7 @@ import {
 } from '@/features/offline/use-offline-queue';
 import { toastWaiting } from '@/features/offline/toast-waiting';
 import { toastWhile } from '@/lib/toast-while';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
 /** Whether logging time makes sense: always for tasks and bugs, else if ADO sent hours. */
@@ -48,17 +49,15 @@ export function useWorkItemUpdate({
   item,
   project,
   states,
-  onUpdated,
 }: {
   item: WorkItem;
   project: string;
   /** The type's states, for the "mark as done" follow-up. */
   states: WorkItemStateColor[];
-  /** Refreshes whatever shows the item. */
-  onUpdated: () => Promise<void>;
 }) {
   const { api } = useConnection();
   const queue = useOfflineQueue();
+  const changes = useItemChanges(project);
   const [pending, setPending] = useState<string | null>(null);
   const id = item.id;
 
@@ -74,7 +73,7 @@ export function useWorkItemUpdate({
    * `change`, a save that gets no answer is looked for and sent later.
    */
   async function patch(
-    key: string,
+    key: 'log' | `state:${string}`,
     operations: JsonPatchOperation[],
     base: WorkItem = item,
     change?: NewOfflineChange,
@@ -83,11 +82,13 @@ export function useWorkItemUpdate({
     setPending(key);
     try {
       const saved = await api.updateWorkItemFrom({ base, project, operations });
-      await onUpdated();
+      changes.saved(key === 'log' ? 'hours' : 'state', [
+        { before: base, after: saved.data },
+      ]);
       return saved.data;
     } catch (error) {
       if (error instanceof WorkItemConflictError) {
-        await onUpdated();
+        await changes.conflict(id);
         toast.error(error.message, {
           description: 'Nothing was saved. Check the latest values and try again.',
         });
@@ -106,7 +107,7 @@ export function useWorkItemUpdate({
 
   /** The message with Undo closes on a tap, so another one shows the save. */
   async function undo(
-    key: string,
+    key: 'log' | `state:${string}`,
     operations: JsonPatchOperation[],
     saved: WorkItem,
     done: string,

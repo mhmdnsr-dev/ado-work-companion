@@ -1,7 +1,7 @@
 import { STORAGE_KEYS } from '@core/constants';
 
-/** Stands for "everyone on the team" where a member ID is expected. */
-export const TEAM_OVERVIEW = '__team__';
+/** What older versions saved for everyone on the team. */
+const TEAM_OVERVIEW = '__team__';
 
 /** A team the person picked themselves. The automatic one is worked out again. */
 export function readChosenTeam(organization: string, project: string): string {
@@ -70,45 +70,49 @@ export function writeLikelyTeam(likely: LikelyTeam) {
   }
 }
 
-export function readStoredMember(
+/** Whose sprint was shown last: nobody named means everyone, null means not saved. */
+export function readStoredMembers(
   organization: string,
   project: string,
   team: string,
-): string | null {
+): string[] | null {
   if (typeof window === 'undefined' || !organization || !project || !team) return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEYS.DASHBOARD_MEMBER);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as {
+    const parsed = JSON.parse(
+      window.localStorage.getItem(STORAGE_KEYS.DASHBOARD_MEMBER) ?? 'null',
+    ) as {
       organization?: string;
       project?: string;
       team?: string;
-      memberId?: string;
-    };
+      memberIds?: unknown;
+      /** One person, from older versions. */
+      memberId?: unknown;
+    } | null;
     if (
-      parsed.organization === organization &&
-      parsed.project === project &&
-      parsed.team === team &&
-      typeof parsed.memberId === 'string'
-    ) {
-      if (parsed.memberId === '') return TEAM_OVERVIEW;
-      return parsed.memberId;
-    }
+      parsed?.organization !== organization ||
+      parsed.project !== project ||
+      parsed.team !== team
+    )
+      return null;
+    const { memberIds, memberId } = parsed;
+    if (Array.isArray(memberIds))
+      return memberIds.filter((id): id is string => typeof id === 'string');
+    if (typeof memberId !== 'string') return null;
+    return memberId === '' || memberId === TEAM_OVERVIEW ? [] : [memberId];
   } catch {
     return null;
   }
-  return null;
 }
 
-export function writeStoredMember(
+export function writeStoredMembers(
   organization: string,
   project: string,
   team: string,
-  memberId: string,
+  memberIds: readonly string[],
 ) {
   if (typeof window === 'undefined') return;
   window.localStorage.setItem(
     STORAGE_KEYS.DASHBOARD_MEMBER,
-    JSON.stringify({ organization, project, team, memberId }),
+    JSON.stringify({ organization, project, team, memberIds }),
   );
 }

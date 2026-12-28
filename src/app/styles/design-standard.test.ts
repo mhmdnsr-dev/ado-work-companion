@@ -223,12 +223,21 @@ describe('text can be read', () => {
     ['alert-text', 'card'],
     ['alert-text', 'alert-soft'],
     ['destructive', 'card'],
+    ['foreground', 'warning-soft'],
+    ['muted-foreground', 'accent'],
+    ['card', 'state-proposed'],
+    ['card', 'state-in-progress'],
+    ['warning-foreground', 'state-resolved'],
+    ['warning-foreground', 'state-completed'],
     ['success-foreground', 'success'],
     ['sidebar-foreground', 'sidebar'],
     ['sidebar-primary-foreground', 'sidebar-primary'],
-    ...[1, 2, 3, 4, 5].flatMap((tone) => [
+    ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((tone) => [
       ['on-fill', `tone-${tone}-deep`],
       ['foreground', `tone-${tone}-soft`],
+      ['muted-foreground', `tone-${tone}-soft`],
+      [`tone-${tone}-text`, `tone-${tone}-soft`],
+      [`tone-${tone}-text`, 'card'],
     ]),
   ] as [string, string][];
 
@@ -250,6 +259,9 @@ describe('text can be read', () => {
 function rgb(name: string, mode: 'light' | 'dark'): number[] {
   if (name === 'on-fill') return [1, 1, 1];
   const [light, dark] = colors.split(/^\.dark \{/m);
+  const shared = new RegExp(`^  --${name}: var\\(--([\\w-]+)\\)`, 'm');
+  const same = shared.exec(mode === 'dark' ? dark! : light!);
+  if (same) return rgb(same[1]!, mode);
   const find = (block: string) =>
     new RegExp(`^  --${name}: oklch\\(([\\d.]+) ([\\d.]+) ([\\d.]+)\\)`, 'm').exec(block);
   const match = (mode === 'dark' && find(dark!)) || find(light!);

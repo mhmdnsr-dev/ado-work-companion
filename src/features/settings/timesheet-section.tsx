@@ -1,7 +1,8 @@
 'use client';
 
-import { Clock, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 
+import { ClockIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SettingsSection } from '@/features/settings/settings-section';
 import { useTeamDays } from '@/features/settings/use-team-days';
@@ -14,7 +15,8 @@ export function TimesheetSection() {
   const teamDays = useTeamDays();
   return (
     <SettingsSection
-      icon={Clock}
+      icon={ClockIcon}
+      color="icon-time"
       title="Timesheet"
       description="From Azure DevOps, until you change it here. Changes stay on this device."
       labelledBy="settings-timesheet"

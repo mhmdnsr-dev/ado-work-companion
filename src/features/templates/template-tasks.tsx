@@ -2,10 +2,8 @@
 
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
-import { adoQueryKeys } from '@core/constants';
 import {
   buildNewTaskPatches,
   fieldString,
@@ -19,6 +17,7 @@ import {
 } from '@core/domain';
 import type { IdentityRef, WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { SearchableSelect } from '@/components/shared/searchable-select';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -53,7 +52,7 @@ export function TemplateTasks({
 }) {
   const { api, settings } = useConnection();
   const organization = settings.organization;
-  const queryClient = useQueryClient();
+  const changes = useItemChanges(project);
   const { currentUserAccount, isLoading: userLoading } = useCurrentUser();
   const { workItemTypes } = useProjectOptions({
     organization,
@@ -151,8 +150,7 @@ export function TemplateTasks({
       }
       setProgress({ done: position + 1, of: chosen.length });
     }
-    void queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
-    void queryClient.invalidateQueries({ queryKey: adoQueryKeys.dashboard.all });
+    changes.listed('new');
     setProgress(null);
     onBusy(false);
     if (failures === 0) {

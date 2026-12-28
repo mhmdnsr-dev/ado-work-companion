@@ -327,14 +327,12 @@ function assigneeIdentityId(item: WorkItem): string {
   return '';
 }
 
-/** Keeps work items assigned to the given team member identity id. */
+/** Keeps work items assigned to one of these people. */
 export function filterWorkItemsByAssignee(
   items: WorkItem[],
-  memberIdentityId: string,
+  identityIds: readonly string[],
 ): WorkItem[] {
-  const id = memberIdentityId.trim();
-  if (!id) return items;
-  return items.filter((item) => assigneeIdentityId(item) === id);
+  return items.filter((item) => identityIds.includes(assigneeIdentityId(item)));
 }
 
 /** Hours behind the ideal line on the last known day; negative when ahead. */

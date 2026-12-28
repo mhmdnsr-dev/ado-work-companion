@@ -16,12 +16,10 @@ import { cn } from '@/lib/utils';
 export function StateSheet({
   item,
   project,
-  onUpdated,
   onClose,
 }: {
   item: WorkItem;
   project: string;
-  onUpdated: () => Promise<void>;
   onClose: () => void;
 }) {
   const type = fieldString(item, 'System.WorkItemType');
@@ -33,7 +31,6 @@ export function StateSheet({
     item,
     project,
     states,
-    onUpdated,
   });
 
   return (
@@ -86,7 +83,7 @@ export function StateSheet({
                       selected ? 'bg-accent' : 'hover:bg-muted',
                     )}
                   >
-                    <StateDot category={info.category} className="size-3" />
+                    <StateDot category={info.category} state={name} className="size-5" />
                     <span className="min-w-0 flex-1 break-words">{name}</span>
                     {pending === `state:${name}` ? (
                       <Loader2 className="size-5 animate-spin" aria-hidden />

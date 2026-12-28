@@ -73,7 +73,14 @@ interface Shot {
 }
 
 const PHONE: Shot[] = [
-  { name: 'my-work', path: '/my-work', ready: 'Other sprints' },
+  {
+    name: 'my-work',
+    path: '/my-work',
+    ready: 'Other sprints',
+    before: async (page) => {
+      await expect(page.getByRole('button', { name: /^4.5 of 8 hours/ })).toBeVisible();
+    },
+  },
   { name: 'task', path: '/my-work?item=2101', ready: 'Waiting for your reply' },
   {
     name: 'comments',

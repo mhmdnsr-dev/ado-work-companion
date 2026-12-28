@@ -85,7 +85,7 @@ test.describe('today timesheet', () => {
   test('follows a log made elsewhere, and the target from Settings', async ({ page }) => {
     const { sheet } = await open(page);
     await sheet.getByRole('button', { name: 'Close', exact: true }).click();
-    await page.getByRole('button', { name: 'Log time', exact: true }).click();
+    await page.getByRole('button', { name: 'Log time, 4 h left' }).click();
     await page.getByRole('button', { name: 'Log 1 hour' }).click();
     await expect(
       page.getByRole('button', { name: /^1 of 8 hours logged today/ }),

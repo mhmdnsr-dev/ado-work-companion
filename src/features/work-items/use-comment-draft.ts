@@ -13,11 +13,12 @@ import {
   type CommentAttempt,
   type CommentMention,
 } from '@core/domain';
-import type { IdentityRef } from '@core/types';
+import type { IdentityRef, WorkItemComment } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { toastWaiting } from '@/features/offline/toast-waiting';
 import { gotNoAnswer, useOfflineQueue } from '@/features/offline/use-offline-queue';
 import { useComments } from '@/features/work-items/comment-thread';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { workItemQuery } from '@/features/work-items/item-queries';
 import { useCurrentUser } from '@/hooks';
 import { toastWhile } from '@/lib/toast-while';
@@ -66,19 +67,17 @@ export function useCommentDraft({
   project,
   label,
   people,
-  onChanged,
 }: {
   id: number;
   project: string;
   /** "this task", "the User Story", … */
   label: string;
   people: IdentityRef[];
-  /** After sending, and after an undo. */
-  onChanged: () => void;
 }) {
   const { api, settings } = useConnection();
   const queue = useOfflineQueue();
   const queryClient = useQueryClient();
+  const changes = useItemChanges(project);
   const { currentUserId } = useCurrentUser();
   const boxRef = useRef<HTMLTextAreaElement>(null);
   const [sending, setSending] = useState(false);
@@ -130,14 +129,13 @@ export function useCommentDraft({
     );
   }
 
-  async function refresh() {
-    await Promise.all(
-      [
-        adoQueryKeys.workItems.comments(settings.organization, id),
-        adoQueryKeys.workItems.detail(settings.organization, id),
-      ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+  /** In the thread at once, and then as Azure DevOps shows it. */
+  function show(comment: WorkItemComment) {
+    queryClient.setQueryData<WorkItemComment[]>(
+      adoQueryKeys.workItems.comments(settings.organization, id),
+      (thread) => thread && [...thread, comment],
     );
-    onChanged();
+    void changes.reread(id, 'comment');
   }
 
   /** Keeps it on this device until there is a connection. */
@@ -168,7 +166,7 @@ export function useCommentDraft({
       if (queue.mustQueue(id) && (await sendLater(html, []))) return true;
       const saved = await api.addWorkItemComment({ id, project, text: html });
       setDraft(EMPTY);
-      await refresh();
+      show(saved.data);
       const commentId = saved.data.id;
       toast.success(`Commented on ${label}`, {
         action:
@@ -179,7 +177,9 @@ export function useCommentDraft({
                 onClick: () =>
                   void toastWhile(
                     'Removing the comment…',
-                    api.deleteWorkItemComment({ id, commentId, project }).then(refresh),
+                    api
+                      .deleteWorkItemComment({ id, commentId, project })
+                      .then(() => void changes.reread(id, 'comment')),
                   ).then(
                     () => toast.success('Comment removed'),
                     () => toast.error('Could not remove the comment'),

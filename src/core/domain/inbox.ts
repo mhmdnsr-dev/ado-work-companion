@@ -2,7 +2,6 @@ import * as z from '../zod';
 
 import type { WorkItemComment } from '../types/metadata';
 import type { WorkItem } from '../types/work-items';
-import { storyIdOf } from './new-task';
 import { htmlToPlainText } from './work-item-edit';
 import { fieldString } from './work-item-fields';
 
@@ -73,24 +72,13 @@ export function followedEntry(
   };
 }
 
-export interface InboxFolder {
-  /** Null for items whose story isn't known. */
-  storyId: number | null;
-  entries: InboxEntry[];
-}
-
-/** Entries by User Story. The story with the newest entry comes first. */
-export function groupInboxByStory(
-  entries: readonly InboxEntry[],
-  stories: ReadonlyMap<number, WorkItem>,
-): InboxFolder[] {
-  const folders = new Map<number | null, InboxEntry[]>();
-  for (const entry of entries) {
-    const id = storyIdOf(entry.item);
-    const key = id != null && stories.has(id) ? id : null;
-    folders.set(key, [...(folders.get(key) ?? []), entry]);
-  }
-  return [...folders].map(([storyId, list]) => ({ storyId, entries: list }));
+/** Someone else's comment I haven't answered yet. */
+export function waitsForReply(
+  { comment, replied }: InboxEntry,
+  userId: string | null | undefined,
+): boolean {
+  const author = comment?.createdBy?.id;
+  return !replied && Boolean(author) && author !== userId;
 }
 
 /** A comment as one line of plain text. */

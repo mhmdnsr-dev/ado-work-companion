@@ -26,21 +26,75 @@ test.describe('My Work', () => {
     await expect(page.getByRole('region', { name: 'Search experience' })).toContainText(
       'Implement search',
     );
-    await expect(card).toContainText('4 h left');
+    await expect(card.getByRole('button', { name: 'Log time, 4 h left' })).toHaveText(
+      '4',
+    );
 
     const story = page.getByRole('region', { name: 'Authentication' });
     await expect(story.getByRole('button', { name: /^Open Bug 102/ })).toBeVisible();
-    // What isn't started says so, and what is started needs no heading.
-    await expect(
-      story
-        .getByRole('list', { name: 'Up next' })
-        .getByRole('button', { name: /^Open Bug 102/ }),
-    ).toBeVisible();
-    await expect(story.getByRole('heading', { name: 'Up next' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Up next' })).toHaveCount(1);
     await expect(page.getByText('2 tasks, 6 h left')).toBeVisible();
     // Other people's tasks under my stories stay out.
     await expect(page.getByText('QA search')).toHaveCount(0);
+  });
+
+  test('gives every task the same card, and leads with the one being timed', async ({
+    page,
+  }) => {
+    await open(page, (store) => {
+      store[101]!.fields[COMPLETED] = 4;
+      delete store[102]!.fields[REMAINING];
+    });
+    const cards = page.getByRole('article');
+    const started = page.getByRole('article', { name: 'Implement search' });
+    const fresh = page.getByRole('article', { name: 'Fix login' });
+    await expect(cards.first()).toHaveAccessibleName('Implement search');
+    // Hours left in the ring, or the clock when nobody estimated them.
+    const ring = started.getByRole('button', { name: 'Log time, 4 h left, 4 h done' });
+    await expect(ring).toHaveText('4');
+    await expect(fresh.getByRole('button', { name: 'Log time, No estimate' })).toHaveText(
+      '',
+    );
+
+    // One tap each, also on a task that hasn't started.
+    await fresh.getByRole('button', { name: 'State: New. Change' }).click();
+    await expect(page.getByRole('dialog', { name: 'Move to' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await fresh.getByRole('button', { name: /^Log time/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Log time' })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await fresh.getByRole('button', { name: 'Actions for Fix login' }).click();
+    await page.getByRole('menuitem', { name: 'Start timer' }).click();
+    await expect(cards.first()).toHaveAccessibleName('Fix login');
+    // Stop takes the ring's place, so the row of buttons stays the same.
+    await expect(fresh.getByRole('button', { name: /^Stop timer/ })).toBeVisible();
+    await expect(fresh.getByRole('button', { name: /^Log time/ })).toHaveCount(0);
+
+    await started.getByRole('button', { name: /^Comment on this item/ }).click();
+    await expect(page).toHaveURL(/item=101&focus=comments/);
+  });
+
+  test('keeps the buttons of a card on one line at 360px', async ({ page }) => {
+    await open(page, (store) => {
+      store[101]!.fields['System.State'] = 'Ready for UAT';
+      store[101]!.fields[REMAINING] = 12.25;
+    });
+    // Phones lay their scrollbar over the page; this browser takes its width.
+    const bar = await page.evaluate(
+      () => innerWidth - document.body.getBoundingClientRect().width,
+    );
+    await page.setViewportSize({ width: 360 + bar, height: 800 });
+    const card = page.getByRole('article', { name: 'Implement search' });
+    const middles = await card
+      .getByRole('button', { name: /^(State|Log time|Comment on|Actions)/ })
+      .evaluateAll((all) =>
+        all.map((one) => {
+          const { top, height } = one.getBoundingClientRect();
+          return Math.round(top + height / 2);
+        }),
+      );
+    expect(middles).toHaveLength(4);
+    expect(new Set(middles).size).toBe(1);
   });
 
   test('gives each story its own colour and keeps it', async ({ page }) => {
@@ -53,13 +107,13 @@ test.describe('My Work', () => {
     expect(new Set(first).size).toBe(first.length);
     expect(first.length).toBeGreaterThan(1);
     await page.reload();
-    await expect(page.getByRole('article')).toBeVisible();
+    await expect(page.getByRole('article').first()).toBeVisible();
     expect(await tones()).toEqual(first);
   });
 
   test('logs time from the card and can undo it', async ({ page }) => {
     const store = await open(page);
-    await page.getByRole('button', { name: 'Log time', exact: true }).click();
+    await page.getByRole('button', { name: 'Log time, 4 h left' }).click();
     const sheet = page.getByRole('dialog', { name: 'Log time' });
     await sheet.getByRole('slider', { name: 'Choose hours' }).press('ArrowRight');
     await expect(sheet.getByText('leaves 2.5 h')).toBeVisible();
@@ -67,17 +121,20 @@ test.describe('My Work', () => {
 
     await expect(sheet).toBeHidden();
     await expect(page.getByText('Logged 1.5h on #101 · 2.5h remaining')).toBeVisible();
-    await expect(page.getByRole('article')).toContainText('2.5 h left');
+    const ring = page
+      .getByRole('article', { name: 'Implement search' })
+      .getByRole('button', { name: /^Log time/ });
+    await expect(ring).toHaveAccessibleName('Log time, 2.5 h left, 1.5 h done');
 
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(page.getByRole('article')).toContainText('4 h left');
+    await expect(ring).toHaveAccessibleName('Log time, 4 h left');
     expect(store[101]!.fields[REMAINING]).toBe(4);
     expect(store[101]!.fields[COMPLETED]).toBeUndefined();
   });
 
   test('blocks impossible hours and explains an over-run', async ({ page }) => {
     await open(page);
-    await page.getByRole('button', { name: 'Log time', exact: true }).click();
+    await page.getByRole('button', { name: 'Log time, 4 h left' }).click();
     const sheet = page.getByRole('dialog', { name: 'Log time' });
     const hours = sheet.getByLabel('Hours to log');
     await hours.fill('abc');
@@ -106,7 +163,9 @@ test.describe('My Work', () => {
     await expect(page.getByText(/None in progress/)).toBeVisible();
 
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect(page.getByRole('article', { name: 'Implement search' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'State: Active. Change' }),
+    ).toBeVisible();
   });
 
   test('opens the User Story ready to comment', async ({ page }) => {

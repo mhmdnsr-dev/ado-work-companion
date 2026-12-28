@@ -18,15 +18,15 @@ const JOBS: { title: string; text: string; image: ScreenshotName; alt: string }[
   },
   {
     title: 'Answer people without looking for the task',
-    text: 'Comments that mention you, sorted by User Story. Reply right there, on the task or its story.',
+    text: 'Comments that mention you, with those still waiting for your reply on top. Reply right there.',
     image: 'inbox',
     alt: 'Inbox with comments that mention you, each with a Reply button',
   },
   {
     title: 'See the whole sprint on one screen',
-    text: 'A row for each User Story and a block for each task. Tap a block to see the task or move it.',
+    text: 'Each User Story with its tasks, and how far each one is. Tap a task to move it or log time.',
     image: 'board',
-    alt: 'Sprint board on a phone: a row for each User Story, a column for each state',
+    alt: 'Sprint board on a phone: a folder for each User Story, and a bar on each task showing its state',
   },
 ];
 
@@ -97,7 +97,7 @@ export function HomeView() {
             <Screenshot
               name="my-work"
               first
-              alt="My Work: a coloured folder for each User Story, with the current task and its hours first"
+              alt="My Work: a coloured folder for each User Story, each task with its state and hours left"
               className="h-96 md:mt-16 md:h-auto md:max-h-136 md:self-end"
             />
           </div>

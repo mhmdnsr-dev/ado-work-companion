@@ -1,8 +1,7 @@
-import { SlidersHorizontal, X } from 'lucide-react';
+import { SlidersHorizontal } from 'lucide-react';
 
-import { SearchIcon } from '@/components/icons';
+import { SearchField } from '@/components/shared/search-field';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 
 export function SearchBox({
   typed,
@@ -22,7 +21,6 @@ export function SearchBox({
   return (
     <form
       role="search"
-      className="flex gap-2"
       onSubmit={(event) => {
         event.preventDefault();
         applySearch(typed);
@@ -30,52 +28,34 @@ export function SearchBox({
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       }}
     >
-      <div className="relative min-w-0 flex-1">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="search"
-          dir="auto"
-          enterKeyHint="search"
-          autoComplete="off"
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          aria-label="Search work items"
-          placeholder="Title or ID"
-          className="h-control-field ps-11.5 pe-4 text-body not-placeholder-shown:pe-12 [&::-webkit-search-cancel-button]:hidden"
-        />
-        {typed ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
-            aria-label="Clear search"
-            onClick={() => applySearch('')}
-          >
-            <X className="size-4" />
-          </Button>
-        ) : null}
-      </div>
-      <Button
-        type="button"
-        variant="outline"
-        className="relative h-control-field px-4 md:px-5"
-        onClick={onOpenFilters}
-        aria-label={
-          filterCount > 0 ? `Open filters, ${filterCount} active` : 'Open filters'
-        }
+      <SearchField
+        label="Search work items"
+        placeholder="Title or ID"
+        value={typed}
+        onChange={setTyped}
+        onClear={() => applySearch('')}
       >
-        <SlidersHorizontal className="size-5" aria-hidden />
-        Filter
-        {filterCount > 0 ? (
-          <span
-            aria-hidden
-            className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-primary text-micro text-primary-foreground tabular-nums md:static"
-          >
-            {filterCount}
-          </span>
-        ) : null}
-      </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="relative"
+          onClick={onOpenFilters}
+          aria-label={
+            filterCount > 0 ? `Open filters, ${filterCount} active` : 'Open filters'
+          }
+        >
+          <SlidersHorizontal className="size-5" aria-hidden />
+          {filterCount > 0 ? (
+            <span
+              aria-hidden
+              className="absolute top-0 right-0 grid size-5 place-items-center rounded-full bg-primary text-micro text-primary-foreground tabular-nums"
+            >
+              {filterCount}
+            </span>
+          ) : null}
+        </Button>
+      </SearchField>
     </form>
   );
 }

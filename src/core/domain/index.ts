@@ -67,11 +67,11 @@ export {
   followedEntry,
   isNewEntry,
   markSeen,
-  groupInboxByStory,
   mentionEntry,
   parseInboxSeen,
   type InboxEntry,
   type InboxSeen,
+  waitsForReply,
 } from './inbox';
 export {
   DEFAULT_DAILY_TARGET,
@@ -99,6 +99,7 @@ export {
   type MyWorkFolder,
   type MyWorkGroup,
 } from './my-work';
+export { placeItem } from './place-item';
 export {
   isTaggedBlocked,
   dismissNudge,
@@ -156,6 +157,7 @@ export {
   type WorkItemTypeLookup,
 } from './work-item-hierarchy';
 export {
+  CURRENT_SPRINT,
   clearCollapsedTreeIds,
   clearWorkItemFilters,
   emptyWorkItemFilters,
@@ -194,7 +196,6 @@ export {
   isCountedSprintWork,
   isLeafWork,
   isSprintWorkDone,
-  selectOpenSprintWork,
   summarizeSprintWork,
   type SprintWorkSummary,
   type SprintProgressCategory,
@@ -202,6 +203,7 @@ export {
 } from './sprint-dashboard';
 
 export {
+  boardRows,
   buildSprintBoard,
   limitBoardStories,
   type BoardCells,
@@ -309,3 +311,5 @@ export {
   timerHours,
   type TaskTimer,
 } from './task-timer';
+
+export { stateKind, type StateKind } from './state-kind';

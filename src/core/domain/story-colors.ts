@@ -1,9 +1,9 @@
 /** Story colours are numbered; the theme decides what each one looks like. */
-export const STORY_COLOR_COUNT = 5;
+export const STORY_COLOR_COUNT = 8;
 /** Plenty, so a few searches never change the colours of my own stories. */
 const MAX_REMEMBERED = 1000;
 
-/** Story ID and its colour, 1 to 5. The latest assigned is last. */
+/** Story ID and its colour, 1 to 8. The latest assigned is last. */
 export type StoryColors = readonly (readonly [id: number, color: number])[];
 
 export function parseStoryColors(raw: string | null): StoryColors {

@@ -44,7 +44,8 @@ test.describe('queries', () => {
 
     await page.getByRole('searchbox', { name: 'Search saved queries' }).fill('zzz');
     await expect(page.getByText('No queries match')).toBeVisible();
-    await page.getByRole('button', { name: 'Clear search' }).click();
+    // One in the field, one under the message.
+    await page.getByRole('button', { name: 'Clear search' }).first().click();
     await expect(page.getByRole('tree', { name: 'Saved queries' })).toBeVisible();
   });
 });

@@ -2,17 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
-import {
-  CalendarRange,
-  CircleCheck,
-  FolderKanban,
-  Megaphone,
-  Plus,
-  RefreshCw,
-} from 'lucide-react';
+import { CircleCheck, FolderKanban, Plus, RefreshCw } from 'lucide-react';
 
-import { adoQueryKeys } from '@core/constants';
 import {
   buildMyWork,
   currentIterationPaths,
@@ -20,6 +11,7 @@ import {
   workItemStateCategory,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { StandupIcon, WeekIcon } from '@/components/icons';
 import { AppBarActions } from '@/components/layout/app-bar-actions';
 import { useConnection } from '@/components/providers';
 import { EmptyState, ErrorState } from '@/components/shared/states';
@@ -33,6 +25,7 @@ import { WorkSections } from '@/features/my-work/work-sections';
 import { TemplateSheet } from '@/features/templates';
 import { StandupSheet } from '@/features/standup';
 import { WeeklySummarySheet } from '@/features/weekly-summary';
+import { useTaskTimers } from '@/features/timer/use-task-timers';
 import { HoursTodayButton, TimesheetSheet, useTimesheet } from '@/features/timesheet';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useChangedItems } from '@/features/work-items/use-seen-items';
@@ -93,13 +86,13 @@ function PageHeader({
       {hours}
       {onStandup ? (
         <Button type="button" variant="outline" className="px-5" onClick={onStandup}>
-          <Megaphone className="size-4" aria-hidden />
+          <StandupIcon className="icon-talk size-5" />
           Standup
         </Button>
       ) : null}
       {onWeek ? (
         <Button type="button" variant="outline" className="px-5" onClick={onWeek}>
-          <CalendarRange className="size-4" aria-hidden />
+          <WeekIcon className="icon-time size-5" />
           My week
         </Button>
       ) : null}
@@ -121,7 +114,6 @@ function MyWorkContent({
   project: string;
 }) {
   const { open } = useOpenItem();
-  const queryClient = useQueryClient();
   const [action, setAction] = useState<{ kind: 'state' | 'log'; id: number } | null>(
     null,
   );
@@ -144,6 +136,10 @@ function MyWorkContent({
 
   const workQuery = useMyWork(organization, project);
 
+  const runningId = useTaskTimers().timers.find(
+    ({ startedAt }) => startedAt !== null,
+  )?.itemId;
+
   const { iterations, stateLookup } = options;
   const data = workQuery.data;
   const work = useMemo(
@@ -154,16 +150,13 @@ function MyWorkContent({
             currentIterations: currentIterationPaths(iterations),
             endedIterations: recentlyEndedIterations(iterations),
             stateLookup,
+            runningId,
           })
         : null,
-    [data, iterations, stateLookup],
+    [data, iterations, stateLookup, runningId],
   );
   const { changed, markAllSeen } = useChangedItems(data?.items, project);
   const actionItem = data?.items.find((item) => item.id === action?.id);
-
-  async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
-  }
 
   // Resolved work waits for someone else, so it isn't today's plan.
   const started = work?.focus.filter(
@@ -273,14 +266,12 @@ function MyWorkContent({
           <StateSheet
             item={actionItem}
             project={project}
-            onUpdated={refresh}
             onClose={() => setAction(null)}
           />
         ) : (
           <LogTimeSheet
             item={actionItem}
             project={project}
-            onUpdated={refresh}
             onClose={() => setAction(null)}
           />
         )
@@ -300,7 +291,6 @@ function MyWorkContent({
           onOpenItem={(id) => open(id)}
           onStandup={() => setSummary('standup')}
           onWeek={() => setSummary('week')}
-          onUpdated={refresh}
           onClose={() => setTimesheetOpen(false)}
         />
       ) : null}
@@ -338,10 +328,9 @@ function MyWorkContent({
           (group) => group.items,
         )}
         project={project}
-        onUpdated={refresh}
       />
 
-      <OpenItemSheet project={project} onChanged={() => void refresh()} />
+      <OpenItemSheet project={project} />
     </>
   );
 }

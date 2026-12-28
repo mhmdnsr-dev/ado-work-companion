@@ -1,14 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, RefreshCw, Users } from 'lucide-react';
+import { ChevronDown, RefreshCw } from 'lucide-react';
 
+import { PeopleIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SprintScopeSheet } from '@/features/sprint/sprint-scope-sheet';
 import type { SprintScope } from '@/features/sprint/use-sprint-scope';
 import { cn } from '@/lib/utils';
 
-/** Team and member in one button: just its icon on phones, where refresh is in the sheet. */
+/** Team and members in one button: just its icon on phones, where refresh is in the sheet. */
 export function SprintScopeBar({
   scope,
   refreshing,
@@ -27,9 +28,9 @@ export function SprintScopeBar({
         variant="outline"
         className={cn('min-w-0', team && 'max-md:w-control max-md:px-0')}
         onClick={() => setOpen(true)}
-        aria-label={`Change team and member. Now ${team || 'no team'}, ${memberLabel}`}
+        aria-label={`Change team and members. Now ${team || 'no team'}, ${memberLabel}`}
       >
-        <Users className="size-5 shrink-0" aria-hidden />
+        <PeopleIcon className="icon-work size-5 shrink-0" />
         <span className={cn('truncate', team && 'max-md:hidden')}>
           {team ||
             (teamsQuery.isLoading || findingTeam ? 'Loading teams…' : 'Select team')}

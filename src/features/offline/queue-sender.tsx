@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { adoQueryKeys } from '@core/constants';
 import { useConnection } from '@/components/providers';
 import { needsAnswer, useOfflineQueue } from '@/features/offline/use-offline-queue';
+import { reloadAfter } from '@/features/work-items/item-changes';
 import { useCurrentUser, useOnline } from '@/hooks';
 import { sendNow } from '@/lib/offline-queue';
 
@@ -38,8 +39,18 @@ export function QueueSender() {
               : `${sent.length} changes were sent`,
             { id: 'offline-sent' },
           );
-          for (const queryKey of [adoQueryKeys.workItems.all, adoQueryKeys.dashboard.all])
-            void client.invalidateQueries({ queryKey });
+          // Sent from a queue, so nothing on this device has the new versions.
+          for (const { itemId } of sent)
+            for (const queryKey of [
+              adoQueryKeys.workItems.detail(organization, itemId),
+              adoQueryKeys.workItems.comments(organization, itemId),
+            ])
+              void client.invalidateQueries({ queryKey, exact: true });
+          void reloadAfter(
+            client,
+            ['state', ...sent.map(({ kind }) => kind)],
+            sent.map(({ itemId }) => itemId),
+          );
         }
         if (retryMs != null && !stopped)
           timer = setTimeout(() => setRound((value) => value + 1), retryMs);
