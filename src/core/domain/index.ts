@@ -322,3 +322,13 @@ export {
   type CommentFormat,
   type CommentText,
 } from './comment-edit';
+export {
+  FIRST_REPLIES,
+  MAX_REPLIES,
+  MAX_REPLY_LENGTH,
+  moveReplyUp,
+  parseQuickReplies,
+  replyProblem,
+  withReply,
+  withoutMentions,
+} from './quick-replies';
