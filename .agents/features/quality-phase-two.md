@@ -1,6 +1,6 @@
 # quality-phase-two
 
-Branch: fix/server-guards · Started: 2026-12-27 · Status: in progress
+Branch: fix/server-guards · Started: 2026-12-27 · Status: shipped (2026-12-28)
 
 ## Goal
 
@@ -54,3 +54,5 @@ A second, deeper check of security, speed, accessibility and SEO, one pull reque
 - 2026-12-28: Step 4 merged (#156). Step 5 built: guides for creating a token, logging hours, and using Azure DevOps on a phone.
   - Checked against Microsoft's documentation that day. Tokens for "All accessible organizations" stop on 2027-01-27: the announcement gives that date, and an older release note still says 2026-12-01.
   - The home page said the token needs one permission. It needs two, as the setup screen says.
+- 2026-12-28: Live (#155 for steps 1 to 3, #158 for 4 and 5). Lighthouse on the live site, phone: `/` 99, `/help` 93, `/settings` 93 and the guides 99 to 100 for speed, 100 for accessibility and best practices, and 100 for SEO except `/settings`, which asks not to be listed.
+  - Still untested: a real iPhone, a screen reader, a real phone with large text, and the board's speed on a real project.
