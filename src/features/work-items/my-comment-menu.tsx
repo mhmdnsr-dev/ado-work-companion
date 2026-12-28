@@ -2,14 +2,17 @@
 
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Ellipsis, ExternalLink, Pencil, Trash2 } from 'lucide-react';
+import { Ellipsis, ExternalLink, MessageSquarePlus, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { adoQueryKeys } from '@core/constants';
 import {
   commentFormat,
   commentToText,
+  replyProblem,
   textToComment,
+  withReply,
+  withoutMentions,
   type CommentText,
 } from '@core/domain';
 import type { IdentityRef, WorkItemComment } from '@core/types';
@@ -25,6 +28,7 @@ import { ActionSheet } from '@/features/work-items/action-sheet';
 import { CommentBox } from '@/features/work-items/comment-box';
 import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { useMentionText } from '@/features/work-items/use-mention-text';
+import { useQuickReplies } from '@/hooks';
 import { toastWhile } from '@/lib/toast-while';
 
 interface MyComment {
@@ -88,8 +92,23 @@ export function MyCommentMenu({
   const [open, setOpen] = useState<'edit' | 'delete' | null>(null);
   const [deleting, setDeleting] = useState(false);
   const typed = commentToText(props.comment);
+  const [replies, changeReplies] = useQuickReplies();
+  /** Decided on opening: an item that goes while the menu closes loses the focus. */
+  const [canSaveReply, setCanSaveReply] = useState(false);
+  const phrase = typed ? withoutMentions(typed) : '';
   const item =
     'min-h-control-md gap-3 px-3 text-item [--icon-cut:var(--popover)] focus:[--icon-cut:var(--accent)]';
+
+  function saveReply() {
+    if (!changeReplies((all) => withReply(all, phrase)))
+      return void toast.error('This browser could not save your quick replies.');
+    toast.success('Saved as a quick reply', {
+      action: {
+        label: 'Undo',
+        onClick: () => changeReplies((all) => all.filter((other) => other !== phrase)),
+      },
+    });
+  }
 
   async function confirmDelete() {
     setDeleting(true);
@@ -107,7 +126,12 @@ export function MyCommentMenu({
 
   return (
     <>
-      <DropdownMenu modal={false}>
+      <DropdownMenu
+        modal={false}
+        onOpenChange={(opens) => {
+          if (opens) setCanSaveReply(replyProblem(replies, phrase) === null);
+        }}
+      >
         <DropdownMenuTrigger asChild>
           <button
             type="button"
@@ -141,6 +165,12 @@ export function MyCommentMenu({
               </a>
             </DropdownMenuItem>
           )}
+          {canSaveReply ? (
+            <DropdownMenuItem className={item} onSelect={saveReply}>
+              <MessageSquarePlus className="size-5" aria-hidden />
+              Save as quick reply
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem
             variant="destructive"
             className={item}

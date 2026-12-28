@@ -5,12 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { IdentityRef } from '@core/types';
 import { StoryIcon, TaskIcon } from '@/components/icons';
 import { CommentBox } from '@/features/work-items/comment-box';
+import { QuickReplies } from '@/features/work-items/quick-replies';
 import { useCommentDraft } from '@/features/work-items/use-comment-draft';
 import { cn } from '@/lib/utils';
 
 export type CommentTarget = 'item' | 'story';
-
-const QUICK_REPLIES = ['Ready to test', 'I need more details, please.'];
 
 /**
  * The comment box, always in reach. With a User Story above the item it can
@@ -71,9 +70,6 @@ export function CommentComposer({
     };
   }, [writing]);
 
-  const chip =
-    'h-control shrink-0 rounded-full border border-input px-4 text-label whitespace-nowrap focus-visible:rounded-full';
-
   return (
     <div ref={dockRef} onFocus={() => setWriting(true)}>
       <CommentBox
@@ -116,30 +112,14 @@ export function CommentComposer({
           </div>
         ) : null}
 
-        {!open || draft.text ? null : (
-          <div className="-mx-3 flex scrollbar-none gap-1.5 overflow-x-auto px-3">
-            {[...talking].map(([personId, name]) => (
-              <button
-                key={personId}
-                type="button"
-                className={chip}
-                onClick={() => comment.mention({ id: personId, name }, 0, 0)}
-              >
-                @{name}
-              </button>
-            ))}
-            {QUICK_REPLIES.map((text) => (
-              <button
-                key={text}
-                type="button"
-                className={chip}
-                onClick={() => comment.write({ ...draft, text })}
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        )}
+        {open ? (
+          <QuickReplies
+            comment={comment}
+            talking={talking}
+            canEdit
+            className="-mx-3 px-3"
+          />
+        ) : null}
       </CommentBox>
     </div>
   );

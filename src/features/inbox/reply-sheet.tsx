@@ -6,6 +6,7 @@ import { useConnection } from '@/components/providers';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { CommentBox } from '@/features/work-items/comment-box';
 import { formatWhen } from '@/components/shared/format-when';
+import { QuickReplies } from '@/features/work-items/quick-replies';
 import { RichText } from '@/features/work-items/rich-text';
 import {
   dropDraft,
@@ -74,7 +75,9 @@ export function ReplySheet({
             onSent();
             onClose();
           }}
-        />
+        >
+          <QuickReplies comment={comment} className="-mx-panel px-panel" />
+        </CommentBox>
       </div>
     </ActionSheet>
   );

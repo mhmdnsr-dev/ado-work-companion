@@ -12,7 +12,6 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | ------------------------------------------------------------- | ---- | ------ | --------------------------------------------------------------- |
 | [Pull requests on a task](pull-requests-on-a-task.md)         | M    | high   | Review and build status on the task screen                      |
 | [My Work in several projects](my-work-in-several-projects.md) | M    | high   | All my tasks and hours together, whatever their project         |
-| [My own quick replies](own-quick-replies.md)                  | S    | medium | Your phrases under the comment box                              |
 | [Copy a branch name](copy-branch-name.md)                     | S    | medium | From a task’s number and title, in your own pattern             |
 | [Drag and drop on the board](board-drag-and-drop.md)          | M    | medium | Drag a card to another column. Computers first                  |
 | [AI chat assistant](ai-chat-assistant.md)                     | L    | high   | Ask about your work in plain language, and confirm every change |
@@ -45,6 +44,7 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 
 ## Shipped
 
+- My own quick replies (2026-12), in Settings and kept on the device. Saving one is in the menu of a sent comment, not while writing. A reply can't name a person; tap the name first.
 - Edit or delete my comment (2026-12): the ⋯ on my own comments. One with a table, a picture or other formatting opens in Azure DevOps to edit. Not covered: editing without a connection.
 - Fewer requests (2026-12): a save shows at once, and reloads only what it can affect. Opening a screen still asks as much as before.
 - Back button like a phone app (2026-12): Back closes what opened last, then goes to My Work, then leaves the app. On computers every page stays a step.

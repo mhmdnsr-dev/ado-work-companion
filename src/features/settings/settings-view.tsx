@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfigurationForm } from '@/features/config';
 import { OfflineSection } from '@/features/offline';
+import { QuickRepliesSection } from '@/features/settings/quick-replies-section';
 import { SettingsSection } from '@/features/settings/settings-section';
 import { TimesheetSection } from '@/features/settings/timesheet-section';
 import { useDailyTarget, useWorkDayChoices } from '@/hooks';
@@ -138,6 +139,8 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 
       <TimesheetSection />
 
+      <QuickRepliesSection />
+
       <OfflineSection />
 
       <SettingsSection
@@ -211,7 +214,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         icon={EraserIcon}
         color="icon-watch"
         title="Local data"
-        description="Clears what this device remembers: filters, sprint picks, story colours, which changes you have seen, your daily target, working days and days off. Your connection, theme, task templates and offline copy stay."
+        description="Clears what this device remembers: filters, sprint picks, story colours, which changes you have seen, your daily target, working days and days off. Your connection, theme, task templates, quick replies and offline copy stay."
         labelledBy="settings-local-data"
       >
         <Button

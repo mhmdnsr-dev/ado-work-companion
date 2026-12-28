@@ -26,6 +26,7 @@ export const STORAGE_KEYS = {
   KEEP_OFFLINE: 'ado.keepOffline',
   OFFLINE_OFFER: 'ado.offlineOffer',
   TASK_TEMPLATES: 'ado.taskTemplates',
+  QUICK_REPLIES: 'ado.quickReplies',
   DASHBOARD_TEAM: 'ado.dashboardTeam',
   DASHBOARD_MEMBER: 'ado.dashboardMember',
   /** The team the app worked out, so it needn't on every visit. */

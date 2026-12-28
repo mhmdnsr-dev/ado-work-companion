@@ -1,6 +1,6 @@
 # edit-my-comment
 
-Branch: feat/edit-my-comment · Started: 2026-12-28 · Status: in progress
+Branch: feat/edit-my-comment · Started: 2026-12-28 · Status: shipped (2026-12-28, #185, into development)
 
 ## Goal
 
