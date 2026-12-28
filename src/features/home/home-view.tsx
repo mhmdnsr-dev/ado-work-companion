@@ -45,7 +45,13 @@ const WIDTH = 'mx-auto w-full max-w-5xl px-5 md:px-8';
 
 function ConnectButton({ className }: { className?: string }) {
   return (
-    <Button asChild className={cn('h-13 px-7 text-item', className)}>
+    <Button
+      asChild
+      className={cn(
+        'h-auto min-h-13 max-w-full shrink px-7 py-2 text-item whitespace-normal',
+        className,
+      )}
+    >
       <Link href="/settings">
         Connect Azure DevOps
         <ArrowRight className="size-5" aria-hidden />
@@ -60,7 +66,9 @@ export function HomeView() {
     <div className="bg-background">
       <main id="main-content" tabIndex={-1}>
         <section className="safe-top overflow-hidden bg-primary text-primary-foreground">
-          <div className={cn(WIDTH, 'grid gap-x-12 md:grid-cols-[1.2fr_1fr]')}>
+          <div
+            className={cn(WIDTH, 'grid grid-cols-1 gap-x-12 md:grid-cols-[1.2fr_1fr]')}
+          >
             <div className="pt-6 pb-10 md:py-20">
               <p className="flex items-center gap-2.5 text-label">
                 <BrandMark size={36} />
@@ -96,7 +104,7 @@ export function HomeView() {
           {JOBS.map((job, index) => (
             <section
               key={job.image}
-              className="grid items-center gap-x-16 gap-y-7 md:grid-cols-2"
+              className="grid grid-cols-1 items-center gap-x-16 gap-y-7 md:grid-cols-2"
             >
               <div className={cn(index % 2 === 1 && 'md:order-last')}>
                 <h2 className="text-title text-balance">{job.title}</h2>
@@ -114,7 +122,12 @@ export function HomeView() {
         </div>
 
         <section className="bg-sidebar text-white">
-          <div className={cn(WIDTH, 'grid gap-x-16 gap-y-12 py-16 md:grid-cols-2')}>
+          <div
+            className={cn(
+              WIDTH,
+              'grid grid-cols-1 gap-x-16 gap-y-12 py-16 md:grid-cols-2',
+            )}
+          >
             <div>
               <h2 className="text-title text-balance">Your token stays with you</h2>
               <p className="mt-3 max-w-prose text-body text-pretty">

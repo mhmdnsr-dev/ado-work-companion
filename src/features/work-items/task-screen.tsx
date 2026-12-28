@@ -189,7 +189,7 @@ export function TaskScreen({
           <section
             ref={commentsRef}
             aria-label="Comments"
-            className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] space-y-2.5"
+            className="scroll-mt-[calc(--spacing(16)+env(safe-area-inset-top))] space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
               <h3 className="text-heading">

@@ -219,7 +219,7 @@ export function CreateWorkItemForm({
 
   return (
     <>
-      <div className="grid gap-4 py-2">
+      <div className="grid grid-cols-1 gap-4 py-2">
         <div className="space-y-2">
           <Label>Type</Label>
           <SearchableSelect
@@ -249,7 +249,7 @@ export function CreateWorkItemForm({
           />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="create-estimate">Hours estimate</Label>
             <Input
@@ -298,8 +298,8 @@ export function CreateWorkItemForm({
           defaultOpen={Boolean(initial.parentId)}
           className="rounded-lg bg-muted"
         >
-          <div className="grid gap-4">
-            <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Sprint</Label>
                 <SearchableSelect
@@ -360,7 +360,7 @@ export function CreateWorkItemForm({
         </Disclosure>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-5 mt-auto grid grid-cols-[1fr_2fr] gap-2 border-t border-border bg-card px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:justify-end sm:border-0 sm:p-0">
+      <div className="sticky bottom-0 z-10 -mx-5 mt-auto grid grid-cols-[auto_1fr] gap-2 border-t border-border bg-card px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex sm:justify-end sm:border-0 sm:p-0">
         <Button
           type="button"
           variant="outline"

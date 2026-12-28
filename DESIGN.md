@@ -102,6 +102,11 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 ### Today timesheet (`src/features/timesheet`)
 
+- **Large text gets the room, not the space around it.** `--spacing` grows with the text size but stops at 4.5px a step on a 360px screen, so paddings and icons don't push words off it. Nothing may be cut off or scroll sideways at 200% text (`e2e/large-text.spec.ts`):
+  - Use spacing steps (`top-15`, `--spacing(15)`), not `rem`, for anything that lines up with a bar.
+  - A single-column `grid` needs `grid-cols-1`: without it, the longest word sets the width.
+  - Rows and pill groups may wrap (`flex-wrap`). A button with a long name takes `h-auto min-h-11 whitespace-normal`.
+  - Only names under icons (`bar-text`), board columns (`column-text`) and the app bar stop growing, because whole and smaller beats cut off.
 - **The phone app bar fits 125% text at 360px**: its title, ring and menu button stop growing there, so the title isn't cut.
 - **Hours ring** in the My Work header: "5.5 of 8 h", always in view, opens the sheet. Pages add their own control to the phone app bar with `AppBarActions`.
 - **Today sheet**: the total and what's to go, a bar with one block per task (what you're adding shows lighter), the tasks logged today, then every open task with its own stepper. One button saves them all and says how much on how many tasks. Tasks from other sprints sit behind "Show N from other sprints".

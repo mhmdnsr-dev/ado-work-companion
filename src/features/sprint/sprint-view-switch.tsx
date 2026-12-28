@@ -30,7 +30,7 @@ export function SprintViewSwitch({
       <div
         role="group"
         aria-label="View"
-        className="me-auto flex rounded-full bg-secondary p-0.5"
+        className="me-auto flex flex-wrap rounded-[1.75rem] bg-secondary p-0.5"
       >
         {VIEWS.map(({ id, label }) => (
           <button
