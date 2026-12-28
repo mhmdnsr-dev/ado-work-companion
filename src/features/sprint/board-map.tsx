@@ -79,6 +79,7 @@ export function BoardMap({
             {group.story ? (
               <StoryHeading
                 story={group.story}
+                color={color}
                 project={project}
                 onOpen={onOpenStory}
                 className="-mx-2"

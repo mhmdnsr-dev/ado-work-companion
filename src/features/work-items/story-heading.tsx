@@ -1,18 +1,22 @@
 import { fieldNumber, fieldString } from '@core/domain';
 import type { WorkItem } from '@core/types';
-import { CommentIcon, StoryIcon } from '@/components/icons';
+import { CommentIcon } from '@/components/icons';
+import { StoryMark } from '@/components/shared/story-mark';
 import { AddTask } from '@/features/work-items/add-task';
 import { cn } from '@/lib/utils';
 
 /** A User Story above its tasks on the board, with an icon in its colour. Opens the story's comments; the + adds tasks. */
 export function StoryHeading({
   story,
+  color,
   project,
   onOpen,
   add = true,
   className,
 }: {
   story: WorkItem;
+  /** From `useStoryColors`. */
+  color?: number;
   project: string;
   onOpen: (id: number) => void;
   /** The + at the end. */
@@ -29,9 +33,7 @@ export function StoryHeading({
         aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
         className="flex min-h-control-md min-w-0 flex-1 items-center gap-2.5 py-1.5 ps-3 pe-2 text-left text-item focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
-        <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-on-fill">
-          <StoryIcon className="size-4" />
-        </span>
+        <StoryMark color={color} />
         <span dir="auto" className="line-clamp-3 min-w-0 flex-1 break-words">
           {title}
         </span>

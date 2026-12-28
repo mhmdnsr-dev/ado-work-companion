@@ -23,7 +23,8 @@ import {
   type WorkItemStateLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
-import { CommentIcon, StoryIcon } from '@/components/icons';
+import { CommentIcon } from '@/components/icons';
+import { StoryMark } from '@/components/shared/story-mark';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,6 +44,7 @@ import { formatHours, noHoursText } from '@/features/work-items/work-item-visual
 export function TaskHeader({
   item,
   story,
+  color,
   adoUrl,
   onOpenItem,
   onBack,
@@ -53,6 +55,8 @@ export function TaskHeader({
   story: WorkItem | null;
   adoUrl: string;
   onOpenItem: (id: number) => void;
+  /** The story's colour, from `useStoryColors`. */
+  color?: number;
   /** To the item this one was opened from. Missing on the first. */
   onBack?: () => void;
   onClose: () => void;
@@ -96,9 +100,7 @@ export function TaskHeader({
             aria-label={`Open ${storyType}: ${storyTitle}`}
             className="flex min-h-control min-w-0 flex-1 items-center gap-2.5 text-left text-label"
           >
-            <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-on-fill">
-              <StoryIcon className="size-4" />
-            </span>
+            <StoryMark color={color} />
             <span dir="auto" className="min-w-0 flex-1 truncate">
               {storyTitle}
             </span>

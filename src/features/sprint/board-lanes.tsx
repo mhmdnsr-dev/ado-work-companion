@@ -67,6 +67,7 @@ export function BoardLanes({
             {group.story ? (
               <StoryHeading
                 story={group.story}
+                color={colors.get(group.story.id!)}
                 project={project}
                 onOpen={onOpenStory}
                 add={false}

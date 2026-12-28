@@ -23,6 +23,40 @@
     font-size: min(var(--text-title), 7.5vw);
   }
 
+  /*
+   * An icon in the colour of its job (DESIGN.md > Icons), on a card or the ground.
+   * On a strong colour leave these out, and the icon takes the text colour.
+   */
+  .icon-work {
+    --icon-cut: var(--icon-work-detail);
+    color: var(--icon-work);
+  }
+
+  .icon-talk {
+    --icon-cut: var(--icon-talk-detail);
+    color: var(--icon-talk);
+  }
+
+  .icon-time {
+    --icon-cut: var(--icon-time-detail);
+    color: var(--icon-time);
+  }
+
+  .icon-sprint {
+    --icon-cut: var(--icon-sprint-detail);
+    color: var(--icon-sprint);
+  }
+
+  .icon-watch {
+    --icon-cut: var(--icon-watch-detail);
+    color: var(--icon-watch);
+  }
+
+  .icon-inbox {
+    --icon-cut: var(--icon-inbox-detail);
+    color: var(--icon-inbox);
+  }
+
   /* WCAG 2.5.5 / platform HIG minimum interactive target. */
   .touch-target {
     min-block-size: 44px;

@@ -1,11 +1,11 @@
 /*
- * "Focus and stories" (DESIGN.md): one blue for the task and its actions, ink
- * for the User Story, on a quiet grey ground.
+ * "Focus and stories" (DESIGN.md): one blue for the task and its actions, a colour
+ * from the "Sea" set for each User Story, on a cool, quiet ground.
  */
 :root {
   --radius: 1.125rem;
 
-  --background: oklch(0.961 0.004 271.4);
+  --background: oklch(0.963 0.008 253.9);
   --foreground: oklch(0.19 0.035 277.5);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.19 0.035 277.5);
@@ -22,14 +22,14 @@
   --hours: oklch(0.651 0.128 170.4);
   --hours-text: oklch(0.501 0.098 171.1);
   --hours-soft: oklch(0.945 0.035 176.7);
-  --track: oklch(0.915 0.01 261.8);
+  --track: oklch(0.922 0.014 254.6);
   --alert: oklch(0.644 0.205 30.4);
   --alert-foreground: oklch(0.19 0.035 277.5);
   --alert-text: oklch(0.531 0.183 31);
   --alert-soft: oklch(0.937 0.032 29.8);
-  --secondary: oklch(0.931 0.008 271.3);
+  --secondary: oklch(0.935 0.013 255.5);
   --secondary-foreground: oklch(0.19 0.035 277.5);
-  --muted: oklch(0.949 0.007 268.5);
+  --muted: oklch(0.95 0.011 256.7);
   --muted-foreground: oklch(0.487 0.028 272.4);
   --accent: oklch(0.935 0.031 277.9);
   --accent-foreground: oklch(0.19 0.035 277.5);
@@ -39,7 +39,7 @@
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.734 0.153 74.5);
   --warning-foreground: oklch(0.245 0.055 74);
-  --border: oklch(0.922 0.01 273.3);
+  --border: oklch(0.92 0.014 258.3);
   --input: oklch(0.846 0.017 274.8);
   --ring: oklch(0.502 0.279 266.3);
   /* Text and icons on a strong colour, and the shade over the page. The same in dark. */
@@ -61,10 +61,24 @@
   --sidebar-border: oklch(0.289 0.042 277.7);
   --sidebar-ring: oklch(0.502 0.279 266.3);
 
+  /* Icons by job, each a shape and its detail. Use the `.icon-*` classes. */
+  --icon-work: oklch(0.502 0.279 266.3);
+  --icon-work-detail: oklch(0.872 0.137 174.6);
+  --icon-talk: oklch(0.502 0.279 266.3);
+  --icon-talk-detail: oklch(0.882 0.057 275.4);
+  --icon-time: oklch(0.598 0.12 168.9);
+  --icon-time-detail: oklch(1 0 0);
+  --icon-sprint: oklch(0.53 0.093 213.6);
+  --icon-sprint-detail: oklch(0.92 0.046 208.2);
+  --icon-watch: oklch(0.702 0.154 68.5);
+  --icon-watch-detail: oklch(1 0 0);
+  --icon-inbox: oklch(0.647 0.169 41.5);
+  --icon-inbox-detail: oklch(0.934 0.038 51.7);
+
   /* Work item type glyphs and state dots (light). */
   --wit-epic: oklch(0.593 0.152 52);
   --wit-feature: oklch(0.468 0.147 313.6);
-  --wit-story: var(--foreground);
+  --wit-story: var(--icon-sprint);
   --wit-task: var(--action);
   --wit-bug: oklch(0.531 0.183 31);
   --wit-other: oklch(0.507 0.023 257.5);
@@ -78,20 +92,48 @@
   --state-resolved-soft: oklch(0.958 0.05 88.1);
   --state-completed-soft: oklch(0.947 0.032 174.3);
 
-  /* Stories and people: a dark tile behind white, and a pale ground. */
-  --tone-deep: oklch(0.4 0.028 272);
+  /*
+   * Stories and people, "Sea": colours beside the brand blue. `mark` is the
+   * bookmark, `deep` goes behind white text, `soft` is the pale ground and
+   * `text` the name on it.
+   */
+  --tone-mark: oklch(0.56 0.025 271);
+  --tone-deep: oklch(0.42 0.021 271);
+  --tone-text: var(--foreground);
   --tone-soft: var(--secondary);
   --tone-fill-share: 18%;
-  --tone-1-deep: oklch(0.466 0.199 297.4);
-  --tone-1-soft: oklch(0.939 0.032 303.5);
-  --tone-2-deep: oklch(0.455 0.078 215.9);
-  --tone-2-soft: oklch(0.939 0.025 209.3);
-  --tone-3-deep: oklch(0.44 0.169 345.1);
-  --tone-3-soft: oklch(0.932 0.035 340.3);
-  --tone-4-deep: oklch(0.439 0.097 112.1);
-  --tone-4-soft: oklch(0.939 0.046 108.6);
-  --tone-5-deep: oklch(0.467 0.121 44.9);
-  --tone-5-soft: oklch(0.932 0.032 65.9);
+  --tone-1-mark: oklch(0.44 0.16 289); /* violet */
+  --tone-1-deep: oklch(0.42 0.11 289);
+  --tone-1-soft: oklch(0.94 0.03 289);
+  --tone-1-text: var(--tone-1-deep);
+  --tone-2-mark: oklch(0.42 0.07 198); /* teal */
+  --tone-2-deep: oklch(0.42 0.059 198);
+  --tone-2-soft: oklch(0.94 0.018 198);
+  --tone-2-text: var(--tone-2-deep);
+  --tone-3-mark: oklch(0.48 0.15 336); /* plum */
+  --tone-3-deep: oklch(0.42 0.11 336);
+  --tone-3-soft: oklch(0.94 0.034 336);
+  --tone-3-text: var(--tone-3-deep);
+  --tone-4-mark: oklch(0.62 0.122 230); /* sky */
+  --tone-4-deep: oklch(0.42 0.083 230);
+  --tone-4-soft: oklch(0.94 0.032 230);
+  --tone-4-text: var(--tone-4-deep);
+  --tone-5-mark: oklch(0.51 0.108 164); /* green */
+  --tone-5-deep: oklch(0.42 0.089 164);
+  --tone-5-soft: oklch(0.94 0.028 164);
+  --tone-5-text: var(--tone-5-deep);
+  --tone-6-mark: oklch(0.34 0.1 267); /* navy */
+  --tone-6-deep: oklch(0.42 0.085 267);
+  --tone-6-soft: oklch(0.94 0.026 267);
+  --tone-6-text: var(--tone-6-deep);
+  --tone-7-mark: oklch(0.55 0.13 302); /* lilac */
+  --tone-7-deep: oklch(0.42 0.11 302);
+  --tone-7-soft: oklch(0.94 0.034 302);
+  --tone-7-text: var(--tone-7-deep);
+  --tone-8-mark: oklch(0.56 0.025 271); /* slate */
+  --tone-8-deep: oklch(0.42 0.021 271);
+  --tone-8-soft: oklch(0.94 0.007 271);
+  --tone-8-text: var(--tone-8-deep);
 }
 
 /* Dark is its own design: true black ground, neutral raised surfaces, no blue tint. */
@@ -148,10 +190,23 @@
   --sidebar-border: oklch(0.302 0.019 272.1);
   --sidebar-ring: oklch(0.741 0.134 275.2);
 
+  --icon-work: oklch(0.732 0.139 274.8);
+  --icon-work-detail: oklch(0.202 0.048 274.2);
+  --icon-talk: oklch(0.777 0.114 276.3);
+  --icon-talk-detail: oklch(0.277 0.083 272.3);
+  --icon-time: oklch(0.872 0.137 174.6);
+  --icon-time-detail: oklch(0.263 0.039 175.8);
+  --icon-sprint: oklch(0.813 0.097 211.5);
+  --icon-sprint-detail: oklch(0.273 0.04 214.4);
+  --icon-watch: oklch(0.863 0.149 84.7);
+  --icon-watch-detail: oklch(0.256 0.042 89.9);
+  --icon-inbox: oklch(0.787 0.132 45);
+  --icon-inbox-detail: oklch(0.261 0.056 44.5);
+
   /* Work item type glyphs and state dots (dark). */
   --wit-epic: oklch(0.781 0.13 58.9);
   --wit-feature: oklch(0.771 0.122 302.8);
-  --wit-story: var(--foreground);
+  --wit-story: var(--icon-sprint);
   --wit-task: var(--action);
   --wit-bug: oklch(0.796 0.117 29.5);
   --wit-other: oklch(0.708 0.021 263);
@@ -165,17 +220,38 @@
   --state-resolved-soft: oklch(0.324 0.053 88);
   --state-completed-soft: oklch(0.31 0.046 175);
 
-  /* Stories and people: a dark tile behind white, and a pale ground. */
   --tone-soft: var(--secondary);
   --tone-fill-share: 50%;
-  --tone-1-deep: oklch(0.418 0.173 298);
-  --tone-1-soft: oklch(0.281 0.065 297.4);
-  --tone-2-deep: oklch(0.415 0.07 215.8);
-  --tone-2-soft: oklch(0.3 0.04 213.8);
-  --tone-3-deep: oklch(0.405 0.153 345.3);
-  --tone-3-soft: oklch(0.281 0.065 349.3);
-  --tone-4-deep: oklch(0.407 0.09 112.3);
-  --tone-4-soft: oklch(0.287 0.05 112.4);
-  --tone-5-deep: oklch(0.429 0.104 46.9);
-  --tone-5-soft: oklch(0.287 0.046 55.1);
+  --tone-1-mark: oklch(0.52 0.16 289);
+  --tone-1-deep: oklch(0.42 0.11 289);
+  --tone-1-soft: oklch(0.285 0.05 289);
+  --tone-1-text: oklch(0.85 0.078 289);
+  --tone-2-mark: oklch(0.5 0.07 198);
+  --tone-2-deep: oklch(0.42 0.059 198);
+  --tone-2-soft: oklch(0.285 0.027 198);
+  --tone-2-text: oklch(0.85 0.043 198);
+  --tone-3-mark: oklch(0.56 0.15 336);
+  --tone-3-deep: oklch(0.42 0.11 336);
+  --tone-3-soft: oklch(0.285 0.05 336);
+  --tone-3-text: oklch(0.85 0.08 336);
+  --tone-4-mark: oklch(0.62 0.122 230);
+  --tone-4-deep: oklch(0.42 0.083 230);
+  --tone-4-soft: oklch(0.285 0.047 230);
+  --tone-4-text: oklch(0.85 0.075 230);
+  --tone-5-mark: oklch(0.59 0.108 164);
+  --tone-5-deep: oklch(0.42 0.089 164);
+  --tone-5-soft: oklch(0.285 0.042 164);
+  --tone-5-text: oklch(0.85 0.066 164);
+  --tone-6-mark: oklch(0.42 0.1 267);
+  --tone-6-deep: oklch(0.42 0.085 267);
+  --tone-6-soft: oklch(0.285 0.038 267);
+  --tone-6-text: oklch(0.85 0.062 267);
+  --tone-7-mark: oklch(0.62 0.13 302);
+  --tone-7-deep: oklch(0.42 0.11 302);
+  --tone-7-soft: oklch(0.285 0.05 302);
+  --tone-7-text: oklch(0.85 0.08 302);
+  --tone-8-mark: oklch(0.62 0.025 271);
+  --tone-8-deep: oklch(0.42 0.021 271);
+  --tone-8-soft: oklch(0.285 0.01 271);
+  --tone-8-text: oklch(0.85 0.015 271);
 }
