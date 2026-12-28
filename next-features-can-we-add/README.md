@@ -20,6 +20,7 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | Idea                                                    | Size | Impact | Summary                                                                   |
 | ------------------------------------------------------- | ---- | ------ | ------------------------------------------------------------------------- |
 | [Native mobile app](native-mobile-app.md)               | XL   | high   | Expo app reusing `src/core`, with widgets, share extension and biometrics |
+| [Fewer requests](fewer-requests.md)                     | M    | medium | Reload only what a change can affect, in the whole app                    |
 | [Microsoft sign-in](microsoft-sign-in.md)               | L    | high   | Sign in with a work account instead of a token                            |
 | [Sprint capacity for a team](sprint-capacity.md)        | M    | medium | Everyone's remaining hours against their time left                        |
 | [Ask for a review](ask-for-review.md)                   | S    | medium | Move a task and mention the reviewer in one step                          |
