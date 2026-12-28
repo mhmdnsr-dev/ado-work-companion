@@ -7,6 +7,9 @@ export const adoQueryKeys = {
   /** Not under `workItems`: past revisions never change, so nothing refreshes them. */
   changes: (organization: string, id: number, from: number, rev: number) =>
     ['ado', 'changes', organization, id, from, rev] as const,
+  /** The comments of one revision, for lists that only look for what is new. */
+  commentsAt: (organization: string, id: number, rev: number) =>
+    ['ado', 'comments-at', organization, id, rev] as const,
   changedItems: (organization: string, items: string) =>
     ['ado', 'changed-items', organization, items] as const,
   projects: {
@@ -26,77 +29,62 @@ export const adoQueryKeys = {
       [...adoQueryKeys.workItems.all, 'revisions', organization, id] as const,
     comments: (organization: string, id: number) =>
       [...adoQueryKeys.workItems.all, 'comments', organization, id] as const,
-    meta: {
-      teams: (organization: string, project: string) =>
-        [...adoQueryKeys.workItems.all, 'meta', 'teams', organization, project] as const,
-      members: (organization: string, project: string, team: string) =>
-        [
-          ...adoQueryKeys.workItems.all,
-          'meta',
-          'members',
-          organization,
-          project,
-          team,
-        ] as const,
-      iterations: (organization: string, project: string, team: string) =>
-        [
-          ...adoQueryKeys.workItems.all,
-          'meta',
-          'iterations',
-          organization,
-          project,
-          team,
-        ] as const,
-      teamSettings: (organization: string, project: string, team: string) =>
-        [
-          ...adoQueryKeys.workItems.all,
-          'meta',
-          'team-settings',
-          organization,
-          project,
-          team,
-        ] as const,
-      classification: (
-        organization: string,
-        project: string,
-        group: 'areas' | 'iterations',
-      ) =>
-        [
-          ...adoQueryKeys.workItems.all,
-          'meta',
-          'classification',
-          organization,
-          project,
-          group,
-        ] as const,
-      states: (organization: string, project: string, type: string) =>
-        [
-          ...adoQueryKeys.workItems.all,
-          'meta',
-          'states',
-          organization,
-          project,
-          type,
-        ] as const,
-      types: (organization: string, project: string) =>
-        [...adoQueryKeys.workItems.all, 'meta', 'types', organization, project] as const,
-      relationTypes: (organization: string) =>
-        [...adoQueryKeys.workItems.all, 'meta', 'relation-types', organization] as const,
-      linkCandidates: (organization: string, project: string, search = '') =>
-        [
-          ...adoQueryKeys.workItems.all,
-          'meta',
-          'link-candidates',
-          organization,
-          project,
-          search,
-        ] as const,
-    },
+    linkCandidates: (organization: string, project: string, search = '') =>
+      [
+        ...adoQueryKeys.workItems.all,
+        'link-candidates',
+        organization,
+        project,
+        search,
+      ] as const,
+  },
+  /**
+   * How the project is set up. Not under `workItems`: saving a task changes none
+   * of it, so it isn't asked for again each time.
+   */
+  projectFacts: {
+    all: ['ado', 'project-facts'] as const,
+    teams: (organization: string, project: string) =>
+      [...adoQueryKeys.projectFacts.all, 'teams', organization, project] as const,
+    members: (organization: string, project: string, team: string) =>
+      [...adoQueryKeys.projectFacts.all, 'members', organization, project, team] as const,
+    iterations: (organization: string, project: string, team: string) =>
+      [
+        ...adoQueryKeys.projectFacts.all,
+        'iterations',
+        organization,
+        project,
+        team,
+      ] as const,
+    teamSettings: (organization: string, project: string, team: string) =>
+      [
+        ...adoQueryKeys.projectFacts.all,
+        'team-settings',
+        organization,
+        project,
+        team,
+      ] as const,
+    classification: (
+      organization: string,
+      project: string,
+      group: 'areas' | 'iterations',
+    ) =>
+      [
+        ...adoQueryKeys.projectFacts.all,
+        'classification',
+        organization,
+        project,
+        group,
+      ] as const,
+    states: (organization: string, project: string, type: string) =>
+      [...adoQueryKeys.projectFacts.all, 'states', organization, project, type] as const,
+    types: (organization: string, project: string) =>
+      [...adoQueryKeys.projectFacts.all, 'types', organization, project] as const,
+    relationTypes: (organization: string) =>
+      [...adoQueryKeys.projectFacts.all, 'relation-types', organization] as const,
   },
   dashboard: {
     all: ['ado', 'dashboard'] as const,
-    teams: (organization: string, project: string) =>
-      [...adoQueryKeys.dashboard.all, 'teams', organization, project] as const,
     defaultTeam: (organization: string, project: string) =>
       [...adoQueryKeys.dashboard.all, 'default-team', organization, project] as const,
     currentSprint: (organization: string, project: string, team: string) =>

@@ -51,7 +51,7 @@ export function BoardMap({
   return (
     <div className="space-y-2.5">
       <div
-        className="sticky top-[calc(3.75rem+env(safe-area-inset-top))] z-20 -mx-3.5 grid gap-1.5 bg-background px-5.5 py-2 text-center text-micro md:top-14 md:mx-0 md:px-2"
+        className="sticky top-[calc(--spacing(15)+env(safe-area-inset-top))] z-20 -mx-3.5 grid gap-1.5 bg-background px-5.5 py-2 text-center text-micro md:top-14 md:mx-0 md:px-2"
         style={grid}
       >
         {board.columns.map((category) => (
@@ -63,7 +63,7 @@ export function BoardMap({
               <StateDot category={category} className="size-2" />
               {board.counts[category]}
             </span>
-            {COLUMN_LABELS[category]}
+            <span className="column-text">{COLUMN_LABELS[category]}</span>
           </h2>
         ))}
       </div>

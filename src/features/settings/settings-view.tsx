@@ -98,6 +98,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       await storage.removeItem(STORAGE_KEYS.FAVORITES);
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_TEAM);
       await storage.removeItem(STORAGE_KEYS.DASHBOARD_MEMBER);
+      await storage.removeItem(STORAGE_KEYS.LIKELY_TEAM);
       await storage.removeItem(STORAGE_KEYS.NUDGES_DISMISSED);
       await storage.removeItem(STORAGE_KEYS.STORY_COLORS);
       await storage.removeItem(STORAGE_KEYS.SEEN_ITEMS);
@@ -143,7 +144,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
         <div
           role="radiogroup"
           aria-labelledby="settings-appearance"
-          className="flex gap-1 rounded-full bg-secondary p-[3px]"
+          className="flex flex-wrap gap-1 rounded-[1.75rem] bg-secondary p-[3px]"
         >
           {THEME_OPTIONS.map(({ value, label, description, Icon }) => {
             const selected = currentTheme === value;
@@ -155,7 +156,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
                 aria-checked={selected}
                 title={description}
                 className={cn(
-                  'flex min-h-11 flex-auto items-center justify-center gap-2 rounded-full text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full',
+                  'flex min-h-11 flex-auto items-center justify-center gap-2 rounded-full px-2 text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full',
                   selected &&
                     'bg-primary text-primary-foreground hover:text-primary-foreground',
                 )}
@@ -210,7 +211,7 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
           id="clear-local-prefs"
           type="button"
           variant="outline"
-          className="touch-target h-11 w-full gap-2 sm:w-auto"
+          className="touch-target h-auto min-h-11 w-full gap-2 py-2 whitespace-normal sm:w-auto"
           disabled={clearing}
           onClick={() => void onClearLocalPreferences()}
         >

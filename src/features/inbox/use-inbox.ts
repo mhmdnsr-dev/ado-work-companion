@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useSyncExternalStore } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adoQueryKeys, STORAGE_KEYS } from '@core/constants';
 import {
@@ -14,9 +14,10 @@ import {
   parseInboxSeen,
   type InboxEntry,
 } from '@core/domain';
+import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { fetchWorkItemsByIds } from '@/features/work-items/fetch-work-items';
-import { useCurrentUser } from '@/hooks';
+import { useCurrentUser, useSettled } from '@/hooks';
 
 export type InboxKind = 'mentioned' | 'following';
 
@@ -27,6 +28,7 @@ const MAX_ITEMS = 50;
 export function useInbox(kind: InboxKind, enabled = true) {
   const { api, settings } = useConnection();
   const { currentUserId } = useCurrentUser();
+  const client = useQueryClient();
   const project = settings.project?.trim() ?? '';
 
   return useQuery({
@@ -52,14 +54,29 @@ export function useInbox(kind: InboxKind, enabled = true) {
         (found.data.workItems ?? []).map((reference) => reference.id),
         signal,
       );
+      // A new comment makes a new revision, so an unchanged item isn't read again.
+      const commentsOf = (item: WorkItem) =>
+        client.fetchQuery({
+          queryKey: adoQueryKeys.commentsAt(
+            settings.organization,
+            item.id!,
+            item.rev ?? 0,
+          ),
+          staleTime: 10 * 60_000,
+          queryFn: () =>
+            api
+              .listWorkItemComments({ id: item.id!, project, top: 20 })
+              .then((result) => result.data),
+        });
+      const read = new Set(
+        items
+          .slice(0, MAX_WITH_COMMENTS)
+          .filter((item) => fieldNumber(item, 'System.CommentCount') !== 0),
+      );
+      // All at once: this is what the Inbox waits for.
       const entries = await Promise.all(
-        items.map(async (item, index) => {
-          const comments =
-            index < MAX_WITH_COMMENTS && fieldNumber(item, 'System.CommentCount') !== 0
-              ? await api
-                  .listWorkItemComments({ id: item.id!, project, top: 20, signal })
-                  .then((result) => result.data)
-              : [];
+        items.map(async (item) => {
+          const comments = read.has(item) ? await commentsOf(item) : [];
           return kind === 'mentioned'
             ? mentionEntry(item, comments, currentUserId)
             : followedEntry(item, comments, currentUserId);
@@ -118,9 +135,9 @@ export function useInboxSeen(): {
   };
 }
 
-/** How many mentions are new, for the Inbox tab. */
+/** How many mentions are new, for the Inbox tab. The open screen loads first. */
 export function useNewMentions(): number {
-  const inbox = useInbox('mentioned');
+  const inbox = useInbox('mentioned', useSettled());
   const { isNew } = useInboxSeen();
   return inbox.data?.filter(isNew).length ?? 0;
 }

@@ -57,8 +57,8 @@ export function ResultsToolbar({
   select: ReactNode;
 }) {
   return (
-    <div className="flex min-h-11 items-center justify-between gap-2 px-1.5">
-      <div className="me-auto min-w-0">
+    <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 px-1.5">
+      <div className="me-auto min-w-[min(100%,7.5rem)] flex-1">
         {recent ? (
           <h2 id="results-heading" tabIndex={-1} className="text-heading outline-none">
             Recent activity
@@ -134,7 +134,7 @@ export function ResultsToolbar({
         <div
           role="group"
           aria-label="Display"
-          className="flex rounded-full bg-secondary p-0.5"
+          className="flex flex-wrap rounded-[1.75rem] bg-secondary p-0.5"
         >
           {MODES.map(({ mode, label, Icon }) => (
             <button

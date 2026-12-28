@@ -54,7 +54,7 @@ export function DetailsForm({
   const type = String(item.fields?.['System.WorkItemType'] ?? '');
   const statesQuery = useTypeStates(project, type);
   const areasQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.classification(
+    queryKey: adoQueryKeys.projectFacts.classification(
       settings.organization,
       project,
       'areas',

@@ -57,15 +57,18 @@ export function StoryFolder({
           <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-white">
             <StoryIcon className="size-4" />
           </span>
-          <span className="min-w-0 flex-1">
-            <span dir="auto" className="line-clamp-3 text-item break-words">
-              {title}
+          {/* With large text the count goes under the name, which needs the width. */}
+          <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5">
+            <span className="min-w-[min(100%,7.5rem)] flex-1">
+              <span dir="auto" className="line-clamp-3 text-item break-words">
+                {title}
+              </span>
+              <span className="block text-meta tabular-nums">{summary}</span>
             </span>
-            <span className="block text-meta tabular-nums">{summary}</span>
-          </span>
-          <span className="flex shrink-0 items-center gap-1.5 text-label text-action tabular-nums">
-            <CommentIcon className="size-5" />
-            {comments}
+            <span className="flex shrink-0 items-center gap-1.5 text-label text-action tabular-nums">
+              <CommentIcon className="size-5" />
+              {comments}
+            </span>
           </span>
         </button>
         {add ? <AddTask story={story} project={project} /> : null}

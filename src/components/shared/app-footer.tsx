@@ -39,10 +39,10 @@ export function AppFooter({ className }: { className?: string }) {
       >
         <a
           href={`mailto:${AUTHOR.email}`}
-          className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
+          className="inline-flex min-h-11 max-w-full items-center gap-1.5 underline-offset-4 hover:text-foreground hover:underline"
         >
           <Mail className="size-3.5 shrink-0" aria-hidden />
-          {AUTHOR.email}
+          <span className="min-w-0 break-all">{AUTHOR.email}</span>
         </a>
         <a
           href={AUTHOR.portfolio}

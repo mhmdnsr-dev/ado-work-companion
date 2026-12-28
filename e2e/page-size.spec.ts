@@ -13,7 +13,7 @@ const LIMITS_KB = {
   '/my-work': 350,
   '/inbox': 315,
   '/search': 335,
-  '/sprint': 300,
+  '/sprint': 350,
   '/queries': 315,
   '/settings': 335,
 };

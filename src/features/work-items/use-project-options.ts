@@ -13,6 +13,9 @@ import {
 import type { IdentityRef } from '@core/types';
 import { useConnection } from '@/components/providers';
 
+/** Teams, types and sprints change far less often than the work in them. */
+const FACTS_STALE_MS = 10 * 60_000;
+
 /**
  * The project's teams, work item types, people, and iterations, shared by every
  * screen that lists or edits work items. People take one request per team, so
@@ -32,8 +35,10 @@ export function useProjectOptions({
   const { api } = useConnection();
 
   const teamsQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.teams(organization, project),
-    enabled: Boolean(api && project),
+    queryKey: adoQueryKeys.projectFacts.teams(organization, project),
+    // Only people and one team's sprints need them.
+    enabled: Boolean(api && project && (loadPeople || teamId)),
+    staleTime: FACTS_STALE_MS,
     queryFn: async ({ signal }) => {
       if (!api) throw new Error('Connection is not ready.');
       return api.listTeams({ project, signal });
@@ -41,8 +46,9 @@ export function useProjectOptions({
   });
 
   const typesQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.types(organization, project),
+    queryKey: adoQueryKeys.projectFacts.types(organization, project),
     enabled: Boolean(api && project),
+    staleTime: FACTS_STALE_MS,
     queryFn: async ({ signal }) => {
       if (!api) throw new Error('Connection is not ready.');
       return api.listWorkItemTypes({ project, signal });
@@ -66,7 +72,7 @@ export function useProjectOptions({
   const teamName = selectedTeam?.name ?? '';
 
   const membersQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.members(
+    queryKey: adoQueryKeys.projectFacts.members(
       organization,
       project,
       teamName || '__all__',
@@ -96,12 +102,13 @@ export function useProjectOptions({
   });
 
   const iterationsQuery = useQuery({
-    queryKey: adoQueryKeys.workItems.meta.iterations(
+    queryKey: adoQueryKeys.projectFacts.iterations(
       organization,
       project,
       teamName || 'project',
     ),
     enabled: Boolean(api && project),
+    staleTime: FACTS_STALE_MS,
     queryFn: async ({ signal }) => {
       if (!api) throw new Error('Connection is not ready.');
       if (teamName) {

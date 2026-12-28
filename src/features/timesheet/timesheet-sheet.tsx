@@ -299,12 +299,22 @@ export function TimesheetSheet({
           </section>
         )}
 
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" className="h-11" onClick={onStandup}>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 flex-1"
+            onClick={onStandup}
+          >
             <Megaphone className="size-4" aria-hidden />
             Standup
           </Button>
-          <Button type="button" variant="outline" className="h-11" onClick={onWeek}>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 flex-1"
+            onClick={onWeek}
+          >
             <CalendarRange className="size-4" aria-hidden />
             My week
           </Button>

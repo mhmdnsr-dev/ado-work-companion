@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useLayoutEffect } from 'react';
 import { Loader2 } from 'lucide-react';
 
 import {
@@ -87,7 +87,8 @@ export function TaskScreen({
   const { form, busy, refresh, saveDetails, deleteItem } = edits;
 
   const dirty = form.dirty;
-  useEffect(() => {
+  // Before anything else can happen: Back right after typing must ask.
+  useLayoutEffect(() => {
     onDirtyChange(dirty);
     return () => onDirtyChange(false);
   }, [dirty, onDirtyChange]);
@@ -188,7 +189,7 @@ export function TaskScreen({
           <section
             ref={commentsRef}
             aria-label="Comments"
-            className="scroll-mt-[calc(4rem+env(safe-area-inset-top))] space-y-2.5"
+            className="scroll-mt-[calc(--spacing(16)+env(safe-area-inset-top))] space-y-2.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
               <h3 className="text-heading">
