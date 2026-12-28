@@ -25,7 +25,7 @@ export function AppSidebar({ className, onNavigate, newMentions = 0 }: AppSideba
       <div className="flex h-18 shrink-0 items-center gap-2 px-4">
         <BrandMark size={32} />
         <div className="min-w-0">
-          <p className="truncate text-label text-white">{APP_INFO.shortName}</p>
+          <p className="truncate text-label text-on-fill">{APP_INFO.shortName}</p>
           <p className="truncate text-meta">Work Companion</p>
         </div>
       </div>

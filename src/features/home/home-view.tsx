@@ -48,9 +48,10 @@ const WIDTH = 'mx-auto w-full max-w-5xl px-5 md:px-8';
 function ConnectButton({ className }: { className?: string }) {
   return (
     <Button
+      size="lg"
       asChild
       className={cn(
-        'h-auto min-h-13 max-w-full shrink px-7 py-2 text-item whitespace-normal',
+        'h-auto min-h-control-lg max-w-full shrink px-7 whitespace-normal',
         className,
       )}
     >
@@ -84,10 +85,10 @@ export function HomeView() {
                 the full Boards site. Free, and there is nothing to install.
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <ConnectButton className="bg-white text-[var(--primary)] hover:bg-white/90 focus-visible:ring-white" />
+                <ConnectButton className="bg-on-fill text-primary hover:bg-on-fill/90 focus-visible:ring-on-fill" />
                 <Link
                   href="/help"
-                  className="inline-flex min-h-11 items-center text-label underline underline-offset-4 focus-visible:ring-white focus-visible:ring-offset-primary"
+                  className="inline-flex min-h-control items-center text-label underline underline-offset-4 focus-visible:ring-on-fill focus-visible:ring-offset-primary"
                 >
                   How it works
                 </Link>
@@ -97,7 +98,7 @@ export function HomeView() {
               name="my-work"
               first
               alt="My Work: a coloured folder for each User Story, with the current task and its hours first"
-              className="h-96 md:mt-16 md:h-auto md:max-h-[34rem] md:self-end"
+              className="h-96 md:mt-16 md:h-auto md:max-h-136 md:self-end"
             />
           </div>
         </section>
@@ -123,7 +124,7 @@ export function HomeView() {
           ))}
         </div>
 
-        <section className="bg-sidebar text-white">
+        <section className="bg-sidebar text-on-fill">
           <div
             className={cn(
               WIDTH,
@@ -155,7 +156,7 @@ export function HomeView() {
                       {step.guide ? (
                         <Link
                           href={guidePath(step.guide)}
-                          className="inline-flex min-h-11 items-center text-label underline underline-offset-4 focus-visible:ring-white focus-visible:ring-offset-sidebar"
+                          className="inline-flex min-h-control items-center text-label underline underline-offset-4 focus-visible:ring-on-fill focus-visible:ring-offset-sidebar"
                         >
                           Show me how
                         </Link>

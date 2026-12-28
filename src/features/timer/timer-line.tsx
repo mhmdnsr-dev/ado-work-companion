@@ -69,7 +69,7 @@ function TimerRow({
         type="button"
         onClick={onOpen}
         aria-label={`${running ? 'Timer running' : 'Not logged'}, ${time}: ${title}`}
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 ps-3.5 text-left text-meta focus-visible:rounded-lg"
+        className="flex min-h-control min-w-0 flex-1 items-center gap-2 ps-3.5 text-left text-meta focus-visible:rounded-lg"
       >
         <Timer
           className={cn(
@@ -87,7 +87,7 @@ function TimerRow({
         type="button"
         onClick={running ? onStop : onOpen}
         aria-label={`${running ? 'Stop timer' : 'Log'}: ${title}`}
-        className="min-h-11 shrink-0 px-3.5 text-label text-action focus-visible:rounded-lg"
+        className="min-h-control shrink-0 px-3.5 text-label text-action focus-visible:rounded-lg"
       >
         {running ? 'Stop' : 'Log'}
       </button>

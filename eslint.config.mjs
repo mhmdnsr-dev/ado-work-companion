@@ -2,6 +2,8 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 
+import { designRules } from './eslint/design-rules.mjs';
+
 /**
  * `src/core` is the platform-agnostic layer that a future React Native (Expo)
  * client will consume verbatim. These rules make that boundary a build failure
@@ -112,25 +114,6 @@ const styleSizeRules = {
   rules: fileSizeRules.rules,
 };
 
-/**
- * Text uses the eight styles in theme.css (DESIGN.md > Type), which set size,
- * line height and weight together. Weight alone may change: normal, semibold, extrabold.
- */
-const RAW_TYPE =
-  '/(^|[\\s:])(text-(xs|sm|base|lg|[2-9]?xl|\\[([\\d.]|min|max|clamp|calc))|font-(thin|extralight|light|medium|bold|black)(?![\\w-])|leading-|tracking-)/';
-const RAW_TYPE_MESSAGE =
-  'Use a type style: text-display, title, heading, item, body, label, meta, or micro.';
-const typeRules = {
-  files: ['src/**/*.{ts,tsx}'],
-  rules: {
-    'no-restricted-syntax': [
-      'error',
-      { selector: `Literal[value=${RAW_TYPE}]`, message: RAW_TYPE_MESSAGE },
-      { selector: `TemplateElement[value.raw=${RAW_TYPE}]`, message: RAW_TYPE_MESSAGE },
-    ],
-  },
-};
-
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -138,7 +121,7 @@ const eslintConfig = defineConfig([
   corePurityRules,
   fileSizeRules,
   styleSizeRules,
-  typeRules,
+  designRules,
   globalIgnores([
     '.next/**',
     '.open-next/**',

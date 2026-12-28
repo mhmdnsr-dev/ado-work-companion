@@ -127,7 +127,7 @@ export function SavedSections({
                         type="button"
                         aria-label={`Unpin ${fieldString(item, 'System.Title')}`}
                         onClick={() => removePin(item)}
-                        className="mx-1 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full focus-visible:ring-inset"
+                        className="mx-1 grid size-control shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full focus-visible:ring-inset"
                       >
                         <PinOff className="size-4.5" aria-hidden />
                       </button>
@@ -146,7 +146,7 @@ export function SavedSections({
                       unpin(...missing);
                       focusAfterUnpin(missing.length);
                     }}
-                    className="min-h-11 px-1 font-semibold text-action"
+                    className="min-h-control px-1 font-semibold text-action"
                   >
                     Unpin
                   </button>

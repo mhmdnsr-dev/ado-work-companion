@@ -71,7 +71,7 @@ export function ProjectCombobox({
               aria-expanded={open}
               aria-controls={`${id}-listbox`}
               disabled={disabled}
-              className="touch-target h-11 flex-1 justify-between font-normal"
+              className="flex-1 justify-between font-normal"
             >
               <span className={cn('truncate', !value && 'text-muted-foreground')}>
                 {value || 'Select project (optional)'}
@@ -88,7 +88,7 @@ export function ProjectCombobox({
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search projects…"
               aria-label="Search projects"
-              className="touch-target mb-2 h-11"
+              className="touch-target mb-2 h-control"
               autoFocus
             />
             <div
@@ -182,7 +182,7 @@ export function ProjectCombobox({
             type="button"
             variant="outline"
             size="icon"
-            className="touch-target size-11 shrink-0"
+
             onClick={onRefresh}
             disabled={disabled || loading}
             aria-label="Refresh projects"
@@ -203,7 +203,7 @@ export function ProjectCombobox({
           placeholder="Type a project name"
           aria-label="Project name manual entry"
           disabled={disabled}
-          className="touch-target h-11"
+          className="touch-target h-control"
         />
       ) : allowManualEntry ? (
         <button

@@ -91,7 +91,6 @@ export function DetailsForm({
       <Field label={label} htmlFor={`wi-${key}`}>
         <Input
           id={`wi-${key}`}
-          className="h-11"
           {...(hours
             ? { type: 'number', min: 0, step: 'any', inputMode: 'decimal' as const }
             : { dir: 'auto' })}
@@ -134,7 +133,7 @@ export function DetailsForm({
             value={values.state}
             onValueChange={(value) => setValue('state', value)}
           >
-            <SelectTrigger id="wi-state" className="h-11 w-full data-[size=default]:h-11">
+            <SelectTrigger id="wi-state" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -151,10 +150,7 @@ export function DetailsForm({
             value={values.priority}
             onValueChange={(value) => setValue('priority', value)}
           >
-            <SelectTrigger
-              id="wi-priority"
-              className="h-11 w-full data-[size=default]:h-11"
-            >
+            <SelectTrigger id="wi-priority" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

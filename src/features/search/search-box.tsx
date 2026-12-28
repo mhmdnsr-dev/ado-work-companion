@@ -41,14 +41,14 @@ export function SearchBox({
           onChange={(event) => setTyped(event.target.value)}
           aria-label="Search work items"
           placeholder="Title or ID"
-          className="h-12.5 ps-11.5 pe-4 text-body not-placeholder-shown:pe-12 [&::-webkit-search-cancel-button]:hidden"
+          className="h-control-field ps-11.5 pe-4 text-body not-placeholder-shown:pe-12 [&::-webkit-search-cancel-button]:hidden"
         />
         {typed ? (
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="absolute top-1/2 right-1 size-11 -translate-y-1/2 text-muted-foreground"
+            className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground"
             aria-label="Clear search"
             onClick={() => applySearch('')}
           >
@@ -59,7 +59,7 @@ export function SearchBox({
       <Button
         type="button"
         variant="outline"
-        className="relative h-12.5 shrink-0 gap-2 px-4 md:px-5"
+        className="relative h-control-field px-4 md:px-5"
         onClick={onOpenFilters}
         aria-label={
           filterCount > 0 ? `Open filters, ${filterCount} active` : 'Open filters'

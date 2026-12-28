@@ -54,7 +54,7 @@ export function TemplateList({
                 variant="ghost"
                 size="icon"
                 aria-label={`Edit ${template.name}`}
-                className="mx-1 size-11 shrink-0 text-muted-foreground"
+                className="mx-1 text-muted-foreground"
                 onClick={() => onEdit(template)}
               >
                 <Pencil className="size-4.5" />
@@ -66,7 +66,8 @@ export function TemplateList({
       <Button
         type="button"
         variant={templates.length === 0 ? 'default' : 'outline'}
-        className="h-12 w-full"
+        size="md"
+        className="w-full"
         onClick={() => onEdit(null)}
       >
         <Plus className="size-4" aria-hidden />

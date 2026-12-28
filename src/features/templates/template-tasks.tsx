@@ -220,7 +220,7 @@ export function TemplateTasks({
                 aria-pressed={path === sprintPath}
                 onClick={() => setPickedSprint(path)}
                 className={cn(
-                  'min-h-11 min-w-0 flex-1 rounded-full px-4 py-2 text-label break-words transition-colors focus-visible:rounded-full disabled:opacity-60',
+                  'min-h-control min-w-0 flex-1 rounded-full px-4 py-2 text-label break-words transition-colors focus-visible:rounded-full disabled:opacity-60',
                   path === sprintPath
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-secondary text-secondary-foreground hover:bg-muted',
@@ -256,7 +256,7 @@ export function TemplateTasks({
         ) : null}
       </div>
 
-      <div className="sticky bottom-0 -mx-5 -mb-5 space-y-3 border-t border-border bg-card px-5 pt-3 pb-5">
+      <div className="sticky bottom-0 -mx-panel -mb-panel space-y-3 border-t border-border bg-card px-panel pt-3 pb-5">
         <div role="status" className="text-meta">
           <p className="font-semibold tabular-nums">
             {tasksAndHours(chosen.length, hours)}
@@ -285,7 +285,8 @@ export function TemplateTasks({
           <Button
             type="button"
             variant="outline"
-            className="h-12 px-5"
+            size="md"
+            className="px-5"
             disabled={progress !== null}
             onClick={onBack}
           >
@@ -293,7 +294,8 @@ export function TemplateTasks({
           </Button>
           <Button
             type="button"
-            className="h-12 min-w-0 flex-1"
+            size="md"
+            className="min-w-0 flex-1"
             disabled={
               !story || !taskType || chosen.length === 0 || checking || progress !== null
             }

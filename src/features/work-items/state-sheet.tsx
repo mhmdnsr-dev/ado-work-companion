@@ -44,9 +44,9 @@ export function StateSheet({
     >
       {statesQuery.isLoading ? (
         <div className="space-y-2">
-          <Skeleton className="h-13 rounded-lg" />
-          <Skeleton className="h-13 rounded-lg" />
-          <Skeleton className="h-13 rounded-lg" />
+          <Skeleton className="h-control-lg rounded-lg" />
+          <Skeleton className="h-control-lg rounded-lg" />
+          <Skeleton className="h-control-lg rounded-lg" />
         </div>
       ) : statesQuery.isError ? (
         <ErrorState
@@ -82,7 +82,7 @@ export function StateSheet({
                         });
                     }}
                     className={cn(
-                      'flex min-h-13 w-full items-center gap-3 rounded-lg px-4 text-left text-item transition-colors disabled:opacity-60',
+                      'flex min-h-control-lg w-full items-center gap-3 rounded-lg px-4 text-left text-item transition-colors disabled:opacity-60',
                       selected ? 'bg-accent' : 'hover:bg-muted',
                     )}
                   >

@@ -44,7 +44,7 @@ function HelpSection({
 }) {
   return (
     <section
-      className="space-y-4 rounded-xl bg-card p-5 md:p-7"
+      className="space-y-4 rounded-xl bg-card p-panel md:p-7"
       aria-labelledby={`${id}-heading`}
     >
       <h2 id={`${id}-heading`} className="scroll-mt-24 text-heading">
@@ -69,13 +69,13 @@ export function HelpView() {
           boards.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" className="touch-target h-11 gap-2">
+          <Button asChild variant="outline">
             <Link href="/">
               <House className="size-4" aria-hidden />
               Home
             </Link>
           </Button>
-          <Button asChild className="touch-target h-11 gap-2">
+          <Button asChild>
             <Link href="/settings">
               <KeyRound className="size-4" aria-hidden />
               Open Settings
@@ -86,7 +86,7 @@ export function HelpView() {
 
       <nav
         aria-label="Help sections"
-        className="sticky top-0 z-20 -mx-4 flex scrollbar-none gap-2 overflow-x-auto bg-background/90 [mask-image:linear-gradient(to_right,black_88%,transparent)] px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 backdrop-blur-md md:mx-0 md:flex-wrap md:[mask-image:none] md:px-0"
+        className="sticky top-0 z-sticky -mx-4 flex scrollbar-none gap-2 overflow-x-auto bg-background/90 [mask-image:linear-gradient(to_right,black_88%,transparent)] px-4 pt-[max(--spacing(2),env(safe-area-inset-top))] pb-2 backdrop-blur-md md:mx-0 md:flex-wrap md:[mask-image:none] md:px-0"
       >
         {[
           ['connect-heading', 'Connect'],
@@ -143,7 +143,7 @@ export function HelpView() {
             href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center gap-1 text-label underline-offset-4 hover:underline"
+            className="inline-flex min-h-control items-center gap-1 text-label underline-offset-4 hover:underline"
           >
             Microsoft PAT guide
             <ExternalLink className="size-3.5" aria-hidden />
@@ -195,7 +195,7 @@ export function HelpView() {
           >
             <a
               href={`mailto:${AUTHOR.email}`}
-              className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+              className="inline-flex min-h-control items-center gap-2 underline-offset-4 hover:underline"
             >
               <Mail className="size-4" aria-hidden />
               Email
@@ -204,7 +204,7 @@ export function HelpView() {
               href={AUTHOR.portfolio}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+              className="inline-flex min-h-control items-center gap-2 underline-offset-4 hover:underline"
             >
               Portfolio
               <ExternalLink className="size-3.5" aria-hidden />
@@ -213,7 +213,7 @@ export function HelpView() {
               href={AUTHOR.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+              className="inline-flex min-h-control items-center gap-2 underline-offset-4 hover:underline"
             >
               GitHub
               <ExternalLink className="size-3.5" aria-hidden />
@@ -222,7 +222,7 @@ export function HelpView() {
               href={AUTHOR.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline"
+              className="inline-flex min-h-control items-center gap-2 underline-offset-4 hover:underline"
             >
               LinkedIn
               <ExternalLink className="size-3.5" aria-hidden />

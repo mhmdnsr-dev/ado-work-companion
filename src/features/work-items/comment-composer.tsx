@@ -75,7 +75,7 @@ export function CommentComposer({
   }, [writing]);
 
   const chip =
-    'h-11 shrink-0 rounded-full border border-input px-4 text-label whitespace-nowrap focus-visible:rounded-full';
+    'h-control shrink-0 rounded-full border border-input px-4 text-label whitespace-nowrap focus-visible:rounded-full';
 
   return (
     <div ref={dockRef} onFocus={() => setWriting(true)}>
@@ -89,7 +89,7 @@ export function CommentComposer({
           <div
             role="group"
             aria-label="Comment on"
-            className="grid animate-in grid-cols-2 gap-1 rounded-full bg-accent p-[3px] duration-(--duration-quick) fade-in slide-in-from-bottom-1"
+            className="grid animate-in grid-cols-2 gap-1 rounded-full bg-accent p-0.75 duration-quick fade-in slide-in-from-bottom-1"
           >
             {(
               [
@@ -99,7 +99,7 @@ export function CommentComposer({
                   WorkIcon,
                   'bg-primary text-primary-foreground [--icon-cut:var(--primary)]',
                 ],
-                ['story', storyLabel, StoryIcon, 'bg-tone-deep text-white'],
+                ['story', storyLabel, StoryIcon, 'bg-tone-deep text-on-fill'],
               ] as const
             ).map(([value, text, Icon, active]) => (
               <button
@@ -108,11 +108,11 @@ export function CommentComposer({
                 aria-pressed={target === value}
                 onClick={() => onTargetChange(value)}
                 className={cn(
-                  'flex h-11 min-w-0 items-center justify-center gap-2 rounded-full px-3 text-label transition-colors [--icon-cut:var(--accent)] focus-visible:rounded-full',
+                  'flex h-control min-w-0 items-center justify-center gap-2 rounded-full px-3 text-label transition-colors [--icon-cut:var(--accent)] focus-visible:rounded-full',
                   target === value && active,
                 )}
               >
-                <Icon className="size-[18px] shrink-0" />
+                <Icon className="size-4.5 shrink-0" />
                 <span className="truncate">{text}</span>
               </button>
             ))}

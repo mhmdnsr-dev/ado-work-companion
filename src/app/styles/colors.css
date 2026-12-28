@@ -42,6 +42,9 @@
   --border: oklch(0.922 0.01 273.3);
   --input: oklch(0.846 0.017 274.8);
   --ring: oklch(0.502 0.279 266.3);
+  /* Text and icons on a strong colour, and the shade over the page. The same in dark. */
+  --on-fill: #fff;
+  --scrim: #000;
 
   --chart-1: oklch(0.502 0.279 266.3);
   --chart-2: oklch(0.651 0.128 170.4);

@@ -1,9 +1,55 @@
 /* What Tailwind makes classes from: `bg-card`, `text-item`, `rounded-xl`, `p-4`. */
 @theme inline {
-  --radius-sm: 0.5rem;
-  --radius-md: 0.875rem;
-  --radius-lg: var(--radius);
-  --radius-xl: 1.5rem;
+  /*
+   * Tailwind's own colours, corners and shadows are off, so only ours exist.
+   * Which one to use when: DESIGN.md > Which value do I use?
+   */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+
+  /* Screen sizes. Styles without one are for phones. `screens.ts` has the same for code. */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem; /* a large phone on its side */
+  --breakpoint-md: 48rem; /* tablet: the sidebar replaces the tab bar */
+  --breakpoint-lg: 64rem; /* laptop: two columns */
+  --breakpoint-xl: 80rem; /* desktop: every board column side by side */
+  --breakpoint-2xl: 96rem; /* wide: extra columns in the task tree */
+
+  /* Corners */
+  --radius-xs: 0.125rem; /* parts of a chart */
+  --radius-column: 0.25rem; /* the top of a column in a chart */
+  --radius-badge: 0.35rem; /* the tiny story tile in a row */
+  --radius-check: 0.4rem; /* tick boxes */
+  --radius-sm: 0.5rem; /* tiles behind an icon */
+  --radius-md: 0.875rem; /* menus, blocks on the board */
+  --radius-lg: var(--radius); /* a box inside a card, long text fields */
+  --radius-folder: 1.375rem; /* a User Story's folder */
+  --radius-xl: 1.5rem; /* cards and lists */
+  --radius-field: 1.5625rem; /* the comment field: a pill that may grow */
+  --radius-panel: 1.625rem; /* a panel at the bottom that isn't a sheet */
+  --radius-sheet: 1.75rem; /* what slides up from the bottom */
+  --radius-bar: 1.75rem; /* floating bars, pill groups that may wrap, the sprint's blue card */
+  --radius-device-screen: 1.6rem; /* a picture of the app, inside its phone */
+  --radius-device: 2rem; /* the phone around it */
+  --radius-bar-item: 1.45rem; /* a button inside one: the bar's corner less its padding */
+
+  /* Shadows: only for what floats */
+  --shadow-raised:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); /* menus */
+  --shadow-floating:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); /* bars, dialogs */
+  --shadow-control: 0 1px 2px 0 rgb(0 0 0 / 0.05); /* a switch */
+  --shadow-dock: 0 -4px 20px rgb(0 0 0 / 0.08); /* the comment box at the bottom of a task */
+  --shadow-panel: 0 -6px 28px rgb(0 0 0 / 0.18); /* a panel over the page's bottom */
+  --shadow-marker: inset 3px 0 0 var(--primary); /* the chosen row in a list */
+
+  /* Layers, lowest first */
+  --z-index-raised: 10; /* above its neighbours */
+  --z-index-sticky: 20; /* headings that stay while scrolling */
+  --z-index-header: 30; /* the bar at the top */
+  --z-index-bar: 40; /* the tab bar, the sidebar, bars at the bottom */
+  --z-index-overlay: 50; /* sheets, dialogs, menus */
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -39,6 +85,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-on-fill: var(--on-fill);
+  --color-scrim: var(--scrim);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -78,6 +126,21 @@
      stop soon after 4px a step, so the room goes to the words. */
   --spacing: min(0.25rem, max(4px, 1.25vw));
 
+  /* Space with a job. For gaps inside a component, use the steps. */
+  --spacing-page: var(--page-edge); /* from the screen's edge */
+  --spacing-card: --spacing(4); /* inside a card in a list of work */
+  --spacing-panel: --spacing(
+    5
+  ); /* inside a sheet, a dialog, or a section to read or fill in */
+
+  /* Heights of what you tap */
+  --spacing-control: max(44px, --spacing(11)); /* the least, and the usual */
+  --spacing-control-md: --spacing(12); /* the actions on a card or panel */
+  --spacing-control-field: --spacing(
+    12.5
+  ); /* search and comment fields, and what's beside them */
+  --spacing-control-lg: --spacing(13); /* the one main action, rows in a list */
+
   /*
    * Type (DESIGN.md): eight styles, three weights (400, 600, 800). A style sets
    * size, line height and weight together. ESLint rejects any other size.
@@ -110,8 +173,13 @@
   /* Motion: state changes only (DESIGN.md principle 5). */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --duration-quick: 150ms;
-  --duration-moderate: 220ms;
+  --ease-slide: cubic-bezier(0.4, 0, 0.2, 1); /* sheets */
+  --ease-turn: cubic-bezier(0, 0, 0.2, 1); /* chevrons in the tree */
+  --transition-duration-quick: 150ms; /* colours, chevrons */
+  --transition-duration-short: 200ms; /* a dialog, a branch of the tree */
+  --transition-duration-moderate: 220ms; /* what moves or fills */
+  --transition-duration-long: 300ms; /* a sheet that closes */
+  --transition-duration-slow: 500ms; /* a sheet that opens, bars that fill */
 
   --font-sans: var(--font-atkinson), 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-atkinson-mono), ui-monospace, monospace;

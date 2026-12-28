@@ -16,7 +16,7 @@ export function SettingsSection({
   children: ReactNode;
 }) {
   return (
-    <section aria-labelledby={labelledBy} className="rounded-xl bg-card p-5">
+    <section aria-labelledby={labelledBy} className="rounded-xl bg-card p-panel">
       <div className="flex items-center gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-accent text-action">
           <Icon className="size-5" aria-hidden />

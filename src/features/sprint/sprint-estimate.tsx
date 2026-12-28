@@ -14,7 +14,7 @@ export function SprintEstimate({ summary }: { summary: SprintWorkSummary }) {
   return (
     <section
       aria-labelledby="sprint-estimate-heading"
-      className="space-y-3 rounded-xl bg-card px-4 py-5"
+      className="space-y-3 rounded-xl bg-card px-card py-5"
     >
       <h2 id="sprint-estimate-heading" className="text-heading">
         Against the estimate

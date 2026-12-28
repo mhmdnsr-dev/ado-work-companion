@@ -47,7 +47,6 @@ export function AccessFields({ connection }: { connection: ConnectionForm }) {
               placeholder="contoso"
               autoComplete="organization"
               aria-invalid={fieldState.invalid}
-              className="touch-target h-11"
             />
             <FieldDescription id="organization-hint" className="wrap-anywhere">
               {`The name in https://dev.azure.com/{organization}`}
@@ -170,10 +169,7 @@ export function MoreConnectionFields({
                   Remember token on this device
                 </FieldLabel>
                 <Select value={lifetime} onValueChange={field.onChange}>
-                  <SelectTrigger
-                    id="patCookieLifetime"
-                    className="touch-target h-11 w-full"
-                  >
+                  <SelectTrigger id="patCookieLifetime" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -216,7 +212,7 @@ export function MoreConnectionFields({
                 aria-describedby="apiVersion-hint apiVersion-error"
                 placeholder={ADO_API.DEFAULT_VERSION}
                 aria-invalid={fieldState.invalid}
-                className="touch-target h-11 font-mono"
+                className="font-mono"
               />
               <FieldDescription id="apiVersion-hint">
                 Keep {ADO_API.DEFAULT_VERSION} unless an API requires another version.

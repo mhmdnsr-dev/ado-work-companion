@@ -26,7 +26,7 @@ export function GuideLinks({ except }: { except?: GuideSlug }) {
         <li key={slug}>
           <Link
             href={guidePath(slug)}
-            className="flex min-h-13 items-center gap-3 py-2 text-item hover:text-action"
+            className="flex min-h-control-lg items-center gap-3 py-2 text-item hover:text-action"
           >
             <span className="min-w-0 flex-1">{title}</span>
             <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -42,12 +42,16 @@ export function GuideView({ guide }: { guide: Guide }) {
   return (
     <div className="mx-auto w-full max-w-2xl">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-x-4">
-        <Link href="/" aria-label={`${APP_INFO.name}, home`} className="min-h-11 py-1">
+        <Link
+          href="/"
+          aria-label={`${APP_INFO.name}, home`}
+          className="min-h-control py-1"
+        >
           <BrandLockup />
         </Link>
         <Link
           href="/help"
-          className="inline-flex min-h-11 items-center text-label text-action underline-offset-4 hover:underline"
+          className="inline-flex min-h-control items-center text-label text-action underline-offset-4 hover:underline"
         >
           All help
         </Link>
@@ -66,7 +70,8 @@ export function GuideView({ guide }: { guide: Guide }) {
 
       <Button
         asChild
-        className="mt-10 h-auto min-h-13 w-full px-7 py-2 text-item whitespace-normal sm:w-auto"
+        size="lg"
+        className="mt-10 h-auto min-h-control-lg w-full px-7 whitespace-normal sm:w-auto"
       >
         <Link href="/settings">
           Connect Azure DevOps
@@ -74,7 +79,7 @@ export function GuideView({ guide }: { guide: Guide }) {
         </Link>
       </Button>
 
-      <section aria-labelledby="more-guides" className="mt-12 rounded-xl bg-card p-5">
+      <section aria-labelledby="more-guides" className="mt-12 rounded-xl bg-card p-panel">
         <h2 id="more-guides" className="text-heading">
           More guides
         </h2>

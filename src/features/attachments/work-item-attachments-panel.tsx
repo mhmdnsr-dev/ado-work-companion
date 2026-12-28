@@ -189,7 +189,7 @@ export function WorkItemAttachmentsPanel({
           <Button
             type="button"
             variant="secondary"
-            className="h-11 w-full gap-2"
+            className="w-full"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
           >
@@ -240,8 +240,7 @@ export function WorkItemAttachmentsPanel({
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
-                      className="touch-target h-11 gap-2"
+                      className="px-3 has-[>svg]:px-2.5"
                       disabled={!attachment.attachmentId || downloading || removing}
                       onClick={() => void onDownload(attachment)}
                     >
@@ -255,8 +254,7 @@ export function WorkItemAttachmentsPanel({
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
-                      className="touch-target h-11 gap-2 text-destructive hover:text-destructive"
+                      className="px-3 text-destructive hover:text-destructive has-[>svg]:px-2.5"
                       disabled={removing || downloading}
                       onClick={() => setConfirming(attachment)}
                     >

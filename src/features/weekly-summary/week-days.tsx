@@ -32,7 +32,7 @@ export function WeekDays({ days, today }: { days: WeekSummary['days']; today: Da
               className="mt-1 flex h-20 w-full items-end overflow-hidden rounded-sm bg-track"
             >
               <span
-                className="w-full rounded-t-[4px] bg-hours"
+                className="w-full rounded-t-column bg-hours"
                 style={{ height: `${(100 * hours) / most}%` }}
               />
             </span>

@@ -43,7 +43,7 @@ export function ConfirmDialog({
           <Button
             type="button"
             variant="outline"
-            className="h-11"
+
             disabled={busy}
             onClick={() => onOpenChange(false)}
           >
@@ -52,7 +52,7 @@ export function ConfirmDialog({
           <Button
             type="button"
             variant="destructive"
-            className="h-11"
+
             disabled={busy}
             onClick={onConfirm}
           >

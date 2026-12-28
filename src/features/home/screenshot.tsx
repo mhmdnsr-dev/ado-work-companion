@@ -22,7 +22,7 @@ export function Screenshot({
   return (
     <div
       className={cn(
-        'mx-auto w-full max-w-80 overflow-hidden rounded-t-[2rem] border-[6px] border-b-0 border-sidebar bg-sidebar',
+        'mx-auto w-full max-w-80 overflow-hidden rounded-t-device border-6 border-b-0 border-sidebar bg-sidebar',
         className,
       )}
     >
@@ -35,7 +35,7 @@ export function Screenshot({
           height={1212}
           loading={first ? 'eager' : 'lazy'}
           fetchPriority={first ? 'high' : undefined}
-          className="block h-auto w-full rounded-t-[1.6rem]"
+          className="block h-auto w-full rounded-t-device-screen"
         />
       </picture>
     </div>

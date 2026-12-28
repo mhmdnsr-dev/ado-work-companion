@@ -229,7 +229,7 @@ export function TimesheetSheet({
         ) : !timesheet.data || targetLoading ? (
           <div role="status" className="space-y-3">
             <span className="sr-only">Loading today’s hours…</span>
-            <Skeleton className="h-12 w-40 rounded-lg" />
+            <Skeleton className="h-control-md w-40 rounded-lg" />
             <Skeleton className="h-3 rounded-full" />
           </div>
         ) : (
@@ -276,7 +276,7 @@ export function TimesheetSheet({
                       type="button"
                       onClick={() => onOpenItem(item.id!)}
                       aria-label={`Open ${fieldString(item, 'System.Title')}, ${formatHours(hours)} hours today`}
-                      className="flex min-h-11 w-full items-center gap-3 text-left text-body"
+                      className="flex min-h-control w-full items-center gap-3 text-left text-body"
                     >
                       <span dir="auto" className="min-w-0 flex-1 truncate">
                         {fieldString(item, 'System.Title')}
@@ -300,21 +300,11 @@ export function TimesheetSheet({
         )}
 
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 flex-1"
-            onClick={onStandup}
-          >
+          <Button type="button" variant="outline" className="flex-1" onClick={onStandup}>
             <Megaphone className="size-4" aria-hidden />
             Standup
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 flex-1"
-            onClick={onWeek}
-          >
+          <Button type="button" variant="outline" className="flex-1" onClick={onWeek}>
             <CalendarRange className="size-4" aria-hidden />
             My week
           </Button>
@@ -343,16 +333,17 @@ export function TimesheetSheet({
           <button
             type="button"
             onClick={() => setShowMore(true)}
-            className="min-h-11 text-label text-action"
+            className="min-h-control text-label text-action"
           >
             Show {moreTasks.length} from other sprints
           </button>
         ) : null}
 
-        <div className="sticky bottom-0 -mx-5 mt-2 bg-card px-5 pt-3 pb-1">
+        <div className="sticky bottom-0 -mx-panel mt-2 bg-card px-panel pt-3 pb-1">
           <Button
             type="submit"
-            className="h-13 w-full text-item"
+            size="lg"
+            className="w-full"
             disabled={saving || invalid || ready.length === 0}
           >
             {saving ? <Loader2 className="size-5 animate-spin" aria-hidden /> : null}
@@ -389,7 +380,7 @@ function TaskHours({
     const next = Math.min(MAX_LOG_HOURS, Math.max(0, hours + delta));
     onChange(next === 0 ? '' : formatHours(next));
   };
-  const stepClass = 'size-11 rounded-full bg-accent text-action hover:bg-accent/80';
+  const stepClass = 'bg-accent text-action hover:bg-accent/80';
 
   return (
     <li className="py-3">
@@ -434,7 +425,7 @@ function TaskHours({
             value={draft}
             onChange={(event) => onChange(event.target.value)}
             onFocus={(event) => event.target.select()}
-            className="h-11 w-14 rounded-lg border-2 border-input bg-card text-center text-heading tabular-nums outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:text-destructive"
+            className="h-control w-14 rounded-lg border-2 border-input bg-card text-center text-heading tabular-nums outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring aria-invalid:text-destructive"
           />
           <Button
             type="button"

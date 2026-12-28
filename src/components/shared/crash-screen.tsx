@@ -31,7 +31,8 @@ export function CrashScreen() {
       <div className="flex w-full max-w-64 flex-col gap-2.5">
         <Button
           type="button"
-          className="h-auto min-h-13 py-2 text-item whitespace-normal"
+          size="lg"
+          className="h-auto min-h-control-lg whitespace-normal"
           onClick={() => window.location.reload()}
         >
           <RotateCcw aria-hidden />
@@ -40,7 +41,8 @@ export function CrashScreen() {
         <Button
           asChild
           variant="outline"
-          className="h-auto min-h-13 py-2 text-item whitespace-normal"
+          size="lg"
+          className="h-auto min-h-control-lg whitespace-normal"
         >
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- loads the app again */}
           <a href="/">Go to the start page</a>

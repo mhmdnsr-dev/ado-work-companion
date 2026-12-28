@@ -27,10 +27,10 @@ export function ConnectionSummary({
 
   return (
     <div className={cn('flex flex-wrap items-center gap-2', className)}>
-      <Badge variant="secondary" className="max-w-[12rem] truncate">
+      <Badge variant="secondary" className="max-w-48 truncate">
         {settings.organization || 'No organization'}
       </Badge>
-      <Badge variant="outline" className="max-w-[12rem] truncate">
+      <Badge variant="outline" className="max-w-48 truncate">
         {projectLabel}
       </Badge>
       <Badge variant="outline" className="font-mono text-meta">

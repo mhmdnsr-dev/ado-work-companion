@@ -81,7 +81,7 @@ export function CommentReactions(props: ReactionProps & { className?: string }) 
           aria-pressed={mine}
           aria-label={`${label}, ${count}`}
           onClick={() => toggle(type)}
-          className="group grid min-h-11 min-w-11 place-items-center focus-visible:rounded-full"
+          className="group grid min-h-control min-w-control place-items-center focus-visible:rounded-full"
         >
           <span
             className={cn(
@@ -120,7 +120,7 @@ export function AddReaction({
           type="button"
           aria-label={`React to ${who === 'You' ? 'your comment' : `${who}’s comment`}`}
           className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-full focus-visible:rounded-full',
+            'grid size-control shrink-0 place-items-center rounded-full focus-visible:rounded-full',
             className,
           )}
         >
@@ -131,7 +131,7 @@ export function AddReaction({
         align="end"
         collisionPadding={12}
         aria-label="Reactions"
-        className="w-auto max-w-[calc(100vw-1.5rem)] rounded-xl p-1.5"
+        className="w-auto max-w-[calc(100vw-(--spacing(6)))] rounded-xl p-1.5"
       >
         <div role="group" aria-label="Choose a reaction" className="flex">
           {COMMENT_REACTIONS.map(({ type, emoji, label }) => {
@@ -150,7 +150,7 @@ export function AddReaction({
                   setOpen(false);
                 }}
                 className={cn(
-                  'grid size-11 place-items-center rounded-full text-title transition-colors hover:bg-muted focus-visible:rounded-full focus-visible:ring-inset',
+                  'grid size-control place-items-center rounded-full text-title transition-colors hover:bg-muted focus-visible:rounded-full focus-visible:ring-inset',
                   mine && 'bg-accent',
                 )}
               >

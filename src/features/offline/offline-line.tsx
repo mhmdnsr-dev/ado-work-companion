@@ -91,7 +91,7 @@ export function OfflineLine({
               type="button"
               onClick={() => setOpen(true)}
               aria-label={`Show ${waiting}`}
-              className="min-h-11 shrink-0 px-3.5 text-label text-action focus-visible:rounded-lg"
+              className="min-h-control shrink-0 px-3.5 text-label text-action focus-visible:rounded-lg"
             >
               Show
             </button>

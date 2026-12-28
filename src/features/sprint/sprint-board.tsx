@@ -17,6 +17,7 @@ import { TemplateSheet } from '@/features/templates';
 import { LogTimeSheet } from '@/features/work-items/log-time-sheet';
 import { StateSheet } from '@/features/work-items/state-sheet';
 import { useMediaQuery, useOpenItem, useStoryColors } from '@/hooks';
+import { from } from '@/lib/screens';
 
 /** Cards drawn at first, and per "Show more". Team sprints can hold hundreds. */
 const PAGE = 60;
@@ -32,7 +33,7 @@ export function SprintBoardView({
 }) {
   const { items, board, stateLookup, typeLookup, workSummary } = data;
   const { open } = useOpenItem();
-  const lanes = useMediaQuery('(min-width: 1280px)');
+  const lanes = useMediaQuery(from('xl'));
   const [pages, setPages] = useState(1);
   const [templates, setTemplates] = useState(false);
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -109,7 +110,7 @@ export function SprintBoardView({
         <Button
           type="button"
           variant="outline"
-          className="touch-target h-11 self-center"
+          className="self-center"
           onClick={() => setPages(pages + 1)}
         >
           Show more ({hidden} left)
@@ -119,7 +120,7 @@ export function SprintBoardView({
       {workSummary.completedHours + workSummary.remainingHours > 0 ? (
         <section
           aria-labelledby="so-far-heading"
-          className="space-y-2.5 rounded-xl bg-card p-4"
+          className="space-y-2.5 rounded-xl bg-card p-card"
         >
           <h2 id="so-far-heading" className="font-semibold">
             {scope.isMe ? 'Your sprint so far' : 'Sprint so far'}
@@ -132,7 +133,7 @@ export function SprintBoardView({
         <Button
           type="button"
           variant="outline"
-          className="h-auto min-h-12 w-full py-2 whitespace-normal md:w-auto md:self-center md:px-6"
+          className="h-auto min-h-control-md w-full py-2 whitespace-normal md:w-auto md:self-center md:px-6"
           onClick={() => setTemplates(true)}
         >
           <ListChecks className="size-4.5" aria-hidden />

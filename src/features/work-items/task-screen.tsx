@@ -140,7 +140,7 @@ export function TaskScreen({
           </div>
         </div>
 
-        <div className="relative -mt-6 space-y-4 rounded-t-[1.625rem] bg-background px-3.5 pt-4 pb-5">
+        <div className="relative -mt-6 space-y-4 rounded-t-panel bg-background px-3.5 pt-4 pb-5">
           <OfflineLine />
           <WaitingChanges itemId={id} kinds={['state', 'hours']} />
           <SinceLastLook item={item} project={project} />
@@ -148,7 +148,7 @@ export function TaskScreen({
             <section
               key={label}
               aria-label={label}
-              className="rounded-xl bg-card p-4 has-[button[aria-expanded]]:pb-1.5"
+              className="rounded-xl bg-card p-card has-[button[aria-expanded]]:pb-1.5"
             >
               <h3
                 className={cn(
@@ -171,9 +171,9 @@ export function TaskScreen({
           {links.children.length > 0 || takesTasks(item) ? (
             <section
               aria-label="Child items"
-              className="overflow-hidden rounded-xl bg-card px-4"
+              className="overflow-hidden rounded-xl bg-card px-card"
             >
-              <div className="flex min-h-13 items-center justify-between gap-3">
+              <div className="flex min-h-control-lg items-center justify-between gap-3">
                 <h3 className="font-semibold">
                   Child items{' '}
                   <span className="font-normal text-muted-foreground tabular-nums">
@@ -245,13 +245,13 @@ export function TaskScreen({
       </div>
 
       {/* One dock at a time: unsaved edits come before a new comment. */}
-      <div className="mobile-safe-bottom shrink-0 rounded-t-[1.625rem] bg-card shadow-[0_-4px_20px_rgb(0_0_0/0.08)]">
+      <div className="mobile-safe-bottom shrink-0 rounded-t-panel bg-card shadow-dock">
         {form.dirty ? (
           <div className="flex gap-2 p-3">
             <Button
               type="button"
               variant="outline"
-              className="h-12.5 flex-1 text-body"
+              className="h-control-field flex-1 text-body"
               disabled={busy}
               onClick={form.discard}
             >
@@ -259,7 +259,7 @@ export function TaskScreen({
             </Button>
             <Button
               type="button"
-              className="h-12.5 flex-2 text-item"
+              className="h-control-field flex-2 text-item"
               disabled={busy}
               onClick={() => void saveDetails()}
             >

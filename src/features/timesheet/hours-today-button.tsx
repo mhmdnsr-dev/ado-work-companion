@@ -30,7 +30,7 @@ export function HoursTodayButton({
           ? 'Hours today. Open timesheet'
           : `${formatHours(total)} of ${formatHours(target)} hours logged today. Open timesheet`
       }
-      className="app-bar-text flex h-11 items-center gap-2 rounded-full bg-card ps-1.5 pe-3.5 text-label whitespace-nowrap tabular-nums focus-visible:rounded-full"
+      className="app-bar-text flex h-control items-center gap-2 rounded-full bg-card ps-1.5 pe-3.5 text-label whitespace-nowrap tabular-nums focus-visible:rounded-full"
     >
       <svg
         aria-hidden
@@ -45,7 +45,7 @@ export function HoursTodayButton({
             cx={16}
             cy={16}
             r={RADIUS}
-            className="stroke-hours transition-[stroke-dasharray] duration-(--duration-moderate)"
+            className="stroke-hours transition-[stroke-dasharray] duration-moderate"
             strokeDasharray={`${share * LENGTH} ${LENGTH}`}
             transform="rotate(-90 16 16)"
           />

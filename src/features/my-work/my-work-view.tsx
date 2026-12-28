@@ -64,7 +64,7 @@ export function MyWorkView() {
             title="Choose a project first"
             description="Your work lives inside a project. Pick one in Settings."
             action={
-              <Button asChild className="touch-target h-11">
+              <Button asChild>
                 <Link href="/settings">Open Settings</Link>
               </Button>
             }
@@ -92,19 +92,19 @@ function PageHeader({
       <h1 className="me-auto text-title">My Work</h1>
       {hours}
       {onStandup ? (
-        <Button type="button" variant="outline" className="h-11 px-5" onClick={onStandup}>
+        <Button type="button" variant="outline" className="px-5" onClick={onStandup}>
           <Megaphone className="size-4" aria-hidden />
           Standup
         </Button>
       ) : null}
       {onWeek ? (
-        <Button type="button" variant="outline" className="h-11 px-5" onClick={onWeek}>
+        <Button type="button" variant="outline" className="px-5" onClick={onWeek}>
           <CalendarRange className="size-4" aria-hidden />
           My week
         </Button>
       ) : null}
       {onCreate ? (
-        <Button type="button" className="h-11 px-5" onClick={onCreate}>
+        <Button type="button" className="px-5" onClick={onCreate}>
           <Plus className="size-4" aria-hidden />
           New work item
         </Button>
@@ -203,8 +203,8 @@ function MyWorkContent({
       <div role="status" className="space-y-4">
         <span className="sr-only">Loading your work…</span>
         <Skeleton className="h-5 w-32" />
-        <Skeleton className="h-80 rounded-[1.375rem]" />
-        <Skeleton className="h-60 rounded-[1.375rem]" />
+        <Skeleton className="h-80 rounded-folder" />
+        <Skeleton className="h-60 rounded-folder" />
       </div>
     );
   } else if (work.focus.length + work.next.length + work.later.length === 0) {
@@ -215,10 +215,10 @@ function MyWorkContent({
         description="New tasks show up here. You can also look for one in Search."
         action={
           <div className="flex flex-wrap justify-center gap-2">
-            <Button type="button" className="h-11" onClick={() => setTemplatesOpen(true)}>
+            <Button type="button" onClick={() => setTemplatesOpen(true)}>
               Add tasks from a template
             </Button>
-            <Button asChild variant="outline" className="touch-target h-11">
+            <Button asChild variant="outline">
               <Link href="/search">Open Search</Link>
             </Button>
           </div>
@@ -242,7 +242,7 @@ function MyWorkContent({
         <Button
           type="button"
           variant="ghost"
-          className="touch-target h-11 self-center text-muted-foreground"
+          className="self-center text-muted-foreground"
           disabled={workQuery.isFetching}
           onClick={() => void workQuery.refetch()}
         >

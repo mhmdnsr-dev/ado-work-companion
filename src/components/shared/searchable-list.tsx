@@ -95,7 +95,7 @@ export function SearchableList({
         }}
         onKeyDown={onKeyDown}
         placeholder={searchPlaceholder}
-        className="touch-target mb-2 h-11"
+        className="touch-target mb-2 h-control"
         autoFocus
       />
       <ul
@@ -119,7 +119,7 @@ export function SearchableList({
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => onPick(option.value)}
               className={cn(
-                'flex min-h-11 w-full items-center gap-2 rounded-md px-2 py-2 text-left text-meta hover:bg-muted',
+                'flex min-h-control w-full items-center gap-2 rounded-md px-2 py-2 text-left text-meta hover:bg-muted',
                 index === current && 'bg-muted',
               )}
             >

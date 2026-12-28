@@ -43,7 +43,7 @@ export function BoardLanes({
     <div className="space-y-4">
       {/* Stays under the top bar, so every story's columns keep their names. */}
       <div
-        className="sticky top-14 z-20 grid gap-3 bg-background px-3 py-2 text-label"
+        className="sticky top-14 z-sticky grid gap-3 bg-background px-3 py-2 text-label"
         style={grid}
       >
         {board.columns.map((category) => (

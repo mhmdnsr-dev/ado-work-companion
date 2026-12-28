@@ -48,7 +48,7 @@ export function StandupSheet({
         <div role="status" className="space-y-3">
           <span className="sr-only">Reading your last day…</span>
           <Skeleton className="h-64 rounded-lg" />
-          <Skeleton className="h-13 rounded-full" />
+          <Skeleton className="h-control-lg rounded-full" />
         </div>
       ) : (
         <StandupText

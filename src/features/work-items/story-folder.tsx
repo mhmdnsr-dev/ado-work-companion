@@ -33,7 +33,7 @@ export function StoryFolder({
     return (
       <section
         aria-label="No User Story"
-        className="overflow-hidden rounded-[1.375rem] bg-card"
+        className="overflow-hidden rounded-folder bg-card"
       >
         {children}
       </section>
@@ -45,21 +45,21 @@ export function StoryFolder({
     <section
       aria-label={title}
       data-tone={color}
-      className="rounded-[1.375rem] bg-tone-soft p-1 pt-0 [--icon-cut:var(--tone-soft)]"
+      className="rounded-folder bg-tone-soft p-1 pt-0 [--icon-cut:var(--tone-soft)]"
     >
       <div className="flex items-center">
         <button
           type="button"
           onClick={onOpenStory}
           aria-label={`Comment on ${fieldString(story, 'System.WorkItemType')}: ${title}. ${comments} comment${comments === 1 ? '' : 's'}`}
-          className="flex min-h-13 min-w-0 flex-1 items-center gap-2.5 py-2 ps-3 pe-2 text-left focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
+          className="flex min-h-control-lg min-w-0 flex-1 items-center gap-2.5 py-2 ps-3 pe-2 text-left focus-visible:rounded-lg focus-visible:ring-offset-0 focus-visible:ring-inset"
         >
-          <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-white">
+          <span className="grid size-8 shrink-0 place-items-center rounded-sm bg-tone-deep text-on-fill">
             <StoryIcon className="size-4" />
           </span>
           {/* With large text the count goes under the name, which needs the width. */}
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5">
-            <span className="min-w-[min(100%,7.5rem)] flex-1">
+            <span className="min-w-[min(100%,--spacing(30))] flex-1">
               <span dir="auto" className="line-clamp-3 text-item break-words">
                 {title}
               </span>

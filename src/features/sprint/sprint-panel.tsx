@@ -98,7 +98,7 @@ export function SprintPanel() {
         <AlertTitle>Choose a project for your sprint</AlertTitle>
         <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <span>The sprint view needs a project and a team with a current sprint.</span>
-          <Button asChild className="touch-target h-11 shrink-0">
+          <Button asChild>
             <Link href="/settings">Open Settings</Link>
           </Button>
         </AlertDescription>

@@ -30,7 +30,7 @@ export function SprintViewSwitch({
       <div
         role="group"
         aria-label="View"
-        className="me-auto flex flex-wrap rounded-[1.75rem] bg-secondary p-0.5"
+        className="me-auto flex flex-wrap rounded-bar bg-secondary p-0.5"
       >
         {VIEWS.map(({ id, label }) => (
           <button
@@ -39,7 +39,7 @@ export function SprintViewSwitch({
             aria-pressed={view === id}
             onClick={() => onChange(id)}
             className={cn(
-              'h-11 rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
+              'h-control rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
               view === id && 'bg-story text-story-foreground',
             )}
           >
@@ -55,7 +55,7 @@ export function SprintViewSwitch({
           disabled={!myKey && !isMemberView}
           onClick={() => scope.changeMember(isMemberView ? TEAM_OVERVIEW : myKey)}
           className={cn(
-            'h-11 rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
+            'h-control rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
             isMemberView ? 'bg-card hover:bg-muted' : 'bg-story text-story-foreground',
           )}
         >
