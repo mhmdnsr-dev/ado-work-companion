@@ -313,3 +313,12 @@ export {
 } from './task-timer';
 
 export { stateKind, type StateKind } from './state-kind';
+
+export {
+  commentFormat,
+  commentToText,
+  isEditedComment,
+  textToComment,
+  type CommentFormat,
+  type CommentText,
+} from './comment-edit';

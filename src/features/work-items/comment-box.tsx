@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 
 import { identityDisplayName } from '@core/domain';
 import { SendIcon } from '@/components/icons';
-import type { CommentDraft } from '@/features/work-items/use-comment-draft';
+import type { CommentWriting } from '@/features/work-items/use-mention-text';
 import { cn } from '@/lib/utils';
 
 /** The box, the people list and Send. What goes above the box is up to the screen. */
@@ -12,21 +12,25 @@ export function CommentBox({
   tone,
   canSend = true,
   floatingPeople = false,
+  editing = false,
   onSent,
   className,
   children,
 }: {
-  comment: CommentDraft;
+  comment: CommentWriting;
   /** Matches the thread: blue for the item, ink for its User Story. */
   tone: 'task' | 'story';
   canSend?: boolean;
   /** Over what's above, where there is room for it. Else in the flow. */
   floatingPeople?: boolean;
+  /** Changes a sent comment, so it saves instead of sends. */
+  editing?: boolean;
   onSent?: () => void;
   className?: string;
   children?: ReactNode;
 }) {
   const { boxRef, draft, label, matches, sending } = comment;
+  const name = editing ? 'Your comment' : `Comment on ${label}`;
   const toStory = tone === 'story';
   const ready = canSend && Boolean(draft.text.trim()) && !sending;
 
@@ -36,7 +40,7 @@ export function CommentBox({
 
   return (
     <form
-      aria-label="Comment"
+      aria-label={editing ? 'Edit your comment' : 'Comment'}
       className={cn('relative space-y-2', className)}
       onSubmit={(event) => {
         event.preventDefault();
@@ -80,8 +84,8 @@ export function CommentBox({
           rows={1}
           dir="auto"
           value={draft.text}
-          aria-label={`Comment on ${label}`}
-          placeholder={`Comment on ${label}`}
+          aria-label={name}
+          placeholder={name}
           onChange={(event) => {
             comment.setCaret(event.target.selectionStart);
             comment.setText(event.target.value);
@@ -97,7 +101,7 @@ export function CommentBox({
         />
         <button
           type="submit"
-          aria-label="Send comment"
+          aria-label={editing ? 'Save comment' : 'Send comment'}
           disabled={!ready}
           className={cn(
             'grid size-control-field shrink-0 place-items-center rounded-full transition-opacity focus-visible:rounded-full disabled:opacity-40',
@@ -106,6 +110,8 @@ export function CommentBox({
         >
           {sending ? (
             <Loader2 className="size-5 animate-spin" aria-hidden />
+          ) : editing ? (
+            <Check className="size-5.5" strokeWidth={3} aria-hidden />
           ) : (
             <SendIcon className="size-5.5" />
           )}

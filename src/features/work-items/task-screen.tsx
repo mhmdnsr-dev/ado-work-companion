@@ -207,6 +207,8 @@ export function TaskScreen({
               key={threadId}
               id={threadId}
               project={project}
+              people={people}
+              subject={fieldString(toStory ? story : item, 'System.Title')}
               tone={toStory ? 'story' : 'task'}
             />
             <WaitingChanges itemId={threadId} kinds={['comment']} />

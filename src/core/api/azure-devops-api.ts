@@ -17,6 +17,7 @@ import {
   addWorkItemComment as addWorkItemCommentRequest,
   deleteWorkItemComment as deleteWorkItemCommentRequest,
   listWorkItemComments as listWorkItemCommentsRequest,
+  updateWorkItemComment as updateWorkItemCommentRequest,
 } from './resources/comments';
 import {
   getClassificationNode as getClassificationNodeRequest,
@@ -363,6 +364,10 @@ export class AzureDevOpsApi {
     signal?: AbortSignal;
   }) {
     return addWorkItemCommentRequest(this.transport, options);
+  }
+
+  updateWorkItemComment(options: Parameters<typeof updateWorkItemCommentRequest>[1]) {
+    return updateWorkItemCommentRequest(this.transport, options);
   }
 
   setCommentReaction(options: Parameters<typeof setCommentReactionRequest>[1]) {
