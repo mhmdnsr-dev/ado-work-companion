@@ -26,7 +26,7 @@ export function StoryHours({
         aria-hidden
         className={cn(
           'h-2 overflow-hidden rounded-full',
-          inline ? 'min-w-0 flex-1 bg-card' : 'bg-track',
+          inline ? 'min-w-0 flex-1 bg-track' : 'bg-track',
         )}
       >
         <div

@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { PinOff } from 'lucide-react';
+import { Pin, PinOff } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { adoQueryKeys } from '@core/constants';
@@ -14,6 +14,7 @@ import {
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
+import { ClockIcon } from '@/components/icons';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
 import { searchRowMeta } from '@/features/search/search-row-meta';
@@ -100,8 +101,9 @@ export function SavedSections({
             id="pinned-items"
             ref={pinnedHeading}
             tabIndex={-1}
-            className="px-1.5 text-heading outline-none"
+            className="flex items-center gap-2 px-1.5 text-heading outline-none"
           >
+            <Pin className="icon-work size-5 shrink-0 fill-current" aria-hidden />
             Pinned
           </h2>
           {query.isError ? (
@@ -159,7 +161,8 @@ export function SavedSections({
 
       {openedItems.length > 0 ? (
         <section aria-labelledby="opened-items" className="space-y-2">
-          <h2 id="opened-items" className="px-1.5 text-heading">
+          <h2 id="opened-items" className="flex items-center gap-2 px-1.5 text-heading">
+            <ClockIcon className="icon-time size-5.5 shrink-0" />
             Opened in this app
           </h2>
           <ul className="divide-y divide-border overflow-hidden rounded-xl bg-card">

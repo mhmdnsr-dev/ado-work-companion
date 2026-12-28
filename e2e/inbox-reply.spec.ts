@@ -42,9 +42,9 @@ test('answers a mention from the Inbox, naming its author', async ({ page }) => 
   await send.click();
 
   await expect(sheet(page)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /Implement search/ })).toContainText(
-    'You replied',
-  );
+  // Answered, so it no longer waits.
+  await expect(page.getByRole('list', { name: 'Earlier' })).toContainText('You replied');
+  await expect(page.getByText('Nothing is waiting for your reply')).toBeVisible();
   await expect(page.getByText('New.')).toHaveCount(0);
   await expect(replyButton(page)).toHaveCount(0);
   expect(store[101]!.comments).toHaveLength(2);

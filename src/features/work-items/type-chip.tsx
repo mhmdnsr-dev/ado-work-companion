@@ -4,22 +4,24 @@ import type { WorkItemTypeLookup } from '@core/domain';
 import { workItemTypeVisual } from '@/features/work-items/work-item-visuals';
 import { cn } from '@/lib/utils';
 
-/** A small mark for anything that isn't a plain task. Decorative, like the chip. */
+/** The type's icon. Decorative: write the type beside it, or in the item's name. */
 export function TypeGlyph({
   type,
   typeLookup,
+  className,
 }: {
   type: string;
-  typeLookup?: WorkItemTypeLookup;
+  /** Without it, a team's own types all look the same. */
+  typeLookup: WorkItemTypeLookup | undefined;
+  className?: string;
 }) {
   const key = type.trim().toLowerCase();
-  if (key === 'task') return null;
   const visual = workItemTypeVisual(type, typeLookup?.get(key));
   const Icon = visual.icon;
   return (
     <span aria-hidden className={cn('shrink-0', visual.className)}>
       <Icon
-        className="size-4.5"
+        className={cn('size-4.5', className)}
         style={
           visual.customColor
             ? ({ '--wit-custom': visual.customColor } as CSSProperties)
@@ -37,7 +39,8 @@ export function TypeChip({
   small = false,
 }: {
   type: string;
-  typeLookup?: WorkItemTypeLookup;
+  /** Without it, a team's own types all look the same. */
+  typeLookup: WorkItemTypeLookup | undefined;
   small?: boolean;
 }) {
   const visual = workItemTypeVisual(type, typeLookup?.get(type.trim().toLowerCase()));

@@ -2,12 +2,13 @@
 
 import { useTheme } from 'next-themes';
 import { useMemo, useSyncExternalStore, useState } from 'react';
-import { Download, Eraser, Monitor, Moon, Palette, Smartphone, Sun } from 'lucide-react';
+import { Download, Monitor, Moon, Sun } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { STORAGE_KEYS, APP_INFO } from '@core/constants';
 import { clearCollapsedTreeIds, clearWorkItemFilters } from '@core/domain';
 import type { ThemePreference } from '@core/types';
+import { AppearanceIcon, EraserIcon, PhoneIcon } from '@/components/icons';
 import { useConnection } from '@/components/providers';
 import { usePwaInstall } from '@/components/pwa/pwa-install-provider';
 import { Button } from '@/components/ui/button';
@@ -139,12 +140,17 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
 
       <OfflineSection />
 
-      <SettingsSection icon={Palette} title="Appearance" labelledBy="settings-appearance">
+      <SettingsSection
+        icon={AppearanceIcon}
+        color="icon-talk"
+        title="Appearance"
+        labelledBy="settings-appearance"
+      >
         {/* One row on phones: a segmented control instead of three tall cards. */}
         <div
           role="radiogroup"
           aria-labelledby="settings-appearance"
-          className="flex flex-wrap gap-1 rounded-bar bg-secondary p-0.75"
+          className="flex flex-wrap rounded-bar bg-track p-0.5"
         >
           {THEME_OPTIONS.map(({ value, label, description, Icon }) => {
             const selected = currentTheme === value;
@@ -156,9 +162,8 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
                 aria-checked={selected}
                 title={description}
                 className={cn(
-                  'flex min-h-control flex-auto items-center justify-center gap-2 rounded-full px-2 text-label text-muted-foreground transition-colors hover:text-foreground focus-visible:rounded-full',
-                  selected &&
-                    'bg-primary text-primary-foreground hover:text-primary-foreground',
+                  'flex min-h-control flex-auto items-center justify-center gap-2 rounded-full px-2 text-label transition-colors focus-visible:rounded-full',
+                  selected && 'bg-card dark:bg-primary dark:text-primary-foreground',
                 )}
                 onClick={() => void onThemeChange(value)}
               >
@@ -173,7 +178,8 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       {/* Only when there's something to do: not when installed, or when it can't be. */}
       {canInstall ? (
         <SettingsSection
-          icon={Smartphone}
+          icon={PhoneIcon}
+          color="icon-work"
           title="Home screen"
           description={`Open ${APP_INFO.shortName} full screen, like any other app.`}
           labelledBy="settings-install"
@@ -202,7 +208,8 @@ export function SettingsView({ onConnectionReset }: { onConnectionReset?: () => 
       ) : null}
 
       <SettingsSection
-        icon={Eraser}
+        icon={EraserIcon}
+        color="icon-watch"
         title="Local data"
         description="Clears what this device remembers: filters, sprint picks, story colours, which changes you have seen, your daily target, working days and days off. Your connection, theme, task templates and offline copy stay."
         labelledBy="settings-local-data"

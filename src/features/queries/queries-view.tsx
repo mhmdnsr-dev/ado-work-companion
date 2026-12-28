@@ -2,10 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useQueryClient } from '@tanstack/react-query';
 import { FileSearch, FolderKanban } from 'lucide-react';
 
-import { adoQueryKeys } from '@core/constants';
 import type { QueryHierarchyItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { EmptyState } from '@/components/shared/states';
@@ -59,7 +57,6 @@ function QueriesViewContent({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const queryClient = useQueryClient();
   const library = useQueryLibrary(organization, project);
   const openItem = useOpenItem();
   const selectedId = searchParams.get('query');
@@ -125,14 +122,7 @@ function QueriesViewContent({
         </section>
       </div>
 
-      <OpenItemSheet
-        project={project}
-        onChanged={() => {
-          void queryClient.invalidateQueries({
-            queryKey: adoQueryKeys.queries.run(organization, project, selectedId ?? ''),
-          });
-        }}
-      />
+      <OpenItemSheet project={project} />
     </div>
   );
 }

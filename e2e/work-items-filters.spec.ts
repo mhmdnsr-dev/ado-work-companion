@@ -73,4 +73,37 @@ test.describe('search and filters', () => {
     await page.getByRole('button', { name: 'Clear search' }).click();
     await expect(chips).toHaveCount(0);
   });
+
+  test('filters by me, bugs and this sprint in one tap each', async ({ page }) => {
+    const queries: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/_apis/wit/wiql'))
+        queries.push((request.postDataJSON() as { query: string }).query);
+    });
+    const quick = page.getByRole('group', { name: 'Quick filters' });
+    const chip = (name: string) => quick.getByRole('button', { name });
+    await chip('My items').click();
+    await chip('Bugs').click();
+    await chip('This sprint').click();
+    await expect(
+      page.getByRole('button', { name: 'Open filters, 3 active' }),
+    ).toBeVisible();
+    await expect
+      .poll(() => queries.at(-1))
+      .toMatch(/WorkItemType\] = 'Bug'.*AssignedTo\] = @Me.*IterationPath\] = '/);
+    // A pressed quick filter isn't listed a second time.
+    await expect(page.getByRole('list', { name: 'Active filters' })).toHaveCount(0);
+
+    // The filters sheet shows the same choice.
+    await page.getByRole('button', { name: 'Open filters, 3 active' }).click();
+    const sheet = page.getByRole('dialog', { name: 'Filters' });
+    await expect(sheet.getByText('This sprint', { exact: true })).toBeVisible();
+    await sheet.getByRole('button', { name: 'Show work items' }).click();
+
+    for (const name of ['My items', 'Bugs', 'This sprint']) {
+      await expect(chip(name)).toHaveAttribute('aria-pressed', 'true');
+      await chip(name).click();
+    }
+    await expect(page.getByRole('heading', { name: 'Recent activity' })).toBeVisible();
+  });
 });

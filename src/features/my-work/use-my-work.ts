@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
 import { buildWorkItemsListWiql, getWorkItemParentId } from '@core/domain';
@@ -18,8 +18,12 @@ interface MyWorkData {
 /** My open items and their User Stories. */
 export function useMyWork(organization: string, project: string) {
   const { api } = useConnection();
+  const client = useQueryClient();
+  const queryKey = adoQueryKeys.workItems.list(organization, project, {
+    view: 'my-work',
+  });
   return useQuery({
-    queryKey: adoQueryKeys.workItems.list(organization, project, { view: 'my-work' }),
+    queryKey,
     enabled: Boolean(api),
     // The app is often reopened from the background, so catch up then.
     refetchOnWindowFocus: true,
@@ -32,9 +36,15 @@ export function useMyWork(organization: string, project: string) {
         signal,
       });
       const ids = (found.data.workItems ?? []).map((reference) => reference.id);
-      const items = await fetchWorkItemsByIds(api, project, ids, signal);
+      // Stories shown last time come along, so a reload rarely asks a second time.
+      const known = (client.getQueryData<MyWorkData>(queryKey)?.items ?? [])
+        .map(getWorkItemParentId)
+        .filter((id): id is number => id != null);
+      const loaded = await fetchWorkItemsByIds(api, project, [...ids, ...known], signal);
+      const mine = new Set(ids);
+      const items = loaded.filter((item) => mine.has(item.id ?? 0));
       const parents = new Map<number, WorkItem>();
-      for (const item of items) if (item.id != null) parents.set(item.id, item);
+      for (const item of loaded) if (item.id != null) parents.set(item.id, item);
       const missing = items
         .map(getWorkItemParentId)
         .filter((id): id is number => id != null && !parents.has(id));

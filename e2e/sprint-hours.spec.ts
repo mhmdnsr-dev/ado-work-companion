@@ -78,8 +78,8 @@ test('says the work fits, and shows each number once', async ({ page }) => {
 
   // Someone else's time isn't known, so they get their work without a verdict.
   await page.getByRole('button', { name: /^Change team and member/ }).click();
-  await page.locator('#dashboard-member').click();
-  await page.getByRole('option', { name: /^Blair Smith/ }).click();
+  await page.getByRole('checkbox', { name: /^Blair Smith/ }).click();
+  await page.getByRole('checkbox', { name: /^Me/ }).click();
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(
     page.getByRole('region', { name: 'Sprint for Blair Smith' }),

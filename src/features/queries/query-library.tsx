@@ -5,10 +5,9 @@ import { FileSearch, RefreshCw, Search } from 'lucide-react';
 
 import { filterRunnableQueries } from '@core/domain';
 import type { QueryHierarchyItem } from '@core/types';
-import { SearchIcon } from '@/components/icons';
+import { SearchField } from '@/components/shared/search-field';
 import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { QueryRow, QueryTree } from '@/features/queries/query-tree';
 import type { QueryLibrary as Library } from '@/features/queries/use-query-library';
 import { cn } from '@/lib/utils';
@@ -34,36 +33,27 @@ export function QueryLibrary({
 
   return (
     <section aria-label="Saved queries" className={className}>
-      <form
-        role="search"
-        className="flex gap-2"
-        onSubmit={(event) => event.preventDefault()}
-      >
-        <div className="relative min-w-0 flex-1">
-          <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            id="queries-search"
-            type="search"
-            enterKeyHint="search"
-            aria-label="Search saved queries"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search saved queries"
-            className="h-control-field ps-11.5 text-body"
-          />
-        </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="size-control-field text-muted-foreground"
-          aria-label="Refresh queries"
-          title="Refresh queries"
-          disabled={listQuery.isFetching}
-          onClick={refresh}
+      <form role="search" onSubmit={(event) => event.preventDefault()}>
+        <SearchField
+          label="Search saved queries"
+          placeholder="Search saved queries"
+          value={search}
+          onChange={setSearch}
+          onClear={() => setSearch('')}
         >
-          <RefreshCw className={cn('size-4', listQuery.isFetching && 'animate-spin')} />
-        </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="text-muted-foreground"
+            aria-label="Refresh queries"
+            title="Refresh queries"
+            disabled={listQuery.isFetching}
+            onClick={refresh}
+          >
+            <RefreshCw className={cn('size-4', listQuery.isFetching && 'animate-spin')} />
+          </Button>
+        </SearchField>
       </form>
 
       {listQuery.isError ? (

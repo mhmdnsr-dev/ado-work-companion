@@ -25,11 +25,9 @@ const PAGE = 60;
 export function SprintBoardView({
   data,
   scope,
-  onUpdated,
 }: {
   data: SprintData;
   scope: SprintScope;
-  onUpdated: () => Promise<void>;
 }) {
   const { items, board, stateLookup, typeLookup, workSummary } = data;
   const { open } = useOpenItem();
@@ -61,7 +59,7 @@ export function SprintBoardView({
     onLogTime: (id) => setAction({ kind: 'log', id }),
   };
   const onOpenStory = (id: number) => open(id, 'comments');
-  const showOwner = !scope.isMemberView;
+  const showOwner = scope.isSeveral;
 
   return (
     <div className="flex flex-col gap-3">
@@ -152,7 +150,6 @@ export function SprintBoardView({
             stateLookup={stateLookup}
             showOwner={showOwner}
             mine={scope.isMe}
-            onUpdated={onUpdated}
             onOpen={() => open(selected.id!)}
             onComment={() => open(selected.id!, 'comments')}
             onClose={() => {
@@ -172,14 +169,12 @@ export function SprintBoardView({
           <StateSheet
             item={actionItem}
             project={scope.project}
-            onUpdated={onUpdated}
             onClose={() => setAction(null)}
           />
         ) : (
           <LogTimeSheet
             item={actionItem}
             project={scope.project}
-            onUpdated={onUpdated}
             onClose={() => setAction(null)}
           />
         )

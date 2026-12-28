@@ -1,15 +1,19 @@
-import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import type { ComponentType, ReactNode, SVGProps } from 'react';
+
+import { cn } from '@/lib/utils';
 
 /** One settings card: an icon and what it's about, a line on what it does, then the control. */
 export function SettingsSection({
   icon: Icon,
+  color,
   title,
   description,
   labelledBy,
   children,
 }: {
-  icon: LucideIcon;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** The icon's colour, such as `icon-time`. */
+  color: string;
   title: string;
   description?: string;
   labelledBy: string;
@@ -18,9 +22,7 @@ export function SettingsSection({
   return (
     <section aria-labelledby={labelledBy} className="rounded-xl bg-card p-panel">
       <div className="flex items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-accent text-action">
-          <Icon className="size-5" aria-hidden />
-        </span>
+        <Icon className={cn('size-6 shrink-0', color)} />
         <h2 id={labelledBy} className="min-w-0 text-heading break-words">
           {title}
         </h2>

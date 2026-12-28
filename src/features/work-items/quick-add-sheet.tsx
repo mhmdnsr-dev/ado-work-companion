@@ -1,10 +1,8 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { ListChecks, Loader2 } from 'lucide-react';
 
-import { adoQueryKeys } from '@core/constants';
 import {
   buildNewTaskPatches,
   fieldString,
@@ -14,6 +12,7 @@ import {
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -46,7 +45,7 @@ export function QuickAddSheet({
 }) {
   const { api, settings } = useConnection();
   const organization = settings.organization;
-  const queryClient = useQueryClient();
+  const changes = useItemChanges(project);
   const { currentUserAccount, isLoading: userLoading } = useCurrentUser();
   const titleRef = useRef<HTMLInputElement>(null);
   const [title, setTitle] = useState('');
@@ -64,12 +63,6 @@ export function QuickAddSheet({
   const hoursError = parsed?.kind === 'invalid' ? parsed.message : '';
   const amount = parsed?.kind === 'valid' ? parsed.hours : null;
   const sprint = iterationLabel(story);
-
-  /** The story's lists and numbers are on several screens. */
-  function refresh() {
-    void queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all });
-    void queryClient.invalidateQueries({ queryKey: adoQueryKeys.dashboard.all });
-  }
 
   async function add() {
     const name = title.trim();
@@ -92,7 +85,7 @@ export function QuickAddSheet({
       setAdded((list) => [{ id: created.data.id!, title: name, hours: amount }, ...list]);
       setTitle('');
       setHours('');
-      refresh();
+      changes.listed('new');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not add the task.');
     } finally {
@@ -121,7 +114,7 @@ export function QuickAddSheet({
           parentId: story.id!,
         }}
         onCreated={() => {
-          refresh();
+          changes.listed('new');
           onClose();
         }}
       />

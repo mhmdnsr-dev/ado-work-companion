@@ -11,7 +11,7 @@
   /* Screen sizes. Styles without one are for phones. `screens.ts` has the same for code. */
   --breakpoint-*: initial;
   --breakpoint-sm: 40rem; /* a large phone on its side */
-  --breakpoint-md: 48rem; /* tablet: the sidebar replaces the tab bar */
+  --breakpoint-md: 48rem; /* tablet: the bar at the top replaces the tab bar */
   --breakpoint-lg: 64rem; /* laptop: two columns */
   --breakpoint-xl: 80rem; /* desktop: every board column side by side */
   --breakpoint-2xl: 96rem; /* wide: extra columns in the task tree */
@@ -48,7 +48,7 @@
   --z-index-raised: 10; /* above its neighbours */
   --z-index-sticky: 20; /* headings that stay while scrolling */
   --z-index-header: 30; /* the bar at the top */
-  --z-index-bar: 40; /* the tab bar, the sidebar, bars at the bottom */
+  --z-index-bar: 40; /* the tab bar, bars at the bottom */
   --z-index-overlay: 50; /* sheets, dialogs, menus */
 
   --color-background: var(--background);
@@ -82,6 +82,7 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-warning-soft: var(--warning-soft);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -118,6 +119,8 @@
   --color-state-in-progress-soft: var(--state-in-progress-soft);
   --color-state-resolved-soft: var(--state-resolved-soft);
   --color-state-completed-soft: var(--state-completed-soft);
+  --color-tone-mark: var(--tone-mark);
+  --color-tone-text: var(--tone-text);
   --color-tone-deep: var(--tone-deep);
   --color-tone-soft: var(--tone-soft);
   --color-tone-fill: var(--tone-fill);

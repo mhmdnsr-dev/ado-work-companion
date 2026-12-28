@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 
 import { APP_INFO, NAV_ITEMS } from '@core/constants';
-import { AppSidebar } from '@/components/layout/app-sidebar';
+import { AppTopbar } from '@/components/layout/app-topbar';
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CreateItemContext } from '@/features/work-items/create-item-provider';
@@ -24,8 +24,8 @@ export function StartFrame({ title }: { title?: string }) {
   return (
     <CreateItemContext value={NOT_YET}>
       <div className="flex min-h-dvh w-full overflow-x-clip bg-background">
-        <AppSidebar className="fixed inset-y-0 left-0 z-bar hidden md:flex" />
-        <div className="flex min-h-dvh min-w-0 flex-1 flex-col md:pt-14 md:pl-64">
+        <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+          <AppTopbar />
           <header className="safe-top md:hidden">
             <div className="flex h-15 items-center gap-2 ps-4 pe-3.5">
               <h1 className="app-bar-title min-w-0 flex-1 truncate text-title">{name}</h1>

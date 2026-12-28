@@ -134,7 +134,7 @@ export function ResultsToolbar({
         <div
           role="group"
           aria-label="Display"
-          className="flex flex-wrap rounded-bar bg-secondary p-0.5"
+          className="flex flex-wrap rounded-bar bg-track p-0.5 dark:bg-card"
         >
           {MODES.map(({ mode, label, Icon }) => (
             <button
@@ -145,7 +145,7 @@ export function ResultsToolbar({
               onClick={() => onDisplayMode(mode)}
               className={cn(
                 'grid size-control place-items-center rounded-full text-muted-foreground transition-colors focus-visible:rounded-full',
-                displayMode === mode && 'bg-card text-foreground',
+                displayMode === mode && 'bg-card text-foreground dark:bg-track',
               )}
             >
               <Icon className="size-4.5" aria-hidden />

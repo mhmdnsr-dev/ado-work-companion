@@ -9,9 +9,11 @@ import {
   takesTasks,
   workItemLongTexts,
   type WorkItemStateLookup,
+  type WorkItemTypeLookup,
 } from '@core/domain';
 import type { IdentityRef, WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
+import { CommentIcon } from '@/components/icons';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import type { SearchableSelectOption } from '@/components/shared/searchable-select';
 import { Button } from '@/components/ui/button';
@@ -31,7 +33,8 @@ import { LinkedItems, linkedItems } from '@/features/work-items/linked-items';
 import { LogTimeForm } from '@/features/work-items/log-time-form';
 import { RichText } from '@/features/work-items/rich-text';
 import { StateSheet } from '@/features/work-items/state-sheet';
-import { TaskHeader, TaskSummary } from '@/features/work-items/task-header';
+import { TaskHeader } from '@/features/work-items/task-header';
+import { InStory, TaskSummary } from '@/features/work-items/task-summary';
 import { useTaskEdits } from '@/features/work-items/use-task-edits';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { useStoryColors } from '@/hooks';
@@ -50,9 +53,9 @@ export function TaskScreen({
   people,
   iterations,
   stateLookup,
+  typeLookup,
   initialTarget,
   focusComments,
-  onChanged,
   onOpenItem,
   onBack,
   onClose,
@@ -66,9 +69,9 @@ export function TaskScreen({
   people: IdentityRef[];
   iterations: SearchableSelectOption[];
   stateLookup?: WorkItemStateLookup;
+  typeLookup?: WorkItemTypeLookup;
   initialTarget: CommentTarget;
   focusComments: boolean;
-  onChanged: () => void;
   onOpenItem: (id: number) => void;
   /** To the item this one was opened from. Missing on the first. */
   onBack?: () => void;
@@ -83,8 +86,8 @@ export function TaskScreen({
   const [target, setTarget] = useState<CommentTarget>(initialTarget);
   const [stateOpen, setStateOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const edits = useTaskEdits({ item, project, onChanged, onDeleted });
-  const { form, busy, refresh, saveDetails, deleteItem } = edits;
+  const edits = useTaskEdits({ item, project, onDeleted });
+  const { form, busy, saveDetails, deleteItem } = edits;
 
   const dirty = form.dirty;
   // Before anything else can happen: Back right after typing must ask.
@@ -115,32 +118,28 @@ export function TaskScreen({
   return (
     <div
       data-tone={tone}
-      className={cn('flex min-h-0 flex-1 flex-col', !tone && 'tone-none')}
+      className={cn('flex min-h-0 flex-1 flex-col bg-background', !tone && 'tone-none')}
     >
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <TaskHeader
           item={item}
-          story={story}
+          color={tone}
+          typeLookup={typeLookup}
           adoUrl={adoUrl}
-          onOpenItem={onOpenItem}
           onBack={onBack}
           onClose={onClose}
           onDelete={() => setConfirmDelete(true)}
         />
-        <div className="bg-tone-soft px-4 pt-2 pb-10">
-          <div className="space-y-3">
+        <div className="space-y-3 px-3.5 pt-1 pb-5">
+          <InStory story={story} color={tone} project={project} onOpenItem={onOpenItem}>
             <TaskSummary
               item={item}
               stateLookup={stateLookup}
               onChangeState={() => setStateOpen(true)}
-            />
-            {logsHours ? (
-              <LogTimeForm item={item} project={project} onUpdated={refresh} />
-            ) : null}
-          </div>
-        </div>
-
-        <div className="relative -mt-6 space-y-4 rounded-t-panel bg-background px-3.5 pt-4 pb-5">
+            >
+              {logsHours ? <LogTimeForm item={item} project={project} /> : null}
+            </TaskSummary>
+          </InStory>
           <OfflineLine />
           <WaitingChanges itemId={id} kinds={['state', 'hours']} />
           <SinceLastLook item={item} project={project} />
@@ -182,7 +181,13 @@ export function TaskScreen({
                 </h3>
                 <AddTask story={item} project={project} label className="-me-3" />
               </div>
-              <LinkedItems links={links.children} project={project} onOpen={onOpenItem} />
+              <LinkedItems
+                links={links.children}
+                project={project}
+                typeLookup={typeLookup}
+                stateLookup={stateLookup}
+                onOpen={onOpenItem}
+              />
             </section>
           ) : null}
 
@@ -191,8 +196,9 @@ export function TaskScreen({
             aria-label="Comments"
             className="scroll-mt-[calc(--spacing(16)+env(safe-area-inset-top))] space-y-2.5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1">
-              <h3 className="text-heading">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1">
+              <h3 className="flex items-center gap-2 text-heading">
+                <CommentIcon className="icon-talk size-6 shrink-0" />
                 {toStory ? `Comments on the ${storyType}` : 'Comments'}
               </h3>
               <WaitingForMe item={toStory ? story : item} project={project} />
@@ -218,11 +224,7 @@ export function TaskScreen({
               />
             </Disclosure>
             <Disclosure title="Attachments" hint={String(attachmentCount)}>
-              <WorkItemAttachmentsPanel
-                item={item}
-                project={project}
-                onChanged={refresh}
-              />
+              <WorkItemAttachmentsPanel item={item} project={project} />
             </Disclosure>
             {links.others.length + links.pages.length > 0 ? (
               <Disclosure
@@ -233,6 +235,8 @@ export function TaskScreen({
                   links={links.others}
                   pages={links.pages}
                   project={project}
+                  typeLookup={typeLookup}
+                  stateLookup={stateLookup}
                   onOpen={onOpenItem}
                 />
               </Disclosure>
@@ -281,18 +285,12 @@ export function TaskScreen({
             project={project}
             people={people}
             autoFocus={focusComments}
-            onSent={onChanged}
           />
         )}
       </div>
 
       {stateOpen ? (
-        <StateSheet
-          item={item}
-          project={project}
-          onUpdated={refresh}
-          onClose={() => setStateOpen(false)}
-        />
+        <StateSheet item={item} project={project} onClose={() => setStateOpen(false)} />
       ) : null}
 
       <ConfirmDialog

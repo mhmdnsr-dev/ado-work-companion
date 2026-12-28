@@ -1,14 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  CalendarRange,
-  Loader2,
-  Megaphone,
-  Minus,
-  Plus,
-  TriangleAlert,
-} from 'lucide-react';
+import { Loader2, Minus, Plus, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -21,9 +14,13 @@ import {
   type TaskTimer,
   timesheetTotal,
   type SaveAttempt,
+  type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { StandupIcon, WeekIcon } from '@/components/icons';
 import { useConnection } from '@/components/providers';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
+import type { SavedItem } from '@/features/work-items/item-changes';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,6 +32,8 @@ import {
 import { hoursSourceText, useHoursPerDay } from '@/features/timesheet/use-hours-per-day';
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { ActionSheet } from '@/features/work-items/action-sheet';
+import { TypeGlyph } from '@/features/work-items/type-chip';
+import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { toastWhile } from '@/lib/toast-while';
 import { useTaskTimers } from '@/features/timer/use-task-timers';
 import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
@@ -58,7 +57,6 @@ export function TimesheetSheet({
   onOpenItem,
   onStandup,
   onWeek,
-  onUpdated,
   onClose,
 }: {
   timesheet: ReturnType<typeof useTimesheet>;
@@ -70,11 +68,16 @@ export function TimesheetSheet({
   onOpenItem: (id: number) => void;
   onStandup: () => void;
   onWeek: () => void;
-  onUpdated: () => Promise<void>;
   onClose: () => void;
 }) {
-  const { api } = useConnection();
+  const { api, settings } = useConnection();
+  const { typeLookup } = useProjectOptions({
+    organization: settings.organization,
+    project,
+    loadPeople: false,
+  });
   const queue = useOfflineQueue();
+  const changes = useItemChanges(project);
   const timers = useTaskTimers();
   const { hours: target, source, loading: targetLoading } = useHoursPerDay();
   const [drafts, setDrafts] = useState<Record<number, string>>({});
@@ -148,7 +151,7 @@ export function TimesheetSheet({
           error instanceof Error ? error.message : 'Could not log time here.';
       }
     }
-    await onUpdated();
+    changes.saved('hours', saved);
     // Only what failed stays filled in, ready to try again.
     setDrafts((current) =>
       Object.fromEntries(Object.entries(current).filter(([id]) => Number(id) in failed)),
@@ -180,7 +183,7 @@ export function TimesheetSheet({
 
   async function undo(saved: Logged[]) {
     if (!api) return;
-    let failures = 0;
+    const undone: SavedItem[] = [];
     for (const { before, after, timer } of saved) {
       await api
         .updateWorkItemFrom({
@@ -189,13 +192,15 @@ export function TimesheetSheet({
           operations: buildUndoLogPatches(before, after),
         })
         .then(
-          () => timer && timers.restore(timer),
-          () => {
-            failures += 1;
+          ({ data }) => {
+            undone.push({ before: after, after: data });
+            if (timer) timers.restore(timer);
           },
+          () => undefined,
         );
     }
-    await onUpdated();
+    changes.saved('hours', undone);
+    const failures = saved.length - undone.length;
     if (failures > 0)
       toast.error(
         `Could not undo ${failures} task${failures === 1 ? '' : 's'}. Check the hours there.`,
@@ -278,6 +283,10 @@ export function TimesheetSheet({
                       aria-label={`Open ${fieldString(item, 'System.Title')}, ${formatHours(hours)} hours today`}
                       className="flex min-h-control w-full items-center gap-3 text-left text-body"
                     >
+                      <TypeGlyph
+                        type={fieldString(item, 'System.WorkItemType')}
+                        typeLookup={typeLookup}
+                      />
                       <span dir="auto" className="min-w-0 flex-1 truncate">
                         {fieldString(item, 'System.Title')}
                       </span>
@@ -301,11 +310,11 @@ export function TimesheetSheet({
 
         <div className="mt-3 flex flex-wrap gap-2">
           <Button type="button" variant="outline" className="flex-1" onClick={onStandup}>
-            <Megaphone className="size-4" aria-hidden />
+            <StandupIcon className="icon-talk size-5" />
             Standup
           </Button>
           <Button type="button" variant="outline" className="flex-1" onClick={onWeek}>
-            <CalendarRange className="size-4" aria-hidden />
+            <WeekIcon className="icon-time size-5" />
             My week
           </Button>
         </div>
@@ -320,6 +329,7 @@ export function TimesheetSheet({
           {inputs.map(({ item, input }) => (
             <TaskHours
               key={item.id}
+              typeLookup={typeLookup}
               item={item}
               draft={drafts[item.id!] ?? ''}
               hours={input.kind === 'valid' ? input.hours : 0}
@@ -363,9 +373,11 @@ function TaskHours({
   hours,
   error,
   disabled,
+  typeLookup,
   onChange,
 }: {
   item: WorkItem;
+  typeLookup?: WorkItemTypeLookup;
   draft: string;
   hours: number;
   error?: string;
@@ -384,9 +396,16 @@ function TaskHours({
 
   return (
     <li className="py-3">
-      <p dir="auto" className="line-clamp-2 text-item break-words">
-        {title}
-      </p>
+      <div className="flex gap-2">
+        <TypeGlyph
+          type={fieldString(item, 'System.WorkItemType')}
+          typeLookup={typeLookup}
+          className="mt-0.5"
+        />
+        <p dir="auto" className="line-clamp-2 min-w-0 text-item break-words">
+          {title}
+        </p>
+      </div>
       <div className="mt-1.5 flex items-center justify-between gap-3">
         <p className="min-w-0 text-meta text-muted-foreground">
           {over > 0 ? (

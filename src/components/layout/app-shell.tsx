@@ -2,11 +2,12 @@
 
 import { useState, type ReactNode } from 'react';
 
-import { AppSidebar } from '@/components/layout/app-sidebar';
+import { AccountMenu } from '@/components/layout/account-menu';
 import { AppTopbar } from '@/components/layout/app-topbar';
 import { MobileBottomNav } from '@/components/layout/mobile-bottom-nav';
 import { MobileAppBar } from '@/components/layout/mobile-app-bar';
 import { MobileMenuSheet } from '@/components/layout/mobile-menu-sheet';
+import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useNewMentions } from '@/features/inbox/use-inbox';
 import { OfflineLine, QueueSender, WorkKeeper } from '@/features/offline';
 import { TimerLine } from '@/features/timer/timer-line';
@@ -22,14 +23,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       <WorkKeeper />
       <QueueSender />
       <div className="flex min-h-dvh w-full overflow-x-clip bg-background">
-        <AppSidebar
-          className="fixed inset-y-0 left-0 z-bar hidden md:flex"
-          newMentions={newMentions}
-        />
-
-        <div className="flex min-h-dvh min-w-0 flex-1 flex-col md:pl-64">
+        <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
           <MobileAppBar onOpenMenu={() => setMenuOpen(true)} />
-          <AppTopbar />
+          <AppTopbar newMentions={newMentions}>
+            <ThemeToggle />
+            <AccountMenu />
+          </AppTopbar>
 
           <main id="main-content" tabIndex={-1} className="flex min-h-0 flex-1 flex-col">
             <div className="mx-auto w-full max-w-7xl flex-1 px-page pt-1 pb-28 md:py-6 md:pb-6">

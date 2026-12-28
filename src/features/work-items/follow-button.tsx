@@ -25,7 +25,7 @@ export function FollowButton({ id, className }: { id: number; className?: string
         <Loader2 className="size-5 animate-spin" aria-hidden />
       ) : (
         <FollowIcon
-          className={cn('size-5', following ? 'text-action' : 'text-muted-foreground')}
+          className={cn('size-5', following ? 'icon-watch' : 'text-muted-foreground')}
         />
       )}
       {following ? 'Following' : 'Follow'}

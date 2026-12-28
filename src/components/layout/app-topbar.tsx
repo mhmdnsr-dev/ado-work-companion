@@ -1,29 +1,52 @@
 'use client';
 
-import Link from 'next/link';
-import { Settings } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import { ConnectionSummary } from '@/components/layout/connection-summary';
-import { ThemeToggle } from '@/components/layout/theme-toggle';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { MENU_ITEMS, NAV_ITEMS } from '@core/constants';
+import { BrandMark } from '@/components/brand';
+import { NavLink } from '@/components/layout/nav-link';
+import { cn } from '@/lib/utils';
 
-/** Desktop only. The page itself carries the title. */
-export function AppTopbar() {
+const ICON_ONLY = MENU_ITEMS.filter((item) => item.id !== 'queries');
+const NAMED = NAV_ITEMS.filter((item) => !ICON_ONLY.some(({ id }) => id === item.id));
+
+/** Every page, in one bar at the top of wide screens. Phones have the tab bar. */
+export function AppTopbar({
+  newMentions = 0,
+  className,
+  children,
+}: {
+  newMentions?: number;
+  className?: string;
+  /** What comes after the pages: the theme and the account. */
+  children?: ReactNode;
+}) {
   return (
-    <header className="sticky top-0 z-header hidden h-14 items-center justify-end gap-3 bg-background/90 px-page backdrop-blur-md md:flex">
-      <ConnectionSummary className="hidden lg:flex" />
-
-      <Separator orientation="vertical" className="hidden h-8 lg:block" />
-
-      <div className="flex items-center gap-2">
-        <Button variant="outline" size="icon" asChild>
-          <Link href="/settings" aria-label="Settings">
-            <Settings className="size-4" aria-hidden />
-          </Link>
-        </Button>
-        <ThemeToggle />
-      </div>
+    <header
+      className={cn(
+        'sticky top-0 z-header hidden bg-background/90 backdrop-blur-md md:block',
+        className,
+      )}
+    >
+      <nav
+        aria-label="Main"
+        className="mx-auto flex h-14 w-full max-w-7xl items-center gap-1 px-page"
+      >
+        <BrandMark size={32} className="me-2 lg:me-3" />
+        {NAMED.map((item) => (
+          <NavLink
+            key={item.id}
+            item={item}
+            count={item.id === 'inbox' ? newMentions : 0}
+          />
+        ))}
+        <div className="ms-auto flex shrink-0 items-center gap-1">
+          {ICON_ONLY.map((item) => (
+            <NavLink key={item.id} item={item} iconOnly />
+          ))}
+          {children}
+        </div>
+      </nav>
     </header>
   );
 }

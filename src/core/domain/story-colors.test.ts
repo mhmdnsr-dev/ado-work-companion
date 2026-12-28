@@ -6,9 +6,9 @@ const colorsOf = (list: ReturnType<typeof assignStoryColors>, ids: number[]) =>
   ids.map((id) => new Map(list).get(id));
 
 describe('assignStoryColors', () => {
-  it('gives five stories on screen five different colours', () => {
-    const ids = [10, 20, 30, 40, 50];
-    expect(new Set(colorsOf(assignStoryColors([], ids), ids)).size).toBe(5);
+  it('gives eight stories on screen eight different colours', () => {
+    const ids = [10, 20, 30, 40, 50, 60, 70, 80];
+    expect(new Set(colorsOf(assignStoryColors([], ids), ids)).size).toBe(8);
   });
 
   it('keeps a colour once given, whatever else is on screen', () => {
@@ -29,16 +29,19 @@ describe('assignStoryColors', () => {
       [3, 1],
       [4, 4],
       [5, 5],
+      [6, 6],
+      [7, 7],
+      [8, 8],
     ] as const;
     // 2 is on screen, so the next longest ago is 3.
     expect(colorsOf(assignStoryColors(saved, [1, 9]), [9])).toEqual([3]);
   });
 
-  it('shares colours evenly past five stories', () => {
-    const ids = [1, 2, 3, 4, 5, 6, 7];
+  it('shares colours evenly past eight stories', () => {
+    const ids = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
     const colors = colorsOf(assignStoryColors([], ids), ids);
-    expect(colors[5]).toBe(colors[0]);
-    expect(colors[6]).toBe(colors[1]);
+    expect(colors[8]).toBe(colors[0]);
+    expect(colors[9]).toBe(colors[1]);
   });
 });
 
@@ -54,6 +57,6 @@ describe('personColor', () => {
   it('is steady, in range, and ignores case', () => {
     expect(personColor('Alex Doe')).toBe(personColor(' alex doe'));
     for (const name of ['', 'Ă', 'Sam Peters', 'نور'])
-      expect([1, 2, 3, 4, 5]).toContain(personColor(name));
+      expect([1, 2, 3, 4, 5, 6, 7, 8]).toContain(personColor(name));
   });
 });

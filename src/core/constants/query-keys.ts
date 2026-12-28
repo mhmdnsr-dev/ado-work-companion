@@ -10,6 +10,9 @@ export const adoQueryKeys = {
   /** The comments of one revision, for lists that only look for what is new. */
   commentsAt: (organization: string, id: number, rev: number) =>
     ['ado', 'comments-at', organization, id, rev] as const,
+  /** An item's revisions since a moment, up to `rev`. They never change either. */
+  history: (organization: string, id: number, rev: number, since: string) =>
+    ['ado', 'history', organization, id, rev, since] as const,
   changedItems: (organization: string, items: string) =>
     ['ado', 'changed-items', organization, items] as const,
   projects: {

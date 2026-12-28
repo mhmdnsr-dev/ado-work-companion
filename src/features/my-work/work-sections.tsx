@@ -12,7 +12,7 @@ import type {
 import { Button } from '@/components/ui/button';
 import { TaskFolder } from '@/features/my-work/task-folder';
 import { tasksAndHoursLeft } from '@/features/work-items/work-item-visuals';
-import type { TaskRowActions } from '@/features/my-work/task-row';
+import type { TaskActions } from '@/features/my-work/task-card';
 import { SelectButton } from '@/features/work-items/select-button';
 import { useStoryColors } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -45,7 +45,7 @@ export function WorkSections({
   onCommentStory: (id: number) => void;
   /** Fills the sprint from a task template. */
   onTemplates: () => void;
-} & TaskRowActions) {
+} & TaskActions) {
   /** Null until the person decides; until then it opens when nothing is next. */
   const [laterOpen, setLaterOpen] = useState<boolean | null>(null);
   const showLater = laterOpen ?? work.next.length === 0;

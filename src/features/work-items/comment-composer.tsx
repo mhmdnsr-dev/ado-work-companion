@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { IdentityRef } from '@core/types';
-import { StoryIcon, WorkIcon } from '@/components/icons';
+import { StoryIcon, TaskIcon } from '@/components/icons';
 import { CommentBox } from '@/features/work-items/comment-box';
 import { useCommentDraft } from '@/features/work-items/use-comment-draft';
 import { cn } from '@/lib/utils';
@@ -27,7 +27,6 @@ export function CommentComposer({
   project,
   people,
   autoFocus,
-  onSent,
 }: {
   itemId: number;
   /** "task", "bug", … */
@@ -40,7 +39,6 @@ export function CommentComposer({
   project: string;
   people: IdentityRef[];
   autoFocus: boolean;
-  onSent: () => void;
 }) {
   const toStory = target === 'story' && storyId != null;
   const comment = useCommentDraft({
@@ -48,7 +46,6 @@ export function CommentComposer({
     project,
     label: toStory ? `the ${storyLabel}` : `this ${itemLabel}`,
     people,
-    onChanged: onSent,
   });
   const { boxRef, draft, talking } = comment;
 
@@ -96,7 +93,7 @@ export function CommentComposer({
                 [
                   'item',
                   `This ${itemLabel}`,
-                  WorkIcon,
+                  TaskIcon,
                   'bg-primary text-primary-foreground [--icon-cut:var(--primary)]',
                 ],
                 ['story', storyLabel, StoryIcon, 'bg-tone-deep text-on-fill'],

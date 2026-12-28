@@ -14,6 +14,7 @@ import {
 import type { WorkItem } from '@core/types';
 import { ShareableText } from '@/components/shared/shareable-text';
 import { EmptyState, ErrorState } from '@/components/shared/states';
+import { ViewTabs, type ViewTab } from '@/components/shared/view-tabs';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useTeamDays } from '@/features/settings/use-team-days';
@@ -23,9 +24,11 @@ import { WeekStories } from '@/features/weekly-summary/week-stories';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 import { useWorkDayChoices } from '@/hooks';
-import { cn } from '@/lib/utils';
 
-const WEEKS = ['This week', 'Last week'];
+const WEEKS: ViewTab<'this' | 'last'>[] = [
+  { id: 'this', label: 'This week' },
+  { id: 'last', label: 'Last week' },
+];
 
 /** My week: hours by day and by User Story, and a report to copy or share. */
 export function WeeklySummarySheet({
@@ -62,26 +65,13 @@ export function WeeklySummarySheet({
       onClose={onClose}
       unsaved={Object.entries(edits).some(([week, text]) => text !== sent[Number(week)])}
     >
-      <div
-        role="group"
-        aria-label="Week"
-        className="mb-4 flex w-fit flex-wrap rounded-bar bg-secondary p-0.5"
-      >
-        {WEEKS.map((label, index) => (
-          <button
-            key={label}
-            type="button"
-            aria-pressed={weeksBack === index}
-            onClick={() => setWeeksBack(index)}
-            className={cn(
-              'h-control rounded-full px-4 text-label transition-colors focus-visible:rounded-full',
-              weeksBack === index && 'bg-story text-story-foreground',
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <ViewTabs
+        label="Week"
+        tabs={WEEKS}
+        value={weeksBack === 0 ? 'this' : 'last'}
+        onChange={(week) => setWeeksBack(week === 'this' ? 0 : 1)}
+        className="mb-4 dark:bg-muted"
+      />
 
       {query.isError ? (
         <ErrorState
@@ -96,7 +86,7 @@ export function WeeklySummarySheet({
       ) : query.data.summary.entries.length === 0 ? (
         <EmptyState
           icon={CalendarRange}
-          title={`Nothing recorded ${WEEKS[weeksBack]!.toLowerCase()}`}
+          title={`Nothing recorded ${WEEKS[weeksBack]!.label.toLowerCase()}`}
           description="Hours, moves, comments and new items of yours show up here."
           action={
             weeksBack === 0 ? (

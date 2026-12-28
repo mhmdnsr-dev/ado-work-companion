@@ -154,13 +154,13 @@ test.describe('focused product routes', () => {
     expect(response.ok()).toBe(true);
 
     await page.goto('/settings');
-    await expect(page.getByRole('complementary', { name: 'Primary' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
     await page.getByRole('button', { name: 'Reset', exact: true }).click();
     await expect(page).toHaveURL(/\/settings$/);
     await expect(
       page.getByRole('heading', { name: 'Connect so you can work on your tasks' }),
     ).toBeVisible();
-    await expect(page.getByRole('complementary', { name: 'Primary' })).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
   });
 });
 

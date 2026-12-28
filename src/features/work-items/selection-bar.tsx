@@ -23,13 +23,11 @@ export function SelectionBar({
   selection,
   items,
   project,
-  onUpdated,
 }: {
   selection: Selection;
   /** Every item that can be ticked, with its latest values. */
   items: readonly WorkItem[];
   project: string;
-  onUpdated: () => Promise<void>;
 }) {
   const [kind, setKind] = useState<BulkChange['kind'] | null>(null);
   if (!selection.active) return null;
@@ -42,7 +40,7 @@ export function SelectionBar({
         role="region"
         aria-label="Selected items"
         data-selection-bar
-        className="fixed inset-x-3 bottom-[calc(--spacing(3)+env(safe-area-inset-bottom))] z-bar mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-bar bg-sidebar p-1.25 text-sidebar-foreground shadow-floating [--icon-cut:var(--sidebar)] md:left-[--spacing(67)]"
+        className="fixed inset-x-3 bottom-[calc(--spacing(3)+env(safe-area-inset-bottom))] z-bar mx-auto flex h-16 max-w-md items-center gap-0.5 rounded-bar bg-sidebar p-1.25 text-sidebar-foreground shadow-floating [--icon-cut:var(--sidebar)]"
       >
         <button
           type="button"
@@ -73,7 +71,6 @@ export function SelectionBar({
           kind={kind}
           items={selected}
           project={project}
-          onUpdated={onUpdated}
           onSaved={(ids) => selection.setAll(ids, false)}
           onClose={(done) => {
             setKind(null);

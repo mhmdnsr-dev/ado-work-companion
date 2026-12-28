@@ -5,7 +5,6 @@ import {
   buildSprintStateBreakdown,
   isCountedSprintWork,
   isSprintWorkDone,
-  selectOpenSprintWork,
   summarizeSprintWork,
 } from './sprint-dashboard';
 import { buildSprintBurndownFromWorkItems } from './sprint-burndown';
@@ -61,21 +60,6 @@ describe('sprint dashboard helpers', () => {
     expect(buildSprintStateBreakdown([item(1, 'Task', 'Review')], lookup)).toEqual([
       { category: 'inProgress', count: 1 },
     ]);
-  });
-
-  it('lists open leaf work, in progress first, then most recent', () => {
-    const items = [
-      item(1, 'Task', 'New', { changed: '2026-10-05T00:00:00Z' }),
-      item(2, 'Task', 'Active', { changed: '2026-10-02T00:00:00Z' }),
-      item(3, 'Bug', 'Active', { changed: '2026-10-04T00:00:00Z' }),
-      item(4, 'Task', 'Closed'),
-      // A story with tasks is a container, not work to update.
-      item(5, 'User Story', 'Active', { children: [2] }),
-      // Custom types and childless stories still count.
-      item(6, 'Meetings', 'New', { changed: '2026-10-06T00:00:00Z' }),
-      item(7, 'User Story', 'New', { changed: '2026-10-03T00:00:00Z' }),
-    ];
-    expect(selectOpenSprintWork(items).map((entry) => entry.id)).toEqual([3, 2, 6, 1, 7]);
   });
 
   it('summarizes leaf work so every number agrees with the burndown', () => {

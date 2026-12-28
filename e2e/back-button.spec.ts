@@ -166,7 +166,9 @@ test('jumping past an edited item leaves no question behind', async ({ page }) =
   await page.evaluate(() => history.go(-2));
   await nothingOpen(page);
   await page.getByRole('button', { name: /^Open Bug 102/ }).click();
-  await expect(page.getByRole('button', { name: /^State:/ })).toBeVisible();
+  await expect(
+    sheet(page, 'Fix login').getByRole('button', { name: /^State:/ }),
+  ).toBeVisible();
   await expect(sheet(page, 'Discard your changes?')).toHaveCount(0);
 });
 

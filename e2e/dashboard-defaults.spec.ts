@@ -21,13 +21,15 @@ test.describe('sprint defaults and layout', () => {
     await page.goto('/sprint');
 
     const scope = page.getByRole('button', {
-      name: 'Change team and member. Now Team Alpha, Me (Alex Doe)',
+      name: 'Change team and members. Now Team Alpha, Me (Alex Doe)',
     });
     await expect(scope).toBeVisible({ timeout: 20_000 });
     await scope.click();
     const sheet = page.getByRole('dialog', { name: 'Sprint scope' });
     await expect(sheet.locator('#dashboard-team')).toContainText('Team Alpha');
-    await expect(sheet.locator('#dashboard-member')).toContainText('Me (Alex Doe)');
+    await expect(sheet.getByRole('checkbox', { checked: true })).toHaveAccessibleName(
+      /^Me \(Alex Doe\)/,
+    );
     await sheet.getByRole('button', { name: 'Done' }).click();
 
     await expect(page.getByText('Quick Actions', { exact: true })).toHaveCount(0);
@@ -90,9 +92,7 @@ test.describe('sprint defaults and layout', () => {
     await expect(page.getByRole('combobox', { name: 'Team: Team Beta' })).toBeFocused();
   });
 
-  test('leads with your sprint numbers and opens your work for quick updates', async ({
-    page,
-  }) => {
+  test('leads with your sprint numbers, and leads to your tasks', async ({ page }) => {
     await configureMockConnection(page);
     await page.goto('/sprint?view=progress');
 
@@ -102,16 +102,12 @@ test.describe('sprint defaults and layout', () => {
     await expect(summary).toContainText('work left');
     await expect(summary.getByRole('definition').first()).toHaveText('6 h');
 
-    const open = page.getByRole('region', { name: 'Tasks' });
-    await expect(open.getByRole('listitem').getByRole('button')).toHaveCount(2);
-    // In-progress work comes first.
-    await expect(
-      open.getByRole('listitem').getByRole('button').first(),
-    ).toHaveAccessibleName(/^Open Task 101: Implement search/);
-
-    await expect(
-      page.getByRole('img', { name: '1 in progress, 1 not started' }),
-    ).toBeVisible();
+    const tasks = page.getByRole('region', { name: 'Tasks' });
+    await expect(tasks).toContainText('0 of 2 done');
+    await expect(tasks.getByRole('listitem')).toHaveText([
+      '1 in progress',
+      '1 not started',
+    ]);
 
     // The burndown keeps every value reachable without hovering.
     await page.getByRole('button', { name: /^Burndown/ }).click();
@@ -120,7 +116,10 @@ test.describe('sprint defaults and layout', () => {
       page.getByRole('table', { name: 'Remaining and ideal work per day' }),
     ).toBeVisible();
 
-    await open.getByRole('listitem').getByRole('button').first().click();
+    // The tasks themselves are on the Board only, one tap away.
+    await tasks.getByRole('button', { name: 'See them on the Board' }).click();
+    await expect(page).toHaveURL(/\/sprint$/);
+    await page.getByRole('button', { name: /^Open Task 101: Implement search/ }).click();
     await expect(page).toHaveURL(/item=101/);
     await expect(page.getByRole('form', { name: 'Log time' })).toBeVisible();
   });
@@ -139,8 +138,8 @@ test.describe('sprint defaults and layout', () => {
     await page
       .getByRole('button', { name: /^Change team and member/ })
       .click({ timeout: 20_000 });
-    await page.locator('#dashboard-member').click();
-    await page.getByRole('option', { name: /^Everyone Sprint summary/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Sprint scope' });
+    await sheet.getByRole('button', { name: 'Everyone' }).click();
     await page.getByRole('button', { name: 'Done' }).click();
 
     // Open already: for the whole team it's the main chart.

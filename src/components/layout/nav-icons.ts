@@ -1,21 +1,26 @@
 import type { ComponentType, SVGProps } from 'react';
-import { BookOpen, FolderSearch, Settings } from 'lucide-react';
 
 import type { NavItem } from '@core/constants';
-import { InboxIcon, SearchIcon, SprintIcon, WorkIcon } from '@/components/icons';
+import {
+  HelpIcon,
+  InboxIcon,
+  QueriesIcon,
+  SearchIcon,
+  SettingsIcon,
+  SprintIcon,
+  WorkIcon,
+} from '@/components/icons';
 
-const NAV_ICON_MAP = {
-  Work: WorkIcon,
-  Inbox: InboxIcon,
-  Search: SearchIcon,
-  Sprint: SprintIcon,
-  Queries: FolderSearch,
-  Settings,
-  Help: BookOpen,
-} as const satisfies Record<NavItem['icon'], ComponentType<SVGProps<SVGSVGElement>>>;
-
-export function getNavIcon(
-  name: NavItem['icon'],
-): ComponentType<SVGProps<SVGSVGElement>> {
-  return NAV_ICON_MAP[name];
-}
+/** Each page's icon, and the colour of its job. Bars that are dark leave the colour out. */
+export const NAV_ICONS = {
+  Work: { Icon: WorkIcon, color: 'icon-work' },
+  Inbox: { Icon: InboxIcon, color: 'icon-inbox' },
+  Search: { Icon: SearchIcon, color: 'icon-work' },
+  Sprint: { Icon: SprintIcon, color: 'icon-sprint' },
+  Queries: { Icon: QueriesIcon, color: 'icon-talk' },
+  Settings: { Icon: SettingsIcon, color: 'icon-talk' },
+  Help: { Icon: HelpIcon, color: 'icon-talk' },
+} as const satisfies Record<
+  NavItem['icon'],
+  { Icon: ComponentType<SVGProps<SVGSVGElement>>; color: string }
+>;

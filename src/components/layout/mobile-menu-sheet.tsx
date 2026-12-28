@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { Download, Smartphone } from 'lucide-react';
-import { createElement } from 'react';
 
 import { APP_INFO, MENU_ITEMS } from '@core/constants';
-import { getNavIcon } from '@/components/layout/nav-icons';
+import { NAV_ICONS } from '@/components/layout/nav-icons';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useConnection } from '@/components/providers';
 import { usePwaInstall } from '@/components/pwa/pwa-install-provider';
@@ -67,17 +66,17 @@ export function MobileMenuSheet({
           ) : null}
         </SheetHeader>
         <nav aria-label="Menu" className="grid gap-1 overflow-y-auto px-3 pb-4">
-          {MENU_ITEMS.map((item) => (
-            <Button key={item.id} variant="ghost" className={ROW} asChild>
-              <Link href={item.href} onClick={close}>
-                {createElement(getNavIcon(item.icon), {
-                  className: 'size-5 text-action',
-                  'aria-hidden': true,
-                })}
-                {item.label}
-              </Link>
-            </Button>
-          ))}
+          {MENU_ITEMS.map((item) => {
+            const { Icon, color } = NAV_ICONS[item.icon];
+            return (
+              <Button key={item.id} variant="ghost" className={ROW} asChild>
+                <Link href={item.href} onClick={close}>
+                  <Icon className={cn('size-5', color)} />
+                  {item.label}
+                </Link>
+              </Button>
+            );
+          })}
           {canShowInstall ? (
             <Button variant="ghost" className={ROW} onClick={handleInstall}>
               {capability === 'native-prompt' ? (
