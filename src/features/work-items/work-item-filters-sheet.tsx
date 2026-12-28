@@ -91,12 +91,6 @@ export function WorkItemFiltersSheet({
           side === 'bottom' ? 'mobile-safe-bottom max-h-[88dvh]' : 'w-full sm:max-w-md',
         )}
       >
-        {side === 'bottom' ? (
-          <span
-            aria-hidden
-            className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-border"
-          />
-        ) : null}
         <SheetHeader className="flex-row items-start justify-between gap-2 border-b border-border px-4 py-3">
           <div className="space-y-0.5">
             <SheetTitle>Filters</SheetTitle>
@@ -233,27 +227,17 @@ export function WorkItemFiltersSheet({
           ) : null}
         </div>
 
-        <SheetFooter className="grid grid-cols-2 gap-2 border-t border-border px-4 py-3">
-          <Button
-            type="button"
-            variant="ghost"
-
-            onClick={onReset}
-          >
+        <SheetFooter className="flex-row flex-wrap gap-2 border-t border-border px-4 py-3">
+          <Button type="button" variant="ghost" className="flex-auto" onClick={onReset}>
             <RotateCcw className="size-4" />
             Reset filters
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-
-            onClick={onSave}
-          >
+          <Button type="button" variant="outline" className="flex-auto" onClick={onSave}>
             <Save className="size-4" />
             Save filters
           </Button>
           <SheetClose asChild>
-            <Button type="button" className="col-span-2">
+            <Button type="button" className="w-full">
               Show work items
             </Button>
           </SheetClose>

@@ -36,7 +36,7 @@
   <tr>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/timesheet-dark.png"><img src="docs/screenshots/timesheet-light.png" alt="Today: 4.5 of 8 hours logged, with buttons to add hours to several tasks" width="250"></picture><br><b>Today</b><br>Log the rest of the day on several tasks at once. Every save can be undone.</td>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/quick-add-dark.png"><img src="docs/screenshots/quick-add-light.png" alt="A small sheet that adds tasks to a User Story one after another" width="250"></picture><br><b>Quick add</b><br>Add tasks to a User Story: title, hours, Enter, next.</td>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Inbox with three comments that mention you" width="250"></picture><br><b>Inbox</b><br>Comments that mention you, by User Story. Reply without opening the task.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/inbox-dark.png"><img src="docs/screenshots/inbox-light.png" alt="Inbox with three comments that mention you" width="250"></picture><br><b>Inbox</b><br>Comments that mention you, those waiting for your reply first. Reply without opening the task.</td>
   </tr>
 </table>
 
@@ -44,7 +44,7 @@
 
 <table>
   <tr>
-    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png"><img src="docs/screenshots/board-light.png" alt="Sprint board on a phone: a row per User Story, a column per state, a block per task" width="250"></picture><br><b>Board</b><br>Your whole sprint on one screen. Tap a block to see the task. Mine, or everyone, in one tap.</td>
+    <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/board-dark.png"><img src="docs/screenshots/board-light.png" alt="Sprint board on a phone: a folder per User Story, and a bar on each task showing its state" width="250"></picture><br><b>Board</b><br>Your whole sprint on one screen. Tap a task to move it or log time. Mine, or everyone, in one tap.</td>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/move-dark.png"><img src="docs/screenshots/move-light.png" alt="A task chosen on the board, with the states New, Active, Resolved and Closed under it" width="250"></picture><br><b>Move</b><br>Pick the new state from your own process. Undo is one tap away.</td>
     <td align="center" valign="top" width="33%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/search-dark.png"><img src="docs/screenshots/search-light.png" alt="Search with a list of recent work items" width="250"></picture><br><b>Search</b><br>Find any item by title, ID or filter, as a list or a tree.</td>
   </tr>
@@ -70,7 +70,7 @@
 - **Your hours and days** come from Azure DevOps: daily target and working days, which you can change on your device, and days off, where you can tap your own leave on the sprint's calendar in Sprint › Progress.
 - **Change several items at once:** move, reschedule or assign a selection, with a preview and one Undo.
 - **Task templates:** add the tasks a User Story always needs in one go, and see whether they fit in your sprint.
-- **Pinned items** at the top of Search, with the ones you opened last.
+- **Pinned items** at the top of Search, with the ones you opened last, and one-tap filters for your items, bugs and this sprint.
 - **Nudges** on tasks that look stuck: blocked, out of hours, or quiet for days.
 - **Swipe** a task to move it or log time.
 - **Attachments, history and linked items** on every task, and your saved **queries**.

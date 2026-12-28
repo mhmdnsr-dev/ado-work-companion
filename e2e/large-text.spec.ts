@@ -78,4 +78,8 @@ test('the app fits with text at 200%', async ({ page }) => {
     await expect(ready).toBeVisible();
     await expectToFit(page, path);
   }
+  await page.goto('/search');
+  await page.getByRole('button', { name: 'Open filters' }).click();
+  await expect(page.getByRole('button', { name: 'Save filters' })).toBeVisible();
+  await expectToFit(page, 'filters');
 });

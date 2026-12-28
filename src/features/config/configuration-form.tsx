@@ -1,6 +1,6 @@
 'use client';
 
-import { PlugZap } from 'lucide-react';
+import { ConnectionIcon } from '@/components/icons';
 
 import { useConnection } from '@/components/providers';
 import { Badge } from '@/components/ui/badge';
@@ -48,11 +48,9 @@ function LoadedConfigurationForm({
       level={2}
       title={
         <span className="flex items-center gap-3 py-4 ps-1">
-          <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-accent text-action">
-            <PlugZap className="size-5" aria-hidden />
-          </span>
+          <ConnectionIcon className="icon-work size-6 shrink-0" />
           <span className="min-w-0">
-            <span className="block text-heading">Connection</span>{' '}
+            <span className="block text-heading hyphens-auto">Connection</span>{' '}
             <span className="block text-meta break-words text-muted-foreground">
               {project || 'No project'} in {settings.organization}
             </span>

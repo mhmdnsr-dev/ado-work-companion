@@ -1,6 +1,6 @@
 'use client';
 
-import { CloudOff } from 'lucide-react';
+import { OfflineIcon } from '@/components/icons';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -28,7 +28,12 @@ export function OfflineSection() {
   }
 
   return (
-    <SettingsSection icon={CloudOff} title="Offline" labelledBy="settings-offline">
+    <SettingsSection
+      icon={OfflineIcon}
+      color="icon-sprint"
+      title="Offline"
+      labelledBy="settings-offline"
+    >
       <label className="flex min-h-control cursor-pointer items-center justify-between gap-4">
         <span className="text-item">Keep my work on this device</span>
         <Switch

@@ -1,14 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  CalendarRange,
-  Loader2,
-  Megaphone,
-  Minus,
-  Plus,
-  TriangleAlert,
-} from 'lucide-react';
+import { Loader2, Minus, Plus, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -23,6 +16,7 @@ import {
   type SaveAttempt,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { StandupIcon, WeekIcon } from '@/components/icons';
 import { useConnection } from '@/components/providers';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -35,6 +29,7 @@ import {
 import { hoursSourceText, useHoursPerDay } from '@/features/timesheet/use-hours-per-day';
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { ActionSheet } from '@/features/work-items/action-sheet';
+import { TypeGlyph } from '@/features/work-items/type-chip';
 import { toastWhile } from '@/lib/toast-while';
 import { useTaskTimers } from '@/features/timer/use-task-timers';
 import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
@@ -278,6 +273,7 @@ export function TimesheetSheet({
                       aria-label={`Open ${fieldString(item, 'System.Title')}, ${formatHours(hours)} hours today`}
                       className="flex min-h-control w-full items-center gap-3 text-left text-body"
                     >
+                      <TypeGlyph type={fieldString(item, 'System.WorkItemType')} />
                       <span dir="auto" className="min-w-0 flex-1 truncate">
                         {fieldString(item, 'System.Title')}
                       </span>
@@ -301,11 +297,11 @@ export function TimesheetSheet({
 
         <div className="mt-3 flex flex-wrap gap-2">
           <Button type="button" variant="outline" className="flex-1" onClick={onStandup}>
-            <Megaphone className="size-4" aria-hidden />
+            <StandupIcon className="icon-talk size-5" />
             Standup
           </Button>
           <Button type="button" variant="outline" className="flex-1" onClick={onWeek}>
-            <CalendarRange className="size-4" aria-hidden />
+            <WeekIcon className="icon-time size-5" />
             My week
           </Button>
         </div>
@@ -384,9 +380,12 @@ function TaskHours({
 
   return (
     <li className="py-3">
-      <p dir="auto" className="line-clamp-2 text-item break-words">
-        {title}
-      </p>
+      <div className="flex gap-2">
+        <TypeGlyph type={fieldString(item, 'System.WorkItemType')} className="mt-0.5" />
+        <p dir="auto" className="line-clamp-2 min-w-0 text-item break-words">
+          {title}
+        </p>
+      </div>
       <div className="mt-1.5 flex items-center justify-between gap-3">
         <p className="min-w-0 text-meta text-muted-foreground">
           {over > 0 ? (
