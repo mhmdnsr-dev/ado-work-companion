@@ -14,6 +14,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field';
+import { guidePath } from '@/features/guides/guides';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -76,7 +77,7 @@ export function AccessFields({ connection }: { connection: ConnectionForm }) {
                 : 'It needs Work Items (Read & write) and Project and Team (Read).'}{' '}
               <a
                 className="inline-flex items-center gap-1 font-semibold text-foreground"
-                href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate"
+                href={guidePath('azure-devops-token')}
                 target="_blank"
                 rel="noopener noreferrer"
               >

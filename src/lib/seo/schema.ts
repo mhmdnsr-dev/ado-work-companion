@@ -109,3 +109,46 @@ export function buildHelpPageSchema(): JsonLdObject {
     ],
   };
 }
+
+/** One guide: the article, and where it sits under Help. */
+export function buildGuideSchema(guide: {
+  title: string;
+  description: string;
+  updated: string;
+  path: string;
+}): JsonLdObject {
+  const site = getSiteUrl().origin;
+  const url = `${site}${guide.path}`;
+  const crumbs = [
+    [APP_INFO.name, `${site}/`],
+    ['Help', `${site}/help`],
+    [guide.title, url],
+  ];
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'TechArticle',
+        '@id': `${url}#article`,
+        headline: guide.title,
+        description: guide.description,
+        url,
+        inLanguage: 'en',
+        dateModified: guide.updated,
+        image: absolute('/brand/social.png'),
+        author: { '@id': `${site}/#organization` },
+        publisher: { '@id': `${site}/#organization` },
+        isPartOf: { '@id': `${site}/#website` },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: crumbs.map(([name, item], index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name,
+          item,
+        })),
+      },
+    ],
+  };
+}

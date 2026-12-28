@@ -31,7 +31,7 @@ test('every page runs under the strict script rules', async ({ page }) => {
       timeout: 20_000,
     });
   }
-  for (const path of ['/help', '/offline', '/no-such-page']) {
+  for (const path of ['/help', '/help/azure-devops-token', '/offline', '/no-such-page']) {
     await page.goto(path);
     await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveCount(
       1,

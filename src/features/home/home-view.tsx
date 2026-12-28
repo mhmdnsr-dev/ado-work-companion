@@ -5,6 +5,7 @@ import { APP_INFO } from '@core/constants';
 import { BrandMark } from '@/components/brand';
 import { AppFooter } from '@/components/shared/app-footer';
 import { Button } from '@/components/ui/button';
+import { guidePath, type GuideSlug } from '@/features/guides/guides';
 import { Screenshot, type ScreenshotName } from '@/features/home/screenshot';
 import { cn } from '@/lib/utils';
 
@@ -29,10 +30,11 @@ const JOBS: { title: string; text: string; image: ScreenshotName; alt: string }[
   },
 ];
 
-const STEPS = [
+const STEPS: { title: string; text: string; guide?: GuideSlug }[] = [
   {
     title: 'Create a token in Azure DevOps',
-    text: 'It needs one permission: Work Items, Read & write.',
+    text: 'It needs two permissions: Work Items (Read & write) and Project and Team (Read).',
+    guide: 'azure-devops-token',
   },
   {
     title: 'Paste it here with your organization',
@@ -150,6 +152,14 @@ export function HomeView() {
                     <div>
                       <h3 className="text-item">{step.title}</h3>
                       <p className="text-body">{step.text}</p>
+                      {step.guide ? (
+                        <Link
+                          href={guidePath(step.guide)}
+                          className="inline-flex min-h-11 items-center text-label underline underline-offset-4 focus-visible:ring-white focus-visible:ring-offset-sidebar"
+                        >
+                          Show me how
+                        </Link>
+                      ) : null}
                     </div>
                   </li>
                 ))}
