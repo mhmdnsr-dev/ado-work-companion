@@ -43,7 +43,11 @@ test.describe('row quick actions', () => {
     await send('touchEnd');
   }
 
-  test('swiping opens the action without changing anything', async ({ page }) => {
+  test('swiping opens the action without changing anything', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'Real touches need Chromium');
     const { store, row } = await open(page);
     await drag(page, row, { x: 110 });
     const move = page.getByRole('dialog', { name: 'Move to' });
@@ -60,7 +64,9 @@ test.describe('row quick actions', () => {
 
   test('ignores short, vertical, and edge drags, and still opens on tap', async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName !== 'chromium', 'Real touches need Chromium');
     const { row } = await open(page);
     await drag(page, row, { x: 50 });
     await drag(page, row, { x: 30, y: -120 });

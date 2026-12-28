@@ -7,6 +7,7 @@ import { BrandLockup } from '@/components/brand';
 import { getNavIcon } from '@/components/layout/nav-icons';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { GuideLinks } from '@/features/guides';
 import { ContactForm } from '@/features/help/contact-form';
 
 const PAT_PERMISSIONS = [
@@ -89,6 +90,7 @@ export function HelpView() {
       >
         {[
           ['connect-heading', 'Connect'],
+          ['guides-heading', 'Guides'],
           ['workflow-heading', 'Workflow'],
           ['install-heading', 'Install'],
           ['about-heading', 'About'],
@@ -146,6 +148,10 @@ export function HelpView() {
             Microsoft PAT guide
             <ExternalLink className="size-3.5" aria-hidden />
           </a>
+        </HelpSection>
+
+        <HelpSection id="guides" title="Guides">
+          <GuideLinks />
         </HelpSection>
 
         <HelpSection id="workflow" title="Daily workflow">

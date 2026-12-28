@@ -96,7 +96,7 @@ The app signs in with a Personal Access Token (PAT). In Azure DevOps, open **Use
 | Analytics        | Read         | The team burndown (optional)          |
 | Notifications    | Read & write | Following items (optional)            |
 
-Microsoft's guide: [Use personal access tokens](https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate).
+Step by step: [How to create an Azure DevOps token](https://ado-work-companion.mhmdnsr.workers.dev/help/azure-devops-token). Microsoft's guide: [Use personal access tokens](https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate).
 
 ## Privacy and security
 

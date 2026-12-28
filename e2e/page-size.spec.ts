@@ -10,6 +10,7 @@ import { expect, test } from '@playwright/test';
 const LIMITS_KB = {
   '/': 340,
   '/help': 320,
+  '/help/azure-devops-token': 320,
   '/my-work': 350,
   '/inbox': 315,
   '/search': 335,

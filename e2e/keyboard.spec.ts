@@ -8,6 +8,8 @@ async function open(page: Page, path = '/my-work') {
   await installAdoMocks(page);
   await configureMockConnection(page);
   await page.goto(path);
+  // The first frame has a tab bar of its own, which is replaced.
+  await page.waitForLoadState('networkidle');
 }
 
 test.describe('closing a sheet puts the focus back where it was', () => {

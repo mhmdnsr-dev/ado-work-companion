@@ -251,6 +251,7 @@ Two views in one tab, **Board** (first) and **Progress**, kept in the address (`
 
 - **Searchable pickers** (`SearchableSelect`, `SearchableMultiSelect`): both use `SearchableList`, a search box over a listbox. Focus stays in the box; arrows move, Enter picks. Always pass `label`: it's read out with the value ("Team: Shop Team").
 - **EmptyState**: a big icon on a pale blue tile, a title that says what's missing, one line on why, and **one** action that helps (for example "Clear filters" or "New work item"). No border.
+- **CrashScreen**: when a screen stops working. It says that saved work is safe, then Reload, the start page, and an email address. The navigation stays when only the screen failed (`error.tsx`), and `global-error.tsx` covers the rest. Every way out loads the page again.
 - **ErrorState**: a card with a red icon and the message in ink, because red text was hard to read. Then ADO's suggestions when it returns any, and **Retry** (44px, shows progress).
 - **RowsSkeleton**: placeholder rows shaped like tree rows, so a list doesn't jump when it loads. Use it for every list load; refetches keep the old render dimmed instead.
 
@@ -261,6 +262,7 @@ Two views in one tab, **Board** (first) and **Progress**, kept in the address (`
 - **Quick add**: a + on every User Story heading (My Work, board) and "Add task" on the story's own screen open one small sheet: title, optional hours, Add. It stays open for the next task, keeps what was typed until it's saved, and says where the task goes ("Assigned to you, in Sprint 24"). **More fields** hands the text to the full form. Only items that hold tasks get a + (`takesTasks`).
 - **App icon shortcuts** (`public/manifest.json`): Log time, New task, Sprint board, My Work, in that order because launchers may show only the first ones. `useLaunchAction` reads `?open=` once and cleans the link.
 - **Brand**: the icon is an A crossed by a mint tick, on blue. `public/brand/icon.svg` is the only source: change it, then run `npm run brand:build` to remake every PNG, the favicon and the social image. In the app use `BrandMark` or `BrandLockup`, with no plate behind them.
+- **Guides** (`/help/…`, `src/features/guides`): one question people search for per page, answered for everyone, not only for users of this app. Steps are numbered only when their order matters. Each fact comes from Microsoft's documentation, with the date it was last checked. When a guide changes, check it again and update that date.
 - **First-run setup** (`ConnectionSetup`): two steps with one main button each, without the app's navigation: Connect (organization and token), then Choose your project. A refused token says so there and keeps the form. Continue keeps the project on screen. How long the token is remembered and the API version sit under More options.
 - **Help**: public, so it works without the app shell. Sticky pill tabs, one card per section (`HelpSection`), numbered steps, and the app's own icon beside each screen; headings use `scroll-mt-24` so the tabs never cover them.
 - **Offline**: one icon, one sentence, Try again.

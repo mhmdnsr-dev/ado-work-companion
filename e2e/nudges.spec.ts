@@ -117,7 +117,11 @@ test.describe('mouse cursor', () => {
         .evaluateAll((elements) =>
           elements
             .filter((element) => element.checkVisibility())
-            .filter((element) => getComputedStyle(element).cursor !== 'pointer')
+            .filter((element) => {
+              const { cursor } = getComputedStyle(element);
+              // Safari calls the hand it shows on links "auto".
+              return cursor !== 'pointer' && !(cursor === 'auto' && element.matches('a'));
+            })
             .map((element) => element.outerHTML.slice(0, 120)),
         );
       expect(arrows).toEqual([]);

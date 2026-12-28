@@ -18,6 +18,9 @@ A second, deeper check of security, speed, accessibility and SEO, one pull reque
 - **`/sprint` counts 339 KB instead of 291** because its code now comes with the page, not after it. The total is the same (489 KB, 491 before).
 - **Sheets learn about unsaved text in a layout effect.** With an ordinary effect, Back right after typing on a busy phone closed the sheet without asking.
 - **Spacing stops growing with the text on narrow screens** (`--spacing` in `globals.css`), instead of a fix per screen. At 150% text the paddings took the words' room: Sprint › Progress and Settings lost their right edge.
+- **GitHub runs the full tests in three browsers**, not a smoke test: Firefox and WebKit pass nearly all of them. WebKit drops secure cookies on http, so `e2e/support/https-door.mjs` stands in front of the server for it.
+- **After a crash, every way out loads the page again.** React's own retry would keep files that an update may have removed.
+- **Three guides, not many**, each made at build time and linked from Help, the home page and the setup. They say what the app can't do, too: a page that only advertises helps nobody, and search engines rank it low.
 
 ## Plan
 
@@ -47,3 +50,7 @@ A second, deeper check of security, speed, accessibility and SEO, one pull reque
   - `npm run verify` passes (343 unit tests), e2e 228 of 228. `e2e/large-text.spec.ts` fails on the old version.
   - Not tested: a real phone with its text size raised, and a screen reader.
   - Seen once: three pages without styles in one test run. Not seen again in 28 more runs, cause unknown.
+- 2026-12-28: Step 3 merged (#154). Step 4 built: crash screen and tests on GitHub. The other browsers found one app fault: the app could stay "Offline" for 15 seconds after the connection came back, when an older check was still failing. The rest were tests that didn't wait or need Chromium.
+- 2026-12-28: Step 4 merged (#156). Step 5 built: guides for creating a token, logging hours, and using Azure DevOps on a phone.
+  - Checked against Microsoft's documentation that day. Tokens for "All accessible organizations" stop on 2027-01-27: the announcement gives that date, and an older release note still says 2026-12-01.
+  - The home page said the token needs one permission. It needs two, as the setup screen says.

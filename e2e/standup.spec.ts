@@ -34,7 +34,9 @@ async function open(page: Page, days: number) {
 test('makes the standup from my last day, and copies my edits', async ({
   page,
   context,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium lets a test read what was copied');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, 1);
