@@ -23,13 +23,11 @@ export function SelectionBar({
   selection,
   items,
   project,
-  onUpdated,
 }: {
   selection: Selection;
   /** Every item that can be ticked, with its latest values. */
   items: readonly WorkItem[];
   project: string;
-  onUpdated: () => Promise<void>;
 }) {
   const [kind, setKind] = useState<BulkChange['kind'] | null>(null);
   if (!selection.active) return null;
@@ -73,7 +71,6 @@ export function SelectionBar({
           kind={kind}
           items={selected}
           project={project}
-          onUpdated={onUpdated}
           onSaved={(ids) => selection.setAll(ids, false)}
           onClose={(done) => {
             setKind(null);

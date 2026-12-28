@@ -100,6 +100,7 @@ export {
   type MyWorkFolder,
   type MyWorkGroup,
 } from './my-work';
+export { placeItem } from './place-item';
 export {
   isTaggedBlocked,
   dismissNudge,

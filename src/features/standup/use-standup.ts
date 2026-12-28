@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adoQueryKeys } from '@core/constants';
 import {
@@ -22,6 +22,7 @@ const LOOK_BACK_DAYS = [1, 3, 7];
 export function useLastActiveDay(project: string) {
   const { api, settings } = useConnection();
   const { currentUserId } = useCurrentUser();
+  const client = useQueryClient();
   const today = startOfDay(new Date());
 
   return useQuery({
@@ -33,6 +34,7 @@ export function useLastActiveDay(project: string) {
     enabled: Boolean(api && project && currentUserId),
     queryFn: async ({ signal }): Promise<StandupDay | null> => {
       if (!api || !currentUserId) throw new Error('Connection is not ready.');
+      const scope = { api, organization: settings.organization, project };
       for (const days of LOOK_BACK_DAYS) {
         const since = new Date(today);
         since.setDate(since.getDate() - days);
@@ -53,7 +55,7 @@ export function useLastActiveDay(project: string) {
             .filter((item) => changedSince(item, since))
             .map(async (item) => ({
               item,
-              revisions: await revisionsSince(api, item, project, since, signal),
+              revisions: await revisionsSince(client, scope, item, since),
             })),
         );
         const last = lastActiveDay(histories, currentUserId, today);

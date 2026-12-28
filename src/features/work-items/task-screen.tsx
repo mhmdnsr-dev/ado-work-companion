@@ -54,7 +54,6 @@ export function TaskScreen({
   stateLookup,
   initialTarget,
   focusComments,
-  onChanged,
   onOpenItem,
   onBack,
   onClose,
@@ -70,7 +69,6 @@ export function TaskScreen({
   stateLookup?: WorkItemStateLookup;
   initialTarget: CommentTarget;
   focusComments: boolean;
-  onChanged: () => void;
   onOpenItem: (id: number) => void;
   /** To the item this one was opened from. Missing on the first. */
   onBack?: () => void;
@@ -85,8 +83,8 @@ export function TaskScreen({
   const [target, setTarget] = useState<CommentTarget>(initialTarget);
   const [stateOpen, setStateOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const edits = useTaskEdits({ item, project, onChanged, onDeleted });
-  const { form, busy, refresh, saveDetails, deleteItem } = edits;
+  const edits = useTaskEdits({ item, project, onDeleted });
+  const { form, busy, saveDetails, deleteItem } = edits;
 
   const dirty = form.dirty;
   // Before anything else can happen: Back right after typing must ask.
@@ -135,9 +133,7 @@ export function TaskScreen({
               stateLookup={stateLookup}
               onChangeState={() => setStateOpen(true)}
             >
-              {logsHours ? (
-                <LogTimeForm item={item} project={project} onUpdated={refresh} />
-              ) : null}
+              {logsHours ? <LogTimeForm item={item} project={project} /> : null}
             </TaskSummary>
           </InStory>
           <OfflineLine />
@@ -218,11 +214,7 @@ export function TaskScreen({
               />
             </Disclosure>
             <Disclosure title="Attachments" hint={String(attachmentCount)}>
-              <WorkItemAttachmentsPanel
-                item={item}
-                project={project}
-                onChanged={refresh}
-              />
+              <WorkItemAttachmentsPanel item={item} project={project} />
             </Disclosure>
             {links.others.length + links.pages.length > 0 ? (
               <Disclosure
@@ -281,18 +273,12 @@ export function TaskScreen({
             project={project}
             people={people}
             autoFocus={focusComments}
-            onSent={onChanged}
           />
         )}
       </div>
 
       {stateOpen ? (
-        <StateSheet
-          item={item}
-          project={project}
-          onUpdated={refresh}
-          onClose={() => setStateOpen(false)}
-        />
+        <StateSheet item={item} project={project} onClose={() => setStateOpen(false)} />
       ) : null}
 
       <ConfirmDialog

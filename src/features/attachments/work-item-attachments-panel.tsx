@@ -1,17 +1,17 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { Download, Loader2, Trash2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { ADO_MAX_SIMPLE_ATTACHMENT_BYTES, adoQueryKeys } from '@core/constants';
+import { ADO_MAX_SIMPLE_ATTACHMENT_BYTES } from '@core/constants';
 import { listWorkItemAttachments, type WorkItemAttachment } from '@core/domain';
 import { WorkItemConflictError, type WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { Input } from '@/components/ui/input';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
@@ -55,17 +55,13 @@ function triggerBrowserDownload(
 export function WorkItemAttachmentsPanel({
   item,
   project,
-  onChanged,
 }: {
   item: WorkItem;
   project: string;
-  /** Reloads the item after an upload or removal. */
-  onChanged: () => Promise<void>;
 }) {
-  const { api, settings } = useConnection();
-  const organization = settings.organization;
+  const { api } = useConnection();
   const workItemId = item.id ?? 0;
-  const queryClient = useQueryClient();
+  const changes = useItemChanges(project);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [comment, setComment] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -78,12 +74,7 @@ export function WorkItemAttachmentsPanel({
     [item.relations],
   );
 
-  async function invalidate() {
-    await queryClient.invalidateQueries({
-      queryKey: adoQueryKeys.attachments.workItem(organization, project, workItemId),
-    });
-    await onChanged();
-  }
+  const reload = () => changes.reread(workItemId, 'links');
 
   async function onUpload(fileList: FileList | null) {
     if (!api || !fileList?.length) return;
@@ -109,7 +100,7 @@ export function WorkItemAttachmentsPanel({
       setComment('');
       if (fileInputRef.current) fileInputRef.current.value = '';
       toast.success(`Attached ${file.name}`);
-      await invalidate();
+      await reload();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not upload attachment');
     } finally {
@@ -155,9 +146,9 @@ export function WorkItemAttachmentsPanel({
         operations: [{ op: 'remove', path: `/relations/${attachment.relationIndex}` }],
       });
       toast.success('Attachment removed');
-      await invalidate();
+      await reload();
     } catch (error) {
-      if (error instanceof WorkItemConflictError) await invalidate();
+      if (error instanceof WorkItemConflictError) await changes.conflict(workItemId);
       toast.error(error instanceof Error ? error.message : 'Could not remove attachment');
     } finally {
       setRemovingIndex(null);

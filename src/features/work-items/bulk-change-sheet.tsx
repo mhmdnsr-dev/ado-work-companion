@@ -30,14 +30,12 @@ export function BulkChangeSheet({
   kind,
   items,
   project,
-  onUpdated,
   onSaved,
   onClose,
 }: {
   kind: BulkChange['kind'];
   items: readonly WorkItem[];
   project: string;
-  onUpdated: () => Promise<void>;
   /** These are done and need no tick any more. */
   onSaved: (ids: number[]) => void;
   /** `done` is true when nothing is left to change. */
@@ -45,7 +43,7 @@ export function BulkChangeSheet({
 }) {
   const [picked, setPicked] = useState<BulkValue | null>(null);
   const [failures, setFailures] = useState<BulkFailure[]>([]);
-  const { progress, save } = useBulkChange({ project, onUpdated });
+  const { progress, save } = useBulkChange(project);
   const saving = progress !== null;
   const plan = picked ? planBulkChange(items, { kind, value: picked.value }) : null;
   const words = picked ? wording(kind, picked) : null;

@@ -1,10 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
 import { AtSign, Bell, RefreshCw } from 'lucide-react';
 
-import { adoQueryKeys } from '@core/constants';
 import {
   identityDisplayName,
   storyIdOf,
@@ -38,7 +36,6 @@ const TABS: ViewTab<InboxKind>[] = [
 export function InboxView() {
   const { settings } = useConnection();
   const project = settings.project?.trim() ?? '';
-  const queryClient = useQueryClient();
   const openItem = useOpenItem();
   const [kind, setKind] = useState<InboxKind>('mentioned');
   const inbox = useInbox(kind);
@@ -195,19 +192,11 @@ export function InboxView() {
           person={replyPerson}
           project={project}
           onSent={() => markRead([replyTo])}
-          onChanged={() =>
-            void queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all })
-          }
           onClose={() => setReplyTo(null)}
         />
       ) : null}
 
-      <OpenItemSheet
-        project={project}
-        onChanged={() =>
-          void queryClient.invalidateQueries({ queryKey: adoQueryKeys.workItems.all })
-        }
-      />
+      <OpenItemSheet project={project} />
     </div>
   );
 }

@@ -16,12 +16,10 @@ import { cn } from '@/lib/utils';
 export function StateSheet({
   item,
   project,
-  onUpdated,
   onClose,
 }: {
   item: WorkItem;
   project: string;
-  onUpdated: () => Promise<void>;
   onClose: () => void;
 }) {
   const type = fieldString(item, 'System.WorkItemType');
@@ -33,7 +31,6 @@ export function StateSheet({
     item,
     project,
     states,
-    onUpdated,
   });
 
   return (

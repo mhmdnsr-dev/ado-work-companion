@@ -11,6 +11,8 @@ import {
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { useConnection } from '@/components/providers';
+import type { SavedItem } from '@/features/work-items/item-changes';
+import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { toastWhile } from '@/lib/toast-while';
 
 /** Saves at the same time. Enough to be quick, few enough for ADO's rate limits. */
@@ -26,22 +28,13 @@ export interface BulkFailure {
 const items = (count: number) => `${count} item${count === 1 ? '' : 's'}`;
 
 /** Saves one change on several items, each against the version on screen. */
-export function useBulkChange({
-  project,
-  onUpdated,
-}: {
-  project: string;
-  /** Refreshes whatever shows the items. */
-  onUpdated: () => Promise<void>;
-}) {
+export function useBulkChange(project: string) {
   const { api } = useConnection();
+  const changes = useItemChanges(project);
   /** How many are finished, or null while not saving. */
   const [progress, setProgress] = useState<number | null>(null);
 
-  async function undo(
-    saved: { before: WorkItem; after: WorkItem }[],
-    kind: BulkChange['kind'],
-  ) {
+  async function undo(saved: SavedItem[], kind: BulkChange['kind']) {
     if (!api) return;
     const undone = await mapLimited(saved, AT_ONCE, ({ before, after }) =>
       api
@@ -51,11 +44,14 @@ export function useBulkChange({
           operations: buildBulkUndoPatches(before, kind),
         })
         .then(
-          () => true,
-          () => false,
+          ({ data }): SavedItem => ({ before: after, after: data }),
+          () => null,
         ),
     );
-    await onUpdated();
+    changes.saved(
+      kind === 'state' ? 'state' : 'details',
+      undone.filter((item) => item !== null),
+    );
     const failed = saved.filter((_, index) => !undone[index]);
     if (failed.length > 0)
       toast.error(
@@ -72,7 +68,7 @@ export function useBulkChange({
   ): Promise<{ savedIds: number[]; failures: BulkFailure[] }> {
     if (!api || progress !== null) return { savedIds: [], failures: [] };
     setProgress(0);
-    const saved: { before: WorkItem; after: WorkItem }[] = [];
+    const saved: SavedItem[] = [];
     const failures: BulkFailure[] = [];
     await mapLimited(steps, AT_ONCE, async ({ item, operations }) => {
       try {
@@ -90,8 +86,7 @@ export function useBulkChange({
       }
       setProgress((count) => (count ?? 0) + 1);
     });
-    // A failed refresh must not hide what was saved.
-    await onUpdated().catch(() => undefined);
+    changes.saved(kind === 'state' ? 'state' : 'details', saved);
     setProgress(null);
     if (saved.length > 0)
       toast.success(`${items(saved.length)} ${outcome}`, {

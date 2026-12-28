@@ -34,7 +34,6 @@ export function MapPanel({
   stateLookup,
   showOwner,
   mine,
-  onUpdated,
   onOpen,
   onComment,
   onClose,
@@ -44,7 +43,6 @@ export function MapPanel({
   stateLookup?: WorkItemStateLookup;
   showOwner: boolean;
   mine: boolean;
-  onUpdated: () => Promise<void>;
   onOpen: () => void;
   onComment: () => void;
   onClose: () => void;
@@ -61,7 +59,6 @@ export function MapPanel({
     item,
     project,
     states,
-    onUpdated,
   });
 
   // Reads the title out, and puts the keyboard next to what can be done.
@@ -110,12 +107,7 @@ export function MapPanel({
       </div>
 
       {logging ? (
-        <LogTimeForm
-          item={item}
-          project={project}
-          onUpdated={onUpdated}
-          onSaved={() => setLogging(false)}
-        />
+        <LogTimeForm item={item} project={project} onSaved={() => setLogging(false)} />
       ) : (
         <>
           {mine ? (

@@ -20,7 +20,6 @@ The order is a suggestion: small, useful things for the daily work first, then t
 | Idea                                                    | Size | Impact | Summary                                                                   |
 | ------------------------------------------------------- | ---- | ------ | ------------------------------------------------------------------------- |
 | [Native mobile app](native-mobile-app.md)               | XL   | high   | Expo app reusing `src/core`, with widgets, share extension and biometrics |
-| [Fewer requests](fewer-requests.md)                     | M    | medium | Reload only what a change can affect, in the whole app                    |
 | [Microsoft sign-in](microsoft-sign-in.md)               | L    | high   | Sign in with a work account instead of a token                            |
 | [Sprint capacity for a team](sprint-capacity.md)        | M    | medium | Everyone's remaining hours against their time left                        |
 | [Ask for a review](ask-for-review.md)                   | S    | medium | Move a task and mention the reviewer in one step                          |
@@ -41,6 +40,7 @@ The AI assistant and the native app were marked top priority on 2026-10-29. The 
 
 ## Shipped
 
+- Fewer requests (2026-12): a save shows at once, and reloads only what it can affect. Opening a screen still asks as much as before.
 - Back button like a phone app (2026-12): Back closes what opened last, then goes to My Work, then leaves the app. On computers every page stays a step.
 - Task timer (2026-12): start and stop on a task, then check and log. Not covered: a reminder while the app is closed.
 - What changed since you last looked (2026-12): on my own tasks in My Work. Not covered: tasks that left my list, because they were closed or given to someone else.
