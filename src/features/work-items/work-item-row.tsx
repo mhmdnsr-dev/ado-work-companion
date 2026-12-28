@@ -1,7 +1,5 @@
 'use client';
 
-import { Check } from 'lucide-react';
-
 import {
   remainingHours,
   fieldString,
@@ -11,6 +9,7 @@ import {
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { StoryMark } from '@/components/shared/story-mark';
+import { TickBox } from '@/components/shared/tick-box';
 import { useItemWaiting } from '@/features/offline/use-offline-queue';
 import { WaitingMark } from '@/features/offline/waiting-changes';
 import { ChangedMark } from '@/features/work-items/changed-since';
@@ -88,16 +87,7 @@ export function WorkItemRow({
       {selecting ? (
         // Takes the type icon's place, so titles don't move.
         <span aria-hidden className="grid size-10 shrink-0 place-items-center">
-          <span
-            className={cn(
-              'grid size-6 place-items-center rounded-check border-2',
-              selected
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-muted-foreground',
-            )}
-          >
-            {selected ? <Check className="size-4" strokeWidth={3.5} /> : null}
-          </span>
+          <TickBox checked={selected} />
         </span>
       ) : plain ? null : (
         <TypeChip type={type} typeLookup={typeLookup} />

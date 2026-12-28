@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { configureMockConnection, installAdoMocks } from './support/ado-mocks';
+import { BLAIR } from './support/mock-data';
 
 type Store = Awaited<ReturnType<typeof installAdoMocks>>;
 
@@ -84,15 +85,15 @@ test.describe('sprint board on a phone', () => {
     expect(store[101]!.fields['System.State']).toBe('Active');
   });
 
-  test('logs time from a row, and its line grows', async ({ page }) => {
+  test('logs time from a row, and its slot fills', async ({ page }) => {
     await openBoard(page);
     const fill = card(page, 101).locator('[data-slot=hours-fill]');
-    await expect(fill).toHaveAttribute('style', /width: 0%/);
+    await expect(fill).toHaveCount(0);
     await card(page, 101).click();
     await chosen(page).getByRole('button', { name: 'Log time', exact: true }).click();
     await chosen(page).getByRole('button', { name: 'Log 1 hour' }).click();
     await expect(card(page, 101)).toHaveAccessibleName(/3 hours left/);
-    await expect(fill).toHaveAttribute('style', /width: 25%/);
+    await expect(fill).toHaveAttribute('style', /inset\(0(px)? 75% 0(px)? 0(px)?\)/);
     await expect(chosen(page).getByRole('group', { name: 'Move to' })).toBeVisible();
   });
 
@@ -109,6 +110,74 @@ test.describe('sprint board on a phone', () => {
     await everyone.click();
     await expect(card(page, 303)).toHaveCount(0);
     await expect(card(page, 101)).toBeVisible();
+  });
+
+  test('never fills Resolved, whatever is logged', async ({ page }) => {
+    await openBoard(page, (store) => {
+      for (const id of [101, 102])
+        store[id]!.fields['Microsoft.VSTS.Scheduling.CompletedWork'] = 2;
+      store[102]!.fields['System.State'] = 'Resolved';
+    });
+    await expect(card(page, 101).locator('[data-slot=hours-fill]')).toHaveCount(1);
+    await expect(card(page, 102).locator('[data-slot=hours-fill]')).toHaveCount(0);
+  });
+
+  test('shows several people together, and remembers them', async ({ page }) => {
+    await openBoard(page);
+    await page.getByRole('button', { name: /^Change team and members/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Sprint scope' });
+    const person = (name: RegExp) => sheet.getByRole('checkbox', { name });
+    await expect(person(/^Me/)).toBeChecked();
+    await person(/^Blair Smith/).click();
+    await expect(person(/^Me/)).toBeChecked();
+    await expect(person(/^Blair Smith/)).toBeChecked();
+    await sheet.getByRole('button', { name: 'Done' }).click();
+
+    // Each task says whose it is.
+    await expect(card(page, 303)).toHaveAccessibleName(/Blair Smith/);
+    await expect(card(page, 101)).toHaveAccessibleName(/Alex Doe/);
+    await page.reload();
+    const scope = page.getByRole('button', { name: /Now .*, Me and Blair$/ });
+    await expect(scope).toBeVisible({ timeout: 20_000 });
+    await page.getByRole('button', { name: 'Progress', exact: true }).click();
+    await expect(
+      page.getByRole('region', { name: 'Sprint for you and Blair' }),
+    ).toBeVisible();
+
+    await page.getByRole('button', { name: 'Board', exact: true }).click();
+    await scope.click();
+    await person(/^Me/).click();
+    await page.keyboard.press('Escape');
+    await expect(card(page, 303)).toBeVisible();
+    await expect(card(page, 101)).toHaveCount(0);
+
+    // Nobody ticked is everyone.
+    await page.getByRole('button', { name: /^Change team and members/ }).click();
+    await person(/^Blair Smith/).click();
+    await expect(sheet.getByRole('button', { name: 'Everyone' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+
+  test('keeps the one person an older version saved', async ({ page }) => {
+    await installAdoMocks(page);
+    await configureMockConnection(page);
+    await page.evaluate(
+      (value) => localStorage.setItem('ado.dashboardMember', value),
+      JSON.stringify({
+        organization: 'contoso',
+        project: 'Mock Project',
+        team: 'Team Alpha',
+        memberId: BLAIR.id,
+      }),
+    );
+    await page.goto('/sprint');
+    await expect(
+      page.getByRole('button', {
+        name: 'Change team and members. Now Team Alpha, Blair Smith',
+      }),
+    ).toBeVisible({ timeout: 20_000 });
   });
 
   test('keeps the view in the address, and works when the charts fail', async ({

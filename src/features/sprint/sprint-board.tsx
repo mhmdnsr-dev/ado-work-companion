@@ -59,7 +59,7 @@ export function SprintBoardView({
     onLogTime: (id) => setAction({ kind: 'log', id }),
   };
   const onOpenStory = (id: number) => open(id, 'comments');
-  const showOwner = !scope.isMemberView;
+  const showOwner = scope.isSeveral;
 
   return (
     <div className="flex flex-col gap-3">

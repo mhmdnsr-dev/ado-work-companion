@@ -1,5 +1,5 @@
 import type { WorkItem } from '../types/work-items';
-import { fieldNumber, remainingHours, fieldString } from './work-item-fields';
+import { fieldNumber, remainingHours } from './work-item-fields';
 import {
   getWorkItemChildIds,
   workItemStateCategory,
@@ -109,36 +109,4 @@ export function summarizeSprintWork(
   summary.remainingHours = Math.round(summary.remainingHours * 100) / 100;
   summary.completedHours = Math.round(summary.completedHours * 100) / 100;
   return summary;
-}
-
-const OPEN_ORDER: Record<WorkItemStateCategory, number> = {
-  inProgress: 0,
-  resolved: 1,
-  proposed: 2,
-  completed: 3,
-  removed: 4,
-};
-
-/**
- * The "Today" list: open leaf sprint work, in progress first, then the most
- * recently changed.
- */
-export function selectOpenSprintWork(
-  items: WorkItem[],
-  lookup?: WorkItemStateLookup,
-): WorkItem[] {
-  return items
-    .filter((item) => {
-      const category = workItemStateCategory(item, lookup);
-      return category !== 'completed' && category !== 'removed' && isLeafWork(item);
-    })
-    .sort((a, b) => {
-      const byState =
-        OPEN_ORDER[workItemStateCategory(a, lookup)] -
-        OPEN_ORDER[workItemStateCategory(b, lookup)];
-      if (byState !== 0) return byState;
-      return fieldString(b, 'System.ChangedDate').localeCompare(
-        fieldString(a, 'System.ChangedDate'),
-      );
-    });
 }

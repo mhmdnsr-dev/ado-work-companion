@@ -8,16 +8,16 @@ import type { IdentityRef } from '@core/types';
 import { useConnection } from '@/components/providers';
 import {
   readChosenTeam,
-  readStoredMember,
-  TEAM_OVERVIEW,
+  readStoredMembers,
   writeChosenTeam,
-  writeStoredMember,
+  writeStoredMembers,
 } from '@/features/sprint/sprint-scope-storage';
+import { knownPeople, peopleText } from '@/features/sprint/sprint-people';
 import { useDefaultTeam } from '@/features/sprint/use-default-team';
 import { useCurrentUser } from '@/hooks';
 
 /**
- * Whose sprint is shown: a team, and one member or everyone. Remembered per
+ * Whose sprint is shown: a team, and some of its members or everyone. Remembered per
  * project. `startAsMe` shows mine first, whoever was shown last.
  */
 export function useSprintScope(startAsMe = false) {
@@ -26,7 +26,8 @@ export function useSprintScope(startAsMe = false) {
   const project = settings.project?.trim() ?? '';
 
   const [teamName, setTeamName] = useState('');
-  const [memberId, setMemberId] = useState('');
+  /** Null until someone is picked here. Empty is everyone. */
+  const [pickedIds, setPickedIds] = useState<string[] | null>(null);
   const chosenTeam = useMemo(
     () => readChosenTeam(organization, project),
     [organization, project],
@@ -56,8 +57,8 @@ export function useSprintScope(startAsMe = false) {
     (looking ? '' : (teams[0]?.name ?? ''));
   const findingTeam = looking && !resolvedTeam;
 
-  const storedMember = useMemo(
-    () => (resolvedTeam ? readStoredMember(organization, project, resolvedTeam) : null),
+  const storedIds = useMemo(
+    () => (resolvedTeam ? readStoredMembers(organization, project, resolvedTeam) : null),
     [organization, project, resolvedTeam],
   );
 
@@ -84,36 +85,26 @@ export function useSprintScope(startAsMe = false) {
     );
   }, [membersQuery.data?.data]);
 
-  const effectiveMemberKey = useMemo(() => {
-    if (memberId === TEAM_OVERVIEW) return TEAM_OVERVIEW;
-    if (memberId && members.some((member) => member.id === memberId)) return memberId;
-    if (startAsMe && members.some((member) => member.id === currentUserId))
-      return currentUserId!;
-    if (storedMember === TEAM_OVERVIEW) return TEAM_OVERVIEW;
-    if (storedMember && members.some((member) => member.id === storedMember)) {
-      return storedMember;
-    }
-    if (currentUserId && members.some((member) => member.id === currentUserId)) {
-      return currentUserId;
-    }
-    return TEAM_OVERVIEW;
-  }, [memberId, startAsMe, storedMember, currentUserId, members]);
-
   /** Me, if I'm on this team. */
   const myKey = members.some((member) => member.id === currentUserId)
     ? (currentUserId ?? '')
     : '';
-  const selectedMember =
-    effectiveMemberKey === TEAM_OVERVIEW
-      ? null
-      : (members.find((member) => member.id === effectiveMemberKey) ?? null);
-  const isMemberView = Boolean(selectedMember?.id);
+  /** Empty for the whole team. */
+  const selectedMembers = useMemo(() => {
+    const me = knownPeople([myKey], members);
+    const wanted = pickedIds ?? (startAsMe && myKey ? [myKey] : storedIds);
+    if (wanted?.length === 0) return [];
+    const found = knownPeople(wanted ?? [], members);
+    return found.length > 0 ? found : me;
+  }, [pickedIds, startAsMe, storedIds, myKey, members]);
+  const memberKey = selectedMembers.map(({ id }) => id).join();
+  const isMemberView = selectedMembers.length > 0;
 
-  // Persist the automatic "Me" (or manually picked member) selection.
+  // Persist the automatic "Me" (or the people picked).
   useEffect(() => {
-    if (!resolvedTeam || effectiveMemberKey === TEAM_OVERVIEW) return;
-    writeStoredMember(organization, project, resolvedTeam, effectiveMemberKey);
-  }, [effectiveMemberKey, organization, project, resolvedTeam]);
+    if (!resolvedTeam || !memberKey) return;
+    writeStoredMembers(organization, project, resolvedTeam, memberKey.split(','));
+  }, [memberKey, organization, project, resolvedTeam]);
 
   const teamOptions = teams.map((team) => ({
     value: team.name,
@@ -121,34 +112,36 @@ export function useSprintScope(startAsMe = false) {
     description: team.description,
   }));
 
-  const memberOptions = [
-    {
-      value: TEAM_OVERVIEW,
-      label: 'Everyone',
-      description: 'Sprint summary for the whole team',
-    },
-    ...members.map((member) => ({
-      value: member.id!,
-      label:
-        member.id === currentUserId
-          ? `Me (${member.displayName ?? member.uniqueName ?? 'you'})`
-          : (member.displayName ?? member.uniqueName ?? member.id!),
-      description: member.uniqueName,
-    })),
-  ];
-  const memberLabel =
-    memberOptions.find((option) => option.value === effectiveMemberKey)?.label ??
-    'Everyone';
+  const memberOptions = members
+    .map((member) => {
+      const name = member.displayName ?? member.uniqueName ?? '';
+      const mine = member.id === currentUserId;
+      return {
+        id: member.id!,
+        name,
+        label: mine ? `Me (${name || 'you'})` : name || member.id!,
+        account: member.uniqueName ?? '',
+      };
+    })
+    // Me first: it's the one ticked most.
+    .sort((a, b) => Number(b.id === myKey) - Number(a.id === myKey));
+  const isMe = memberKey !== '' && memberKey === myKey;
+  const memberLabel = !isMemberView
+    ? 'Everyone'
+    : isMe
+      ? memberOptions[0]!.label
+      : peopleText(selectedMembers, currentUserId, 'Me');
 
   function changeTeam(value: string) {
     setTeamName(value);
-    setMemberId('');
+    setPickedIds(null);
     writeChosenTeam(organization, project, value);
   }
 
-  function changeMember(value: string) {
-    setMemberId(value);
-    if (resolvedTeam) writeStoredMember(organization, project, resolvedTeam, value);
+  /** Nobody is everyone. */
+  function changeMembers(ids: string[]) {
+    setPickedIds(ids);
+    if (resolvedTeam) writeStoredMembers(organization, project, resolvedTeam, ids);
   }
 
   return {
@@ -162,15 +155,20 @@ export function useSprintScope(startAsMe = false) {
     findingTeam,
     teamOptions,
     changeTeam,
-    memberKey: effectiveMemberKey,
+    /** Changes with the people shown. */
+    memberKey,
+    memberIds: selectedMembers.map((member) => member.id!),
     memberLabel,
+    /** "you, Lina and Sam", for the middle of a sentence. */
+    peopleText: peopleText(selectedMembers, currentUserId, 'you'),
     memberOptions,
-    changeMember,
+    changeMembers,
     myKey,
-    /** Null for the whole team. */
-    selectedMember,
+    /** Some members, instead of the whole team. */
     isMemberView,
-    isMe: isMemberView && selectedMember?.id === currentUserId,
+    /** Several people's work together, so each task says whose it is. */
+    isSeveral: selectedMembers.length !== 1,
+    isMe,
   };
 }
 

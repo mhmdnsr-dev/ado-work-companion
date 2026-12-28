@@ -4,7 +4,6 @@ import { BoardIcon, ProgressIcon } from '@/components/icons';
 import { AppBarActions } from '@/components/layout/app-bar-actions';
 import { ViewTabs, type ViewTab } from '@/components/shared/view-tabs';
 import type { SprintScope } from '@/features/sprint/use-sprint-scope';
-import { TEAM_OVERVIEW } from '@/features/sprint/sprint-scope-storage';
 import { cn } from '@/lib/utils';
 
 export type SprintViewName = 'board' | 'progress';
@@ -22,7 +21,7 @@ function EveryoneButton({ scope }: { scope: SprintScope }) {
     <button
       type="button"
       aria-pressed={!isMemberView}
-      onClick={() => scope.changeMember(isMemberView ? TEAM_OVERVIEW : myKey)}
+      onClick={() => scope.changeMembers(isMemberView ? [] : [myKey])}
       className={cn(
         'app-bar-text h-control rounded-full px-3.5 text-label transition-colors focus-visible:rounded-full',
         isMemberView ? 'bg-card hover:bg-muted' : 'bg-story text-story-foreground',
@@ -43,7 +42,7 @@ export function SprintViewSwitch({
   view: SprintViewName;
   onChange: (view: SprintViewName) => void;
   scope: SprintScope;
-  /** The team and member button. */
+  /** The team and members button. */
   children: ReactNode;
 }) {
   return (
