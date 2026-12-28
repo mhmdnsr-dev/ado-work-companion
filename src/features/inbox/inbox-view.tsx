@@ -20,6 +20,7 @@ import { ReplySheet } from '@/features/inbox/reply-sheet';
 import { useInbox, useInboxSeen, type InboxKind } from '@/features/inbox/use-inbox';
 import { OpenItemSheet } from '@/features/work-items/open-item-sheet';
 import { startReply } from '@/features/work-items/use-comment-draft';
+import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { useStories } from '@/features/work-items/use-stories';
 import { useCurrentUser, useOpenItem } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -36,6 +37,11 @@ const TABS: ViewTab<InboxKind>[] = [
 export function InboxView() {
   const { settings } = useConnection();
   const project = settings.project?.trim() ?? '';
+  const { typeLookup } = useProjectOptions({
+    organization: settings.organization,
+    project,
+    loadPeople: false,
+  });
   const openItem = useOpenItem();
   const [kind, setKind] = useState<InboxKind>('mentioned');
   const inbox = useInbox(kind);
@@ -87,6 +93,7 @@ export function InboxView() {
             kind={kind}
             fresh={isNew(entry)}
             story={storyOf(entry)}
+            typeLookup={typeLookup}
             onOpen={() => open(entry)}
             onOpenStory={() => openItem.open(storyIdOf(entry.item)!, 'comments')}
             onReply={waitingFor(entry) ? () => reply(entry) : undefined}

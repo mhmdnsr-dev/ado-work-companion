@@ -75,7 +75,7 @@ export function WorkItemDetailSheet({
   const parentId = item ? getWorkItemParentId(item) : null;
   // A parent the token can't read simply isn't shown.
   const storyQuery = useWorkItem(parentId ?? 0, project);
-  const { people, iterationOptions, stateLookup } = useProjectOptions({
+  const { people, iterationOptions, stateLookup, typeLookup } = useProjectOptions({
     organization,
     project,
     loadPeople: open,
@@ -97,6 +97,7 @@ export function WorkItemDetailSheet({
             people={people}
             iterations={iterationOptions}
             stateLookup={stateLookup}
+            typeLookup={typeLookup}
             initialTarget={focus === 'story' ? 'story' : 'item'}
             focusComments={focus !== null}
             onOpenItem={(next) => leave(() => openItem(next))}

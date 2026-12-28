@@ -46,7 +46,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import { BugIcon, StoryIcon, TaskIcon } from '@/components/icons';
+import { BugIcon, PeopleIcon, StoryIcon, TaskIcon } from '@/components/icons';
 import type { WorkItemTypeInfo } from '@core/domain';
 
 export interface WorkItemTypeVisual {
@@ -138,7 +138,9 @@ export function workItemTypeVisual(
 ): WorkItemTypeVisual {
   const known = TYPE_VISUALS[type.trim().toLowerCase()];
   if (known) return known;
-  const icon = (info?.iconId && ADO_ICONS[info.iconId]) || OTHER.icon;
+  const icon =
+    (info?.iconId && ADO_ICONS[info.iconId]) ||
+    (/\bmeetings?\b/i.test(type) ? PeopleIcon : OTHER.icon);
   return info?.color
     ? { icon, className: 'wit-custom-glyph', customColor: info.color }
     : { ...OTHER, icon };

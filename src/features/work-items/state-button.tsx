@@ -25,7 +25,7 @@ export function StateButton({
         STATE_TINT_CLASS[category],
       )}
     >
-      <StateDot category={category} />
+      <StateDot category={category} state={state} />
       <span className="truncate">{state}</span>
       <ChevronDown className="size-4 shrink-0" strokeWidth={2.5} aria-hidden />
     </button>

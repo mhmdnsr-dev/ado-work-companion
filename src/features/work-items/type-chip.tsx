@@ -11,7 +11,8 @@ export function TypeGlyph({
   className,
 }: {
   type: string;
-  typeLookup?: WorkItemTypeLookup;
+  /** Without it, a team's own types all look the same. */
+  typeLookup: WorkItemTypeLookup | undefined;
   className?: string;
 }) {
   const key = type.trim().toLowerCase();
@@ -38,7 +39,8 @@ export function TypeChip({
   small = false,
 }: {
   type: string;
-  typeLookup?: WorkItemTypeLookup;
+  /** Without it, a team's own types all look the same. */
+  typeLookup: WorkItemTypeLookup | undefined;
   small?: boolean;
 }) {
   const visual = workItemTypeVisual(type, typeLookup?.get(type.trim().toLowerCase()));

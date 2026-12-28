@@ -12,7 +12,12 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { fieldString, identityDisplayName, MAX_PINS } from '@core/domain';
+import {
+  fieldString,
+  identityDisplayName,
+  MAX_PINS,
+  type WorkItemTypeLookup,
+} from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { StoryMark } from '@/components/shared/story-mark';
 import {
@@ -31,12 +36,14 @@ import { useSavedItems } from '@/features/work-items/use-saved-items';
 export function TaskHeader({
   item,
   color,
+  typeLookup,
   adoUrl,
   onBack,
   onClose,
   onDelete,
 }: {
   item: WorkItem;
+  typeLookup?: WorkItemTypeLookup;
   adoUrl: string;
   /** A story's own colour, from `useStoryColors`. */
   color?: number;
@@ -79,7 +86,7 @@ export function TaskHeader({
           {type.trim().toLowerCase() === 'user story' ? (
             <StoryMark color={color} />
           ) : (
-            <TypeGlyph type={type} className="size-5.5" />
+            <TypeGlyph type={type} typeLookup={typeLookup} className="size-5.5" />
           )}
           <span className="min-w-0">
             <span className="app-bar-text block truncate text-label">

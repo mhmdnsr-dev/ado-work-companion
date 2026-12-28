@@ -14,6 +14,7 @@ import {
   type TaskTimer,
   timesheetTotal,
   type SaveAttempt,
+  type WorkItemTypeLookup,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
 import { StandupIcon, WeekIcon } from '@/components/icons';
@@ -32,6 +33,7 @@ import { hoursSourceText, useHoursPerDay } from '@/features/timesheet/use-hours-
 import type { useTimesheet } from '@/features/timesheet/use-timesheet';
 import { ActionSheet } from '@/features/work-items/action-sheet';
 import { TypeGlyph } from '@/features/work-items/type-chip';
+import { useProjectOptions } from '@/features/work-items/use-project-options';
 import { toastWhile } from '@/lib/toast-while';
 import { useTaskTimers } from '@/features/timer/use-task-timers';
 import { formatHours, noHoursText } from '@/features/work-items/work-item-visuals';
@@ -68,7 +70,12 @@ export function TimesheetSheet({
   onWeek: () => void;
   onClose: () => void;
 }) {
-  const { api } = useConnection();
+  const { api, settings } = useConnection();
+  const { typeLookup } = useProjectOptions({
+    organization: settings.organization,
+    project,
+    loadPeople: false,
+  });
   const queue = useOfflineQueue();
   const changes = useItemChanges(project);
   const timers = useTaskTimers();
@@ -276,7 +283,10 @@ export function TimesheetSheet({
                       aria-label={`Open ${fieldString(item, 'System.Title')}, ${formatHours(hours)} hours today`}
                       className="flex min-h-control w-full items-center gap-3 text-left text-body"
                     >
-                      <TypeGlyph type={fieldString(item, 'System.WorkItemType')} />
+                      <TypeGlyph
+                        type={fieldString(item, 'System.WorkItemType')}
+                        typeLookup={typeLookup}
+                      />
                       <span dir="auto" className="min-w-0 flex-1 truncate">
                         {fieldString(item, 'System.Title')}
                       </span>
@@ -319,6 +329,7 @@ export function TimesheetSheet({
           {inputs.map(({ item, input }) => (
             <TaskHours
               key={item.id}
+              typeLookup={typeLookup}
               item={item}
               draft={drafts[item.id!] ?? ''}
               hours={input.kind === 'valid' ? input.hours : 0}
@@ -362,9 +373,11 @@ function TaskHours({
   hours,
   error,
   disabled,
+  typeLookup,
   onChange,
 }: {
   item: WorkItem;
+  typeLookup?: WorkItemTypeLookup;
   draft: string;
   hours: number;
   error?: string;
@@ -384,7 +397,11 @@ function TaskHours({
   return (
     <li className="py-3">
       <div className="flex gap-2">
-        <TypeGlyph type={fieldString(item, 'System.WorkItemType')} className="mt-0.5" />
+        <TypeGlyph
+          type={fieldString(item, 'System.WorkItemType')}
+          typeLookup={typeLookup}
+          className="mt-0.5"
+        />
         <p dir="auto" className="line-clamp-2 min-w-0 text-item break-words">
           {title}
         </p>

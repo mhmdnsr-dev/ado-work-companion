@@ -83,7 +83,7 @@ export function StateSheet({
                       selected ? 'bg-accent' : 'hover:bg-muted',
                     )}
                   >
-                    <StateDot category={info.category} className="size-5" />
+                    <StateDot category={info.category} state={name} className="size-5" />
                     <span className="min-w-0 flex-1 break-words">{name}</span>
                     {pending === `state:${name}` ? (
                       <Loader2 className="size-5 animate-spin" aria-hidden />
