@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { configureMockConnection, installAdoMocks } from './support/ado-mocks';
 
@@ -15,7 +15,7 @@ async function openBoard(page: Page, change?: (store: Store) => void) {
   return store;
 }
 
-/** A block on the phone's map, or a card on a computer. */
+/** A row on the phone's map, or a card on a computer. */
 const card = (page: Page, id: number) =>
   page.getByRole('button', { name: new RegExp(`^(Open )?\\w+ ${id}:`) });
 const column = (page: Page, name: string) => page.getByRole('heading', { name });
@@ -24,16 +24,28 @@ const chosen = (page: Page) => page.getByRole('region', { name: 'Chosen task' })
 test.describe('sprint board on a phone', () => {
   test.use({ viewport: { width: 360, height: 800 } });
 
-  test('maps every state at once, and opens a block', async ({ page }) => {
+  test('shows every title and state, and opens a task', async ({ page }) => {
     await openBoard(page);
     // Nothing in this sprint is resolved, so there's no column for it.
     for (const name of ['To do, 1', 'In progress, 1', 'Done, 0'])
       await expect(column(page, name)).toBeVisible();
     await expect(column(page, 'Resolved')).toHaveCount(0);
     const story = page.getByRole('region', { name: 'Search experience' });
-    await expect(
-      story.getByRole('list', { name: 'In progress' }).getByRole('button'),
-    ).toHaveAccessibleName(/^Task 101: Implement search, Active, 4 hours left/);
+    const row = story.getByRole('listitem').filter({ hasText: 'Implement search' });
+    await expect(row.getByText('Implement search')).toBeVisible();
+    await expect(row.getByRole('button')).toHaveAccessibleName(
+      /^Task 101: Implement search, Active, 4 hours left/,
+    );
+    // Its hours stand under the name of its state.
+    const middle = async (part: Locator) => {
+      const box = (await part.boundingBox())!;
+      return box.x + box.width / 2;
+    };
+    const block = row.locator('[data-slot=state-block]');
+    await expect(block).toHaveText('4 h');
+    expect(
+      Math.abs((await middle(block)) - (await middle(column(page, 'In progress, 1')))),
+    ).toBeLessThan(2);
 
     await card(page, 101).click();
     await expect(chosen(page).getByRole('heading')).toHaveText('Implement search');
@@ -72,15 +84,15 @@ test.describe('sprint board on a phone', () => {
     expect(store[101]!.fields['System.State']).toBe('Active');
   });
 
-  test('logs time from a block, and its colour rises', async ({ page }) => {
+  test('logs time from a row, and its line grows', async ({ page }) => {
     await openBoard(page);
     const fill = card(page, 101).locator('[data-slot=hours-fill]');
-    await expect(fill).toHaveAttribute('style', /height: 0%/);
+    await expect(fill).toHaveAttribute('style', /width: 0%/);
     await card(page, 101).click();
     await chosen(page).getByRole('button', { name: 'Log time', exact: true }).click();
     await chosen(page).getByRole('button', { name: 'Log 1 hour' }).click();
     await expect(card(page, 101)).toHaveAccessibleName(/3 hours left/);
-    await expect(fill).toHaveAttribute('style', /height: 25%/);
+    await expect(fill).toHaveAttribute('style', /width: 25%/);
     await expect(chosen(page).getByRole('group', { name: 'Move to' })).toBeVisible();
   });
 

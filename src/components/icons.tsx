@@ -60,6 +60,25 @@ export const SearchIcon = icon(
 
 export const SprintIcon = icon(null, null, <path d="M5.5 14v5M12 5v14M18.5 10v9" />);
 
+export const BoardIcon = icon(
+  <path d="M5 3.5h2.5A1.5 1.5 0 0 1 9 5v13.5A1.5 1.5 0 0 1 7.5 20H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5zM11.5 3.5h1.5A1.5 1.5 0 0 1 14.5 5v6A1.5 1.5 0 0 1 13 12.5h-1.5A1.5 1.5 0 0 1 10 11V5a1.5 1.5 0 0 1 1.5-1.5zM17 3.5h2A1.5 1.5 0 0 1 20.5 5v9.5A1.5 1.5 0 0 1 19 16h-2a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 17 3.5z" />,
+  null,
+);
+
+export const ProgressIcon = icon(
+  <rect x="3" y="3" width="18" height="18" rx="5" />,
+  <path d="M7.5 14.5l3-3.5 2.5 2 3.5-4.5" />,
+);
+
+export const PeopleIcon = icon(
+  <>
+    <circle cx="9" cy="8" r="4" />
+    <path d="M2 18.5a7 7 0 0 1 14 0 1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 2 18.5z" />
+  </>,
+  null,
+  <path d="M16.5 5a3.2 3.2 0 0 1 0 6.2M19 14.800a5.5 5.5 0 0 1 2.5 4.2" />,
+);
+
 export const QueriesIcon = icon(
   <rect x="4" y="4" width="16" height="16" rx="4" />,
   <path d="M8 9h8M8 12.5h8M8 16h5" />,

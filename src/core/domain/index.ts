@@ -203,6 +203,7 @@ export {
 } from './sprint-dashboard';
 
 export {
+  boardRows,
   buildSprintBoard,
   limitBoardStories,
   type BoardCells,

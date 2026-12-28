@@ -12,7 +12,8 @@ import { ClockIcon, CommentIcon, MoveIcon } from '@/components/icons';
 import { SwipeRow } from '@/features/work-items/swipe-row';
 import { HoursMeter } from '@/features/work-items/hours-meter';
 import { Nudge } from '@/features/work-items/nudge';
-import { TypeChip } from '@/features/work-items/type-chip';
+import { StateLabel } from '@/features/work-items/state-label';
+import { TypeGlyph } from '@/features/work-items/type-chip';
 import { hasHourFields } from '@/features/work-items/use-work-item-update';
 import { formatHours } from '@/features/work-items/work-item-visuals';
 
@@ -49,7 +50,8 @@ export function BoardCard({
   const state = fieldString(item, 'System.State');
   const left = remainingHours(item);
   // Nothing is left to follow on finished work, so its card stays quiet.
-  const done = workItemStateCategory(item, stateLookup) === 'completed';
+  const category = workItemStateCategory(item, stateLookup);
+  const done = category === 'completed';
   const owner = identityDisplayName(item.fields?.['System.AssignedTo']);
   const second = hasHourFields(item)
     ? { label: 'Log time', icon: ClockIcon, run: () => onLogTime(id) }
@@ -59,6 +61,7 @@ export function BoardCard({
     <SwipeRow
       toRight={{ label: 'Move to', icon: MoveIcon, run: () => onMove(id) }}
       toLeft={second}
+      className="bg-muted"
     >
       <button
         type="button"
@@ -71,10 +74,9 @@ export function BoardCard({
         ]
           .filter(Boolean)
           .join(', ')}
-        className="flex w-full items-start gap-2.5 px-4 pt-3 pb-1 text-left transition-colors hover:bg-muted/60 focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
+        className="flex min-h-control w-full flex-col justify-center px-3.5 pt-2.5 pb-1 text-left transition-colors hover:bg-secondary focus-visible:rounded-xl focus-visible:ring-offset-0 focus-visible:ring-inset"
       >
-        <TypeChip type={type} typeLookup={typeLookup} small />
-        <span className="min-w-0 flex-1 space-y-1.5">
+        <span className="block space-y-1.5">
           <span dir="auto" className="line-clamp-4 text-item break-words">
             {title}
           </span>
@@ -91,8 +93,11 @@ export function BoardCard({
           className="mx-3 mt-1.5 mb-1"
         />
       ) : null}
-      <div className="flex items-center gap-2 ps-4 pe-2 pb-1.5 text-meta">
-        <span className="min-w-0 flex-1 break-words text-muted-foreground">{state}</span>
+      <div className="flex items-center gap-2 ps-3.5 pe-1.5 pb-1 text-meta">
+        <TypeGlyph type={type} typeLookup={typeLookup} />
+        <span className="flex min-w-0 flex-1 text-muted-foreground">
+          <StateLabel state={state} category={category} />
+        </span>
         {left == null || (done && left === 0) ? null : (
           <span className="shrink-0 font-semibold tabular-nums">
             {formatHours(left)} h

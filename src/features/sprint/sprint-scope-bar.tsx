@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { ChevronDown, RefreshCw, Users } from 'lucide-react';
+import { ChevronDown, RefreshCw } from 'lucide-react';
 
+import { PeopleIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SprintScopeSheet } from '@/features/sprint/sprint-scope-sheet';
 import type { SprintScope } from '@/features/sprint/use-sprint-scope';
@@ -29,7 +30,7 @@ export function SprintScopeBar({
         onClick={() => setOpen(true)}
         aria-label={`Change team and member. Now ${team || 'no team'}, ${memberLabel}`}
       >
-        <Users className="size-5 shrink-0" aria-hidden />
+        <PeopleIcon className="icon-work size-5 shrink-0" />
         <span className={cn('truncate', team && 'max-md:hidden')}>
           {team ||
             (teamsQuery.isLoading || findingTeam ? 'Loading teams…' : 'Select team')}

@@ -268,22 +268,21 @@ Full screen on phones, a side sheet from `md`. One item, in the order people nee
 
 ### Sprint (`src/features/sprint`)
 
-Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). Both share one row of controls, where **Everyone** switches between me and the whole team.
+Two views in one tab, **Board** (first) and **Progress**, kept in the address (`?view=progress`). **Everyone** switches both between me and the whole team. On phones it sits in the app bar with the team button, so the tabs (`ViewTabs`, for two or three views of one screen) take the whole width.
 
 **Board**
 
-- **Phones: the whole sprint as a map** (`BoardMap`): a row per User Story, a column per state with its count, and a block per task in the story's colour. A block shows the hours left, a bug's icon, a tick when done, and initials when several people are shown. Its colour rises as hours are logged. A coral dot marks my own stuck work.
-- **Blocks have no titles below `md`**, so tapping one opens `MapPanel` in the tab bar's place: the title, the type's states (one tap moves it, with Undo), Log time with the slider, and Open. The map stays usable behind it: tap another block to switch, or the same one to close. Progress has the list with titles.
-- **From `xl`: every column side by side** with full cards (`BoardLanes`), one panel in the story's pale colour. Its heading holds the comments, hours finished and Add task. The column names stay in view while scrolling, here and on the map.
-- **Story and task never look alike**: the story has its coloured icon and larger title, and tasks are blocks or plain cards. Finished cards show no hours bar, and Move turns blue only on hover, so colour points at what's left.
-- **Cards** (`xl`): type, title, hours bar, exact state, hours left, and the owner's initials when several people are shown. **Move** opens the usual "Move to" sheet with Undo. No dragging: it fights with scrolling on touch screens.
+- **Below `xl`: every title, with a track** (`BoardMap`, `MapRow`): a folder per User Story and a row per task. The title stands over a thin track with a slot per column, and the slot of its state is filled in the state's colour with the hours left, or "Done". A mint line along its bottom grows as hours are logged. The column names and counts stay on top while scrolling, exactly above the slots. In progress comes first, finished work last. A coral dot marks my own stuck work, and initials show when several people are on the board.
+- **Tapping a row** opens `MapPanel` in the tab bar's place: the type's states (one tap moves it, with Undo), Log time with the slider, and Open. The board stays usable behind it: tap another row to switch, or the same one to close.
+- **From `xl`: every column side by side** with full cards (`BoardLanes`), in the same folders. The heading also holds the hours finished and Add task.
+- **Cards** (`xl`): title, hours bar, type, state, hours left, and the owner's initials when several people are shown. Finished cards show no hours bar. **Move** opens the usual "Move to" sheet with Undo. No dragging: it fights with scrolling on touch screens.
 - **Columns are state categories**, so any process works. Cards are the same counted work as Progress. Big sprints draw 60 tasks, then "Show more".
 - The board never waits for the burndown, or fails with it.
 
 **Progress**: how the sprint is going, built with the `dataviz` method (form first, colour last, validated):
 
 - **Each number shows once.** The answer first, then the reasons, then the work. Before adding a figure, check that no other card already has it.
-- **One row above everything it filters**: Board or Progress, the team and member button (only its icon on phones, where Refresh is in its sheet), and Everyone. The sprint's name and dates sit above it, with the team or member when they need saying.
+- **The controls stay above everything they filter**: Board or Progress, the team and member button (only its icon on phones, where Refresh is in its sheet), and Everyone. The sprint's name and dates sit above it, with the team or member when they need saying.
 - **Hero** (`sprint-hero.tsx`), on blue: will I finish in time? "On track" or "8 h too much", then one bar and two numbers. The track is my time, white is the work left, and coral is what doesn't fit. A teammate or the whole team gets only the hours left, because their time isn't known.
 - **Time left** (`sprintTimeLeft`) is the team's working days through the last day, less my and the team's days off in ADO, times the daily target, less what I logged today. **How your time is worked out** opens the sum.
 - **Against the estimate** (`sprint-estimate.tsx`): completed as part of the likely total, with a mark at the original estimate. Not for Everyone: the team's hours come from Analytics and can differ from the items.

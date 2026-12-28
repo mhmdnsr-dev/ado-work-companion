@@ -15,6 +15,8 @@ A completely new look with the same brand, phone first and around `@me`. **No fe
 - **A running timer decides the large task**, agreed on 2026-12-28. Otherwise the order is as before.
 - **No "Up next" and "Resolved" headings** inside a story: each row now shows its state with its own shape.
 - **Kept from the live app**: hours ring, floating dark tab bar, rounded corners and paddings, "Your sprint so far", swipes, typing more hours than the slider holds.
+- **The phone app bar keeps the title "Sprint"**, with the sprint's name and dates on their own line. The mockup put the name in the bar, but a long one would be cut beside three buttons.
+- **Rows on the phone board** go by state, in progress first, as on My Work.
 - **Page headers stay neutral.** A story's colour belongs to the story, not the page.
 - **A bar at the top replaces the desktop sidebar**, so the board gets the width. The connection details moved from the bar to the account button.
 - **The Task icon is a clipboard**: the old one looked like a tick box.
@@ -28,6 +30,7 @@ None.
 
 - 2026-12-28: step 1, foundation: tokens, `StoryMark`, icons with a colour per job, `AppTopbar`, `AccountMenu`. Layouts of the screens are unchanged; they follow in their own steps.
 - 2026-12-28: step 2, My Work: `MyWork.current`, `BusyTask`, state shapes, type names in rows.
+- 2026-12-28: step 3, Sprint: `MapRow` with titles and a state track, `ViewTabs`, desktop columns in `StoryFolder`. `StoryHeading` is gone.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -45,3 +48,9 @@ Step 2, 2026-12-28:
 - axe on My Work at 360, 412, 768 and 1280px, light and dark, and at 360px with 200% text: nothing found. Every button and link is at least 44px, and nothing scrolls sideways.
 - **The goal of the large task plus 4 rows at 360×800 was not met**: with demo data and long titles, 3 tasks show in full and a fourth in part. At 412×915 it's 5.
 - Not run: Lighthouse on this page, because it needs mocked data. Not tried on a real phone or with real Azure DevOps data.
+
+Step 3, 2026-12-28:
+
+- Types, lint, format and 381 unit tests pass. The new state blocks are in the contrast test: text at least 4.5:1. Playwright, Chromium: all 244 pass. Firefox and WebKit run on GitHub.
+- axe on Board (me and Everyone, with a task chosen) and Progress, at 360, 412, 768 and 1280px, light and dark, and at 360px with 200% text: nothing found. Targets at least 44px, no sideways scroll.
+- Not run: Lighthouse, because it needs mocked data. Not tried on a real phone or with real Azure DevOps data.
