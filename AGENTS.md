@@ -27,6 +27,8 @@ Most people use the app on their phone, usually as the installed PWA. Every chan
 | `npm run docs:screenshots` | Remakes the README pictures from `e2e/docs/demo-data.ts` (made-up data only). Run it after a visible change and look at each one |
 | `npm run format`           | Prettier write (Tailwind class sorting included)                                                                                 |
 
+GitHub runs `verify` and the e2e tests in Chromium, Firefox and WebKit (Safari's engine) for every pull request (`.github/workflows/tests.yml`). To run another browser here: `npx playwright install firefox webkit`, then `E2E_BROWSER=firefox npm run test:e2e`. Skip a test in a browser only for something a test can't do there, and say what.
+
 ## Architecture
 
 - `src/core/`: framework-free and portable (a React Native app is planned). `api/` (transport + resources), `domain/` (pure logic such as WIQL builders, hierarchy, and filters, **with unit tests next to the file**), `types/`, `schemas/`, `ports/`. Import via `@core/...`. No React or Next imports here.

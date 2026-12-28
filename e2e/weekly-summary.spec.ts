@@ -49,7 +49,9 @@ async function openWeek(page: Page) {
 test('adds up the week by day and by User Story, as text to send', async ({
   page,
   context,
+  browserName,
 }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium lets a test read what was copied');
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page);
   const sheet = await openWeek(page);

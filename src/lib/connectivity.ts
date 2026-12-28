@@ -48,6 +48,12 @@ async function ask(): Promise<boolean> {
 export function watchConnection(): void {
   onlineManager.setEventListener((setOnline) => {
     const check = () => void checkConnection();
+    const back = async () => {
+      const asked = checking;
+      // A check from before the connection came back can still fail.
+      if (!(await checkConnection()) && asked) await checkConnection();
+    };
+    const online = () => void back();
     const lost = () => {
       setOnline(false);
       check();
@@ -55,11 +61,11 @@ export function watchConnection(): void {
     const visible = () => {
       if (document.visibilityState === 'visible' && !onlineManager.isOnline()) check();
     };
-    window.addEventListener('online', check);
+    window.addEventListener('online', online);
     window.addEventListener('offline', lost);
     document.addEventListener('visibilitychange', visible);
     return () => {
-      window.removeEventListener('online', check);
+      window.removeEventListener('online', online);
       window.removeEventListener('offline', lost);
       document.removeEventListener('visibilitychange', visible);
     };

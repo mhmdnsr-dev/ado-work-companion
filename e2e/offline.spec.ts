@@ -159,7 +159,12 @@ test.describe('installed', () => {
   test('every page opens without a connection, visited before or not', async ({
     page,
     context,
+    browserName,
   }) => {
+    test.skip(
+      browserName === 'webkit',
+      'WebKit installs no service worker with a test certificate',
+    );
     await configureMockConnection(page);
     await page.goto('/help');
     await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
