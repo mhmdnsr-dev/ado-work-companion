@@ -1,0 +1,103 @@
+/* Our own classes, next to the ones Tailwind makes. */
+@layer utilities {
+  /* Buttons in the app bar stop growing with it. */
+  .app-bar-text {
+    font-size: min(var(--text-label), 4.2vw);
+  }
+
+  /* Names under icons in the bars at the bottom: whole and smaller beats cut off. */
+  .bar-text {
+    font-size: min(var(--text-micro), 3.5vw);
+    font-weight: var(--text-micro--font-weight);
+    line-height: 1.33;
+  }
+
+  /* "In progress" over a third of a phone screen, without splitting the word. */
+  .column-text {
+    display: block;
+    font-size: min(var(--text-micro), 4.6vw);
+  }
+
+  /* The app bar's title stops growing at 125% text on a 360px phone, so it isn't cut. */
+  h1.app-bar-title {
+    font-size: min(var(--text-title), 7.5vw);
+  }
+
+  /* WCAG 2.5.5 / platform HIG minimum interactive target. */
+  .touch-target {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .mobile-safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /*
+   * Custom work item types carry their ADO colour in --wit-custom. Clamping
+   * its lightness per theme keeps pale (#cccccc) and deep (#004b50) process
+   * colours legible; browsers without relative colours use it unchanged.
+   */
+  .wit-custom-glyph {
+    color: var(--wit-custom);
+    color: oklch(from var(--wit-custom) clamp(0.42, l, 0.58) c h);
+  }
+
+  .dark .wit-custom-glyph {
+    color: oklch(from var(--wit-custom) clamp(0.72, l, 0.86) c h);
+  }
+
+  /* A thumb that is easy to grab. `HoursSlider` draws the ticks behind it. */
+  .hours-slider {
+    --thumb: 28px;
+    appearance: none;
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    block-size: 44px;
+    margin: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    background: none;
+  }
+
+  .hours-slider:active {
+    cursor: grabbing;
+  }
+
+  .hours-slider::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--thumb);
+    block-size: 40px;
+    border: 3px solid var(--card);
+    border-radius: 10px;
+    background: var(--primary);
+  }
+
+  .hours-slider::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--thumb);
+    block-size: 40px;
+    border: 3px solid var(--card);
+    border-radius: 10px;
+    background: var(--primary);
+  }
+
+  /* Horizontal chip/tab rails: swipeable without a visible scrollbar. */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}

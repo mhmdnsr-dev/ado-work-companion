@@ -3,7 +3,7 @@ import type { ClassValue } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
 
 /**
- * The type styles in globals.css (DESIGN.md > Type). Without them, tailwind-merge
+ * The type styles in theme.css (DESIGN.md > Type). Without them, tailwind-merge
  * takes `text-meta` for a colour and drops it beside `text-muted-foreground`.
  */
 const TYPE_STYLES = [

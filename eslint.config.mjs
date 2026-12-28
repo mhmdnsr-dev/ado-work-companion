@@ -83,14 +83,37 @@ const projectRules = {
  * or disable it for a file: split the file by responsibility instead.
  */
 const fileSizeRules = {
-  files: ['**/*.{ts,tsx,js,jsx,mjs,cjs}'],
+  files: ['**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],
   rules: {
     'max-lines': ['error', { max: 500, skipBlankLines: false, skipComments: false }],
   },
 };
 
+/** ESLint can't read CSS. To count lines it only needs a file it takes for empty code. */
+const styleSizeRules = {
+  files: ['**/*.css'],
+  languageOptions: {
+    parser: {
+      meta: { name: 'lines-only' },
+      parse: (text) => ({
+        type: 'Program',
+        sourceType: 'module',
+        body: [],
+        tokens: [],
+        comments: [],
+        range: [0, text.length],
+        loc: {
+          start: { line: 1, column: 0 },
+          end: { line: text.split('\n').length, column: 0 },
+        },
+      }),
+    },
+  },
+  rules: fileSizeRules.rules,
+};
+
 /**
- * Text uses the eight styles in globals.css (DESIGN.md > Type), which set size,
+ * Text uses the eight styles in theme.css (DESIGN.md > Type), which set size,
  * line height and weight together. Weight alone may change: normal, semibold, extrabold.
  */
 const RAW_TYPE =
@@ -114,6 +137,7 @@ const eslintConfig = defineConfig([
   projectRules,
   corePurityRules,
   fileSizeRules,
+  styleSizeRules,
   typeRules,
   globalIgnores([
     '.next/**',
