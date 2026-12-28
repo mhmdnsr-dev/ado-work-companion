@@ -39,6 +39,7 @@ None.
 - 2026-12-28: step 5, Inbox and Search: messages by whether they wait for a reply, `ViewTabs`, quick filters. `groupInboxByStory` is gone.
 - 2026-12-28: step 6, everything else: `SearchField`, `ViewTabs` in My week, own icons in Settings and the Today sheet, equal field text, larger switch, README and home page pictures.
 - 2026-12-28: step 7, faster saves: `useItemChanges`, `placeItem`, histories read once per revision, request limits in e2e. The `onUpdated` and `onChanged` props are gone.
+- 2026-12-28: step 8, ideas for later: the app compared with a developer's day on the Azure DevOps site, and six missing jobs stored in `next-features-can-we-add/`.
 
 ## Verification evidence (commands run, scores, screenshots)
 
