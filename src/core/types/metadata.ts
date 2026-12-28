@@ -124,8 +124,11 @@ export interface CommentReaction {
 export interface WorkItemComment {
   id?: number;
   workItemId?: number;
+  /** 1 until it is edited. */
   version?: number;
   text?: string;
+  /** "html" or "markdown", for `text`. */
+  format?: string;
   /** HTML, whatever format the comment was written in. */
   renderedText?: string;
   createdDate?: string;

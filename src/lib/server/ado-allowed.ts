@@ -38,7 +38,7 @@ const ALLOWED: Record<string, readonly string[]> = {
     `${ITEM}/comments`,
     FOLLOWS,
   ],
-  PATCH: [ITEM],
+  PATCH: [ITEM, COMMENT],
   PUT: [REACTION],
   DELETE: [ITEM, COMMENT, REACTION, `${FOLLOWS}/${ID}`],
 };

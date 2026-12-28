@@ -1,7 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
@@ -12,26 +11,23 @@ import {
   identityDisplayName,
   type CommentAttempt,
   type CommentMention,
+  type CommentText,
 } from '@core/domain';
 import type { IdentityRef, WorkItemComment } from '@core/types';
 import { useConnection } from '@/components/providers';
 import { toastWaiting } from '@/features/offline/toast-waiting';
 import { gotNoAnswer, useOfflineQueue } from '@/features/offline/use-offline-queue';
 import { useComments } from '@/features/work-items/comment-thread';
+import { useMentionText } from '@/features/work-items/use-mention-text';
 import { useItemChanges } from '@/features/work-items/use-item-changes';
 import { workItemQuery } from '@/features/work-items/item-queries';
 import { useCurrentUser } from '@/hooks';
 import { toastWhile } from '@/lib/toast-while';
 
-interface Draft {
-  text: string;
-  mentions: CommentMention[];
-}
-
-const EMPTY: Draft = { text: '', mentions: [] };
+const EMPTY: CommentText = { text: '', mentions: [] };
 
 /** Unsent comments by work item, kept while the app is open. */
-const drafts = new Map<number, Draft>();
+const drafts = new Map<number, CommentText>();
 
 const greeting = ({ name }: CommentMention) => `@${name} `;
 
@@ -53,7 +49,7 @@ function useDraft(id: number) {
   const [, setVersion] = useState(0);
   return {
     draft: drafts.get(id) ?? EMPTY,
-    setDraft: (next: Draft) => {
+    setDraft: (next: CommentText) => {
       if (next.text) drafts.set(id, next);
       else drafts.delete(id);
       setVersion((version) => version + 1);
@@ -79,54 +75,16 @@ export function useCommentDraft({
   const queryClient = useQueryClient();
   const changes = useItemChanges(project);
   const { currentUserId } = useCurrentUser();
-  const boxRef = useRef<HTMLTextAreaElement>(null);
   const [sending, setSending] = useState(false);
-  const [caret, setCaret] = useState(0);
   const { draft, setDraft } = useDraft(id);
+  const writing = useMentionText(draft, setDraft, people);
   const thread = useComments(id, project);
-
-  // "@" plus up to three words right before the caret opens the people list.
-  const typed = /(?:^|\s)@([^\s@]*(?: [^\s@]+){0,2})$/.exec(draft.text.slice(0, caret));
-  const search = typed?.[1]?.toLowerCase();
-  const picked = new Set(draft.mentions.map((mention) => mention.name.toLowerCase()));
-  const matches =
-    search === undefined || picked.has(search)
-      ? []
-      : people
-          .filter(
-            (person) =>
-              person.id &&
-              (identityDisplayName(person).toLowerCase().includes(search) ||
-                person.uniqueName?.toLowerCase().includes(search)),
-          )
-          .slice(0, 6);
 
   // The people already talking here are the likely ones to answer.
   const talking = new Map<string, string>();
   for (const { createdBy } of [...(thread.data ?? [])].reverse()) {
     if (createdBy?.id && createdBy.id !== currentUserId && talking.size < 2)
       talking.set(createdBy.id, identityDisplayName(createdBy));
-  }
-
-  function write(next: Draft, position = next.text.length) {
-    // Rendered right away, so the caret is in place before the next keystroke.
-    flushSync(() => {
-      setDraft(next);
-      setCaret(position);
-    });
-    boxRef.current?.focus();
-    boxRef.current?.setSelectionRange(position, position);
-  }
-
-  function mention(person: CommentMention, start: number, end: number) {
-    const before = `${draft.text.slice(0, start)}@${person.name} `;
-    write(
-      {
-        text: before + draft.text.slice(end),
-        mentions: [...draft.mentions.filter((entry) => entry.id !== person.id), person],
-      },
-      before.length,
-    );
   }
 
   /** In the thread at once, and then as Azure DevOps shows it. */
@@ -200,22 +158,5 @@ export function useCommentDraft({
     }
   }
 
-  return {
-    boxRef,
-    label,
-    draft,
-    sending,
-    matches,
-    talking,
-    write,
-    send,
-    setText: (text: string) => setDraft({ ...draft, text }),
-    setCaret,
-    mention,
-    /** Replaces the "@na" being typed. */
-    pick: (person: CommentMention) =>
-      mention(person, caret - (typed?.[1]?.length ?? 0) - 1, caret),
-  };
+  return { ...writing, label, sending, talking, send };
 }
-
-export type CommentDraft = ReturnType<typeof useCommentDraft>;

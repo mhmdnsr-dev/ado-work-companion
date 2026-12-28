@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { identityDisplayName, mentionEntry } from '@core/domain';
-import type { WorkItem } from '@core/types';
+import { identityDisplayName, isEditedComment, mentionEntry } from '@core/domain';
+import type { IdentityRef, WorkItem } from '@core/types';
 import { formatWhen } from '@/components/shared/format-when';
 import { PersonAvatar } from '@/components/shared/person-avatar';
 import { useConnection } from '@/components/providers';
@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AddReaction, CommentReactions } from '@/features/work-items/comment-reactions';
 import { commentsQuery } from '@/features/work-items/item-queries';
+import { MyCommentMenu } from '@/features/work-items/my-comment-menu';
 import { RichText } from '@/features/work-items/rich-text';
 import { useCurrentUser } from '@/hooks';
 import { cn } from '@/lib/utils';
@@ -42,10 +43,16 @@ export function WaitingForMe({ item, project }: { item: WorkItem; project: strin
 export function CommentThread({
   id,
   project,
+  people,
+  subject,
   tone,
 }: {
   id: number;
   project: string;
+  /** To mention when changing a comment. */
+  people: IdentityRef[];
+  /** The item's title. */
+  subject: string;
   /** Matches the comment box: pale blue for the task, the story's own colour for the story. */
   tone: 'task' | 'story';
 }) {
@@ -113,6 +120,7 @@ export function CommentThread({
                       <strong>{mine ? 'You' : who}</strong>{' '}
                       <span className="text-muted-foreground">
                         {formatWhen(comment.createdDate)}
+                        {isEditedComment(comment) ? ', edited' : null}
                       </span>
                     </p>
                     {comment.id ? (
@@ -121,7 +129,20 @@ export function CommentThread({
                         comment={comment}
                         project={project}
                         who={mine ? 'You' : who}
-                        className="-my-3 -me-3 text-muted-foreground"
+                        className={cn(
+                          '-my-3 text-muted-foreground',
+                          mine ? '-me-1' : '-me-3',
+                        )}
+                      />
+                    ) : null}
+                    {mine && comment.id ? (
+                      <MyCommentMenu
+                        id={id}
+                        comment={comment}
+                        project={project}
+                        people={people}
+                        subject={subject}
+                        className="-my-3 -me-3 grid size-control shrink-0 place-items-center rounded-full text-muted-foreground focus-visible:rounded-full"
                       />
                     ) : null}
                   </div>

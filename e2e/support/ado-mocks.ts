@@ -170,6 +170,17 @@ export async function installAdoMocks(page: Page) {
         changeItem(item, ALEX, { 'System.CommentCount': item.comments.length });
         return json(route, comment);
       }
+      if (method === 'PATCH') {
+        const comment = item.comments.find(({ id }) => id === Number(comments[2]));
+        const format = url.searchParams.get('format');
+        // As Azure DevOps does: the format is required.
+        if (!comment || !format) return json(route, { message: 'Bad request' }, 400);
+        comment.text = (route.request().postDataJSON() as { text: string }).text;
+        comment.version = (comment.version ?? 1) + 1;
+        changeItem(item, ALEX, {});
+        const { reactions: _reactions, ...answer } = comment;
+        return json(route, answer);
+      }
       if (method === 'DELETE') {
         item.comments = item.comments.filter(({ id }) => id !== Number(comments[2]));
         return route.fulfill({ status: 204 });
