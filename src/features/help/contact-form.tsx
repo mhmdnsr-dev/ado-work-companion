@@ -99,7 +99,7 @@ export function ContactForm() {
         </Field>
       </FieldGroup>
 
-      <div className="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden>
+      <div className="absolute -left-2500 h-px w-px overflow-hidden" aria-hidden>
         <label htmlFor="help-message-company">Company</label>
         <Input
           id="help-message-company"

@@ -29,7 +29,7 @@ export function HoursSlider({
       {/* Starts and ends at the middle of the thumb, so each tick is a stop. */}
       <div
         aria-hidden
-        className="absolute inset-x-[13px] inset-y-0 flex items-center justify-between"
+        className="hours-ticks absolute inset-y-0 flex items-center justify-between"
       >
         {Array.from({ length: SLIDER_MAX / SLIDER_STEP }, (_, index) => (
           <span

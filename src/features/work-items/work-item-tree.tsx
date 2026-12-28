@@ -299,7 +299,7 @@ function WorkItemTreeRow({
           >
             <ChevronRight
               className={cn(
-                'size-4 transition-transform duration-moderate ease-out',
+                'size-4 transition-transform duration-moderate ease-standard',
                 row.expanded && 'rotate-90',
               )}
               strokeWidth={2.4}
