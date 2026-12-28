@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   commentPreview,
   followedEntry,
-  groupInboxByStory,
   isNewEntry,
   markSeen,
   mentionEntry,
   parseInboxSeen,
+  waitsForReply,
 } from './inbox';
 
 const ME = 'ABC-1';
@@ -49,44 +49,19 @@ describe('mentionEntry', () => {
   });
 });
 
-describe('groupInboxByStory', () => {
-  const entry = (id: number, type: string, parent?: number) =>
-    mentionEntry(
-      {
-        id,
-        fields: { 'System.WorkItemType': type },
-        relations: parent
-          ? [
-              {
-                rel: 'System.LinkTypes.Hierarchy-Reverse',
-                url: `https://x/_apis/wit/workItems/${parent}`,
-              },
-            ]
-          : [],
-      },
-      [],
-      ME,
-    );
+describe('waitsForReply', () => {
+  const waits = (...comments: ReturnType<typeof comment>[]) =>
+    waitsForReply(mentionEntry(item, comments, ME), ME);
 
-  it('puts a story with its tasks, and what has no known story together', () => {
-    const entries = [
-      entry(1, 'Task', 10),
-      entry(2, 'Task', 99),
-      entry(20, 'User Story'),
-      entry(10, 'User Story'),
-      entry(3, 'Bug'),
-    ];
-    const stories = new Map([10, 20].map((id) => [id, { id }]));
-    expect(
-      groupInboxByStory(entries, stories).map(({ storyId, entries: list }) => [
-        storyId,
-        list.map(({ item: { id } }) => id),
-      ]),
-    ).toEqual([
-      [10, [1, 10]],
-      [null, [2, 3]],
-      [20, [20]],
-    ]);
+  it('is a comment that names me and has no answer from me', () => {
+    expect(waits(comment(14, 'sam', '', true))).toBe(true);
+    expect(waits(comment(15, ME), comment(14, 'sam', '', true))).toBe(false);
+    expect(waits()).toBe(false);
+  });
+
+  it('is not my own last word on something I follow', () => {
+    expect(waitsForReply(followedEntry(item, [comment(14, ME)], ME), ME)).toBe(false);
+    expect(waitsForReply(followedEntry(item, [comment(14, 'sam')], ME), ME)).toBe(true);
   });
 });
 

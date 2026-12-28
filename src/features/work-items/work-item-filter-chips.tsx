@@ -14,9 +14,12 @@ export interface ActiveFilterChip {
  */
 export function WorkItemFilterChips({
   chips,
+  total = chips.length,
   onClearAll,
 }: {
   chips: ActiveFilterChip[];
+  /** All active filters, when some of them show elsewhere. */
+  total?: number;
   onClearAll: () => void;
 }) {
   if (chips.length === 0) return null;
@@ -39,7 +42,7 @@ export function WorkItemFilterChips({
           </button>
         </li>
       ))}
-      {chips.length > 1 ? (
+      {total > 1 ? (
         <li className="shrink-0">
           <button
             type="button"

@@ -36,3 +36,15 @@ describe('title search', () => {
     expect(title('"')).toBe('');
   });
 });
+
+describe('several iterations', () => {
+  it('matches exactly those, not what is below them', () => {
+    const query = buildWorkItemsListWiql({
+      project: 'Shop',
+      iterationPaths: ['Shop\\A 1', "Shop\\B's 2"],
+    });
+    expect(query).toContain(
+      "([System.IterationPath] = 'Shop\\A 1' OR [System.IterationPath] = 'Shop\\B''s 2')",
+    );
+  });
+});

@@ -42,16 +42,19 @@ test.describe('inbox', () => {
     const waiting = page.getByRole('button', { name: /^New\. Blair Smith/ });
     await expect(waiting).toContainText('@Alex Doe which date do we show?');
     await expect(waiting).not.toContainText('Build is green');
-    // Each story is a folder, and says how much waits in it.
-    const story = page.getByRole('region', { name: 'Search experience' });
-    await expect(story).toContainText('1 waiting for you');
-    await expect(story.getByRole('button', { name: /^New\. Blair/ })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Authentication' })).toContainText(
-      'Nothing waiting for you',
-    );
-    await expect(page.getByRole('button', { name: /Fix login/ })).toContainText(
-      'You replied',
-    );
+    // What waits for me is on top, and each message leads to its story too.
+    const top = page.getByRole('list', { name: 'Waiting for your reply' });
+    await expect(top.getByRole('listitem')).toHaveCount(1);
+    await expect(top).toContainText('Implement search');
+    await expect(
+      page.getByRole('list', { name: 'Earlier' }).filter({ hasText: 'Fix login' }),
+    ).toContainText('You replied');
+
+    await top
+      .getByRole('button', { name: 'Open the User Story: Search experience' })
+      .click();
+    await expect(page).toHaveURL(/\/inbox\?item=201&focus=comments/);
+    await page.getByRole('button', { name: 'Close work item' }).click();
 
     await waiting.click();
     await expect(page).toHaveURL(/\/inbox\?item=101&focus=comments/);

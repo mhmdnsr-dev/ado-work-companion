@@ -7,8 +7,10 @@ import { FolderKanban, Plus, SearchX } from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
 import {
+  CURRENT_SPRINT,
   buildWorkItemHierarchy,
   collectHierarchyParentIds,
+  currentIterationPaths,
   openedToShow,
   identityUniqueName,
 } from '@core/domain';
@@ -17,6 +19,7 @@ import { EmptyState, ErrorState, RowsSkeleton } from '@/components/shared/states
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { activeFilterChips } from '@/features/search/active-filters';
+import { QuickFilters } from '@/features/search/quick-filters';
 import { ResultsToolbar } from '@/features/search/results-toolbar';
 import { SavedSections } from '@/features/search/saved-sections';
 import { SearchBox } from '@/features/search/search-box';
@@ -93,7 +96,15 @@ function SearchContent({
   });
   const { teams, teamName, stateLookup, typeLookup, people } = options;
 
-  const sprintOptions = options.iterationOptions;
+  const sprintOptions = [
+    { value: CURRENT_SPRINT, label: 'This sprint', description: 'The one running today' },
+    ...options.iterationOptions,
+  ];
+  const currentSprints = useMemo(
+    () =>
+      options.iterationsLoading ? null : [...currentIterationPaths(options.iterations)],
+    [options.iterationsLoading, options.iterations],
+  );
   const assigneeOptions = [
     { value: '@Me', label: 'Assigned to me' },
     { value: '__unassigned__', label: 'Unassigned' },
@@ -112,7 +123,13 @@ function SearchContent({
   });
   const recent = filters.search === '' && chips.every((chip) => chip.key === 'children');
 
-  const results = useSearchResults({ project, teamName, filters, recent });
+  const results = useSearchResults({
+    project,
+    teamName,
+    filters,
+    recent,
+    currentSprints,
+  });
   const items = useMemo(() => results.data?.items ?? [], [results.data?.items]);
   const contextIds = useMemo(
     () => new Set(results.data?.contextIds ?? []),
@@ -156,7 +173,17 @@ function SearchContent({
         onOpenFilters={() => setFilterOpen(true)}
       />
 
-      <WorkItemFilterChips chips={chips} onClearAll={clearFilters} />
+      <QuickFilters
+        active={chips.flatMap((chip) => chip.quick ?? [])}
+        types={options.workItemTypes}
+        hasSprint={currentSprints?.length !== 0}
+        patchFilters={patchFilters}
+      />
+      <WorkItemFilterChips
+        chips={chips.filter((chip) => !chip.quick)}
+        total={chips.length}
+        onClearAll={clearFilters}
+      />
 
       {openItem.invalid ? (
         <Alert variant="destructive">
