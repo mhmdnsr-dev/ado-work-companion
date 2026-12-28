@@ -19,6 +19,7 @@ describe('isAllowedAdoRequest', () => {
     'POST contoso/Shop/_apis/wit/workitems/$User%20Story',
     'POST contoso/Shop/_apis/wit/wiql',
     'PATCH contoso/Shop/_apis/wit/workitems/12',
+    'PATCH contoso/Shop/_apis/wit/workItems/12/comments/3',
     'PUT contoso/Shop/_apis/wit/workItems/12/comments/3/reactions/like',
     'DELETE contoso/Shop/_apis/wit/workItems/12/comments/3',
     'DELETE contoso/_apis/notification/subscriptions/7',

@@ -144,6 +144,12 @@ test('a task: state, hours, and comments on it and its story', async ({ page }) 
   expectAtMost(5, await requests(page, () => send.click(), /Commented on this task/));
   await expect(task.getByText('Seen', { exact: true })).toHaveCount(1);
 
+  await task.getByRole('button', { name: 'Edit or delete your comment' }).click();
+  await page.getByRole('menuitem', { name: 'Edit', exact: true }).click();
+  await page.getByLabel('Your comment', { exact: true }).fill('Seen it');
+  const save = page.getByRole('button', { name: 'Save comment' });
+  expectAtMost(5, await requests(page, () => save.click(), /Comment changed/));
+
   await task.getByLabel('Comment on this task').click();
   await task.getByRole('button', { name: 'User Story', exact: true }).click();
   await task.getByLabel('Comment on the User Story').fill('Seen too');

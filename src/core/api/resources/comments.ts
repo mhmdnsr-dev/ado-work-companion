@@ -56,6 +56,32 @@ export async function addWorkItemComment(
 }
 
 /**
+ * Changes the text of a comment. `format` must be the one it was written in.
+ * @see https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/comments/update-work-item-comment?view=azure-devops-rest-7.2
+ */
+export async function updateWorkItemComment(
+  transport: AdoTransport,
+  options: {
+    id: number;
+    commentId: number;
+    project: string;
+    text: string;
+    format: 'html' | 'markdown';
+    signal?: AbortSignal;
+  },
+): Promise<AdoRequestResult<WorkItemComment>> {
+  return transport.request<WorkItemComment>({
+    method: 'PATCH',
+    path: `_apis/wit/workItems/${options.id}/comments/${options.commentId}`,
+    project: options.project,
+    query: { format: options.format },
+    body: { text: options.text },
+    signal: options.signal,
+    retry: false,
+  });
+}
+
+/**
  * Deletes a comment.
  * @see https://learn.microsoft.com/en-us/rest/api/azure/devops/wit/comments/delete?view=azure-devops-rest-7.2
  */
