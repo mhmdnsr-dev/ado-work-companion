@@ -20,7 +20,7 @@ The app serves one person's day. The task you are on comes first and large, with
 8. **Dark is its own design.** True black ground, neutral raised surfaces, a lighter blue for text. Never an inverted light theme, never blue-tinted greys.
 9. **Motion explains state changes only.** Nothing loops. The global reduced-motion rule applies.
 
-## Tokens (`src/app/globals.css`)
+## Tokens (`src/app/styles/colors.css` and `theme.css`)
 
 Stored as oklch; hex here for reference. Use tokens, never raw values.
 
@@ -52,7 +52,7 @@ Coral means "needs you"; `--destructive` (red) stays for errors and deleting. Me
 
 **Stories and people** share five colours (`--tone-1` to `5`: violet, cyan, pink, olive, copper), set with `data-tone` and used as `bg-tone-soft` (pale ground) and `bg-tone-deep` (tile behind white). Five, because a sixth was too close to another for colour-blind people. A story gets the colour its neighbours don't have and keeps it on this device (`useStoryColors`); past five, colours repeat, so the name is always there. Stories are square tiles; people are round initials (`PersonAvatar`), coloured by name. These colours are never text and never mean a state.
 
-**Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Eight styles and three weights (400, 600, 800), set in `globals.css`. Each sets size, line height and weight together; ESLint rejects any other size.
+**Type**: Atkinson Hyperlegible Next, drawn so 0/O, 1/l/I, and 8/B stay distinct, which matters for work item IDs. Atkinson Hyperlegible Mono is for code only (WIQL, tokens). Eight styles and three weights (400, 600, 800), set in `theme.css`. Each sets size, line height and weight together; ESLint rejects any other size.
 
 | Style          | Size / line | Weight | For                              |
 | -------------- | ----------- | ------ | -------------------------------- |
