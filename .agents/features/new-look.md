@@ -33,6 +33,7 @@ None.
 - 2026-12-28: step 3, Sprint: `MapRow` with titles and a state track, `ViewTabs`, desktop columns in `StoryFolder`. `StoryHeading` is gone.
 - 2026-12-28: step 4, task screen: neutral header with Follow, the task inside its `StoryFolder`, pale bubbles. `StateButton` is shared with My Work.
 - 2026-12-28: step 5, Inbox and Search: messages by whether they wait for a reply, `ViewTabs`, quick filters. `groupInboxByStory` is gone.
+- 2026-12-28: step 6, everything else: `SearchField`, `ViewTabs` in My week, own icons in Settings and the Today sheet, equal field text, larger switch, README and home page pictures.
 
 ## Verification evidence (commands run, scores, screenshots)
 
@@ -70,3 +71,10 @@ Step 5, 2026-12-28:
 - axe on Mentions, Following, the empty search box and search results, at 360, 412, 768 and 1280px, light and dark, and at 360px with 200% text: nothing found. Targets at least 44px, no sideways scroll.
 - **Left out**: how many wait for me per story, and a story's number of comments in the Inbox. The story still opens at its comments in one tap.
 - Not run: Lighthouse, because it needs mocked data. Not tried on a real phone or with real Azure DevOps data.
+
+Step 6, 2026-12-28:
+
+- Types, lint, format and 383 unit tests pass. Playwright, Chromium: all 246 pass; the 200% text test now also covers the filters sheet, where two buttons overlapped. Firefox and WebKit run on GitHub.
+- Queries, an open query, Settings, setup, Help, a guide, the home page, offline, the menu, Today, Standup, My week, new work item, filters, Move to, quick add, templates and the template editor, at 360 and 1280px, light and dark, and at 360px with 200% text: axe finds nothing, no sideways scroll.
+- All 27 README pictures and 8 home page pictures remade from made-up data and looked at.
+- Lighthouse, mobile, home page and Help: Accessibility 100, Best Practices 100. Not run on the signed-in pages, because they need mocked data. The crash screen didn't change and wasn't pictured. Not tried on a real phone or with real Azure DevOps data.

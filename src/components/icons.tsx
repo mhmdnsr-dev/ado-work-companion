@@ -76,7 +76,7 @@ export const PeopleIcon = icon(
     <path d="M2 18.5a7 7 0 0 1 14 0 1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 2 18.5z" />
   </>,
   null,
-  <path d="M16.5 5a3.2 3.2 0 0 1 0 6.2M19 14.800a5.5 5.5 0 0 1 2.5 4.2" />,
+  <path d="M16.5 5a3.2 3.2 0 0 1 0 6.2M19 14.8a5.5 5.5 0 0 1 2.5 4.2" />,
 );
 
 export const QueriesIcon = icon(
@@ -139,3 +139,44 @@ export const ReplyIcon = icon(
 );
 
 export const MoveIcon = icon(null, null, <path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5" />);
+
+export const StandupIcon = icon(
+  <path d="M18.6 4.2a1.2 1.2 0 0 1 1.9 1v12.6a1.2 1.2 0 0 1-1.9 1L13 15.5H6.5a4 4 0 0 1 0-8H13zM7 17h4l.8 2.9a1.3 1.3 0 0 1-1.25 1.6H9.2a1.3 1.3 0 0 1-1.25-1z" />,
+  <path d="M7 11.5h4" />,
+);
+
+export const WeekIcon = icon(
+  <>
+    <rect x="3.5" y="5" width="17" height="16" rx="4" />
+    <rect x="7" y="2.5" width="2.6" height="5" rx="1.3" />
+    <rect x="14.4" y="2.5" width="2.6" height="5" rx="1.3" />
+  </>,
+  <path d="M7.5 12h9M7.5 16h5" />,
+);
+
+export const ConnectionIcon = icon(
+  <path d="M6.5 9h11v3.5a5.5 5.5 0 0 1-11 0z" />,
+  null,
+  <path d="M9 4v4M15 4v4M12 18v3" />,
+);
+
+export const OfflineIcon = icon(
+  <path d="M7 19a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.9 10.1 4.5 4.5 0 0 1 17 19z" />,
+  <path d="M12 9.5v5.5M9.5 12.8L12 15.3l2.5-2.5" />,
+);
+
+export const AppearanceIcon = icon(
+  <path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.9 0-1.3-1-1.6-1-2.7 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.3 17 3 12 3z" />,
+  <path d="M7.8 12.5v.01M9.5 8.3v.01M14.3 7.5v.01" />,
+);
+
+export const PhoneIcon = icon(
+  <rect x="6" y="2.5" width="12" height="19" rx="3.5" />,
+  <path d="M10.5 17.7h3" />,
+);
+
+export const EraserIcon = icon(
+  <path d="M13.8 4.3a2 2 0 0 1 2.8 0l3.6 3.6a2 2 0 0 1 0 2.8L12.5 18.4a2 2 0 0 1-1.4.6H8.8a2 2 0 0 1-1.4-.6l-2.8-2.8a2 2 0 0 1 0-2.8z" />,
+  <path d="M9 9.2l6.3 6.3" />,
+  <path d="M13 20.5h7" />,
+);

@@ -48,7 +48,7 @@ function HelpSection({
       className="space-y-4 rounded-xl bg-card p-panel md:p-7"
       aria-labelledby={`${id}-heading`}
     >
-      <h2 id={`${id}-heading`} className="scroll-mt-24 text-heading">
+      <h2 id={`${id}-heading`} className="scroll-mt-28 text-heading">
         {title}
       </h2>
       {children}
@@ -100,7 +100,7 @@ export function HelpView() {
           <a
             key={id}
             href={`#${id}`}
-            className="relative inline-flex h-9 shrink-0 items-center rounded-full bg-card px-4 text-label transition-colors before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:bg-accent active:bg-muted"
+            className="inline-flex h-control shrink-0 items-center rounded-full bg-card px-4 text-label transition-colors hover:bg-accent active:bg-muted"
           >
             {label}
           </a>

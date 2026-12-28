@@ -3,14 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import {
-  CalendarRange,
-  CircleCheck,
-  FolderKanban,
-  Megaphone,
-  Plus,
-  RefreshCw,
-} from 'lucide-react';
+import { CircleCheck, FolderKanban, Plus, RefreshCw } from 'lucide-react';
 
 import { adoQueryKeys } from '@core/constants';
 import {
@@ -20,6 +13,7 @@ import {
   workItemStateCategory,
 } from '@core/domain';
 import type { WorkItem } from '@core/types';
+import { StandupIcon, WeekIcon } from '@/components/icons';
 import { AppBarActions } from '@/components/layout/app-bar-actions';
 import { useConnection } from '@/components/providers';
 import { EmptyState, ErrorState } from '@/components/shared/states';
@@ -94,13 +88,13 @@ function PageHeader({
       {hours}
       {onStandup ? (
         <Button type="button" variant="outline" className="px-5" onClick={onStandup}>
-          <Megaphone className="size-4" aria-hidden />
+          <StandupIcon className="icon-talk size-5" />
           Standup
         </Button>
       ) : null}
       {onWeek ? (
         <Button type="button" variant="outline" className="px-5" onClick={onWeek}>
-          <CalendarRange className="size-4" aria-hidden />
+          <WeekIcon className="icon-time size-5" />
           My week
         </Button>
       ) : null}

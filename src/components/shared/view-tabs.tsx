@@ -5,9 +5,9 @@ import { cn } from '@/lib/utils';
 export interface ViewTab<Id extends string> {
   id: Id;
   label: string;
-  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  Icon?: ComponentType<SVGProps<SVGSVGElement>>;
   /** The icon's colour, such as `icon-sprint`. */
-  color: string;
+  color?: string;
 }
 
 /** Two or three views of one screen. The whole width on phones. */
@@ -16,17 +16,22 @@ export function ViewTabs<Id extends string>({
   tabs,
   value,
   onChange,
+  className,
 }: {
   label: string;
   tabs: readonly ViewTab<Id>[];
   value: Id;
   onChange: (id: Id) => void;
+  className?: string;
 }) {
   return (
     <div
       role="group"
       aria-label={label}
-      className="flex rounded-bar bg-track p-0.5 max-md:w-full dark:bg-card"
+      className={cn(
+        'flex rounded-bar bg-track p-0.5 max-md:w-full dark:bg-card',
+        className,
+      )}
     >
       {tabs.map(({ id, label: name, Icon, color }) => (
         <button
@@ -39,7 +44,7 @@ export function ViewTabs<Id extends string>({
             value === id && 'bg-card dark:bg-track',
           )}
         >
-          <Icon className={cn('size-5 shrink-0', color)} />
+          {Icon ? <Icon className={cn('size-5 shrink-0', color)} /> : null}
           {name}
         </button>
       ))}
