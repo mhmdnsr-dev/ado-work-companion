@@ -15,6 +15,8 @@ export function StoryFolder({
   project,
   summary,
   add = true,
+  name = '',
+  extra,
   onOpenStory,
   children,
 }: {
@@ -24,8 +26,12 @@ export function StoryFolder({
   project: string;
   /** What's inside, under the name: "2 tasks, 6.5 h left". */
   summary: string;
-  /** The + for new tasks. */
+  /** The + for new tasks. With `extra` it has room for its words. */
   add?: boolean;
+  /** Heading when the story is missing. Without one there is no heading. */
+  name?: string;
+  /** Beside the name, where there's room. */
+  extra?: ReactNode;
   /** Opens the story's comments. */
   onOpenStory: () => void;
   children: ReactNode;
@@ -33,9 +39,15 @@ export function StoryFolder({
   if (story?.id == null)
     return (
       <section
-        aria-label="No User Story"
-        className="overflow-hidden rounded-folder bg-card"
+        aria-label={name || 'No User Story'}
+        className="tone-none overflow-hidden rounded-folder bg-card"
       >
+        {name ? (
+          <div className="flex min-h-control-md flex-wrap items-center gap-x-4 px-4">
+            <p className="min-w-0 flex-1 text-label break-words">{name}</p>
+            {extra}
+          </div>
+        ) : null}
         {children}
       </section>
     );
@@ -75,7 +87,8 @@ export function StoryFolder({
             </span>
           </span>
         </button>
-        {add ? <AddTask story={story} project={project} /> : null}
+        {extra}
+        {add ? <AddTask story={story} project={project} label={extra != null} /> : null}
       </div>
       <div className="overflow-hidden rounded-lg bg-card [--icon-cut:var(--card)]">
         {children}

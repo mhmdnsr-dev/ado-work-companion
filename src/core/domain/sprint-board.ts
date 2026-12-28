@@ -101,6 +101,18 @@ export function buildSprintBoard({
   };
 }
 
+/** What I'm on first, finished work last: the order of a story's rows on phones. */
+const ROW_ORDER = ['inProgress', 'proposed', 'resolved', 'completed'] as const;
+
+/** A story's cards as one list, each with the column it is in. */
+export function boardRows(
+  cells: BoardCells,
+): { item: WorkItem; category: SprintProgressCategory }[] {
+  return ROW_ORDER.flatMap((category) =>
+    cells[category].map((item) => ({ item, category })),
+  );
+}
+
 /**
  * The first `max` cards of the given columns, story by story. Stories with
  * nothing in those columns are left out.

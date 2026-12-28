@@ -32,10 +32,13 @@ const EDGE = 24;
 export function SwipeRow({
   toRight,
   toLeft,
+  className,
   children,
 }: {
   toRight: SwipeAction;
   toLeft: SwipeAction;
+  /** The row's ground, when it isn't a card. */
+  className?: string;
   children: ReactNode;
 }) {
   const start = useRef<{ x: number; y: number; locked: boolean } | null>(null);
@@ -102,6 +105,7 @@ export function SwipeRow({
         className={cn(
           'relative touch-pan-y bg-card',
           !dragging && 'transition-transform duration-moderate ease-standard',
+          className,
         )}
         style={offset === 0 ? undefined : { transform: `translateX(${offset}px)` }}
         onPointerDown={onPointerDown}
